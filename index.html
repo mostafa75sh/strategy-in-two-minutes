@@ -624,6 +624,120 @@ main{z-index:1}
   .tab svg{width:18px;height:18px}
   .tab .ts{white-space:normal;text-align:center}
 }
+
+/* ===== زر الرجوع الثابت + تعميم المواد + مساعد المحادثة ===== */
+.tabs{position:relative;z-index:6}
+.topbar{z-index:6}
+.panel-in:has(>.backbar){justify-content:flex-start}
+.backbar{position:sticky;top:10px;z-index:4;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:18px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;
+  padding:7px 10px;box-shadow:0 10px 26px rgba(10,77,124,.13);backdrop-filter:blur(6px)}
+.back-btn,.home-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:9px 22px;
+  border-radius:999px;font-family:Almarai,sans-serif;font-weight:800;font-size:16.5px;border:2px solid var(--navy)}
+.back-btn{background:var(--navy);color:#fff}
+.back-btn:hover{background:var(--navy-deep)}
+.home-btn{background:#fff;color:var(--navy)}
+.home-btn:hover{background:var(--teal-soft);border-color:var(--teal)}
+.back-btn svg,.home-btn svg{width:20px;height:20px;flex:none}
+.backbar-title{font-family:Almarai,sans-serif;font-weight:800;color:var(--teal);font-size:15.5px;padding-inline:6px}
+.sec-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 18px;margin-top:10px;
+  border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);
+  font-family:Almarai,sans-serif;font-weight:800;font-size:15px}
+.sec-back:hover{background:var(--teal-soft)}
+.sec-back svg{width:17px;height:17px}
+.flash{outline:3px solid var(--sun);outline-offset:3px}
+.subj-ex .se-all{font-weight:800;color:var(--navy);font-size:14.5px;display:block;line-height:1.8}
+.subj-ex .se-subjects{display:block;color:var(--ink);font-size:13.5px;line-height:1.95;margin:2px 0 7px}
+.subj-ex .se-lab{color:var(--teal)}
+.note-box .all-subjects{display:block;margin-top:6px;font-weight:700;color:var(--navy-deep);line-height:2}
+.chat-fab{position:fixed;inset-inline-end:18px;z-index:79;
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:inline-flex;align-items:center;gap:9px;min-height:56px;padding:12px 24px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;
+  font-family:Almarai,sans-serif;font-weight:800;font-size:17px;
+  box-shadow:0 14px 34px rgba(7,58,95,.38)}
+.chat-fab:hover{filter:brightness(1.08)}
+.chat-fab svg{width:24px;height:24px;flex:none}
+.chat-box{position:fixed;inset-inline-end:18px;z-index:80;width:min(430px,calc(100vw - 24px));
+  bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  height:min(640px,calc(100dvh - 190px));min-height:380px;display:none;flex-direction:column;
+  background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 26px 60px rgba(7,58,95,.35)}
+.chat-box.open{display:flex}
+.chat-head{background:linear-gradient(135deg,var(--navy-deep),var(--teal));color:#fff;
+  padding:14px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.chat-head .ch-ico{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);
+  display:grid;place-items:center;flex:none}
+.chat-head .ch-ico svg{width:24px;height:24px}
+.chat-head h3{color:#fff;font-size:19px;font-weight:800;line-height:1.5}
+.chat-head p{margin:0;font-size:13px;opacity:.92;line-height:1.6}
+.chat-close{margin-inline-start:auto;background:rgba(255,255,255,.16);border:0;color:#fff;
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.chat-close svg{width:20px;height:20px}
+.chat-close:hover{background:rgba(255,255,255,.3)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 14px;background:var(--bg);
+  display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.msg{max-width:92%;border-radius:16px;padding:12px 15px;line-height:1.95;font-size:15px;overflow-wrap:anywhere}
+.msg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-start-start-radius:4px}
+.msg.user{background:var(--navy);color:#fff;align-self:flex-end;border-start-end-radius:4px;font-weight:600}
+.msg b{color:var(--navy)}
+.msg.user b{color:#fff}
+.msg ol,.msg ul{margin:6px 0;padding-inline-start:20px}
+.msg .m-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.msg .m-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:7px 16px;
+  border-radius:999px;border:1.5px solid var(--teal);background:var(--teal-soft);color:var(--navy);
+  font-family:Almarai,sans-serif;font-weight:800;font-size:14px}
+.msg .m-btn:hover{background:#cfe9ea}
+.msg .m-btn.sun{border-color:var(--sun);background:var(--sun-soft);color:#7a5206}
+.msg .m-btn svg{width:16px;height:16px;flex:none}
+.chat-quick{flex:none;display:flex;gap:7px;flex-wrap:wrap;padding:9px 12px 3px;background:#fff;max-height:98px;overflow-y:auto}
+.chat-quick button{min-height:42px;padding:7px 15px;border-radius:999px;border:1.5px solid var(--line);
+  background:#fff;color:var(--navy);font-family:Almarai,sans-serif;font-weight:700;font-size:13.5px;line-height:1.6}
+.chat-quick button:hover{border-color:var(--teal);background:var(--teal-soft)}
+.chat-form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;background:#fff;
+  border-top:1px solid var(--line)}
+.chat-input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;
+  font-family:inherit;font-size:15.5px;line-height:1.7;resize:none;max-height:96px;color:var(--ink)}
+.chat-input:focus{border-color:var(--teal);outline:none}
+.chat-send,.chat-mic{width:50px;height:50px;flex:none;border-radius:50%;border:0;display:grid;place-items:center}
+.chat-send{background:var(--sun);color:#3d2a00}
+.chat-send:hover{background:#f6c453}
+.chat-mic{background:var(--teal-soft);color:var(--teal)}
+.chat-mic.listening{background:var(--berry);color:#fff}
+.chat-send svg,.chat-mic svg{width:22px;height:22px}
+@media(max-width:640px){
+  .backbar{top:8px;border-radius:18px;padding:7px 8px}
+  .back-btn,.home-btn{flex:1;justify-content:center;padding:9px 12px;font-size:16px}
+  .backbar-title{display:none}
+  .chat-fab{inset-inline-end:14px;min-height:54px;padding:11px 20px;font-size:16px;
+    bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .chat-box{inset-inline:12px;width:auto;
+    bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    height:min(680px,calc(100dvh - 158px))}
+}
+
+/* ===== قناة يوتيوب بساطة التعلم ===== */
+.btn.yt{background:#ff0000;border-color:#ff0000;color:#fff}
+.btn.yt:hover{background:#d90000;border-color:#d90000}
+.btn.yt svg{width:26px;height:26px;flex:none}
+.yt-card{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:20px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.yt-card .yt-ico{flex:none;display:grid;place-items:center}
+.yt-card .yt-ico svg{width:64px;height:64px}
+.yt-card .yt-body{flex:1;min-width:230px}
+.yt-card h3{font-size:21px;font-weight:800;margin-bottom:4px}
+.yt-card p{margin:0;color:var(--muted);line-height:1.9;font-size:15px}
+.site-foot{margin-top:18px;text-align:center;color:var(--muted);font-weight:600;
+  font-size:14px;line-height:2;padding-bottom:6px}
+.site-foot a{color:#d90000;font-weight:800;text-decoration:none}
+.site-foot a:hover{text-decoration:underline}
+.closing .yt-line{margin-top:16px}
+.closing .yt-line a{display:inline-flex;align-items:center;gap:9px;background:#ff0000;color:#fff;
+  font-family:Almarai,sans-serif;font-weight:800;font-size:16px;border-radius:999px;
+  padding:10px 24px;min-height:50px;text-decoration:none}
+.closing .yt-line a:hover{background:#d90000}
+.closing .yt-line svg{width:26px;height:26px;flex:none}
+.closing .yt-desc{color:#d7e8f2;font-size:14.5px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -720,6 +834,7 @@ main{z-index:1}
             <button class="btn ghost install-btn" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
               تثبيت المنصة كتطبيق</button>
+            <a class="btn yt" href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener" aria-label="قناة بساطة التعلم على يوتيوب — تفتح في تبويب جديد"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#fff"/><path d="M10 8.8v6.4L15.6 12z" fill="#ff0000"/></svg>قناة بساطة التعلم</a>
             <button class="btn ghost" id="offlineBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
               نسخة تعمل دون إنترنت</button>
@@ -774,6 +889,18 @@ main{z-index:1}
           </article>
         </div>
       </section>
+      <div class="yt-card">
+        <span class="yt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#ff0000"/><path d="M10 8.8v6.4L15.6 12z" fill="#fff"/></svg></span>
+        <div class="yt-body">
+          <h3>قناة بساطة التعلم على يوتيوب</h3>
+          <p>قناة شاملة خاصة بالمواد التعليمية والمواضيع التربوية التعليمية المختلفة. تابع فيديوهات استراتيجيات التعلم النشط وكل جديد من المبادرة على القناة.</p>
+        </div>
+        <a class="btn yt" href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#fff"/><path d="M10 8.8v6.4L15.6 12z" fill="#ff0000"/></svg>اشترك في القناة</a>
+      </div>
+      <footer class="site-foot">
+        مبادرة استراتيجية في دقيقتين — بَساطة التعلّم · مصطفى شعبان · مدرسة حمزة بن عبد المطلب للبنين<br>
+        <a href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener">قناة بساطة التعلم على يوتيوب</a> — قناة شاملة خاصة بالمواد التعليمية والمواضيع التربوية التعليمية المختلفة
+      </footer>
     </div>
   </section>
 
@@ -1731,7 +1858,7 @@ main{z-index:1}
         </div>
       </div>
 
-      <div class="note-box"><b>تنبيه مهم يا بطل:</b> المادة المذكورة في فيديو كل استراتيجية — كالعلوم أو الرياضيات — مجرد <b>مثال واحد</b> للتوضيح، والاستراتيجية نفسها أداة تنفعك في <b>مواد كثيرة</b>. ستجد تحت كل استراتيجية أمثلة قصيرة لاستخدامها في أكثر من مادة، فجرّبها في مادتك المفضلة أيضاً.</div>
+      <div class="note-box"><b>تنبيه مهم يا بطل:</b> <b>كل استراتيجية تنفع في أي مادة من المواد</b>، والمادة المذكورة في فيديو كل استراتيجية — كالعلوم أو الرياضيات — مجرد <b>مثال واحد</b> للتوضيح لا حصر لها فيه.<span class="all-subjects">اللغة العربية، الرياضيات، العلوم، اللغة الإنجليزية، الدراسات الاجتماعية، التربية الإسلامية، تقنية المعلومات، المهارات الحياتية، الفيزياء، الكيمياء، الأحياء، الفنون، الرياضة المدرسية…</span>وستجد تحت كل استراتيجية <b>أمثلة فقط للتوضيح</b>، فجرّبها في أي مادة تذاكرها، أساسية كانت أو غير أساسية.</div>
 
       <div class="sub-head" style="margin-top:0">
         <h3>لوحة متابعتي</h3>
@@ -1808,7 +1935,7 @@ main{z-index:1}
         </div>
       </div>
 
-      <div class="note-box"><b>تنبيه مهم لولي الأمر:</b> المادة المعروضة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح؛ فالاستراتيجية الواحدة تُستخدم في <b>مواد كثيرة</b> — في الرياضيات والعلوم واللغة وغيرها. ستجد تحت كل استراتيجية أمثلة قصيرة لاستخدامها في أكثر من مادة، لتدعم ابنك بها في أي مادة يذاكرها.</div>
+      <div class="note-box"><b>تنبيه مهم لولي الأمر:</b> <b>كل استراتيجية تنفع في أي مادة من المواد</b>، والمادة المعروضة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح لا حصر لها فيه.<span class="all-subjects">اللغة العربية، الرياضيات، العلوم، اللغة الإنجليزية، الدراسات الاجتماعية، التربية الإسلامية، تقنية المعلومات، المهارات الحياتية، الفيزياء، الكيمياء، الأحياء، الفنون، الرياضة المدرسية…</span>وستجد تحت كل استراتيجية <b>أمثلة فقط للتوضيح</b>، لتدعم ابنك بها في أي مادة يذاكرها، أساسية كانت أو غير أساسية.</div>
 
       <div class="sub-head" style="margin-top:0">
         <h3>لوحة متابعة ولي الأمر</h3>
@@ -1905,6 +2032,7 @@ main{z-index:1}
               تحميل ملف المبادرة PDF</a>
             <a class="btn ghost" href="assets/initiative.pdf" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>
             <button class="btn ghost install-btn" type="button">تثبيت المنصة كتطبيق</button>
+            <a class="btn yt" href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener" aria-label="قناة بساطة التعلم على يوتيوب — تفتح في تبويب جديد"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#fff"/><path d="M10 8.8v6.4L15.6 12z" fill="#ff0000"/></svg>قناة بساطة التعلم</a>
             <button class="btn ghost" id="offlineBtn2">نسخة تعمل دون إنترنت</button>
           </div>
           <p class="dl-hint">على الهاتف: إن فُتح ملف PDF بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
@@ -1918,10 +2046,47 @@ main{z-index:1}
         المديرية العامة للتعليم لمحافظة مسندم<br>
         مدرسة حمزة بن عبد المطلب للبنين<br>
         المصادر: وزارة التعليم، سلطنة عُمان – دليل المعلم للتعلم النشط.</p>
+        <div class="yt-line">
+          <a href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener" aria-label="قناة بساطة التعلم على يوتيوب — تفتح في تبويب جديد"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4" fill="#fff"/><path d="M10 8.8v6.4L15.6 12z" fill="#ff0000"/></svg>قناة بساطة التعلم على يوتيوب</a>
+          <div class="yt-desc">قناة شاملة خاصة بالمواد التعليمية والمواضيع التربوية التعليمية المختلفة</div>
+        </div>
       </div>
+      <footer class="site-foot">
+        <a href="https://www.youtube.com/@mostafashabanit" target="_blank" rel="noopener">قناة بساطة التعلم على يوتيوب</a> — قناة شاملة خاصة بالمواد التعليمية والمواضيع التربوية التعليمية المختلفة
+      </footer>
     </div>
   </section>
 </main>
+
+
+<button class="chat-fab" id="chatFab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatBox">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+  اسأل المساعد
+</button>
+
+<div class="chat-box" id="chatBox" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+  <div class="chat-head">
+    <span class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></span>
+    <div>
+      <h3 id="chatTitle">مساعد بَساطة التعلّم</h3>
+      <p>اسألني عن الاستراتيجيات والمذاكرة ودعم ابنك — كتابةً أو صوتاً</p>
+    </div>
+    <button class="chat-close" id="chatClose" type="button" aria-label="إغلاق المساعد والرجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs" aria-live="polite"></div>
+  <div class="chat-quick" id="chatQuick" aria-label="أسئلة جاهزة"></div>
+  <form class="chat-form" id="chatForm">
+    <button class="chat-mic" id="chatMic" type="button" aria-label="اسأل بصوتك" title="اسأل بصوتك">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+    </button>
+    <textarea class="chat-input" id="chatInput" rows="1" placeholder="اكتب سؤالك هنا… مثال: كيف أستخدم جيغسو في الرياضيات؟" aria-label="اكتب سؤالك للمساعد"></textarea>
+    <button class="chat-send" type="submit" aria-label="إرسال السؤال">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+    </button>
+  </form>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1954,14 +2119,62 @@ var tabs=document.querySelectorAll('.tab'),
 function pauseMedia(scope){
   scope.querySelectorAll('video,audio').forEach(function(m){m.pause()});
 }
-function showPanel(id){
+var currentPanel='panel-home',navDepth=0;
+function panelFromHash(){
+  var id='panel-'+(location.hash||'').replace('#','');
+  return document.getElementById(id)?id:null;
+}
+function scrollToAnchor(panel,anchor){
+  if(!anchor)return;
+  setTimeout(function(){
+    var el=panel.querySelector(anchor);
+    if(!el)return;
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+    el.classList.add('flash');
+    setTimeout(function(){el.classList.remove('flash');},2200);
+  },80);
+}
+function showPanel(id,opts){
+  opts=opts||{};
+  if(!document.getElementById(id))id='panel-home';
+  var changed=id!==currentPanel;
   tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.panel===id?'true':'false')});
   panels.forEach(function(p){
     var on=p.id===id;
     p.classList.toggle('active',on);
-    if(on)p.scrollTop=0; else pauseMedia(p);
+    if(on&&!opts.anchor)p.scrollTop=0;
+    if(!on)pauseMedia(p);
   });
+  currentPanel=id;
+  if((changed||opts.anchor)&&!opts.fromHistory){
+    try{
+      history.pushState({panel:id,anchor:opts.anchor||null},'','#'+id.replace('panel-',''));
+      navDepth++;
+    }catch(e){}
+  }
+  if(opts.anchor)scrollToAnchor(document.getElementById(id),opts.anchor);
 }
+function navPushAnchor(panelId,anchor){
+  try{
+    history.pushState({panel:panelId,anchor:anchor},'','#'+panelId.replace('panel-',''));
+    navDepth++;
+  }catch(e){}
+}
+function goBack(){
+  if(navDepth>0){navDepth--;history.back();}
+  else if(currentPanel!=='panel-home')showPanel('panel-home');
+}
+window.addEventListener('popstate',function(ev){
+  var st=ev.state||{};
+  showPanel(st.panel||panelFromHash()||'panel-home',
+    {fromHistory:true,anchor:st.anchor||null});
+});
+(function(){
+  var start=panelFromHash()||'panel-home';
+  try{history.replaceState({panel:start,anchor:null},'',
+    start==='panel-home'?location.pathname+location.search:'#'+start.replace('panel-',''));}catch(e){}
+  if(start!=='panel-home')showPanel(start,{fromHistory:true});
+})();
 tabs.forEach(function(t){
   t.addEventListener('click',function(){showPanel(t.dataset.panel)});
 });
@@ -2771,8 +2984,8 @@ function stratPageHtml(s,part,pageNo,total){
       +'<div class="strat-sec"><h4>نصيحة للمعلم</h4><p>'+escHtml(s.tip)+'</p></div>'
       +'<p class="strat-source">'+escHtml(s.source)+'</p>';
   }
-  return '<div class="strat-head"><span class="subj">'+escHtml(s.subject)
-    +' — الخطوات المصوّرة '+arNum(part+1)+' من '+arNum(2)+'</span>'
+  return '<div class="strat-head"><span class="subj">مثال الفيديو: '+escHtml(s.subject)
+    +' — والاستراتيجية تنفع في أي مادة — الخطوات المصوّرة '+arNum(part+1)+' من '+arNum(2)+'</span>'
     +'<h3>'+escHtml(s.title)+'</h3></div>'
     +'<div class="strat-body'+(steps.length>2?' dense':'')+'">'+body+'</div>'
     +'<div class="strat-foot"><span>مبادرة استراتيجية في دقيقتين — كتيّب الاستراتيجيات</span>'
@@ -2818,7 +3031,7 @@ function renderPicks(){
     var on=!!selected[s.id];
     return '<article class="pick-card'+(on?' selected':'')+'" data-id="'+s.id+'">'
       +'<img loading="lazy" decoding="async" src="'+s.steps[0].img+'" alt="'+escHtml(s.steps[0].alt)+'">'
-      +'<div class="pbody"><span class="psubj">'+escHtml(s.subject)+'</span>'
+      +'<div class="pbody"><span class="psubj">مثال الفيديو: '+escHtml(s.subject)+' — تنفع في أي مادة</span>'
       +'<h3>'+escHtml(s.title)+'</h3>'
       +'<div class="pick-actions">'
       +'<button class="pick-btn toggle" aria-pressed="'+on+'" aria-label="تحديد استراتيجية '+escHtml(s.title)+' ضمن التحميل">'
@@ -3327,8 +3540,13 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   var STAR='<svg class="ch-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
   var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[];
+  var ALL_SUBJECTS=['اللغة العربية','الرياضيات','العلوم','اللغة الإنجليزية',
+    'الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','المهارات الحياتية',
+    'الفيزياء','الكيمياء','الأحياء','الفنون','الرياضة المدرسية'];
   function subjHtml(f){
-    return '<div class="subj-ex"><span class="se-lab">تُستخدم في مواد كثيرة — مثال الفيديو واحد منها:</span><ul>'
+    return '<div class="subj-ex"><span class="se-all">هذه الاستراتيجية تنفع في أي مادة من المواد</span>'
+      +'<span class="se-subjects">'+ALL_SUBJECTS.join('، ')+'…</span>'
+      +'<span class="se-lab">أمثلة فقط للتوضيح:</span><ul>'
       +f.subjects.map(function(x){return '<li><b>'+esc(x.s)+':</b> '+esc(x.e)+'</li>';}).join('')
       +'</ul></div>';
   }
@@ -3339,7 +3557,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     cg.innerHTML=list.map(function(s){
       var f=fields(s);
       return '<article class="ch-card" data-challenge="'+esc(s.id)+'">'
-        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span>'+STAR+'</div>'
+        +'<div class="ch-top"><span class="ch-subj">مثال الفيديو: '+esc(s.subject)+'</span>'+STAR+'</div>'
         +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.challenge)+'</p>'+subjHtml(f)
         +'<button class="done-btn" type="button" data-done="'+esc(s.id)+'" aria-pressed="false"></button>'
         +'</article>';
@@ -3351,7 +3569,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     sg.innerHTML=list.map(function(s){
       var f=fields(s);
       return '<article class="ch-card">'
-        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span></div>'
+        +'<div class="ch-top"><span class="ch-subj">مثال الفيديو: '+esc(s.subject)+'</span></div>'
         +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.study)+'</p>'+subjHtml(f)
         +'<audio controls preload="none" src="assets/'+esc(s.id)+'.mp3" aria-label="صوت استراتيجية '+esc(s.title)+'"></audio>'
         +'<button class="audio-link" type="button" data-goto-audio>افتحها في المكتبة الصوتية</button>'
@@ -3364,7 +3582,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     pg.innerHTML=list.map(function(s){
       var f=fields(s);
       return '<article class="ch-card">'
-        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span></div>'
+        +'<div class="ch-top"><span class="ch-subj">مثال الفيديو: '+esc(s.subject)+'</span></div>'
         +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.parent)+'</p>'+subjHtml(f)
         +'</article>';
     }).join('');
@@ -3375,7 +3593,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   if(libHead&&!document.getElementById('libNote')){
     var note=document.createElement('div');
     note.className='note-box';note.id='libNote';
-    note.innerHTML='<b>تنبيه مهم:</b> المادة المذكورة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح؛ فالاستراتيجية الواحدة أداة تُستخدم في <b>مواد كثيرة</b>. تحت كل بطاقة أمثلة قصيرة لاستخدامها في أكثر من مادة.';
+    note.innerHTML='<b>تنبيه مهم:</b> <b>كل استراتيجية تنفع في أي مادة من المواد</b>، والمادة المذكورة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح لا حصر لها فيه.<span class="all-subjects">'+ALL_SUBJECTS.join('، ')+'…</span>وتحت كل بطاقة <b>أمثلة فقط للتوضيح</b> لاستخدامها في مواد مختلفة.';
     libHead.parentNode.insertBefore(note,libHead.nextSibling);
   }
   document.querySelectorAll('.vcard').forEach(function(card){
@@ -3543,6 +3761,488 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   setText('weekTip',TIPS[((week%TIPS.length)+TIPS.length)%TIPS.length]);
 
   render();
+})();
+</script>
+<script>
+/* ===== زر رجوع ثابت في كل قسم + مساعد محادثة بَساطة التعلّم =====
+   المساعد يعمل كلياً داخل الصفحة من بيانات STRATEGIES نفسها،
+   بلا خادم وبلا مفاتيح، ويعمل نصاً دون إنترنت. */
+(function(){
+  var ALL_SUBJECTS=['اللغة العربية','الرياضيات','العلوم','اللغة الإنجليزية',
+    'الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','المهارات الحياتية',
+    'الفيزياء','الكيمياء','الأحياء','الفنون','الرياضة المدرسية'];
+  var ALL_SUBJECTS_TEXT=ALL_SUBJECTS.join('، ')+'…';
+  var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[];
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function norm(s){
+    return String(s||'').toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g,'')
+      .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+      .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[؟?!.,،:؛"«»()\-–—\/]/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function has(q,words){
+    for(var i=0;i<words.length;i++){if(q.indexOf(norm(words[i]))>-1)return true;}
+    return false;
+  }
+
+  /* ---------- شريط الرجوع في أعلى كل قسم وكل عرض فرعي ---------- */
+  var PANEL_TITLES={'panel-library':'مكتبة الاستراتيجيات','panel-audio':'المكتبة الصوتية',
+    'panel-book':'كتيّب الاستراتيجيات','panel-student':'ركن الطالب',
+    'panel-parent':'ركن ولي الأمر','panel-intro':'عن المبادرة'};
+  var BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+  var HOME_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>';
+  Object.keys(PANEL_TITLES).forEach(function(id){
+    var panel=document.getElementById(id);
+    if(!panel)return;
+    var inner=panel.querySelector('.panel-in');
+    if(!inner||inner.querySelector('.backbar'))return;
+    inner.style.justifyContent='flex-start';
+    var bar=document.createElement('div');
+    bar.className='backbar';
+    bar.innerHTML='<button type="button" class="back-btn" data-nav-back aria-label="رجوع إلى حيث كنت">'
+      +BACK_SVG+'رجوع</button>'
+      +'<button type="button" class="home-btn" data-nav-home aria-label="الذهاب إلى الصفحة الرئيسية">'
+      +HOME_SVG+'الرئيسية</button>'
+      +'<span class="backbar-title">'+esc(PANEL_TITLES[id])+'</span>';
+    inner.insertBefore(bar,inner.firstChild);
+  });
+  /* زر رجوع عند كل قسم فرعي داخل ركني الطالب وولي الأمر */
+  ['panel-student','panel-parent'].forEach(function(id){
+    var panel=document.getElementById(id);
+    if(!panel)return;
+    panel.querySelectorAll('.sub-head').forEach(function(head){
+      if(head.querySelector('.sec-back'))return;
+      var b=document.createElement('button');
+      b.type='button';b.className='sec-back';b.setAttribute('data-nav-back','');
+      b.setAttribute('aria-label','رجوع إلى حيث كنت');
+      b.innerHTML=BACK_SVG+'رجوع';
+      head.appendChild(b);
+    });
+  });
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(!t.closest)return;
+    if(t.closest('[data-nav-back]')){goBack();return;}
+    if(t.closest('[data-nav-home]')){showPanel('panel-home');return;}
+  });
+  /* تحدّي اليوم: خطوة في السجل حتى يرجع منها زر الرجوع */
+  var todayBtn=document.getElementById('todayBtn');
+  if(todayBtn)todayBtn.addEventListener('click',function(){
+    var id=todayBtn.getAttribute('data-today');
+    if(id&&typeof navPushAnchor==='function')
+      navPushAnchor('panel-student','[data-challenge="'+id+'"]');
+  });
+
+  /* ---------- تعميم المواد: وسم مثال الفيديو لا يحصر الاستراتيجية ---------- */
+  document.querySelectorAll('.vcard .tag.teal').forEach(function(tag){
+    if(tag.textContent.indexOf('مثال الفيديو')<0)
+      tag.textContent=tag.textContent.trim()+' — مثال الفيديو';
+  });
+  document.querySelectorAll('.acard .alabel').forEach(function(lab){
+    if(lab.textContent.indexOf('مثال الفيديو')<0)
+      lab.textContent=lab.textContent.trim()+' — مثال الفيديو';
+  });
+
+  /* ربط البطاقات بمعرّف الاستراتيجية لفتحها من المساعد */
+  function tagCards(selector){
+    document.querySelectorAll(selector).forEach(function(card){
+      var h=card.querySelector('h3');if(!h)return;
+      var s=list.filter(function(x){return x.title===h.textContent.trim();})[0];
+      if(s)card.setAttribute('data-strat',s.id);
+    });
+  }
+  tagCards('.vcard');tagCards('.acard');
+
+  /* ---------- مساعد المحادثة ---------- */
+  var fab=document.getElementById('chatFab'),box=document.getElementById('chatBox'),
+      msgs=document.getElementById('chatMsgs'),quick=document.getElementById('chatQuick'),
+      form=document.getElementById('chatForm'),input=document.getElementById('chatInput'),
+      mic=document.getElementById('chatMic'),closeBtn=document.getElementById('chatClose');
+  if(!fab||!box)return;
+  var greeted=false,lastAnswerText='';
+  var QUICK=['ما أفضل استراتيجية للمراجعة؟','كيف أستخدم جيغسو في الرياضيات؟',
+    'كيف أدعم ابني في البيت؟','كيف أحفظ دون أن أنسى؟',
+    'كيف أنظّم وقت المذاكرة؟','ما استراتيجيات المنصة كلها؟'];
+  quick.innerHTML=QUICK.map(function(q){
+    return '<button type="button" data-quick="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
+
+  function scrollMsgs(){msgs.scrollTop=msgs.scrollHeight;}
+  function addMsg(html,who){
+    var d=document.createElement('div');
+    d.className='msg '+(who||'bot');d.innerHTML=html;
+    msgs.appendChild(d);scrollMsgs();return d;
+  }
+  function openChat(){
+    box.classList.add('open');fab.setAttribute('aria-expanded','true');
+    if(!greeted){
+      greeted=true;
+      addMsg('أهلاً بك في <b>بَساطة التعلّم</b>! أنا مساعدك داخل المنصة. '
+        +'اسألني عن أي استراتيجية باسمها، أو عن المذاكرة والحفظ والمراجعة، '
+        +'أو كيف تدعم ابنك في البيت — كتابةً أو بالميكروفون. '
+        +'وتذكّر: <b>كل استراتيجية تنفع في أي مادة من المواد</b>، ومثال الفيديو مجرد مثال للتوضيح.');
+    }
+    setTimeout(function(){input.focus();},60);
+  }
+  function closeChat(){
+    box.classList.remove('open');fab.setAttribute('aria-expanded','false');
+    if(window.speechSynthesis)speechSynthesis.cancel();
+    fab.focus();
+  }
+  fab.addEventListener('click',function(){
+    if(box.classList.contains('open'))closeChat();else openChat();
+  });
+  closeBtn.addEventListener('click',closeChat);
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&box.classList.contains('open'))closeChat();
+  });
+
+  /* --- فهم السؤال بالكلمات المفتاحية --- */
+  var ALIASES={
+    'think-pair-share':['فكر زاوج شارك','زاوج','شارك مع شريك'],
+    'jigsaw':['جيغسو','جيكسو','مجموعات الخبراء','الخبراء','بازل'],
+    'numbered-heads':['الرؤوس المرقمه','رؤوس مرقمه','الرؤوس'],
+    'mind-maps':['الخرائط الذهنيه','خريطه ذهنيه','خرائط ذهنيه'],
+    'gallery-walk':['جوله المعرض','المعرض'],
+    'brainstorming':['العصف الذهني','عصف ذهني'],
+    'kwl':['kwl','اعرف اريد','جدول التعلم','ماذا اعرف'],
+    'discovery-learning':['التعلم بالاكتشاف','الاكتشاف','اكتشاف'],
+    'flipped-classroom':['الفصل المقلوب','الصف المقلوب','التعلم المقلوب','مقلوب'],
+    'peer-instruction':['التعلم بالاقران','تعليم الاقران','الاقران'],
+    'six-thinking-hats':['القبعات الست','قبعات التفكير','القبعات'],
+    'project-based-learning':['التعلم القائم على المشاريع','المشاريع','مشروع'],
+    'group-investigation':['البحث الجماعي','التحقيق الجماعي'],
+    'fishbone-diagram':['عظم السمكه','هيكل السمكه','ايشيكاوا'],
+    'gamification':['التلعيب','التعلم باللعب','نقاط ومستويات'],
+    'world-cafe':['المقهى العالمي','المقهي العالمي','مقهى'],
+    'learning-stations':['المحطات التعليميه','المحطات']
+  };
+  var SUBJECT_KEYS=[
+    ['الرياضيات',['رياضيات','حساب','معادله','مسائل']],
+    ['اللغة العربية',['لغه عربيه','عربي','نحو','اعراب','تعبير','قراءه','ادب']],
+    ['العلوم',['علوم','تجربه','ظاهره']],
+    ['اللغة الإنجليزية',['انجليزي','english','مفردات']],
+    ['الدراسات الاجتماعية',['دراسات اجتماعيه','اجتماعيات','تاريخ','جغرافيا']],
+    ['التربية الإسلامية',['تربيه اسلاميه','اسلاميه','قران','حديث','فقه']],
+    ['تقنية المعلومات',['تقنيه المعلومات','حاسوب','برمجه','كمبيوتر']],
+    ['المهارات الحياتية',['مهارات حياتيه']],
+    ['الفيزياء',['فيزياء']],
+    ['الكيمياء',['كيمياء']],
+    ['الأحياء',['احياء','بيولوجي']],
+    ['الفنون',['فنون','رسم','فن']],
+    ['الرياضة المدرسية',['رياضه مدرسيه','رياضه','بدنيه']]
+  ];
+  function findStrategy(q){
+    var best=null,bestScore=0;
+    list.forEach(function(s){
+      var score=0;
+      (ALIASES[s.id]||[]).forEach(function(a){
+        if(q.indexOf(norm(a))>-1)score=Math.max(score,norm(a).length);});
+      var t=norm(s.title);
+      if(q.indexOf(t)>-1)score=Math.max(score,t.length);
+      t.split(' ').forEach(function(w){
+        if(w.length>3&&q.indexOf(w)>-1)score+=2;});
+      if(score>bestScore){bestScore=score;best=s;}
+    });
+    return bestScore>=4?best:null;
+  }
+  function findSubject(q){
+    for(var i=0;i<SUBJECT_KEYS.length;i++){
+      if(has(q,SUBJECT_KEYS[i][1]))return SUBJECT_KEYS[i][0];
+    }
+    return null;
+  }
+  function fieldsOf(s){
+    return {
+      challenge:s.challenge||('طبّق استراتيجية «'+s.title+'» بنفسك اليوم في درس من دروسك، ثم اشرح ما فعلته لزميل أو أحد أهلك.'),
+      study:s.study||('استخدم خطوات «'+s.title+'» في مذاكرتك: طبّقها على درس اليوم ولخّص النتيجة بكلماتك.'),
+      parent:s.parent||('اسأل ابنك عن استراتيجية «'+s.title+'» واطلب منه أن يشرح لك كيف طبّقها في الصف.'),
+      ask:s.ask||('ما أجمل ما تعلّمته اليوم باستخدام استراتيجية «'+s.title+'»؟')
+    };
+  }
+  function stepsHtml(s){
+    return '<ol>'+s.steps.map(function(st){
+      return '<li><b>'+esc(st.t)+':</b> '+esc(st.d)+'</li>';}).join('')+'</ol>';
+  }
+  function anySubjectHtml(s,subject){
+    var line='<b>هذه الاستراتيجية تنفع في أي مادة من المواد:</b> '+esc(ALL_SUBJECTS_TEXT);
+    if(subject)line='نعم، تنفع في <b>'+esc(subject)+'</b> — بل <b>هذه الاستراتيجية تنفع في أي مادة من المواد:</b> '+esc(ALL_SUBJECTS_TEXT);
+    var ex=(s.subjects||[]).filter(function(x){return x.s===subject;})[0];
+    var html='<p>'+line+'</p>';
+    if(ex)html+='<p><b>مثال في '+esc(subject)+':</b> '+esc(ex.e)+'.</p>';
+    else if(s.subjects&&s.subjects.length)
+      html+='<p><b>أمثلة فقط للتوضيح:</b> '+s.subjects.map(function(x){
+        return '<b>'+esc(x.s)+':</b> '+esc(x.e);}).join('؛ ')+'.</p>';
+    return html;
+  }
+  var PLAY_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var SOUND_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>';
+  var STAR_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+  function actionsHtml(s){
+    if(!s)return '';
+    return '<div class="m-actions">'
+      +'<button type="button" class="m-btn sun" data-chat-act="video" data-id="'+esc(s.id)+'">'+PLAY_SVG+'شاهد الفيديو</button>'
+      +'<button type="button" class="m-btn" data-chat-act="audio" data-id="'+esc(s.id)+'">'+SOUND_SVG+'استمع للصوت</button>'
+      +'<button type="button" class="m-btn" data-chat-act="card" data-id="'+esc(s.id)+'">افتح بطاقتها</button>'
+      +'<button type="button" class="m-btn" data-chat-act="challenge" data-id="'+esc(s.id)+'">'+STAR_SVG+'تحدّي الطالب</button>'
+      +'</div>';
+  }
+  function listenHtml(){
+    return '<div class="m-actions"><button type="button" class="m-btn" data-chat-act="speak">'
+      +SOUND_SVG+'استمع للإجابة</button></div>';
+  }
+  function strategyById(id){
+    return list.filter(function(s){return s.id===id;})[0]||null;
+  }
+
+  var STUDY_GUIDES=[
+    {keys:['مراجعه','اختبار','امتحان','قبل الاختبار','ليله الاختبار'],
+     title:'أفضل طريقة للمراجعة قبل الاختبار',
+     body:'راجع على دفعات قصيرة متباعدة لا في جلسة حشو واحدة: اليوم، ثم بعد أسبوع. '
+       +'ابدأ بجدول <b>أعرف – أريد أن أعرف – تعلّمت</b> لتكشف ما ينقصك، ثم لخّص كل درس في '
+       +'<b>خريطة ذهنية</b> واحدة، واختبر نفسك كما في <b>فكّر – زاوج – شارك</b>: اكتب أهم ما فهمته '
+       +'وسؤالاً ما زال يحيّرك، ثم اشرح الدرس لزميل بطريقة <b>التعلّم بالأقران</b>؛ فالشرح يكشف ثغراتك.',
+     ids:['kwl','mind-maps','peer-instruction']},
+    {keys:['حفظ','احفظ','انسى','نسيان','ذاكره','تذكر'],
+     title:'كيف تحفظ دون أن تنسى؟',
+     body:'الحفظ بالتكرار الصامت ضعيف؛ اربط المعلومة بصورة أو قصة في <b>خريطة ذهنية</b>، '
+       +'ثم استرجعها من ذاكرتك دون النظر في الكتاب، وراجعها بعد يوم ثم بعد أسبوع ثم بعد شهر. '
+       +'وعشر دقائق مراجعة قبل النوم تثبّت ما ذاكرته، وعلّم المعلومة لغيرك باستراتيجية '
+       +'<b>فكّر – زاوج – شارك</b> فلن تنساها.',
+     ids:['mind-maps','think-pair-share']},
+    {keys:['وقت','تنظيم','جدول','انظم','تسويف','اجل','تأجيل'],
+     title:'تنظيم وقت المذاكرة',
+     body:'قسّم مذاكرتك جلسات قصيرة مركّزة بينها راحة، وابدأ بالمادة الأصعب وأنت نشيط. '
+       +'استخدم <b>المحطات التعليمية</b> في بيتك: محطة للرياضيات، ومحطة للقراءة، ومحطة للمراجعة، '
+       +'تنقّل بينها بمؤقّت. واجعل لنفسك نقاطاً ومستويات كما في <b>التلعيب</b>: كل جلسة منجزة نقطة، '
+       +'وكل أسبوع مستوى جديد تكافئ نفسك عنده.',
+     ids:['learning-stations','gamification']},
+    {keys:['تركيز','تشتت','هاتف','جوال','سرحان','ملل','ممل'],
+     title:'التركيز أثناء المذاكرة',
+     body:'أبعد الهاتف عن مكتبك أو ضعه صامتاً في غرفة أخرى، وذاكر في مكان ثابت وإضاءة جيدة. '
+       +'ابدأ بسؤال يثير فضولك كما في <b>التعلّم بالاكتشاف</b>: جرّب بنفسك قبل أن تقرأ الحل، '
+       +'وحوّل الدرس إلى تحدٍّ بنقاط كما في <b>التلعيب</b>. وإن تشتّتّ، خذ راحة قصيرة ثم عد؛ '
+       +'فالتركيز عضلة تقوى بالتدريب اليومي القصير.',
+     ids:['discovery-learning','gamification']},
+    {keys:['فهم','افهم','صعب','لا افهم','مش فاهم','ما افهم'],
+     title:'عندما يصعب عليك الفهم',
+     body:'لا تعيد القراءة نفسها؛ غيّر الطريقة. ارسم الدرس <b>خريطة ذهنية</b>، أو حلّل أسباب '
+       +'الصعوبة بـ<b>عظم السمكة</b>، أو اشرح ما فهمته لزميل واطلب منه أن يشرح لك ما نقصك '
+       +'بـ<b>التعلّم بالأقران</b>. واكتب سؤالك المحدد ثم اسأل معلمك عنه؛ فالسؤال الدقيق نصف الفهم.',
+     ids:['mind-maps','fishbone-diagram','peer-instruction']},
+    {keys:['مذاكره','اذاكر','دراسه','ادرس','تحصيل','تفوق','درجات'],
+     title:'ذاكر بذكاء',
+     body:'المذاكرة الذكية ثلاث خطوات: حضّر درس الغد في عشر دقائق كما في <b>الفصل المقلوب</b>، '
+       +'ثم لخّص درس اليوم في <b>خريطة ذهنية</b>، ثم اختبر نفسك بأسئلة من صنعك واشرح لغيرك. '
+       +'وفي ركن الطالب تجد «ذاكر بذكاء» لكل استراتيجية وتحديات تجمع بها النجوم.',
+     ids:['flipped-classroom','mind-maps']}
+  ];
+
+  function answer(raw){
+    var q=norm(raw);
+    var s=findStrategy(q),subject=findSubject(q);
+    var isParent=has(q,['ابني','ابنك','ولي امر','ولي الامر','ادعم','اساعد ابني','البيت','في البيت','ابني لا','ابني يرفض','ابني ضعيف']);
+    var isTeacher=has(q,['معلم','معلمه','الصف','حصه','طلابي','ادرس لطلابي','في الفصل','تطبيقها في الصف']);
+    var wantsChallenge=has(q,['تحدي','تحديات','نجوم','نجمه']);
+    var wantsSteps=has(q,['خطوات','كيف اطبق','كيف استخدم','كيف اعمل','طريقه','كيف انفذ']);
+    var wantsList=has(q,['ما الاستراتيجيات','كل الاستراتيجيات','استراتيجيات المنصه','قائمه','كم استراتيجيه','الاستراتيجيات كلها']);
+
+    if(has(q,['سلام','مرحبا','اهلا','صباح','مساء'])&&q.length<30&&!s){
+      return {html:'أهلاً وسهلاً بك! اسألني عن استراتيجية باسمها مثل «جيغسو»، '
+        +'أو عن المذاكرة والحفظ والمراجعة، أو كيف تدعم ابنك في البيت. '
+        +'وكل استراتيجية عندنا <b>تنفع في أي مادة من المواد</b>.',s:null};
+    }
+    if(wantsList&&!s){
+      return {html:'في المنصة الآن <b>'+list.length+' استراتيجية</b>، وكل واحدة منها '
+        +'<b>تنفع في أي مادة من المواد</b> ('+esc(ALL_SUBJECTS_TEXT)+'):<ul>'
+        +list.map(function(x){return '<li><b>'+esc(x.title)+'</b></li>';}).join('')
+        +'</ul>اسألني عن أي واحدة باسمها وسأشرحها لك بخطواتها، أو افتح مكتبة الاستراتيجيات لمشاهدتها فيديو.',
+        s:null};
+    }
+    if(s){
+      var f=fieldsOf(s),html='<p><b>'+esc(s.title)+'</b></p>';
+      if(isParent){
+        html+='<p>'+esc(f.parent)+'</p>'
+          +'<p><b>اسأل ابنك اليوم:</b> '+esc(f.ask)+'</p>'
+          +anySubjectHtml(s,subject);
+      }else if(isTeacher){
+        html+='<p>'+esc(s.idea)+'</p><p><b>الخطوات في الصف:</b></p>'+stepsHtml(s)
+          +'<p>'+esc(s.tip)+'</p>'+anySubjectHtml(s,subject)
+          +'<p>'+esc(s.source)+'</p>';
+      }else if(wantsChallenge){
+        html+='<p><b>تحدّي الطالب:</b> '+esc(f.challenge)+'</p>'+anySubjectHtml(s,subject);
+      }else if(has(q,['مذاكره','اذاكر','مراجعه','حفظ','دراسه'])&&!wantsSteps){
+        html+='<p><b>ذاكر بها بذكاء:</b> '+esc(f.study)+'</p>'+anySubjectHtml(s,subject);
+      }else{
+        html+='<p>'+esc(s.idea)+'</p><p><b>الخطوات:</b></p>'+stepsHtml(s)
+          +anySubjectHtml(s,subject)
+          +'<p><b>تحدّي الطالب:</b> '+esc(f.challenge)+'</p>'
+          +'<p>'+esc(s.source)+'</p>';
+      }
+      return {html:html,s:s};
+    }
+    if(isParent){
+      var pick=list[new Date().getDate()%list.length],pf=fieldsOf(pick);
+      return {html:'أجمل دعم لابنك أن تسأله وتستمع، لا أن تذاكر عنه. جرّب اليوم استراتيجية '
+        +'<b>'+esc(pick.title)+'</b>: '+esc(pf.parent)
+        +'<p><b>اسأل ابنك اليوم:</b> '+esc(pf.ask)+'</p>'
+        +'<p>وتذكّر: <b>كل استراتيجية تنفع في أي مادة من المواد</b> ('+esc(ALL_SUBJECTS_TEXT)
+        +')، فمثال الفيديو مجرد مثال للتوضيح. وفي ركن ولي الأمر تجد خطوة دعم لكل استراتيجية '
+        +'ومتابعة لنجوم ابنك.</p>',s:pick};
+    }
+    for(var i=0;i<STUDY_GUIDES.length;i++){
+      var g=STUDY_GUIDES[i];
+      if(has(q,g.keys)){
+        var gs=g.ids.map(strategyById).filter(Boolean);
+        return {html:'<p><b>'+esc(g.title)+'</b></p><p>'+g.body+'</p>'
+          +'<p>وكل هذه الاستراتيجيات <b>تنفع في أي مادة من المواد</b>'
+          +(subject?' ومنها <b>'+esc(subject)+'</b>':'')+'.</p>',
+          s:gs[0]||null,extra:gs.slice(1)};
+      }
+    }
+    if(subject){
+      var rel=list.filter(function(x){
+        return x.subject===subject||(x.subjects||[]).some(function(y){return y.s===subject;});
+      }).slice(0,3);
+      return {html:'<p>في <b>'+esc(subject)+'</b> جرّب مثلاً: '
+        +rel.map(function(x){return '<b>'+esc(x.title)+'</b>';}).join('، ')
+        +'.</p><p>لكن انتبه: <b>كل استراتيجية في المنصة تنفع في أي مادة من المواد</b> ('
+        +esc(ALL_SUBJECTS_TEXT)+')، والأمثلة المعروضة تحت كل بطاقة '
+        +'<b>أمثلة فقط للتوضيح</b>. اسألني عن استراتيجية باسمها وسأشرح كيف تستخدمها في '
+        +esc(subject)+'.</p>',s:rel[0]||null,extra:rel.slice(1)};
+    }
+    /* لا إجابة مؤكدة: اعتذار واقتراح أقرب الاستراتيجيات دون اختراع */
+    var words=q.split(' ').filter(function(w){return w.length>3;});
+    var scored=list.map(function(x){
+      var hay=norm(x.title+' '+x.idea+' '+(x.subjects||[]).map(function(y){return y.e;}).join(' '));
+      var sc=0;words.forEach(function(w){if(hay.indexOf(w)>-1)sc++;});
+      return {s:x,sc:sc};
+    }).filter(function(x){return x.sc>0;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3);
+    var sug=scored.length?scored.map(function(x){return x.s;})
+      :[strategyById('jigsaw'),strategyById('mind-maps'),strategyById('think-pair-share')].filter(Boolean);
+    return {html:'عذراً، لم أجد إجابة مؤكدة عن هذا السؤال في محتوى المنصة، ولا أريد أن أخترع لك معلومة. '
+      +'أنا أجيب عن <b>استراتيجيات التعلّم النشط والمذاكرة ودعم ابنك في البيت</b>. '
+      +'جرّب أن تسألني عن واحدة من هذه الاستراتيجيات القريبة من سؤالك، أو اختر سؤالاً جاهزاً بالأسفل:',
+      s:null,suggest:sug};
+  }
+
+  function ask(raw){
+    var text=String(raw||'').trim();
+    if(!text)return;
+    addMsg(esc(text),'user');
+    var r=answer(text);
+    var html=r.html+actionsHtml(r.s);
+    if(r.extra&&r.extra.length){
+      html+='<div class="m-actions">'+r.extra.map(function(x){
+        return '<button type="button" class="m-btn" data-chat-ask="'+esc(x.title)+'">'
+          +'اشرح لي: '+esc(x.title)+'</button>';}).join('')+'</div>';
+    }
+    if(r.suggest&&r.suggest.length){
+      html+='<div class="m-actions">'+r.suggest.map(function(x){
+        return '<button type="button" class="m-btn" data-chat-ask="'+esc(x.title)+'">'
+          +esc(x.title)+'</button>';}).join('')+'</div>';
+    }
+    html+=listenHtml();
+    var el=addMsg(html,'bot');
+    lastAnswerText=el.textContent.replace(/شاهد الفيديو|استمع للصوت|افتح بطاقتها|تحدّي الطالب|استمع للإجابة|اشرح لي:/g,' ').replace(/\s+/g,' ').trim();
+    el.setAttribute('data-answer-text',lastAnswerText);
+  }
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();ask(input.value);input.value='';input.style.height='auto';
+  });
+  input.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();form.requestSubmit();}
+  });
+  input.addEventListener('input',function(){
+    input.style.height='auto';input.style.height=Math.min(input.scrollHeight,96)+'px';
+  });
+  quick.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('[data-quick]'):null;
+    if(b)ask(b.getAttribute('data-quick'));
+  });
+
+  function gotoCard(panelId,selector,mediaTag){
+    if(window.innerWidth<760)closeChat();
+    showPanel(panelId,{anchor:selector});
+    if(mediaTag){
+      setTimeout(function(){
+        var card=document.querySelector(selector);
+        var m=card?card.querySelector(mediaTag):null;
+        if(m){var p=m.play();if(p&&p.catch)p.catch(function(){});}
+      },450);
+    }
+  }
+  msgs.addEventListener('click',function(ev){
+    var t=ev.target;if(!t.closest)return;
+    var askBtn=t.closest('[data-chat-ask]');
+    if(askBtn){ask('اشرح لي استراتيجية '+askBtn.getAttribute('data-chat-ask'));return;}
+    var btn=t.closest('[data-chat-act]');
+    if(!btn)return;
+    var act=btn.getAttribute('data-chat-act'),id=btn.getAttribute('data-id');
+    if(act==='speak'){
+      var holder=btn.closest('.msg');
+      speak(holder?holder.getAttribute('data-answer-text')||lastAnswerText:lastAnswerText);
+      return;
+    }
+    if(act==='video')gotoCard('panel-library','.vcard[data-strat="'+id+'"]','video');
+    else if(act==='card')gotoCard('panel-library','.vcard[data-strat="'+id+'"]',null);
+    else if(act==='audio')gotoCard('panel-audio','.acard[data-strat="'+id+'"]','audio');
+    else if(act==='challenge')gotoCard('panel-student','[data-challenge="'+id+'"]',null);
+  });
+
+  /* --- الصوت: قراءة الإجابة وإدخال صوتي بالعربية إن دعمهما المتصفح --- */
+  function speak(text){
+    if(!('speechSynthesis' in window)){
+      addMsg('عذراً، متصفحك لا يدعم قراءة الإجابة صوتاً. الإجابة المكتوبة أمامك كاملة، '
+        +'وجرّب زر «استمع للصوت» لسماع شرح الاستراتيجية من المكتبة الصوتية.');
+      return;
+    }
+    if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='ar-SA';u.rate=0.95;
+    var voices=speechSynthesis.getVoices()||[];
+    var ar=voices.filter(function(v){return /^ar/i.test(v.lang);})[0];
+    if(ar)u.voice=ar;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+  if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){
+    speechSynthesis.onvoiceschanged=function(){};
+  }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var recog=null,listening=false;
+  mic.addEventListener('click',function(){
+    if(!SR){
+      addMsg('عذراً، متصفحك لا يدعم الإدخال الصوتي. اكتب سؤالك في المربع بالأسفل '
+        +'وسأجيبك فوراً — الكتابة تعمل دائماً ودون إنترنت.');
+      return;
+    }
+    if(listening&&recog){recog.stop();return;}
+    recog=new SR();
+    recog.lang='ar-OM';recog.interimResults=false;recog.maxAlternatives=1;
+    recog.onstart=function(){
+      listening=true;mic.classList.add('listening');
+      mic.setAttribute('aria-label','جارٍ الاستماع… اضغط للإيقاف');
+      input.placeholder='أستمع إليك الآن… تكلّم بالعربية';
+    };
+    recog.onresult=function(ev){
+      var said=ev.results[0][0].transcript;
+      input.value=said;ask(said);input.value='';
+    };
+    recog.onerror=function(ev){
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed')
+        addMsg('لم يُسمح باستخدام الميكروفون. فعّل إذن الميكروفون من إعدادات المتصفح، '
+          +'أو اكتب سؤالك وسأجيبك فوراً.');
+      else if(ev.error!=='aborted')
+        addMsg('لم أسمعك بوضوح. قرّب الهاتف وتكلّم بهدوء، أو اكتب سؤالك في المربع.');
+    };
+    recog.onend=function(){
+      listening=false;mic.classList.remove('listening');
+      mic.setAttribute('aria-label','اسأل بصوتك');
+      input.placeholder='اكتب سؤالك هنا… مثال: كيف أستخدم جيغسو في الرياضيات؟';
+    };
+    try{recog.start();}catch(e){}
+  });
 })();
 </script>
 </body>
