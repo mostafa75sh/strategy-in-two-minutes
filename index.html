@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="استراتيجية في دقيقتين">
-<meta name="description" content="منصة مبادرة استراتيجية في دقيقتين — استراتيجيات تعلّم نشط بالفيديو والصوت وكتيّب مصوّر، مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، سلطنة عُمان.">
+<meta name="description" content="منصة مبادرة استراتيجية في دقيقتين — استراتيجيات تعلّم نشط بالفيديو والصوت وكتيّب مصوّر، وركن للطالب بتحديات ونجوم وركن لولي الأمر، مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، سلطنة عُمان.">
 <title>مبادرة استراتيجية في دقيقتين — بَساطة التعلّم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -490,6 +490,140 @@ main{z-index:1}
 .modal-card ol{margin:0 0 16px;padding-inline-start:22px;line-height:2;font-size:15px}
 .modal-card .plat{font-family:Almarai;font-weight:800;color:var(--navy);margin:14px 0 2px}
 .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* ===== مثلث الاستفادة: معلم – طالب – ولي أمر ===== */
+.tab{padding-inline:14px}
+@media(max-width:1100px){.tab{font-size:14.5px;padding-inline:9px;gap:6px}}
+.triangle{margin-top:28px;background:linear-gradient(135deg,#ffffff 30%,var(--teal-soft));
+  border:1px solid var(--line);border-radius:22px;padding:24px}
+.tri-head{text-align:center;max-width:760px;margin:0 auto 20px}
+.tri-head h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+.tri-head h2 .hl{color:var(--teal)} .tri-head h2 .hl2{color:#b97a0d} .tri-head h2 .hl3{color:var(--berry)}
+.tri-head p{margin:8px 0 0;color:var(--muted);line-height:1.9;font-size:16px}
+.tri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tri-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.tri-ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.tri-ico svg{width:30px;height:30px}
+.tri-ico.t{background:var(--teal)} .tri-ico.s{background:var(--sun)} .tri-ico.p{background:var(--berry)}
+.tri-card h3{font-size:20px;font-weight:800}
+.tri-card p{margin:0;color:var(--muted);line-height:1.85;font-size:15px;flex:1}
+.tri-card .btn{min-height:48px;padding:8px 22px;font-size:15.5px}
+.tri-stars{display:inline-flex;align-items:center;gap:7px;background:var(--sun-soft);color:#7a5206;
+  font-weight:800;font-size:14.5px;border-radius:999px;padding:5px 16px}
+.tri-stars svg{width:17px;height:17px;color:var(--sun)}
+.sub-head{margin:34px 0 16px}
+.sub-head h3{font-size:clamp(21px,3.4vw,27px);font-weight:800;display:flex;align-items:center;gap:10px}
+.sub-head h3 svg{width:27px;height:27px;color:var(--sun);flex:none}
+.sub-head p{margin:6px 0 0;color:var(--muted);line-height:1.9;font-size:15.5px;max-width:820px}
+.progress-card{background:linear-gradient(135deg,var(--navy-deep),var(--navy) 55%,var(--teal));
+  color:#fff;border-radius:22px;padding:24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.progress-card .pc-star{display:flex;align-items:center;gap:14px}
+.progress-card .pc-star>svg{width:58px;height:58px;color:#f6c453;flex:none}
+.progress-card .pc-num{font-family:Almarai;font-weight:800;font-size:40px;line-height:1.2}
+.progress-card .pc-lab{font-weight:700;font-size:15px;opacity:.92}
+.progress-card .pc-body{flex:1;min-width:240px}
+.star-track{height:16px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
+.star-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(to left,#f6c453,var(--sun));
+  transition:width .6s ease}
+.star-msg{margin:10px 0 0;font-weight:700;font-size:16px;line-height:1.85}
+.reset-stars{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;
+  min-height:44px;padding:7px 20px;font-family:Almarai;font-weight:700;font-size:14.5px}
+.reset-stars:hover{border-color:#fff}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.ch-card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;
+  display:flex;flex-direction:column;gap:9px}
+.ch-card.done{border-color:var(--sun);background:#fffaf0}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch-subj{background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:13px;
+  border-radius:999px;padding:4px 14px}
+.ch-star{width:30px;height:30px;color:#cfdde4;flex:none}
+.ch-card.done .ch-star{color:var(--sun)}
+@media (prefers-reduced-motion:no-preference){
+  .ch-card.just-done .ch-star{animation:starpop .55s ease}
+  @keyframes starpop{0%{transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.45) rotate(10deg)}100%{transform:scale(1)}}
+}
+.ch-card h4{font-family:Almarai;font-size:19px;font-weight:800;color:var(--navy-deep);margin:0;line-height:1.6}
+.ch-card p{margin:0;color:var(--ink);line-height:1.9;font-size:15px;flex:1}
+.ch-card audio{width:100%;height:44px}
+.done-btn{margin-top:4px;min-height:50px;border-radius:999px;border:2px solid var(--navy);
+  background:var(--navy);color:#fff;font-family:Almarai;font-weight:800;font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:9px 20px}
+.done-btn svg{width:20px;height:20px}
+.done-btn:hover{background:var(--navy-deep)}
+.ch-card.done .done-btn{background:var(--teal);border-color:var(--teal)}
+.audio-link{align-self:flex-start;background:transparent;border:0;color:var(--teal);
+  font-family:Almarai;font-weight:800;font-size:14.5px;padding:6px 2px;min-height:40px}
+.audio-link:hover{text-decoration:underline}
+.habit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.habit-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.habit-ico{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+.habit-ico svg{width:26px;height:26px}
+.habit-card h4{font-family:Almarai;font-size:18px;font-weight:800;color:var(--navy-deep);margin:0 0 6px}
+.habit-card p{margin:0;color:var(--muted);line-height:1.9;font-size:15px}
+.ask-card{background:#fbeef6;border:1.5px solid #f0cfe2;border-radius:22px;padding:24px}
+.ask-card .ask-lab{color:var(--berry);font-weight:800;font-size:14.5px}
+.ask-q{font-family:Almarai;font-weight:800;font-size:clamp(20px,3.4vw,26px);color:var(--navy-deep);
+  line-height:1.8;margin:8px 0 6px}
+.ask-from{color:var(--muted);font-weight:600;font-size:14.5px;margin:0 0 16px}
+.tip-card{background:var(--sun-soft);border:1.5px solid #f3d9a4;border-radius:22px;padding:24px}
+.tip-card .ask-lab{color:#b97a0d}
+.tip-card .ask-q{font-size:clamp(18px,3vw,23px)}
+.done-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.done-chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);
+  border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+@media(max-width:900px){.habit-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.tri-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .triangle{padding:18px 16px}
+  .habit-grid{grid-template-columns:1fr}
+  .ch-grid{grid-template-columns:1fr}
+  .progress-card{padding:18px;gap:16px}
+  .progress-card .pc-num{font-size:32px}
+  .tab{padding-inline:2px}
+}
+
+/* ===== لوحتا المتابعة وأمثلة المواد المتعددة ===== */
+.note-box{background:var(--sun-soft);border:1.5px solid #f3d9a4;border-radius:16px;
+  padding:16px 20px;line-height:1.95;font-size:15.5px;margin-bottom:22px}
+.note-box b{color:#7a5206}
+#panel-library .note-box{margin-bottom:18px}
+.subj-ex{background:var(--teal-soft);border-radius:12px;padding:11px 15px}
+.subj-ex .se-lab{font-weight:800;color:var(--teal);font-size:13.5px;display:block;margin-bottom:5px}
+.subj-ex ul{margin:0;padding-inline-start:18px;line-height:1.85;font-size:14px;color:var(--ink)}
+.subj-ex li b{color:var(--navy)}
+.vcard .subj-ex{margin:0 18px 14px}
+.dash-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;margin-top:16px}
+.dash-tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.dash-tile.wide{grid-column:1/-1}
+.dash-tile h4{font-family:Almarai;font-size:18px;font-weight:800;color:var(--navy-deep);margin:0 0 10px}
+.dash-nums{display:flex;gap:14px}
+.dash-num{flex:1;text-align:center;background:var(--teal-soft);border-radius:14px;padding:14px 8px}
+.dash-num b{font-family:Almarai;font-size:32px;font-weight:800;color:var(--navy);display:block;line-height:1.3}
+.dash-num span{color:var(--muted);font-weight:700;font-size:14px}
+.dash-num.remain{background:var(--sun-soft)} .dash-num.remain b{color:#b97a0d}
+.today-title{font-family:Almarai;font-weight:800;font-size:19px;color:var(--teal);margin:0 0 6px;line-height:1.7}
+.today-text{margin:0 0 14px;line-height:1.9;font-size:15px}
+.badges{display:flex;flex-wrap:wrap;gap:12px}
+.badge{display:flex;align-items:center;gap:10px;border:1.5px solid var(--sun);background:#fffaf0;
+  border-radius:999px;padding:8px 18px 8px 14px;font-weight:800;font-size:14.5px;color:#7a5206}
+.badge svg{width:24px;height:24px;color:var(--sun);flex:none}
+.badge small{display:block;font-weight:700;color:var(--muted);font-size:12.5px}
+.badge.locked{border-color:var(--line);background:#fff;color:var(--muted);opacity:.65}
+.badge.locked svg{color:#cfdde4}
+@media(max-width:760px){.dash-grid{grid-template-columns:1fr}}
+
+/* ضبط الهاتف: سبعة تبويبات كاملة دون قصّ، وترويسة بلا تجاوز أفقي */
+@media(max-width:640px){
+  .topbar-in{grid-template-columns:auto 1fr auto;gap:8px;padding:6px 10px}
+  .brand img{height:40px}
+  .vision img{height:34px}
+  .top-title .t1{font-size:14.5px;line-height:1.5}
+  .tabs-in{padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+  .tab{min-width:0;padding:8px 1px 6px;gap:2px;font-size:clamp(9.5px,2.75vw,12px);line-height:1.35}
+  .tab svg{width:18px;height:18px}
+  .tab .ts{white-space:normal;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -542,9 +676,15 @@ main{z-index:1}
     <button class="tab" role="tab" id="tab-book" aria-controls="panel-book" aria-selected="false" data-panel="panel-book">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
       <span class="tl">كتيّب الاستراتيجيات</span><span class="ts">الكتيّب</span></button>
+    <button class="tab" role="tab" id="tab-student" aria-controls="panel-student" aria-selected="false" data-panel="panel-student">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/><path d="M22 10v6"/></svg>
+      <span class="tl">ركن الطالب</span><span class="ts">الطالب</span></button>
+    <button class="tab" role="tab" id="tab-parent" aria-controls="panel-parent" aria-selected="false" data-panel="panel-parent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="tl">ركن ولي الأمر</span><span class="ts">ولي الأمر</span></button>
     <button class="tab" role="tab" id="tab-intro" aria-controls="panel-intro" aria-selected="false" data-panel="panel-intro">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-      <span class="tl">عن المبادرة</span><span class="ts">عن المبادرة</span></button>
+      <span class="tl">عن المبادرة</span><span class="ts">المبادرة</span></button>
   </div>
 </nav>
 
@@ -607,6 +747,33 @@ main{z-index:1}
           </div>
         </div>
       </div>
+      <section class="triangle" aria-labelledby="triTitle">
+        <div class="tri-head">
+          <h2 id="triTitle">مثلث الاستفادة: <span class="hl">معلم</span> – <span class="hl2">طالب</span> – <span class="hl3">ولي أمر</span></h2>
+          <p>التعلّم لا يقف عند باب الصف. المعلم يشرح الاستراتيجية ويطبّقها، والطالب يتحدّى نفسه بها ويجمع النجوم ويذاكر بذكاء، وولي الأمر يدعم ابنه في البيت بسؤال ذكي ونصيحة عملية — فتستمر الاستفادة كل يوم.</p>
+        </div>
+        <div class="tri-grid">
+          <article class="tri-card">
+            <span class="tri-ico t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m9 21 3-3 3 3"/></svg></span>
+            <h3>المعلم</h3>
+            <p>يشاهد الاستراتيجية في دقيقتين، ويحمّل الكتيّب المصوّر، ويطبّقها في صفّه غداً.</p>
+            <button class="btn ghost" data-goto="panel-library">مكتبة الاستراتيجيات</button>
+          </article>
+          <article class="tri-card">
+            <span class="tri-ico s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/><path d="M22 10v6"/></svg></span>
+            <h3>الطالب</h3>
+            <p>تحدٍّ عملي لكل استراتيجية يطبّقه بنفسه اليوم، ونجوم يجمعها، وأدوات مذاكرة ذكية وعادات تدوم.</p>
+            <span class="tri-stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><span>نجومك حتى الآن: <b id="triStarCount">٠</b></span></span>
+            <button class="btn sun" data-goto="panel-student">ادخل ركن الطالب</button>
+          </article>
+          <article class="tri-card">
+            <span class="tri-ico p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <h3>ولي الأمر</h3>
+            <p>كيف تدعم ابنك بكل استراتيجية في البيت، وسؤال ذكي تسأله اليوم، ونصيحة أسبوعية ومتابعة لنجومه.</p>
+            <button class="btn ghost" data-goto="panel-parent">ادخل ركن ولي الأمر</button>
+          </article>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -1553,6 +1720,145 @@ main{z-index:1}
     </div>
   </section>
 
+
+  <!-- ركن الطالب -->
+  <section class="panel" id="panel-student" role="tabpanel" aria-labelledby="tab-student">
+    <div class="panel-in">
+      <div class="sec-head">
+        <div>
+          <h2>ركن الطالب</h2>
+          <p>الاستراتيجيات ليست للمعلم وحده؛ هي أدواتك أنت أيضاً. طبّق تحدّي كل استراتيجية بنفسك اليوم، واجمع النجوم، وذاكر بذكاء، وابنِ عادات تعلّم تدوم معك.</p>
+        </div>
+      </div>
+
+      <div class="note-box"><b>تنبيه مهم يا بطل:</b> المادة المذكورة في فيديو كل استراتيجية — كالعلوم أو الرياضيات — مجرد <b>مثال واحد</b> للتوضيح، والاستراتيجية نفسها أداة تنفعك في <b>مواد كثيرة</b>. ستجد تحت كل استراتيجية أمثلة قصيرة لاستخدامها في أكثر من مادة، فجرّبها في مادتك المفضلة أيضاً.</div>
+
+      <div class="sub-head" style="margin-top:0">
+        <h3>لوحة متابعتي</h3>
+        <p>نجومك وتقدّمك وتحدّي اليوم وشاراتك — كلها محفوظة على جهازك وتعمل دون إنترنت.</p>
+      </div>
+      <div class="progress-card">
+        <div class="pc-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+          <div><div class="pc-num"><span id="starCount">٠</span> / <span id="starTotal">١٧</span></div>
+          <div class="pc-lab">نجمة جمعتها من تحديات الاستراتيجيات</div></div>
+        </div>
+        <div class="pc-body">
+          <div class="star-track" role="progressbar" aria-label="تقدم إتقان الاستراتيجيات" aria-valuemin="0" aria-valuemax="17" aria-valuenow="0" id="starTrack">
+            <div class="star-fill" id="starBar"></div>
+          </div>
+          <p class="star-msg" id="starMsg" role="status" aria-live="polite">ابدأ أول تحدٍّ اليوم واجمع أول نجمة!</p>
+        </div>
+        <button class="reset-stars" id="resetStars" type="button">تصفير النجوم</button>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-tile">
+          <h4>تحدياتي</h4>
+          <div class="dash-nums">
+            <div class="dash-num"><b id="doneCount">٠</b><span>تحدٍّ منجز</span></div>
+            <div class="dash-num remain"><b id="remainCount">١٧</b><span>تحدٍّ متبقٍّ</span></div>
+          </div>
+        </div>
+        <div class="dash-tile">
+          <h4>تحدّي اليوم المقترح</h4>
+          <p class="today-title" id="todayTitle"></p>
+          <p class="today-text" id="todayText"></p>
+          <button class="btn sun" id="todayBtn" type="button">اذهب إلى تحدّي اليوم</button>
+        </div>
+        <div class="dash-tile wide">
+          <h4>إنجازاتي وشاراتي</h4>
+          <div class="badges" id="badgesRow"></div>
+        </div>
+      </div>
+
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>تحدي الاستراتيجية</h3>
+        <p>لكل استراتيجية تحدٍّ عملي قصير تطبّقه بنفسك اليوم. أنجزه بصدق، ثم اضغط «أنجزت التحدي» لتكسب نجمة. تقدّمك يُحفظ على جهازك نفسه ويبقى بعد إغلاق الصفحة، ويعمل دون إنترنت أيضاً.</p>
+      </div>
+      <div class="ch-grid" id="challengeGrid"></div>
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>ذاكر بذكاء</h3>
+        <p>كيف تستخدم كل استراتيجية في مذاكرتك ومراجعتك بنفسك؟ شرح قصير عملي لكل استراتيجية، مع صوتها من المكتبة الصوتية تسمعه وأنت تذاكر.</p>
+      </div>
+      <div class="ch-grid" id="studyGrid"></div>
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M12 20v-8"/><path d="M12 12C12 8 9 5 4.5 5c0 4.5 3 7 7.5 7z"/><path d="M12 10c0-3.5 2.5-6 7-6 0 4-2.5 6.5-7 6z"/></svg>عادات تعلّم مستدامة</h3>
+        <p>عادات يومية صغيرة لا تحتاج وقتاً طويلاً، لكنها إذا استمرت صنعت فرقاً كبيراً في مستواك طوال العام.</p>
+      </div>
+      <div class="habit-grid">
+          <article class="habit-card"><span class="habit-ico" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><h4>المراجعة المتباعدة</h4><p>راجع درس اليوم بعد يوم واحد، ثم بعد أسبوع، ثم بعد شهر. مراجعات قصيرة متباعدة تثبّت المعلومة في الذاكرة الطويلة أكثر من حشو ليلة واحدة.</p></article>
+          <article class="habit-card"><span class="habit-ico" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m10 10-3.5-3.5M14 10l3.5-3.5M10 14l-3.5 3.5M14 14l3.5 3.5"/></svg></span><h4>التلخيص البصري</h4><p>حوّل كل درس إلى خريطة ذهنية أو رسم واحد ملوّن في صفحة واحدة، وعلّقه حيث تراه عينك كل يوم.</p></article>
+          <article class="habit-card"><span class="habit-ico" style="background:var(--berry)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span><h4>الأسئلة الذاتية</h4><p>حوّل عناوين الدرس إلى أسئلة، وأجب عنها من ذاكرتك دون النظر في الكتاب، ثم تحقق من إجاباتك.</p></article>
+          <article class="habit-card"><span class="habit-ico" style="background:var(--navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><h4>عشر دقائق قبل النوم</h4><p>راجع خرائطك الذهنية وملخصاتك عشر دقائق قبل النوم؛ فالدماغ يثبّت ما راجعته أخيراً أثناء النوم.</p></article>
+          <article class="habit-card"><span class="habit-ico" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h4>علّم غيرك</h4><p>اشرح درسك لزميل أو لأحد أهلك بصوت عالٍ؛ فحين تعلّم غيرك تكتشف ما فهمته حقاً وما يحتاج مراجعة.</p></article>
+          <article class="habit-card"><span class="habit-ico" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><h4>هدف صغير كل يوم</h4><p>حدّد هدفاً واحداً صغيراً لكل يوم — تحدٍّ واحد أو درس واحد — وأنجزه، فالإنجازات الصغيرة المتواصلة تصنع التفوق.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ركن ولي الأمر -->
+  <section class="panel" id="panel-parent" role="tabpanel" aria-labelledby="tab-parent">
+    <div class="panel-in">
+      <div class="sec-head">
+        <div>
+          <h2>ركن ولي الأمر</h2>
+          <p>أنت الضلع الثالث في مثلث الاستفادة. هنا تجد كيف تدعم ابنك بكل استراتيجية في البيت، وسؤالاً ذكياً تسأله اليوم، ونصيحة الأسبوع، ومتابعة لنجومه التي يجمعها من تحديات ركن الطالب.</p>
+        </div>
+      </div>
+
+      <div class="note-box"><b>تنبيه مهم لولي الأمر:</b> المادة المعروضة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح؛ فالاستراتيجية الواحدة تُستخدم في <b>مواد كثيرة</b> — في الرياضيات والعلوم واللغة وغيرها. ستجد تحت كل استراتيجية أمثلة قصيرة لاستخدامها في أكثر من مادة، لتدعم ابنك بها في أي مادة يذاكرها.</div>
+
+      <div class="sub-head" style="margin-top:0">
+        <h3>لوحة متابعة ولي الأمر</h3>
+        <p>تقدّم ابنك وآخر تحدٍّ أنجزه وسؤال اليوم ونصيحة الأسبوع — كلها على هذا الجهاز نفسه وتعمل دون إنترنت.</p>
+      </div>
+      <div class="tip-card">
+        <span class="ask-lab">نصيحة الأسبوع لولي الأمر</span>
+        <p class="ask-q" id="weekTip"></p>
+        <p class="ask-from">تتجدّد النصيحة كل أسبوع تلقائياً.</p>
+      </div>
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>متابعة نجوم ابنك</h3>
+        <p>النجوم التي يجمعها ابنك من تحديات الاستراتيجيات في ركن الطالب، محفوظة على هذا الجهاز نفسه.</p>
+      </div>
+      <div class="progress-card">
+        <div class="pc-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+          <div><div class="pc-num"><span id="parentStarCount">٠</span> / <span id="parentStarTotal">١٧</span></div>
+          <div class="pc-lab">نجمة جمعها ابنك حتى الآن</div></div>
+        </div>
+        <div class="pc-body">
+          <div class="star-track" role="progressbar" aria-label="تقدم نجوم ابنك" aria-valuemin="0" aria-valuemax="17" aria-valuenow="0" id="parentStarTrack">
+            <div class="star-fill" id="parentStarBar"></div>
+          </div>
+          <p class="star-msg" id="parentStarMsg">لم يبدأ بعد — شجّعه على أول تحدٍّ من ركن الطالب.</p>
+          <p class="star-msg" id="parentLast"></p>
+          <div class="done-chips" id="parentDoneList"></div>
+        </div>
+        <button class="reset-stars" data-goto="panel-student" type="button">افتح ركن الطالب</button>
+      </div>
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>اسأل ابنك اليوم</h3>
+        <p>سؤال ذكي واحد بعد المدرسة يفتح حواراً أجمل من «كيف كان يومك؟». سؤال اليوم مستوحى من إحدى استراتيجيات المنصة، ويتغيّر كل يوم.</p>
+      </div>
+      <div class="ask-card">
+        <span class="ask-lab">سؤال اليوم</span>
+        <p class="ask-q" id="askQuestion"></p>
+        <p class="ask-from" id="askFrom"></p>
+        <button class="btn ghost" id="askNext" type="button">سؤال آخر</button>
+      </div>
+
+      <div class="sub-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>كيف تدعم ابنك بكل استراتيجية في البيت؟</h3>
+        <p>لكل استراتيجية يتعلمها ابنك في الصف خطوة عملية واحدة تستطيع أنت فعلها معه في البيت.</p>
+      </div>
+      <div class="ch-grid" id="parentGrid"></div>
+    </div>
+  </section>
+
   <!-- عن المبادرة -->
   <section class="panel" id="panel-intro" role="tabpanel" aria-labelledby="tab-intro">
     <div class="panel-in">
@@ -1952,7 +2258,12 @@ var STRATEGIES=[
     ],
     example:'في درس الأفلاج: لماذا بقيت الأفلاج تعمل منذ مئات السنين؟ يفكّر الطالب وحده، ثم يناقش شريكه، ثم تُجمع الإجابات على السبورة: صيانة جماعية، وتوزيع عادل للماء، وبناء متقن.',
     tip:'نصيحة للمعلم: التزم بالتوقيت في كل خطوة، واحمِ وقت التفكير الفردي قبل أي مناقشة. الخطأ الشائع: القفز مباشرة إلى المشاركة الجماعية، فيجيب الأسرع ويسكت الباقون.',
-    source:'المصدر: لايمان (1981) — Think-Pair-Share، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: لايمان (1981) — Think-Pair-Share، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر سؤالاً من درس اليوم: فكّر وحدك دقيقة كاملة، ثم ناقشه مع زميل أو أحد أهلك دقيقتين، ثم اشرح الخلاصة بصوت عالٍ كأنك أمام الصف.',
+    study:'قبل حل أي سؤال صعب: فكّر وحدك أولاً واكتب فكرتك، ثم قارنها بحل زميلك، ثم لخّص الإجابة النهائية في جملة واحدة من كلماتك.',
+    parent:'اطرح على ابنك سؤالاً وامنحه دقيقة صمت كاملة ليفكّر قبل أن يتكلم، ثم ناقشه كشريك في التفكير لا كمصحّح ينتظر الخطأ.',
+    ask:'ما السؤال الذي فكّرت فيه وحدك اليوم قبل أن تناقشه مع زميلك؟',
+    subjects:[{s:'الرياضيات',e:'فكّر في حل المسألة وحدك ثم قارن طريقتك بطريقة زميلك'},{s:'العلوم',e:'تنبّأ بنتيجة التجربة وحدك ثم ناقش توقعك مع شريكك'},{s:'اللغة العربية',e:'فكّر في معنى كلمة أو فكرة في النص ثم شارك تفسيرك مع الصف'}]
   },
   {
     id:'jigsaw',
@@ -1975,7 +2286,12 @@ var STRATEGIES=[
     ],
     example:'في درس دورة الماء تُقسَّم الدورة إلى أربعة أجزاء: التبخّر، والتكثّف، والهطول، والتجمّع. يدرس كل خبير مرحلة مع خبراء مرحلته، ثم يعلّمها لمجموعته الأم حتى تكتمل الدورة.',
     tip:'نصيحة للمعلم: اجعل الأجزاء متقاربة في الحجم والأهمية، وذكّر الخبراء أن مهمتهم أن يعلّموا زملاءهم لا أن يحفظوا فقط.',
-    source:'المصدر: أرونسون وآخرون (1978) – طريقة جيغسو (The Jigsaw Classroom)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: أرونسون وآخرون (1978) – طريقة جيغسو (The Jigsaw Classroom)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'قسّم درس اليوم إلى أجزاء صغيرة، واختر جزءاً واحداً وادرسه بعمق حتى تستطيع تعليمه، ثم علّمه لأحد أهلك أو زملائك كأنك الخبير.',
+    study:'قسّم الدرس الطويل إلى أجزاء، وأتقن جزءاً واحداً في كل جلسة، ثم اشرحه بصوت عالٍ؛ فمن يعلّم غيره يثبّت علمه.',
+    parent:'اطلب من ابنك أن يعلّمك جزءاً من درسه كأنه الخبير وأنت الطالب؛ فالتعليم أقوى وسيلة لتثبيت الفهم.',
+    ask:'ما الجزء الذي كنت خبيراً فيه اليوم؟ علّمني إياه كما علّمته زملاءك.',
+    subjects:[{s:'العلوم',e:'كل خبير يدرس مرحلة من دورة الماء ثم يعلّمها مجموعته'},{s:'الدراسات الاجتماعية',e:'كل خبير يدرس معلماً تاريخياً ثم يعلّمه زملاءه'},{s:'اللغة العربية',e:'كل خبير يدرس عنصراً من عناصر القصة ثم تجتمع القصة كاملة'}]
   },
   {
     id:'numbered-heads',
@@ -1995,7 +2311,12 @@ var STRATEGIES=[
     ],
     example:'في الرياضيات: حلّوا المعادلة س² − 5س + 6 = 0. تحلّلها كل مجموعة معاً: (س − 2)(س − 3) = 0، وتتحقق: 2 × 3 = 6 و2 + 3 = 5. ثم يُنادى الرقم ثلاثة فيجيب: س تساوي اثنين أو ثلاثة.',
     tip:'نصيحة للمعلم: دقيقتان للنقاش تكفيان، ولا تنادِ الرقم نفسه مرتين، وبدّل الأرقام بين الأسئلة. وإن أخطأ المجيب تعود مجموعته لتصحيح الإجابة معاً؛ فالخطأ فرصة للتعلم لا سبب للخجل.',
-    source:'المصدر: كيغان (1992) — الرؤوس المرقّمة معاً (Numbered Heads Together)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: كيغان (1992) — الرؤوس المرقّمة معاً (Numbered Heads Together)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'ادرس مع زميلين أو ثلاثة: رقّموا أنفسكم، واجمعوا رؤوسكم على سؤال حتى يتقنه الجميع، ثم اسحبوا رقماً عشوائياً ليجيب صاحبه عن المجموعة كلها.',
+    study:'ذاكر كأن رقمك سيُنادى في أي لحظة: تأكد أنك تستطيع شرح كل إجابة وحدك، دون الاعتماد على زميل يجيب عنك.',
+    parent:'اسأل ابنك سؤالاً من درسه واطلب أن يجيب كأنه يمثّل مجموعته كلها، وإن أخطأ شجّعه أن يصحّح إجابته بنفسه.',
+    ask:'لو نودي رقمك الآن أمام الصف، ما السؤال الذي أنت مستعد للإجابة عنه؟',
+    subjects:[{s:'الرياضيات',e:'تجتمع الرؤوس على حل معادلة حتى يتقنها الجميع'},{s:'العلوم',e:'تصنيف الكائنات الحية في مجموعات مرقّمة'},{s:'اللغة الإنجليزية',e:'مفردات وقواعد جديدة يشرحها كل طالب لمجموعته'}]
   },
   {
     id:'mind-maps',
@@ -2024,7 +2345,12 @@ var STRATEGIES=[
     ],
     example:'فرع الشخصية: من الأبطال؟ والمكان: أين دارت الأحداث؟ والزمان: متى حدثت؟ والأحداث: ماذا حدث؟ والمشكلة: ما المشكلة؟ والحل: كيف حُلّت؟ واسأل كل طالب عن فرع لم يرسمه بنفسه.',
     tip:'نصيحة للمعلم: ابدأ بخريطة جماعية على السبورة، ثم دع كل طالب يرسم خريطته، وشجّع الألوان والصور والكلمات القليلة.',
-    source:'المصدر: بوزان (1974) — الخرائط الذهنية (Mind Maps)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: بوزان (1974) — الخرائط الذهنية (Mind Maps)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'ارسم خريطة ذهنية ملوّنة لدرس اليوم في صفحة واحدة: الفكرة المركزية في الوسط، وفروع ملوّنة تنطلق منها بكلمات مفتاحية وصور صغيرة.',
+    study:'لخّص كل درس في خريطة ذهنية واحدة وراجعها قبل النوم؛ فالصورة الواحدة الملوّنة تثبّت في الذاكرة أكثر من صفحات مكتوبة.',
+    parent:'وفّر لابنك أوراقاً وأقلاماً ملوّنة، واطلب منه خريطة ذهنية لدرسه، وعلّقها في غرفته ليراجعها بعينه كل يوم.',
+    ask:'ما الفكرة المركزية في درس اليوم؟ وما الفروع التي تنطلق منها؟',
+    subjects:[{s:'اللغة العربية',e:'خريطة لعناصر القصة الستة في صفحة واحدة'},{s:'العلوم',e:'خريطة لأجهزة جسم الإنسان ووظائفها'},{s:'الدراسات الاجتماعية',e:'خريطة لأسباب حدث تاريخي ونتائجه'}]
   },
   {
     id:'gallery-walk',
@@ -2047,7 +2373,12 @@ var STRATEGIES=[
     ],
     example:'في الدراسات الاجتماعية: معرض عن المعالم التاريخية في سلطنة عُمان؛ كل مجموعة تعدّ لوحة عن معلم: قلعة بهلاء، وقلعة نزوى، وحصن جبرين، وفي كل لوحة اسم المعلم وموقعه ومتى بُني ولماذا هو مهم للعُمانيين.',
     tip:'نصيحة للمعلم: حدّد وقتاً لكل محطة، ووزّع الأدوار داخل المجموعات، وتأكد أن كل لوحة واضحة ومقروءة من بعيد.',
-    source:'المصدر: فرانسك (2006) — جولة المعرض (Gallery Walk)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: فرانسك (2006) — جولة المعرض (Gallery Walk)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'علّق ملخصات دروسك على جدار غرفتك وتجوّل بينها كأنك في معرض، وقف عند كل لوحة ودوّن ملاحظة واحدة جديدة.',
+    study:'حوّل ملخصاتك إلى لوحات على الجدار ومرّ عليها كل يوم؛ فعينك تلتقطها وتتذكّرها دون جهد كبير.',
+    parent:'خصّص ركناً في البيت يكون «معرض» ابنك يعلّق فيه أعماله وملخصاته، وتجوّل معه فيه واسأله عن كل لوحة.',
+    ask:'لو علّقت لوحة عن درس اليوم في معرض المدرسة، ماذا سترسم وتكتب فيها؟',
+    subjects:[{s:'الدراسات الاجتماعية',e:'لوحات عن معالم عُمان التاريخية يتجول بينها الطلاب'},{s:'العلوم',e:'ملصقات عن حماية البيئة تُعرض وتُناقش'},{s:'الرياضيات',e:'طرق حل مختلفة لمسألة واحدة على لوحات متجاورة'}]
   },
   {
     id:'brainstorming',
@@ -2070,7 +2401,12 @@ var STRATEGIES=[
     ],
     example:'في المهارات الحياتية: كيف نرشّد استهلاك الماء في مدرستنا كل يوم؟ ولّد الطلاب أفكاراً كثيرة: إصلاح التسرب، وريّ النباتات صباحاً، وملصقات توعية قرب الصنابير، ثم صنّفوها واختاروا الأفضل القابل للتطبيق في المدرسة.',
     tip:'نصيحة للمعلم: حدّد وقتاً واضحاً للتوليد، وشجّع الأفكار الغريبة والمختلفة أيضاً، وذكّر الطلاب دائماً: لا توجد فكرة خاطئة في مرحلة التوليد.',
-    source:'المصدر: أوزبورن (1953) — العصف الذهني (Brainstorming)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: أوزبورن (1953) — العصف الذهني (Brainstorming)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اضبط مؤقّتاً لخمس دقائق واكتب أكبر عدد ممكن من الأفكار حول موضوع درسك، دون أن تحكم على أي فكرة، ثم اختر أفضل ثلاث أفكار.',
+    study:'عند كتابة موضوع أو حل مسألة ابدأ بالعصف الذهني: كل الأفكار أولاً على الورق، ثم الترتيب والاختيار بعدها.',
+    parent:'شجّع ابنك على طرح أفكاره كلها دون مقاطعة أو تصحيح فوري؛ فتأجيل الحكم يفتح باب الإبداع والثقة.',
+    ask:'ما أغرب فكرة خطرت في بالك اليوم في الصف؟',
+    subjects:[{s:'المهارات الحياتية',e:'أفكار كثيرة لحل مشكلة يومية دون حكم فوري'},{s:'اللغة العربية',e:'أفكار لموضوع تعبير قبل بدء الكتابة'},{s:'العلوم',e:'فرضيات متعددة لتفسير ظاهرة قبل التجربة'}]
   },
   {
     id:'kwl',
@@ -2090,7 +2426,12 @@ var STRATEGIES=[
     ],
     example:'في العلوم، درس المغناطيس: في عمود «أعرف» كتب الطلاب أن المغناطيس يجذب الحديد والمشابك، وفي «أريد أن أعرف» سألوا: لماذا يجذب الحديد؟ وهل يجذب كل المعادن؟ وبعد التجربة كتبوا في «تعلّمت»: للمغناطيس قطبان، المتشابهان يتنافران والمختلفان يتجاذبان، وصححوا فكرة أن كل معدن ينجذب.',
     tip:'نصيحة للمعلم: خمس دقائق قبل الدرس للعمودين الأولين، وخمس دقائق بعده للعمود الثالث، ولا تهمل مقارنة ما تعلّموه بأسئلتهم الأولى.',
-    source:'المصدر: أوغل (1986) — أعرف – أريد أن أعرف – تعلّمت (KWL)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: أوغل (1986) — أعرف – أريد أن أعرف – تعلّمت (KWL)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'قبل مذاكرة درس جديد اكتب في ثلاثة أعمدة: ماذا أعرف؟ ماذا أريد أن أعرف؟ وبعد أن تنتهي اكتب: ماذا تعلّمت؟',
+    study:'ابدأ كل مذاكرة بجدول «أعرف – أريد أن أعرف – تعلّمت»؛ ستعرف من أين تبدأ، ومتى تكون قد انتهيت فعلاً.',
+    parent:'قبل أن يذاكر ابنك اسأله: ماذا تعرف عن الدرس؟ وماذا تريد أن تعرف؟ وبعد المذاكرة اسأله: ماذا تعلّمت؟',
+    ask:'ما الشيء الجديد الذي تعلّمته اليوم ولم تكن تعرفه أمس؟',
+    subjects:[{s:'العلوم',e:'ماذا أعرف عن الطاقة؟ وماذا أريد أن أعرف؟'},{s:'الدراسات الاجتماعية',e:'قبل درس حضارة جديدة وبعده'},{s:'الرياضيات',e:'قبل تعلّم الكسور: ما أعرفه وما أريد إتقانه'}]
   },
   {
     id:'discovery-learning',
@@ -2113,7 +2454,12 @@ var STRATEGIES=[
     ],
     example:'في تقنية المعلومات: يعرض المعلم برنامجاً يرسم مربعات متكررة دون أن يشرح سر التكرار، فيلاحظ الطالب ويجرّب تغيير العدد، ويصوغ فرضيته: كلما زاد العدد زادت المربعات، فيكتشف أن الحلقة التكرارية تكرر الأمر الواحد بدل كتابته مرات كثيرة.',
     tip:'نصيحة للمعلم: امنح وقتاً للتجربة والخطأ، فالخطأ جزء من الاكتشاف، ولا تستعجل إعطاء القاعدة جاهزة.',
-    source:'المصدر: برونر (1961) — التعلّم بالاكتشاف (Discovery Learning)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: برونر (1961) — التعلّم بالاكتشاف (Discovery Learning)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر ظاهرة حولك اليوم — ظلّاً أو ماءً أو نباتاً — ولاحظها واسأل: لماذا يحدث هذا؟ ثم جرّب بنفسك حتى تصل إلى الجواب.',
+    study:'لا تحفظ القاعدة أولاً؛ جرّب أمثلة بنفسك واكتشف النمط، ثم اكتب القاعدة بكلماتك أنت، فلن تنساها.',
+    parent:'بدل إعطاء ابنك الجواب مباشرة اسأله: ما رأيك أنت؟ وكيف نتحقق؟ ودعه يجرّب بنفسه بأمان.',
+    ask:'ما الشيء الذي اكتشفته بنفسك اليوم دون أن يخبرك به أحد؟',
+    subjects:[{s:'تقنية المعلومات',e:'اكتشاف أثر كل أمر برمجي بالتجربة المباشرة'},{s:'العلوم',e:'تجربة بسيطة تكشف قانوناً طبيعياً'},{s:'الرياضيات',e:'أمثلة متتابعة تقود الطالب لاكتشاف القاعدة بنفسه'}]
   },
   {
     id:'flipped-classroom',
@@ -2133,7 +2479,12 @@ var STRATEGIES=[
     ],
     example:'في الرياضيات، درس جمع الكسور وتوحيد المقامات: في البيت يشاهد الطالب فيديو جمع الكسور ويجرّب مثالاً واحداً ويدوّن سؤاله عن توحيد المقامات، وفي الصف تُناقش الأسئلة وتُصحَّح الخطوات معاً، ثم يحل الطلاب مسائل وتطبيقات مع زملائهم.',
     tip:'نصيحة للمعلم: اجعل فيديو البيت قصيراً وواضحاً، وتابع من شاهده قبل الحصة حتى لا يضيع وقت الصف في إعادة الشرح.',
-    source:'المصدر: بيرغمان وسامز (2012) — الفصل المقلوب (Flipped Classroom)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: بيرغمان وسامز (2012) — الفصل المقلوب (Flipped Classroom)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'حضّر درس الغد قبل الحصة: اقرأه أو شاهد شرحه، واكتب سؤالين ذكيين ستسألهما لمعلمك في الصف.',
+    study:'حضّر الدرس قبل شرحه ولو بعشر دقائق فقط؛ ستفهم الشرح أسرع، وستسأل أسئلة أذكى من زملائك.',
+    parent:'شجّع ابنك على تحضير درس الغد في البيت، واسأله عمّا لم يفهمه ليأخذه سؤالاً جاهزاً إلى الصف.',
+    ask:'ما درس الغد؟ وما أول سؤال ستسأله لمعلمك عنه؟',
+    subjects:[{s:'الرياضيات',e:'مشاهدة شرح الدرس في البيت وحل التدريبات في الصف'},{s:'الفيزياء',e:'تحضير المفهوم قبل حصة المسائل والتجارب'},{s:'اللغة الإنجليزية',e:'تحضير قاعدة لغوية ثم تطبيقها حواراً في الصف'}]
   },
   {
     id:'peer-instruction',
@@ -2156,7 +2507,12 @@ var STRATEGIES=[
     ],
     example:'في الفيزياء، قانون نيوتن الأول: ماذا يحدث لكرة تتدحرج على سطح أملس تماماً بلا احتكاك؟ هل تقف تدريجياً أم تستمر بسرعتها؟ يفكّر كل طالب ويصوّت، ثم يناقش جاره: هل تحتاج الكرة قوة لتبقى متحركة؟ وفي التصويت الثاني يظهر التفسير: تستمر الكرة في حركتها ما لم تؤثر عليها قوة خارجية.',
     tip:'نصيحة للمعلم: دقيقة للتفكير ودقيقتان للنقاش، ولا تكشف الإجابة قبل التصويت الثاني مهما طلب الطلاب.',
-    source:'المصدر: مازور (1997) — التعلّم بالأقران (Peer Instruction)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: مازور (1997) — التعلّم بالأقران (Peer Instruction)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اشرح لزميلك فكرة صعبة من درس اليوم حتى يفهمها، ثم اطلب منه أن يشرح لك فكرة أخرى؛ فمن يعلّم يتعلّم مرتين.',
+    study:'ذاكر مع زميل: كلٌّ منكما يشرح للآخر جزءاً من الدرس، وصحّحا أخطاء بعضكما بلطف وهدوء.',
+    parent:'شجّع ابنك على شرح درسه لأخيه أو صديقه؛ فالشرح للغير يكشف له ما لم يفهمه بعد فيراجعه.',
+    ask:'ما الفكرة التي شرحتها لزميلك اليوم؟ وهل فهمها منك من أول مرة؟',
+    subjects:[{s:'الفيزياء',e:'شرح خطوة في حل مسألة لزميل وتصحيح فهمه'},{s:'الرياضيات',e:'كل طالب يشرح طريقة حله لشريكه'},{s:'اللغة العربية',e:'إعراب جملة يتناقش فيه طالبان حتى يتفقا'}]
   },
   {
     id:'six-thinking-hats',
@@ -2185,7 +2541,12 @@ var STRATEGIES=[
     ],
     example:'في اللغة العربية نناقش قضية: هل نستبدل الكتاب الورقي بالحاسوب اللوحي؟ بالبيضاء نجمع الحقائق، وبالحمراء نعبّر عن المشاعر، وبالسوداء نرصد المخاطر، وبالصفراء نرى المزايا، وبالخضراء نقترح حلولاً جديدة، وبالزرقاء نتخذ قراراً منظماً.',
     tip:'نصيحة للمعلم: دقيقة أو دقيقتان لكل قبعة، واعرض لونها على السبورة حتى يعرف الجميع من أي زاوية يفكّرون الآن.',
-    source:'المصدر: دي بونو (1985) — القبعات الست للتفكير (Six Thinking Hats)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: دي بونو (1985) — القبعات الست للتفكير (Six Thinking Hats)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر قراراً أو موضوعاً يهمك وانظر إليه بثلاث قبعات: قبعة الحقائق، وقبعة المشاعر، وقبعة الإيجابيات، ثم اكتب رأيك النهائي.',
+    study:'عند تحليل نص أو مسألة بدّل قبعتك: الحقائق أولاً، ثم الإيجابيات والسلبيات، ثم الخلاصة والحل.',
+    parent:'عند اختلاف الرأي مع ابنك جرّب القبعات: اسأله عن الحقائق أولاً، ثم عن مشاعره، ثم عن الحلول الممكنة.',
+    ask:'لو لبست قبعة الإيجابيات اليوم، ما أجمل ما حدث في مدرستك؟',
+    subjects:[{s:'اللغة العربية',e:'تحليل نص أدبي من زوايا متعددة'},{s:'الدراسات الاجتماعية',e:'قرار تاريخي يُنظر إليه بالحقائق والمشاعر والنتائج'},{s:'المهارات الحياتية',e:'قرار شخصي يُدرس بإيجابياته وسلبياته قبل اتخاذه'}]
   },
   {
     id:'project-based-learning',
@@ -2208,7 +2569,12 @@ var STRATEGIES=[
     ],
     example:'في العلوم: مشروع تنقية الماء بأدوات بسيطة من البيئة المحيطة؛ سأل الطلاب: كيف ننقّي الماء العكر بأدوات متوفرة حولنا؟ خطّطوا ووزّعوا الأدوار وبنوا مرشّحاً من رمل وحصى وقطن في قارورة، وصبّوا الماء العكر واختبروا الناتج، ثم عرضوا المرشّح ونتيجته أمام زملائهم.',
     tip:'نصيحة للمعلم: قسّم المشروع مراحل قصيرة، وتابعها بتغذية راجعة مستمرة حتى لا يتعثر الفريق في النهاية.',
-    source:'المصدر: كيلباتريك (1918) — التعلّم القائم على المشاريع (Project-Based Learning)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: كيلباتريك (1918) — التعلّم القائم على المشاريع (Project-Based Learning)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر مشروعاً صغيراً من درسك — مجسّماً أو عرضاً أو تجربة — وابدأ اليوم بخطوته الأولى، وخطّط لبقية خطواته على ورقة.',
+    study:'اربط ما تدرسه بمشروع تصنعه بيدك؛ فالتطبيق العملي يحوّل الحفظ المؤقت إلى فهم يدوم.',
+    parent:'ادعم مشروع ابنك بمواد بسيطة ووقت كافٍ، واسأله عن خطته وخطوته القادمة بدل تنفيذ المشروع عنه.',
+    ask:'ما المشروع الذي تعمل عليه هذه الأيام؟ وما خطوتك القادمة فيه؟',
+    subjects:[{s:'العلوم',e:'نموذج أو تجربة تجيب عن سؤال بحثي'},{s:'تقنية المعلومات',e:'عرض أو تطبيق صغير يصنعه الطلاب بأنفسهم'},{s:'الدراسات الاجتماعية',e:'مجسّم لمعلم تاريخي مع شرح عنه'}]
   },
   {
     id:'group-investigation',
@@ -2231,7 +2597,12 @@ var STRATEGIES=[
     ],
     example:'في الدراسات الاجتماعية: بحث جماعي عن محافظات سلطنة عُمان؛ كل مجموعة تختار محافظة وتبحث موقعها ومعالمها وأنشطتها: مجموعة مسقط، وأخرى ظفار، وثالثة مسندم، ورابعة الداخلية، ثم تعرض كل مجموعة محافظتها على الصف بالخرائط والصور.',
     tip:'نصيحة للمعلم: حدّد وقتاً لكل مرحلة وتابع تقدم المجموعات أولاً بأول، ولا تترك البحث للنهاية.',
-    source:'المصدر: شاران (1992) — البحث الجماعي (Group Investigation)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: شاران (1992) — البحث الجماعي (Group Investigation)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر سؤالاً يثير فضولك وابحث عنه مع زميلين: قسّموا المهام بينكم، واجمعوا النتائج في صفحة واحدة تعرضونها معاً.',
+    study:'حوّل الدرس الصعب إلى بحث صغير: سؤال واضح، ومصادر موثوقة، وخلاصة مكتوبة بكلماتك أنت.',
+    parent:'وفّر لابنك مصادر آمنة للبحث، واسأله دائماً: ما سؤال بحثك؟ وماذا وجدت حتى الآن؟',
+    ask:'ما السؤال الذي تبحث عنه هذه الأيام؟ وأين وجدت جوابه؟',
+    subjects:[{s:'الدراسات الاجتماعية',e:'بحث جماعي عن قضية أو معلم في عُمان'},{s:'العلوم',e:'تحقيق في ظاهرة بيئية قريبة من المدرسة'},{s:'اللغة العربية',e:'بحث عن شخصية أدبية وأعمالها'}]
   },
   {
     id:'fishbone-diagram',
@@ -2254,7 +2625,12 @@ var STRATEGIES=[
     ],
     example:'في المهارات الحياتية: لماذا نتأخر صباحاً عن المدرسة؟ نكتب المشكلة في رأس السمكة: التأخر الصباحي، ثم نضيف الأسباب: النوم المتأخر، وعدم تجهيز الحقيبة ليلاً، وازدحام الطريق، ونسيان المنبه، ونختار الأكبر تأثيراً: النوم المتأخر وعدم تجهيز الحقيبة.',
     tip:'نصيحة للمعلم: حدّد وقتاً واضحاً للرسم وشجّع كل طالب على إضافة سبب، وذكّرهم دائماً: لا نلوم الأشخاص بل نبحث عن الأسباب.',
-    source:'المصدر: إيشيكاوا (1968) — عظم السمكة (Fishbone Diagram)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: إيشيكاوا (1968) — عظم السمكة (Fishbone Diagram)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اختر مشكلة تواجهك في المذاكرة وارسم عظم سمكة: المشكلة في الرأس وأسبابها على العظام، ثم اختر سبباً واحداً وعالجه اليوم.',
+    study:'عند تحليل أي مشكلة أو نص ارسم عظم السمكة؛ سيفصل لك الأسباب عن النتائج بوضوح في صفحة واحدة.',
+    parent:'عند مشكلة لابنك ارسما معاً عظم سمكة لأسبابها بدل اللوم والعتاب؛ فالحل يبدأ دائماً من فهم السبب.',
+    ask:'ما مشكلة واجهتك اليوم؟ وما أسبابها في رأيك؟',
+    subjects:[{s:'المهارات الحياتية',e:'أسباب ضعف المذاكرة وعلاج كل سبب'},{s:'العلوم',e:'أسباب تلوث الماء أو الهواء'},{s:'الدراسات الاجتماعية',e:'أسباب حدث تاريخي ونتائجه في رسم واحد'}]
   },
   {
     id:'gamification',
@@ -2277,7 +2653,12 @@ var STRATEGIES=[
     ],
     example:'في الرياضيات: حوّل جدول الضرب إلى تحديات على مراحل متدرجة؛ كل إجابة صحيحة تمنح نقاطاً وتقرّب الطالب من المستوى التالي، ومن يتقن الجدول كاملاً ينال شارة بطل الضرب الذهبية، وتُعرض أسماء الأبطال في لوحة صدارة الصف كل أسبوع.',
     tip:'نصيحة للمعلم: ابدأ بتحدٍّ قصير من خمس دقائق في نهاية الحصة، ووازِن بين حماس المنافسة وهدف التعلم نفسه.',
-    source:'المصدر: كاب (2012) — التلعيب (Gamification)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: كاب (2012) — التلعيب (Gamification)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'حوّل مذاكرة اليوم إلى لعبة: نقاط لكل مهمة تنجزها، ومستوى جديد كل عشر نقاط، وكافئ نفسك بشيء تحبه عند الفوز.',
+    study:'قسّم المذاكرة إلى مهام صغيرة لها نقاط ومكافآت؛ فاللعب يجعل الاستمرار أسهل والملل أبعد.',
+    parent:'اتفق مع ابنك على نقاط ومكافآت بسيطة مقابل إنجاز مهام المذاكرة، واحتفل بتقدّمه مهما كان صغيراً.',
+    ask:'كم نقطة جمعت اليوم في مذاكرتك؟ وما مكافأتك القادمة؟',
+    subjects:[{s:'الرياضيات',e:'نقاط ومستويات مقابل حل المسائل'},{s:'اللغة الإنجليزية',e:'تحديات مفردات بنقاط ومكافآت'},{s:'العلوم',e:'مسابقة أسئلة سريعة بفرق متنافسة'}]
   },
   {
     id:'world-cafe',
@@ -2300,7 +2681,12 @@ var STRATEGIES=[
     ],
     example:'في اللغة العربية نناقش أهمية القراءة على طاولات متنقّلة: على طاولة ما فوائد القراءة لعقولنا ولغتنا وحياتنا؟ وعلى أخرى كيف نُحبّب القراءة إلى الطلاب كل يوم؟ ويتنقّل الطلاب بين الطاولات ويضيفون أفكاراً جديدة إلى كل غطاء.',
     tip:'نصيحة للمعلم: حدّد وقتاً واضحاً لكل جولة ووزّع الأدوار بين الطلاب، واختر أسئلة مفتوحة قصيرة ومهمة.',
-    source:'المصدر: براون وإسحاق (2005) — المقهى العالمي (World Café)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: براون وإسحاق (2005) — المقهى العالمي (World Café)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'اجلس مع أهلك أو زملائك حول طاولة، واطرحوا سؤالاً واحداً وتناقشوا فيه عشر دقائق، ثم لخّصوا أجمل الأفكار التي سمعتموها.',
+    study:'ناقش الدرس مع زملائك كأنكم في مقهى: سؤال واحد، وآراء متعددة، وخلاصة مشتركة يكتبها الجميع.',
+    parent:'خصّص عشر دقائق لحوار عائلي حول سؤال واحد، واستمع لابنك أكثر مما تتكلم؛ فالإصغاء يبني الثقة.',
+    ask:'لو جلسنا معاً في مقهى اليوم، ما السؤال الذي تريد أن نناقشه؟',
+    subjects:[{s:'اللغة العربية',e:'نقاش حول قضية من نص أو موضوع تعبير'},{s:'الدراسات الاجتماعية',e:'حوار حول قضية مجتمعية بآراء متعددة'},{s:'المهارات الحياتية',e:'نقاش قيم وسلوكيات حول طاولات متنقلة'}]
   },
   {
     id:'learning-stations',
@@ -2323,7 +2709,12 @@ var STRATEGIES=[
     ],
     example:'في اللغة الإنجليزية: أربع محطات للقراءة والكتابة والاستماع والتحدّث؛ في القراءة يقرأ الطلاب نصاً قصيراً ويجيبون عن أسئلته، وفي الكتابة يكتبون جملاً، وفي الاستماع يصغون ويكملون الفراغات، وفي التحدّث يتحاورون، ثم تنتقل كل مجموعة حتى تكمل المهارات الأربع.',
     tip:'نصيحة للمعلم: حدّد سبع دقائق لكل محطة واعرض مؤقّتاً واضحاً للجميع، ودرّب الطلاب على الانتقال الهادئ قبل بدء النشاط الحقيقي.',
-    source:'المصدر: ستاكر وهورن (2012) — المحطات التعليمية (Learning Stations)، مع وزارة التعليم – سلطنة عُمان.'
+    source:'المصدر: ستاكر وهورن (2012) — المحطات التعليمية (Learning Stations)، مع وزارة التعليم – سلطنة عُمان.',
+    challenge:'قسّم مذاكرتك اليوم إلى محطات: محطة قراءة، ومحطة كتابة، ومحطة أسئلة، وانتقل بينها كل ربع ساعة مع فاصل حركة قصير.',
+    study:'نوّع مذاكرتك بمحطات قصيرة تتنقل بينها؛ فالتنويع يطرد الملل ويثبّت التعلم في الذاكرة.',
+    parent:'ساعد ابنك على تقسيم وقت المذاكرة إلى محطات قصيرة متنوعة، مع فواصل حركة بينها، بدل جلسة طويلة واحدة.',
+    ask:'ما محطتك المفضلة في درس اليوم؟ ولماذا أعجبتك؟',
+    subjects:[{s:'اللغة الإنجليزية',e:'محطات استماع وقراءة وكتابة ومحادثة'},{s:'الرياضيات',e:'محطات تدريبات متنوعة بمستويات مختلفة'},{s:'العلوم',e:'محطات أنشطة وتجارب قصيرة متنقلة'}]
   }
 ];
 var AR_NUM=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -2902,6 +3293,257 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 
+</script>
+
+<script>
+/* ===== مثلث الاستفادة: ركن الطالب وركن ولي الأمر =====
+   البيانات من مصدر الاستراتيجيات نفسه (STRATEGIES): كل استراتيجية جديدة
+   تُضاف هناك تظهر تحدياتها ونصائحها هنا تلقائياً، وإن غابت حقولها
+   (challenge/study/parent/ask) تُشتق نصوص عامة من عنوانها. */
+(function(){
+  var KEY='basata-triangle-stars-v1';
+  function load(){
+    try{
+      var d=JSON.parse(localStorage.getItem(KEY)||'{}');
+      return {done:(d&&d.done)||{},log:(d&&d.log)||[]};
+    }catch(e){return {done:{},log:[]};}
+  }
+  var state=load();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fields(s){
+    return {
+      challenge:s.challenge||('طبّق استراتيجية «'+s.title+'» بنفسك اليوم في درس من دروسك، ثم اشرح ما فعلته لزميل أو أحد أهلك.'),
+      study:s.study||('استخدم خطوات «'+s.title+'» في مذاكرتك: طبّقها على درس اليوم ولخّص النتيجة بكلماتك.'),
+      parent:s.parent||('اسأل ابنك عن استراتيجية «'+s.title+'» واطلب منه أن يشرح لك كيف طبّقها في الصف.'),
+      ask:s.ask||('ما أجمل ما تعلّمته اليوم باستخدام استراتيجية «'+s.title+'»؟'),
+      subjects:(s.subjects&&s.subjects.length)?s.subjects:[
+        {s:s.subject,e:'المثال المعروض في الفيديو'},
+        {s:'مواد أخرى',e:'الاستراتيجية نفسها تنفع في أي مادة تذاكرها'}]
+    };
+  }
+  var STAR='<svg class="ch-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[];
+  function subjHtml(f){
+    return '<div class="subj-ex"><span class="se-lab">تُستخدم في مواد كثيرة — مثال الفيديو واحد منها:</span><ul>'
+      +f.subjects.map(function(x){return '<li><b>'+esc(x.s)+':</b> '+esc(x.e)+'</li>';}).join('')
+      +'</ul></div>';
+  }
+
+  /* بطاقات التحديات */
+  var cg=document.getElementById('challengeGrid');
+  if(cg){
+    cg.innerHTML=list.map(function(s){
+      var f=fields(s);
+      return '<article class="ch-card" data-challenge="'+esc(s.id)+'">'
+        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span>'+STAR+'</div>'
+        +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.challenge)+'</p>'+subjHtml(f)
+        +'<button class="done-btn" type="button" data-done="'+esc(s.id)+'" aria-pressed="false"></button>'
+        +'</article>';
+    }).join('');
+  }
+  /* بطاقات ذاكر بذكاء + صوت الاستراتيجية */
+  var sg=document.getElementById('studyGrid');
+  if(sg){
+    sg.innerHTML=list.map(function(s){
+      var f=fields(s);
+      return '<article class="ch-card">'
+        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span></div>'
+        +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.study)+'</p>'+subjHtml(f)
+        +'<audio controls preload="none" src="assets/'+esc(s.id)+'.mp3" aria-label="صوت استراتيجية '+esc(s.title)+'"></audio>'
+        +'<button class="audio-link" type="button" data-goto-audio>افتحها في المكتبة الصوتية</button>'
+        +'</article>';
+    }).join('');
+  }
+  /* بطاقات دعم ولي الأمر */
+  var pg=document.getElementById('parentGrid');
+  if(pg){
+    pg.innerHTML=list.map(function(s){
+      var f=fields(s);
+      return '<article class="ch-card">'
+        +'<div class="ch-top"><span class="ch-subj">'+esc(s.subject)+'</span></div>'
+        +'<h4>'+esc(s.title)+'</h4><p>'+esc(f.parent)+'</p>'+subjHtml(f)
+        +'</article>';
+    }).join('');
+  }
+
+  /* توضيح المواد المتعددة في مكتبة الاستراتيجيات وبطاقاتها */
+  var libHead=document.querySelector('#panel-library .sec-head');
+  if(libHead&&!document.getElementById('libNote')){
+    var note=document.createElement('div');
+    note.className='note-box';note.id='libNote';
+    note.innerHTML='<b>تنبيه مهم:</b> المادة المذكورة في فيديو كل استراتيجية مجرد <b>مثال واحد</b> للتوضيح؛ فالاستراتيجية الواحدة أداة تُستخدم في <b>مواد كثيرة</b>. تحت كل بطاقة أمثلة قصيرة لاستخدامها في أكثر من مادة.';
+    libHead.parentNode.insertBefore(note,libHead.nextSibling);
+  }
+  document.querySelectorAll('.vcard').forEach(function(card){
+    if(card.querySelector('.subj-ex'))return;
+    var h=card.querySelector('h3');if(!h)return;
+    var s=list.filter(function(x){return x.title===h.textContent.trim();})[0];
+    if(!s)return;
+    var meta=card.querySelector('.meta');
+    var box=document.createElement('div');
+    box.innerHTML=subjHtml(fields(s));
+    if(meta)meta.parentNode.insertBefore(box.firstChild,meta);
+  });
+
+  var CHEERS=[
+    'أحسنت يا بطل! نجمة جديدة تلمع في سمائك.',
+    'رائع! خطوة صغيرة اليوم… وتفوّق كبير غداً.',
+    'ممتاز! الاستمرار هو سر المتفوقين، وأنت مستمر.',
+    'برافو! كل تحدٍّ تنجزه يجعلك أقوى في التعلم.',
+    'عمل عظيم! علّم زميلاً ما فعلته وستثبت المعلومة أكثر.',
+    'نجمة أخرى! ذاكرتك تشكرك على هذا الجهد.'
+  ];
+  function count(){return list.filter(function(s){return state.done[s.id];}).length;}
+  function baseMsg(n){
+    if(n===0)return 'ابدأ أول تحدٍّ اليوم واجمع أول نجمة!';
+    if(n>=list.length)return 'بطل الاستراتيجيات! أنجزت التحديات كلها وأتقنتها — علّمها لزملائك الآن.';
+    if(n>=Math.ceil(list.length*0.75))return 'اقتربت من القمة! بقي القليل على إتقان الاستراتيجيات كلها.';
+    if(n>=Math.ceil(list.length/2))return 'نصف الطريق أُنجز! واصل بنفس الحماس.';
+    if(n>=3)return 'بداية قوية! كل نجمة جديدة تقرّبك من الإتقان.';
+    return 'أحسنت! واصل جمع النجوم تحدّياً بعد تحدٍّ.';
+  }
+  function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+  function render(msg){
+    var n=count(),total=list.length,pct=total?Math.round(n*100/total):0;
+    list.forEach(function(s){
+      var card=document.querySelector('[data-challenge="'+s.id+'"]');
+      if(!card)return;
+      var done=!!state.done[s.id];
+      card.classList.toggle('done',done);
+      var btn=card.querySelector('.done-btn');
+      btn.setAttribute('aria-pressed',done?'true':'false');
+      btn.innerHTML=done?(CHECK+'أنجزتها — أحسنت! اضغط للتراجع'):(STAR.replace('ch-star','')+'أنجزت التحدي');
+    });
+    setText('starCount',ar(n));setText('starTotal',ar(total));
+    setText('parentStarCount',ar(n));setText('parentStarTotal',ar(total));
+    setText('triStarCount',ar(n));
+    var bar=document.getElementById('starBar');if(bar)bar.style.width=pct+'%';
+    var pbar=document.getElementById('parentStarBar');if(pbar)pbar.style.width=pct+'%';
+    var tr=document.getElementById('starTrack');
+    if(tr){tr.setAttribute('aria-valuemax',total);tr.setAttribute('aria-valuenow',n);}
+    var ptr=document.getElementById('parentStarTrack');
+    if(ptr){ptr.setAttribute('aria-valuemax',total);ptr.setAttribute('aria-valuenow',n);}
+    setText('starMsg',msg||baseMsg(n));
+    setText('parentStarMsg',n===0
+      ?'لم يبدأ بعد — شجّعه على أول تحدٍّ من ركن الطالب.'
+      :(n>=total?'ابنك بطل الاستراتيجيات! أنجز التحديات كلها — احتفل به.'
+        :'تقدّم جميل! شجّعه على التحدي التالي واحتفل بكل نجمة جديدة.'));
+    /* لوحة متابعة الطالب: منجز/متبقٍّ، تحدّي اليوم، الشارات */
+    setText('doneCount',ar(n));setText('remainCount',ar(total-n));
+    var remaining=list.filter(function(s){return !state.done[s.id];});
+    var todayBtn=document.getElementById('todayBtn');
+    if(remaining.length){
+      var dnow=new Date(),dstart=new Date(dnow.getFullYear(),0,0);
+      var today=remaining[Math.floor((dnow-dstart)/86400000)%remaining.length];
+      setText('todayTitle',today.title);
+      setText('todayText',fields(today).challenge);
+      if(todayBtn){todayBtn.style.display='';todayBtn.setAttribute('data-today',today.id);}
+    }else{
+      setText('todayTitle','أنجزت التحديات كلها!');
+      setText('todayText','أنت بطل الاستراتيجيات — علّمها لزملائك وابدأ جولة جديدة بتصفير النجوم إن شئت.');
+      if(todayBtn)todayBtn.style.display='none';
+    }
+    var badgesEl=document.getElementById('badgesRow');
+    if(badgesEl){
+      var marks=[{n:1,name:'أول نجمة'},{n:5,name:'خمسة تحديات'},{n:10,name:'عشرة تحديات'},
+                 {n:15,name:'على أعتاب الإتقان'},{n:total,name:'بطل الاستراتيجيات'}]
+        .filter(function(m,i,arr){return m.n<=total&&arr.findIndex(function(x){return x.n===m.n;})===i;});
+      badgesEl.innerHTML=marks.map(function(m){
+        var got=n>=m.n;
+        return '<span class="badge'+(got?'':' locked')+'">'+STAR.replace('ch-star','')
+          +'<span>'+esc(m.name)+'<small>'+(got?'شارة محققة':'عند إنجاز '+ar(m.n)+' من التحديات')+'</small></span></span>';
+      }).join('');
+    }
+    /* لوحة ولي الأمر: آخر تحدٍّ أنجزه الابن */
+    var lastId=state.log.filter(function(id){return state.done[id];}).pop();
+    var lastS=list.filter(function(s){return s.id===lastId;})[0];
+    setText('parentLast',lastS?('آخر تحدٍّ أنجزه ابنك: '+lastS.title)
+      :'لم ينجز ابنك أي تحدٍّ بعد — أول نجمة بانتظاره في ركن الطالب.');
+    var chips=document.getElementById('parentDoneList');
+    if(chips){
+      chips.innerHTML=list.filter(function(s){return state.done[s.id];})
+        .map(function(s){return '<span>'+esc(s.title)+'</span>';}).join('');
+    }
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var audioBtn=t.closest?t.closest('[data-goto-audio]'):null;
+    if(audioBtn){if(typeof showPanel==='function')showPanel('panel-audio');return;}
+    if(t.id==='todayBtn'){
+      var tc=document.querySelector('[data-challenge="'+t.getAttribute('data-today')+'"]');
+      if(tc){tc.scrollIntoView({behavior:'smooth',block:'center'});
+        tc.classList.remove('just-done');void tc.offsetWidth;tc.classList.add('just-done');}
+      return;
+    }
+    var btn=t.closest?t.closest('[data-done]'):null;
+    if(!btn)return;
+    var id=btn.getAttribute('data-done');
+    if(state.done[id]){
+      delete state.done[id];
+      state.log=state.log.filter(function(x){return x!==id;});
+      save();render('لا بأس، يمكنك إعادة التحدي متى شئت وجمع النجمة من جديد.');
+    }else{
+      state.done[id]=true;state.log.push(id);save();
+      var card=document.querySelector('[data-challenge="'+id+'"]');
+      if(card){card.classList.remove('just-done');void card.offsetWidth;card.classList.add('just-done');}
+      var n=count();
+      var badgeNames={1:'أول نجمة',5:'خمسة تحديات',10:'عشرة تحديات',15:'على أعتاب الإتقان'};
+      var badgeMsg=(n>=list.length)?'':(badgeNames[n]?(' وحصلت على شارة «'+badgeNames[n]+'»!'):'');
+      render(n>=list.length?baseMsg(n):CHEERS[(n-1)%CHEERS.length]+badgeMsg+' نجومك الآن '+ar(n)+' من '+ar(list.length)+'.');
+    }
+  });
+  var resetBtn=document.getElementById('resetStars'),arming=false,armTimer=null;
+  if(resetBtn){
+    resetBtn.addEventListener('click',function(){
+      if(!arming){
+        arming=true;resetBtn.textContent='متأكد؟ اضغط مرة أخرى للتصفير';
+        armTimer=setTimeout(function(){arming=false;resetBtn.textContent='تصفير النجوم';},3500);
+        return;
+      }
+      clearTimeout(armTimer);arming=false;resetBtn.textContent='تصفير النجوم';
+      state={done:{},log:[]};save();render('بدأت من جديد! أول تحدٍّ بانتظارك اليوم.');
+    });
+  }
+
+  /* اسأل ابنك اليوم: سؤال يتغيّر كل يوم */
+  var askIdx=0;
+  if(list.length){
+    var now=new Date(),start=new Date(now.getFullYear(),0,0);
+    askIdx=Math.floor((now-start)/86400000)%list.length;
+  }
+  function renderAsk(){
+    if(!list.length)return;
+    var s=list[askIdx];
+    setText('askQuestion',fields(s).ask);
+    setText('askFrom','مستوحى من استراتيجية: '+s.title);
+  }
+  var askNext=document.getElementById('askNext');
+  if(askNext)askNext.addEventListener('click',function(){
+    if(list.length)askIdx=(askIdx+1)%list.length;
+    renderAsk();
+  });
+  renderAsk();
+
+  /* نصيحة الأسبوع */
+  var TIPS=[
+    'اسأل ابنك كل يوم سؤالاً واحداً مفتوحاً عن مدرسته، واستمع لإجابته كاملة دون مقاطعة؛ فالإصغاء يبني الثقة ويفتح باب الحوار.',
+    'امدح جهد ابنك لا ذكاءه فقط: قل «أعجبني إصرارك» بدل «أنت ذكي»؛ فمدح الجهد يعلّمه أن النجاح يُصنع بالمثابرة.',
+    'خصّص عشر دقائق يومياً يقرأ فيها ابنك أو يشرح لك درسه بصوت عالٍ؛ فالشرح للغير أقوى وسيلة لتثبيت الفهم.',
+    'اجعل للمذاكرة وقتاً ثابتاً ومكاناً ثابتاً بعيداً عن الهاتف؛ فالعادة المنتظمة أخفّ على ابنك من قرارات كل يوم.',
+    'عند خطأ ابنك اسأله: ماذا تعلّمت من هذا الخطأ؟ بدل اللوم؛ فالخطأ الذي يُناقش بهدوء يتحول إلى درس لا يُنسى.',
+    'تابع نجوم ابنك في ركن الطالب واحتفل بكل نجمة جديدة؛ فتقديرك الصغير اليوم وقود استمراره غداً.',
+    'شجّع ابنك على تحضير درس الغد في عشر دقائق قبل النوم؛ سيذهب إلى الصف واثقاً ويسأل أسئلة أذكى.',
+    'علّق خريطة ابنك الذهنية أو ملخصه في مكان تراه العين؛ فالتكريم البصري لأعماله يضاعف حماسه للتعلم.'
+  ];
+  var week=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1).getTime())/604800000);
+  setText('weekTip',TIPS[((week%TIPS.length)+TIPS.length)%TIPS.length]);
+
+  render();
+})();
 </script>
 </body>
 </html>
