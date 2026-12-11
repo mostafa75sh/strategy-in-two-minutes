@@ -144,8 +144,15 @@ main{flex:1;min-height:0;position:relative}
 .vbody h3{font-size:20px;font-weight:800;line-height:1.55}
 .vbody p{margin:0;color:var(--muted);line-height:1.85;flex:1;font-size:15px;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
-  padding-top:12px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  border-top:1px dashed var(--line);padding-top:12px;font-weight:700}
+.dl-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dl-open{color:var(--muted);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 14px;min-height:40px;display:inline-flex;align-items:center;gap:7px;
+  font-family:Almarai;font-weight:800;font-size:14px;background:#fff}
+.dl-open svg{width:15px;height:15px}
+.dl-open:hover{border-color:var(--teal);color:var(--teal)}
+.dl-hint{margin:8px 0 0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.8}
 .meta .dur{font-family:Almarai;color:var(--teal);display:inline-flex;align-items:center;gap:6px}
 .meta .dur svg{width:17px;height:17px}
 .dl{color:var(--navy);text-decoration:none;border:1.5px solid var(--sun);border-radius:999px;
@@ -223,7 +230,8 @@ main{flex:1;min-height:0;position:relative}
   .identity .owner{font-size:16px}
   .identity .hierarchy{font-size:14px}
   .cta{margin-top:14px;gap:10px}
-  .btn{flex:1;justify-content:center;min-height:48px;padding:8px 12px;font-size:16px}
+  .btn{flex:1 1 42%;justify-content:center;text-align:center;border-radius:16px;
+    min-height:48px;padding:8px 10px;font-size:15.5px;line-height:1.5}
   .feature .thumb img{aspect-ratio:16/7}
   .feature .play span{width:50px;height:50px}
   .feature .fbody{padding:10px 16px 12px}
@@ -337,7 +345,7 @@ main{z-index:1}
 .book-toolbar .spacer{flex:1}
 .tool-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:9px 22px;
   border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);
-  font-family:Almarai;font-weight:800;font-size:15.5px}
+  font-family:Almarai;font-weight:800;font-size:15.5px;text-decoration:none}
 .tool-btn:hover{border-color:var(--teal)}
 .tool-btn svg{width:18px;height:18px}
 .tool-btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -454,8 +462,7 @@ main{z-index:1}
   .book-toolbar .spacer{display:none}
 }
 
-/* ===== التنزيل الفعّال + تثبيت المنصة كتطبيق ===== */
-a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
+/* ===== التنزيل المباشر + تثبيت المنصة كتطبيق ===== */
 [hidden]{display:none!important}
 .toast{position:fixed;inset-inline:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   z-index:60;max-width:560px;margin:0 auto;background:var(--navy-deep);color:#fff;
@@ -567,6 +574,7 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <a class="btn sun" href="assets/initiative.pdf" download="مبادرة استراتيجية في دقيقتين.pdf">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل ملف المبادرة PDF</a>
+            <a class="btn ghost" href="assets/initiative.pdf" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>
             <button class="btn ghost install-btn" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
               تثبيت المنصة كتطبيق</button>
@@ -574,7 +582,7 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
               نسخة تعمل دون إنترنت</button>
           </div>
-          <p class="offline-note">الصوت والفيديو يعملان <b>متصلاً بالإنترنت</b>، وللعمل <b>دون إنترنت</b> حمّل النسخة الكاملة مرة واحدة، فكّ ضغطها، وافتح ملف <b>index.html</b> — تعمل المنصة كلها بصوتها وفيديوهاتها بلا اتصال. <span id="offlineStatus" role="status"></span></p>
+          <p class="offline-note">الصوت والفيديو يعملان <b>متصلاً بالإنترنت</b>، وللعمل <b>دون إنترنت</b> حمّل النسخة الكاملة مرة واحدة، فكّ ضغطها، وافتح ملف <b>index.html</b> — تعمل المنصة كلها بصوتها وفيديوهاتها بلا اتصال. وعلى الهاتف: إن فُتح ملف PDF بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»). <span id="offlineStatus" role="status"></span></p>
         </div>
         <div>
           <div class="feature">
@@ -626,10 +634,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <p>ثلاث خطوات: دقيقة تفكير فردي، دقيقتان مناقشة مع الشريك، ثلاث دقائق مشاركة مع الصف — مع نصيحة للمعلم وخطأ شائع، ومثال الأفلاج في عُمان. المصدر: لايمان (1981).</p>
             <div class="meta">
               <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٢</span>
-              <a class="dl" href="assets/think-pair-share.mp4" download>
+              <span class="dl-actions"><a class="dl" href="assets/think-pair-share.mp4" download="فكّر – زاوج – شارك — في دقيقتين.mp4">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 تنزيل</a>
+              <a class="dl-open" href="assets/think-pair-share.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
             </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
 
@@ -656,10 +666,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <p>المجموعة الأم تنقسم، فيجتمع أصحاب الجزء نفسه في مجموعة خبراء يركّزون على شيء واحد، ثم يعود كل خبير إلى مجموعته الأم وينقل ثمار نقاش الخبراء. مثال: دورة الماء. المصدر: أرونسون وآخرون (1978).</p>
             <div class="meta">
               <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
-              <a class="dl" href="assets/jigsaw-long.mp4" download>
+              <span class="dl-actions"><a class="dl" href="assets/jigsaw-long.mp4" download="جيغسو — في دقيقتين.mp4">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 تنزيل</a>
+              <a class="dl-open" href="assets/jigsaw-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
             </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
 
@@ -686,10 +698,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <p>مجموعات من أربعة مرقّمين من واحد إلى أربعة، تجتمع الرؤوس حتى يتقن الجميع الإجابة، ثم يُنادى رقم عشوائي فيجيب صاحبه عن مجموعته كلها. مثال: حل المعادلة س² − 5س + 6 = 0. المصدر: كيغان (1992).</p>
             <div class="meta">
               <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
-              <a class="dl" href="assets/numbered-heads-long.mp4" download>
+              <span class="dl-actions"><a class="dl" href="assets/numbered-heads-long.mp4" download="الرؤوس المرقّمة معاً — في دقيقتين.mp4">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 تنزيل</a>
+              <a class="dl-open" href="assets/numbered-heads-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
             </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
 
@@ -716,10 +730,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <p>فكرة مركزية في الوسط تنطلق منها فروع ملوّنة، على كل فرع كلمة مفتاحية وصورة، ثم فروع أصغر حتى تكتمل الصورة في صفحة واحدة. مثال: عناصر القصة الستة. المصدر: بوزان (1974).</p>
             <div class="meta">
               <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٤</span></span>
-              <a class="dl" href="assets/mind-maps-long.mp4" download>
+              <span class="dl-actions"><a class="dl" href="assets/mind-maps-long.mp4" download="الخرائط الذهنية — في دقيقتين.mp4">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 تنزيل</a>
+              <a class="dl-open" href="assets/mind-maps-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
             </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
 
@@ -746,10 +762,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <p>كل مجموعة تعدّ لوحة وتعلّقها على الجدار، ثم يتجوّل الطلاب بين اللوحات يقرأون ويدوّنون، ويعود كل طالب ليناقش ما رآه مع مجموعته. مثال: المعالم التاريخية في عُمان. المصدر: فرانسك (2006).</p>
             <div class="meta">
               <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
-              <a class="dl" href="assets/gallery-walk-long.mp4" download>
+              <span class="dl-actions"><a class="dl" href="assets/gallery-walk-long.mp4" download="جولة المعرض — في دقيقتين.mp4">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 تنزيل</a>
+              <a class="dl-open" href="assets/gallery-walk-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
             </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
 
@@ -780,10 +798,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
           <audio controls preload="none"><source src="assets/think-pair-share.mp3" type="audio/mpeg"></audio>
           <div class="meta">
             <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
-            <a class="dl" href="assets/think-pair-share.mp3" download="فكّر – زاوج – شارك.mp3">
+            <span class="dl-actions"><a class="dl" href="assets/think-pair-share.mp3" download="فكّر – زاوج – شارك.mp3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل الصوت</a>
+              <a class="dl-open" href="assets/think-pair-share.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
           </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
 
         <article class="acard">
@@ -798,10 +818,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
           <audio controls preload="none"><source src="assets/jigsaw.mp3" type="audio/mpeg"></audio>
           <div class="meta">
             <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
-            <a class="dl" href="assets/jigsaw.mp3" download="جيغسو.mp3">
+            <span class="dl-actions"><a class="dl" href="assets/jigsaw.mp3" download="جيغسو.mp3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل الصوت</a>
+              <a class="dl-open" href="assets/jigsaw.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
           </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
 
         <article class="acard">
@@ -816,10 +838,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
           <audio controls preload="none"><source src="assets/numbered-heads.mp3" type="audio/mpeg"></audio>
           <div class="meta">
             <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
-            <a class="dl" href="assets/numbered-heads.mp3" download="الرؤوس المرقّمة معاً.mp3">
+            <span class="dl-actions"><a class="dl" href="assets/numbered-heads.mp3" download="الرؤوس المرقّمة معاً.mp3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل الصوت</a>
+              <a class="dl-open" href="assets/numbered-heads.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
           </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
 
         <article class="acard">
@@ -834,10 +858,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
           <audio controls preload="none"><source src="assets/mind-maps.mp3" type="audio/mpeg"></audio>
           <div class="meta">
             <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٤</span>
-            <a class="dl" href="assets/mind-maps.mp3" download="الخرائط الذهنية.mp3">
+            <span class="dl-actions"><a class="dl" href="assets/mind-maps.mp3" download="الخرائط الذهنية.mp3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل الصوت</a>
+              <a class="dl-open" href="assets/mind-maps.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
           </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
 
         <article class="acard">
@@ -852,10 +878,12 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
           <audio controls preload="none"><source src="assets/gallery-walk.mp3" type="audio/mpeg"></audio>
           <div class="meta">
             <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
-            <a class="dl" href="assets/gallery-walk.mp3" download="جولة المعرض.mp3">
+            <span class="dl-actions"><a class="dl" href="assets/gallery-walk.mp3" download="جولة المعرض.mp3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل الصوت</a>
+              <a class="dl-open" href="assets/gallery-walk.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
           </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
       </div>
     </div>
@@ -872,9 +900,10 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
       </div>
 
       <div class="book-toolbar">
-        <button class="tool-btn main" id="dlAll">
+        <a class="tool-btn main" href="assets/booklet.pdf" download="كتيّب الاستراتيجيات كاملاً.pdf">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-          تحميل الكتيّب كاملاً</button>
+          تحميل الكتيّب كاملاً</a>
+        <a class="tool-btn" href="assets/booklet.pdf" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>
         <button class="tool-btn sunb" id="dlSelected">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span id="dlSelectedLabel">تحميل المحدّد</span></button>
@@ -882,6 +911,7 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
         <button class="tool-btn" id="pickAll">تحديد الكل</button>
         <button class="tool-btn" id="pickNone">إلغاء التحديد</button>
       </div>
+      <p class="dl-hint">على الهاتف: إن فُتح ملف الكتيّب بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»). وتحميل المحدّد أو استراتيجية واحدة يُجهَّز أولاً ثم تظهر لوحة الحفظ وتبقى حتى تحفظ أو تغلقها.</p>
       <p class="book-status" id="bookStatus" role="status" aria-live="polite"></p>
 
       <div class="book-wrap">
@@ -950,9 +980,11 @@ a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
             <a class="btn sun" href="assets/initiative.pdf" download="مبادرة استراتيجية في دقيقتين.pdf">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
               تحميل ملف المبادرة PDF</a>
+            <a class="btn ghost" href="assets/initiative.pdf" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>
             <button class="btn ghost install-btn" type="button">تثبيت المنصة كتطبيق</button>
             <button class="btn ghost" id="offlineBtn2">نسخة تعمل دون إنترنت</button>
           </div>
+          <p class="dl-hint">على الهاتف: إن فُتح ملف PDF بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           <p class="offline-note"><span id="offlineStatus2" role="status"></span></p>
         </div>
       </div>
@@ -1032,6 +1064,7 @@ document.querySelectorAll('.vcard').forEach(function(card){
 document.querySelectorAll('.versions').forEach(function(group){
   var card=group.closest('.vcard'),video=card.querySelector('video'),
       source=video.querySelector('source'),dl=card.querySelector('.dl'),
+      dlOpen=card.querySelector('.dl-open'),
       dur=card.querySelector('.dur-text'),orient=card.querySelector('.orient');
   group.querySelectorAll('button').forEach(function(btn){
     btn.addEventListener('click',function(){
@@ -1042,7 +1075,10 @@ document.querySelectorAll('.versions').forEach(function(group){
       video.pause();
       source.src=btn.dataset.src;
       video.poster=btn.dataset.poster;
-      if(dl)dl.href=btn.dataset.src;
+      if(dl){dl.href=btn.dataset.src;
+        var dlBase=btn.dataset.src.split('/').pop();
+        dl.setAttribute('download',DL_NAMES[dlBase]||dlBase);}
+      if(dlOpen)dlOpen.href=btn.dataset.src;
       if(dur)dur.textContent=btn.dataset.dur;
       var portrait=btn.dataset.portrait==='true';
       card.classList.toggle('portrait',portrait);
@@ -1148,7 +1184,7 @@ var OFFLINE_FILES=[
   'sw.js',
   'assets/school-logo.jpg','assets/oman-vision-2040.jpg','assets/platform-qr.png',
   'assets/manifest.json','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png',
-  'assets/initiative.pdf',
+  'assets/initiative.pdf','assets/booklet.pdf',
   'assets/think-pair-share-poster.jpg','assets/think-pair-share.mp4','assets/think-pair-share.mp3',
   'assets/jigsaw-long-poster.jpg','assets/jigsaw-long.mp4',
   'assets/jigsaw-short-poster.jpg','assets/jigsaw-short.mp4','assets/jigsaw.mp3',
@@ -1454,9 +1490,6 @@ document.getElementById('pickAll').addEventListener('click',function(){
 document.getElementById('pickNone').addEventListener('click',function(){
   STRATEGIES.forEach(function(s){selected[s.id]=false});renderPicks();
 });
-document.getElementById('dlAll').addEventListener('click',function(){
-  downloadBooklet(STRATEGIES.slice(),'كتيّب الاستراتيجيات كاملاً.pdf');
-});
 dlSelectedBtn.addEventListener('click',function(){
   var list=selectedList();
   if(!list.length)return;
@@ -1728,26 +1761,22 @@ function downloadBooklet(list,filename){
   }).then(function(){bookletBusy=false});
 }
 
-/* ===== تنزيل فعّال للفيديو والصوت وPDF =====
-   لماذا خطوتان؟ داخل إطارات العرض (رابط المنصة العام) يمنع المتصفح
-   التنزيل المباشر، ومشاركة الملف لا تعمل إلا بضغطة مستخدم فورية —
-   والجلب غير المتزامن يُفقد تلك الضغطة. لذا: الضغطة الأولى تجلب
-   الملف وتجهّزه مع بيان التقدم، ثم يظهر زر «حفظ الملف» يضغطه
-   المستخدم فيُحفظ فوراً (مشاركة/حفظ في الملفات على الهاتف،
-   وتنزيل مباشر على الكمبيوتر)، مع رابط فتح الملف في تبويب جديد
-   بديلاً دائماً. خارج الإطار (متصفح مباشر) يبدأ التنزيل تلقائياً. */
-var toastEl=document.getElementById('toast'),toastTimer=null;
-function showToast(html,ms){
+/* ===== التنزيل =====
+   الفيديو والصوت وملف PDF روابط تنزيل مباشرة لملفات الأصول نفسها
+   بخاصية download واسم عربي: ضغطة واحدة تبدأ تنزيلاً فعلياً في
+   المتصفح، وبجانبها رابط فتح الملف في تبويب جديد بديلاً — دون أي
+   اعتراض أو تجهيز وسيط أو رسائل تدّعي بدء تنزيل لم يحدث.
+   الملفات المولّدة داخل الصفحة فقط (PDF الكتيّب ونسخة دون إنترنت
+   ZIP) تحتاج خطوة تجهيز، فتظهر بعدها لوحة «الملف جاهز» بزر حفظ
+   يضغطه الزائر — واللوحة لا تختفي تلقائياً أبداً، بل تبقى حتى
+   يضغط الحفظ أو يغلقها بنفسه. */
+var toastEl=document.getElementById('toast');
+function showToast(html){
   toastEl.innerHTML='<button type="button" aria-label="إغلاق">✕</button>'+html;
   toastEl.classList.add('show');
   toastEl.querySelector('button').addEventListener('click',function(){
     toastEl.classList.remove('show')});
-  clearTimeout(toastTimer);
-  if(ms)toastTimer=setTimeout(function(){toastEl.classList.remove('show')},ms);
 }
-var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)
-  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var IN_FRAME=false; try{IN_FRAME=window.self!==window.top}catch(e){IN_FRAME=true}
 function escText(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function arNum(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
 function fmtSize(bytes){
@@ -1762,8 +1791,8 @@ function blobDownload(blob,filename){
   setTimeout(function(){URL.revokeObjectURL(url)},120000);
   return url;
 }
-/* لوحة الحفظ: زر يضغطه المستخدم الآن فيُحفظ الملف بضغطة فورية */
-function presentSave(blob,filename,sourceHref){
+/* لوحة الحفظ للملفات المولّدة: ثابتة لا تختفي وحدها أبداً */
+function presentSave(blob,filename){
   var file=null;
   try{file=new File([blob],filename,{type:blob.type||'application/octet-stream'})}catch(e){}
   var canShareFile=!!(file&&navigator.canShare&&navigator.share
@@ -1771,42 +1800,34 @@ function presentSave(blob,filename,sourceHref){
   var html='الملف جاهز: <b>'+escText(filename)+'</b> ('+fmtSize(blob.size)+')'
     +'<span class="toast-actions">'
     +'<button type="button" class="toast-save" id="toastSave">حفظ الملف على جهازك</button>'
-    +(sourceHref?'<a class="toast-open" href="'+sourceHref+'" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>':'')
     +'</span>'
-    +'<span class="toast-hint">'
+    +'<span class="toast-hint" id="toastHint">'
     +(canShareFile
-      ?'ستظهر قائمة الحفظ: اختر «حفظ في الملفات» أو «تنزيل» ليُحفظ الملف على جهازك.'
-      :'سيبدأ التنزيل إلى مجلد التنزيلات. إن لم يبدأ، افتح الملف في تبويب جديد ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).')
+      ?'اضغط زر الحفظ، وستظهر قائمة الحفظ: اختر «حفظ في الملفات» أو «تنزيل» ليُحفظ الملف على جهازك.'
+      :'اضغط زر الحفظ ليبدأ التنزيل إلى مجلد التنزيلات.')
     +'</span>';
-  showToast(html,0);
+  showToast(html);
+  var hint=document.getElementById('toastHint');
   document.getElementById('toastSave').addEventListener('click',function(){
     if(canShareFile){
       navigator.share({files:[file],title:filename}).then(function(){
-        showToast('تم — إن اخترت «حفظ في الملفات» أو «تنزيل» فالملف «'+escText(filename)+'» محفوظ الآن على جهازك.',9000);
+        hint.textContent='إن اخترت «حفظ في الملفات» أو «تنزيل» فالملف محفوظ الآن على جهازك. '
+          +'وإن لم تحفظه بعد، اضغط زر الحفظ مجدداً — اللوحة باقية حتى تغلقها بنفسك.';
       }).catch(function(err){
         if(err&&err.name==='AbortError')return;
         blobDownload(blob,filename);
-        showToast('طلبنا من المتصفح تنزيل «'+escText(filename)+'» — تجده في مجلد التنزيلات.'
-          +(sourceHref?' إن لم يبدأ، <a href="'+sourceHref+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> ثم احفظه من قائمة المتصفح.':''),12000);
+        hint.textContent='طلبنا من المتصفح تنزيل الملف — تحقق من مجلد التنزيلات، '
+          +'وإن لم يبدأ اضغط زر الحفظ مجدداً.';
       });
     }else{
       blobDownload(blob,filename);
-      showToast('طلبنا من المتصفح تنزيل «'+escText(filename)+'» — تجده في مجلد التنزيلات.'
-        +(sourceHref?' إن لم يبدأ، <a href="'+sourceHref+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).':''),12000);
+      hint.textContent='طلبنا من المتصفح تنزيل الملف — تحقق من مجلد التنزيلات، '
+        +'وإن لم يبدأ اضغط زر الحفظ مجدداً.';
     }
   });
 }
-function saveBlob(blob,filename,sourceHref){
-  if(!IN_FRAME&&!IS_IOS){
-    /* متصفح مباشر على كمبيوتر/أندرويد: التنزيل المباشر يعمل */
-    blobDownload(blob,filename);
-    showToast('بدأ تنزيل «'+escText(filename)+'» ('+fmtSize(blob.size)+') — تجده في مجلد التنزيلات. '
-      +'إن لم يبدأ، <button type="button" class="toast-save" id="toastSave">حفظ الملف على جهازك</button>',12000);
-    var b=document.getElementById('toastSave');
-    if(b)b.addEventListener('click',function(){presentSave(blob,filename,sourceHref)});
-    return Promise.resolve();
-  }
-  presentSave(blob,filename,sourceHref);
+function saveBlob(blob,filename){
+  presentSave(blob,filename);
   return Promise.resolve();
 }
 var DL_NAMES={
@@ -1820,54 +1841,6 @@ var DL_NAMES={
   'gallery-walk-long.mp4':'جولة المعرض — في دقيقتين.mp4',
   'gallery-walk-short.mp4':'جولة المعرض — في دقيقة.mp4'
 };
-var preparedFiles={};
-function fetchWithProgress(href,onProgress){
-  return fetch(href).then(function(r){
-    if(!r.ok)throw new Error(r.status);
-    var total=parseInt(r.headers.get('content-length')||'0',10);
-    if(!r.body||!r.body.getReader||!total)return r.blob();
-    var reader=r.body.getReader(),chunks=[],got=0;
-    function step(){
-      return reader.read().then(function(res){
-        if(res.done)return new Blob(chunks,{type:r.headers.get('content-type')||'application/octet-stream'});
-        chunks.push(res.value);got+=res.value.length;
-        if(onProgress)onProgress(Math.min(100,Math.round(got/total*100)));
-        return step();
-      });
-    }
-    return step();
-  });
-}
-document.querySelectorAll('a[download]').forEach(function(a){
-  a.addEventListener('click',function(ev){
-    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
-    ev.preventDefault();
-    if(a.classList.contains('busy'))return;
-    var href=a.getAttribute('href');
-    var base=href.split('/').pop();
-    var filename=a.getAttribute('download')||DL_NAMES[base]||base;
-    if(preparedFiles[href]){
-      presentSave(preparedFiles[href],filename,href);
-      return;
-    }
-    var label=a.innerHTML;
-    a.classList.add('busy');a.setAttribute('aria-busy','true');
-    a.innerHTML='جارٍ التجهيز…';
-    showToast('جارٍ تجهيز «'+escText(filename)+'» للتنزيل…',30000);
-    fetchWithProgress(href,function(pct){
-      a.innerHTML='جارٍ التجهيز '+arNum(pct)+'٪';
-    }).then(function(blob){
-      preparedFiles[href]=blob;
-      a.classList.remove('busy');a.removeAttribute('aria-busy');a.innerHTML=label;
-      return saveBlob(blob,filename,href);
-    }).catch(function(){
-      a.classList.remove('busy');a.removeAttribute('aria-busy');a.innerHTML=label;
-      showToast('تعذّر تجهيز «'+escText(filename)+'» الآن. تحقق من الاتصال وأعد المحاولة، أو '
-        +'<a href="'+href+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> '
-        +'ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).',12000);
-    });
-  });
-});
 
 /* ===== تثبيت المنصة كتطبيق (Android / Apple / Windows) ===== */
 var deferredInstall=null;
