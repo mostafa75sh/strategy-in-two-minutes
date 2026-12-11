@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.json">
+<meta name="theme-color" content="#0a4d7c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="استراتيجية في دقيقتين">
+<meta name="description" content="منصة مبادرة استراتيجية في دقيقتين — استراتيجيات تعلّم نشط بالفيديو والصوت وكتيّب مصوّر، مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، سلطنة عُمان.">
+<title>مبادرة استراتيجية في دقيقتين — بَساطة التعلّم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a4d7c; --navy-deep:#073a5f; --teal:#0b7f8c; --teal-soft:#e2f2f3;
+  --sun:#e89b1c; --sun-soft:#fdf0d7; --berry:#b83a8c;
+  --bg:#f2f7fa; --card:#ffffff; --ink:#12303f; --muted:#55707f; --line:#d9e6ec;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+h1,h2,h3{font-family:Almarai,sans-serif;margin:0;color:var(--navy-deep)}
+button{font-family:inherit;cursor:pointer}
+img{display:block}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+
+/* ===== الترويسة: شعار المدرسة أعلى اليمين، رؤية عُمان أعلى اليسار ===== */
+.topbar{background:#fff;border-bottom:1px solid var(--line);flex:none;position:relative;z-index:5}
+.topbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:4px;
+  background:linear-gradient(to left,var(--teal) 0 55%,var(--sun) 55% 82%,var(--berry) 82% 100%)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:8px 20px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{height:62px;width:auto}
+.brand .bname{font-family:Almarai;font-weight:800;font-size:17px;color:var(--navy);line-height:1.5}
+.brand .bsub{font-size:13px;color:var(--muted);font-weight:500}
+.top-title{text-align:center;line-height:1.45}
+.top-title .t1{font-family:Almarai;font-weight:800;font-size:clamp(16px,2.6vw,23px);color:var(--navy-deep)}
+.top-title .t2{font-size:clamp(12px,1.8vw,14px);color:var(--teal);font-weight:600}
+.vision{justify-self:end}
+.vision img{height:60px;width:auto}
+
+/* ===== التبويبات ===== */
+.tabs{flex:none;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.tabs-in{max-width:1240px;margin:0 auto;padding:0 20px;display:flex;gap:6px}
+.tab{display:flex;align-items:center;gap:8px;border:0;background:transparent;
+  font-family:Almarai;font-weight:700;font-size:16px;color:var(--muted);
+  padding:13px 18px 11px;border-bottom:3px solid transparent;min-height:48px}
+.tab svg{width:20px;height:20px;flex:none}
+.tab:hover{color:var(--navy)}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--sun)}
+
+/* ===== المحتوى: شاشة واحدة، والتمرير داخل اللوحة فقط عند الحاجة ===== */
+main{flex:1;min-height:0;position:relative}
+.panel{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:none}
+.panel.active{display:block}
+.panel-in{max-width:1240px;margin:0 auto;padding:26px 20px 30px;min-height:100%;
+  display:flex;flex-direction:column;justify-content:center}
+@media (prefers-reduced-motion:no-preference){
+  .panel.active .panel-in{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:16px;line-height:1.8}
+
+/* ===== الرئيسية ===== */
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:36px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--teal-soft);color:var(--teal);
+  font-weight:700;font-size:14px;border-radius:999px;padding:6px 16px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--sun);flex:none}
+.hero h1{font-size:clamp(36px,6vw,60px);font-weight:800;line-height:1.3;margin:16px 0 10px}
+.hero h1 .hl{color:var(--teal)}
+.hero h1 .hl2{color:var(--sun)}
+.hero .slogan{font-size:clamp(17px,2.6vw,21px);line-height:1.9;color:var(--ink);margin:0;max-width:560px}
+.identity{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:14px 20px;max-width:560px;line-height:1.95}
+.identity .owner{font-family:Almarai;font-weight:800;font-size:18px;color:var(--navy)}
+.identity .owner span{color:var(--teal);font-size:15px}
+.identity .hierarchy{color:var(--muted);font-weight:600;font-size:15px}
+.identity .hierarchy b{color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;min-height:52px;
+  padding:10px 28px;font-family:Almarai;font-weight:800;font-size:17px;text-decoration:none;border:2px solid var(--navy)}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy-deep)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:var(--teal-soft);border-color:var(--teal)}
+
+.feature{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 18px 40px rgba(10,77,124,.10)}
+.feature .thumb{position:relative;border:0;padding:0;width:100%;background:var(--navy-deep);display:block}
+.feature .thumb img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.feature .play{position:absolute;inset:0;display:grid;place-items:center}
+.feature .play span{width:68px;height:68px;border-radius:50%;background:var(--sun);color:#fff;
+  display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.feature .play svg{width:30px;height:30px;margin-inline-start:4px}
+.feature .fbody{padding:16px 20px 18px}
+.feature .fbody .flabel{font-size:13px;font-weight:700;color:var(--teal)}
+.feature .fbody h3{font-size:21px;font-weight:800;margin:3px 0 4px}
+.feature .fbody p{margin:0;color:var(--muted);line-height:1.8;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;background:var(--card);
+  border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.stat{padding:16px 10px;text-align:center}
+.stat + .stat{border-inline-start:1px solid var(--line)}
+.stat b{font-family:Almarai;font-size:28px;font-weight:800;color:var(--navy);display:block;line-height:1.3}
+.stat span{color:var(--muted);font-size:14px;font-weight:500}
+
+/* ===== مكتبة الاستراتيجيات ===== */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:Almarai;font-weight:700;font-size:15px;min-height:44px;padding:8px 20px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.chip:hover{border-color:var(--teal);color:var(--navy)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;align-items:start}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column}
+.vwrap{position:relative;background:var(--navy-deep)}
+.vcard video{width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--navy-deep);display:block}
+.vcard.portrait video{aspect-ratio:9/16}
+@media (prefers-reduced-motion:no-preference){
+  .vcard video{transition:aspect-ratio .35s ease}
+}
+.orient{position:absolute;top:10px;inset-inline-start:10px;z-index:2;
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 15px;
+  border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--navy);
+  font-family:Almarai;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.orient svg{width:16px;height:16px}
+.orient:hover{background:#fff}
+.vbody{padding:15px 18px 17px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--sun-soft);color:#9a6408}
+.tag.teal{background:var(--teal-soft);color:var(--teal)}
+.vbody h3{font-size:20px;font-weight:800;line-height:1.55}
+.vbody p{margin:0;color:var(--muted);line-height:1.85;flex:1;font-size:15px;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
+  padding-top:12px;font-weight:700}
+.meta .dur{font-family:Almarai;color:var(--teal);display:inline-flex;align-items:center;gap:6px}
+.meta .dur svg{width:17px;height:17px}
+.dl{color:var(--navy);text-decoration:none;border:1.5px solid var(--sun);border-radius:999px;
+  padding:6px 16px;min-height:40px;display:inline-flex;align-items:center;gap:7px;
+  font-family:Almarai;font-weight:800;font-size:15px;background:#fff}
+.dl svg{width:17px;height:17px}
+.dl:hover{background:var(--sun-soft)}
+.versions{display:flex;gap:4px;background:var(--teal-soft);border-radius:999px;padding:4px}
+.versions button{flex:1;border:0;background:transparent;border-radius:999px;min-height:44px;
+  font-family:Almarai;font-weight:800;font-size:15px;color:var(--muted);padding:8px 10px}
+.versions button:hover{color:var(--navy)}
+.versions button[aria-pressed="true"]{background:#fff;color:var(--navy);
+  box-shadow:0 3px 10px rgba(10,77,124,.16)}
+.empty{display:none;text-align:center;color:var(--muted);padding:34px 0;font-size:17px}
+
+/* ===== المكتبة الصوتية ===== */
+.audio-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.acard .ahead{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.acard .aicon{width:60px;height:60px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:var(--teal-soft);color:var(--teal)}
+.acard:nth-child(even) .aicon{background:var(--sun-soft);color:#9a6408}
+.acard .aicon svg{width:29px;height:29px}
+.acard .alabel{font-size:13px;font-weight:700;color:var(--teal)}
+.acard h3{font-size:23px;font-weight:800;line-height:1.5}
+.acard p{margin:6px 0 16px;color:var(--muted);line-height:1.9;font-size:15px}
+.acard audio{width:100%;height:48px}
+.acard .meta{margin-top:14px}
+
+/* ===== عن المبادرة ===== */
+.intro-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:start}
+.intro-grid .lead{font-size:19px;line-height:2.05;margin:0 0 14px}
+.intro-grid .lead b{color:var(--navy)}
+.fact-rows{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 24px}
+.fact{display:flex;gap:18px;align-items:center;padding:18px 0}
+.fact + .fact{border-top:1px solid var(--line)}
+.fact .num{font-family:Almarai;font-weight:800;font-size:24px;color:var(--teal);
+  background:var(--teal-soft);border-radius:14px;min-width:76px;text-align:center;padding:10px 6px;line-height:1.4}
+.fact:nth-child(even) .num{color:#9a6408;background:var(--sun-soft)}
+.fact p{margin:0;line-height:1.85;color:var(--ink);font-size:16px}
+.fact p b{color:var(--navy)}
+.closing{margin-top:24px;background:var(--navy);border-radius:20px;color:#fff;
+  text-align:center;padding:28px 22px}
+.closing .close{font-family:Almarai;font-weight:800;font-size:clamp(23px,4vw,30px);color:#ffd27a}
+.closing p{color:#d7e8f2;line-height:2;margin:10px auto 0;max-width:720px;font-size:16px}
+.closing p b{color:#fff}
+
+/* ===== الهاتف: تبويبات سفلية ثابتة ===== */
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .audio-grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;gap:26px}
+  .intro-grid{grid-template-columns:1fr;gap:24px}
+}
+@media(max-width:640px){
+  .topbar-in{padding:6px 14px;gap:8px}
+  .brand img{height:46px}
+  .brand .btext{display:none}
+  .vision img{height:44px}
+  .top-title .t2{display:none}
+  .panel-in{padding:20px 16px 24px;justify-content:flex-start}
+  .grid{grid-template-columns:1fr}
+  .tabs{order:3;border-bottom:0;border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .tabs-in{padding:0 4px}
+  .tab{flex:1;flex-direction:column;gap:3px;font-size:12.5px;padding:9px 2px 7px;
+    border-bottom:0;border-top:3px solid transparent;min-height:58px;text-align:center}
+  .tab[aria-selected="true"]{border-top-color:var(--sun)}
+  .panel-in{padding:14px 16px 16px}
+  .hero{gap:16px}
+  .hero h1{font-size:31px;margin:10px 0 6px}
+  .hero h1 br{display:none}
+  .hero .slogan{font-size:16px;line-height:1.75}
+  .identity{margin-top:12px;padding:10px 16px;line-height:1.75}
+  .identity .owner{font-size:16px}
+  .identity .hierarchy{font-size:14px}
+  .cta{margin-top:14px;gap:10px}
+  .btn{flex:1;justify-content:center;min-height:48px;padding:8px 12px;font-size:16px}
+  .feature .thumb img{aspect-ratio:16/7}
+  .feature .play span{width:50px;height:50px}
+  .feature .fbody{padding:10px 16px 12px}
+  .feature .fbody h3{font-size:18px}
+  .feature .fbody p{display:none}
+  .stats{margin-top:12px}
+  .stat{padding:10px 6px}
+  .stat b{font-size:22px}
+  .acard{padding:14px 16px}
+  .audio-grid{gap:14px}
+  .acard .ahead{gap:12px;margin-bottom:2px}
+  .acard .aicon{width:46px;height:46px}
+  .acard .aicon svg{width:23px;height:23px}
+  .acard h3{font-size:20px}
+  .acard p{font-size:14px;line-height:1.7;margin:4px 0 10px}
+  .acard audio{height:42px}
+  .acard .meta{margin-top:8px;padding-top:9px}
+  .sec-head{margin-bottom:12px}
+  .sec-head p{font-size:15px}
+  .intro-grid .lead{font-size:16.5px;line-height:1.9}
+  .fact{padding:13px 0}
+  .fact .num{min-width:64px;font-size:20px}
+}
+
+/* ===== مؤثرات المبادرة: قطع جيغسو وقطرات ماء وشمس مشرقة ===== */
+main{z-index:1}
+.decor{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.sun-glow{position:absolute;width:560px;height:560px;border-radius:50%;top:-240px;inset-inline-end:-160px;
+  background:radial-gradient(circle,rgba(232,155,28,.22),rgba(232,155,28,0) 65%)}
+.piece,.drop{position:absolute}
+.wave{position:absolute;bottom:-8px;left:0;width:200%;height:96px;opacity:.14}
+.hero h1 .hl2{background:linear-gradient(90deg,var(--sun),#f6c453,var(--sun));background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.feature .play span{position:relative}
+.feature .play span::after{content:"";position:absolute;inset:0;border-radius:50%;
+  border:3px solid rgba(232,155,28,.55)}
+.eq{display:none;align-items:flex-end;gap:3px;height:26px}
+.eq i{width:4px;height:9px;background:currentColor;border-radius:2px}
+.acard.playing{border-color:var(--teal);box-shadow:0 14px 34px rgba(11,127,140,.16)}
+.vcard.playing{border-color:var(--teal);box-shadow:0 14px 34px rgba(11,127,140,.16)}
+.acard.playing .eq{display:flex}
+.acard.playing .aicon>svg{display:none}
+.net{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;color:var(--teal);
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin-inline-start:8px}
+.net i{width:9px;height:9px;border-radius:50%;background:#1da35c;flex:none}
+.net.off{color:#9a6408}
+.net.off i{background:var(--sun)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#3d2a00}
+.btn.sun:hover{background:#f6c453}
+.btn[disabled]{opacity:.65;cursor:wait}
+.offline-note{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.8;max-width:560px}
+.offline-note b{color:var(--navy)}
+#offlineStatus{font-weight:700;color:var(--teal)}
+.media-err{display:none;margin:0 18px 14px;background:#fdf0d7;color:#7a5206;border-radius:12px;
+  padding:10px 14px;font-size:14px;font-weight:600;line-height:1.8}
+.media-err.show{display:block}
+.media-err button{border:0;background:var(--sun);color:#3d2a00;font-family:Almarai;font-weight:800;
+  border-radius:999px;padding:4px 16px;margin-inline-start:8px;min-height:36px}
+.link-card{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.link-card .qr{flex:none;text-align:center}
+.link-card .qr img{width:128px;height:128px;border:1px solid var(--line);border-radius:14px;padding:6px;background:#fff}
+.link-card .qr span{display:block;margin-top:7px;font-size:13px;color:var(--muted);font-weight:600}
+.link-card .lbody{flex:1;min-width:240px}
+.link-card h3{font-size:21px;font-weight:800;margin-bottom:6px}
+.link-card p{margin:0 0 12px;color:var(--muted);line-height:1.9;font-size:15px}
+.platform-link{display:block;direction:ltr;text-align:left;word-break:break-all;background:var(--teal-soft);
+  color:var(--navy);font-weight:700;font-size:14.5px;border-radius:12px;padding:11px 16px;
+  text-decoration:none;margin-bottom:16px}
+.platform-link:hover{text-decoration:underline}
+.link-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(hover:hover){
+  .vcard,.acard,.feature{transition:transform .3s ease,box-shadow .3s ease}
+  .vcard:hover,.acard:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(10,77,124,.13)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sun-glow{animation:glow 9s ease-in-out infinite alternate}
+  @keyframes glow{from{transform:scale(1);opacity:.85}to{transform:scale(1.12);opacity:1}}
+  .piece{animation:drift 15s ease-in-out infinite alternate}
+  .drop{animation:drift 11s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translateY(0) rotate(var(--r,0deg))}
+    to{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 7deg))}}
+  .wave{animation:waveMove 30s linear infinite}
+  @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .hero h1 .hl2{animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:-200% 0}}
+  .feature .play span::after{animation:ping 2.6s ease-out infinite}
+  @keyframes ping{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.55);opacity:0}}
+  .eq i{animation:eq 1s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
+  .eq i:nth-child(4){animation-delay:.54s}
+  @keyframes eq{0%,100%{height:8px}50%{height:25px}}
+  .panel.active .vcard,.panel.active .acard{animation:rise .55s ease both}
+  .panel.active .vcard:nth-child(2),.panel.active .acard:nth-child(2){animation-delay:.09s}
+  .panel.active .vcard:nth-child(3),.panel.active .acard:nth-child(3){animation-delay:.18s}
+  .panel.active .vcard:nth-child(4),.panel.active .acard:nth-child(4){animation-delay:.27s}
+  .panel.active .vcard:nth-child(5),.panel.active .acard:nth-child(5){animation-delay:.36s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .net i{animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+}
+@media(max-width:640px){
+  .net{margin-inline-start:0;margin-top:8px}
+  .link-card{padding:16px;gap:16px}
+  .link-card .qr img{width:104px;height:104px}
+}
+
+/* ===== كتيب الاستراتيجيات ===== */
+.tab .ts{display:none}
+.book-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.book-toolbar .spacer{flex:1}
+.tool-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:9px 22px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);
+  font-family:Almarai;font-weight:800;font-size:15.5px}
+.tool-btn:hover{border-color:var(--teal)}
+.tool-btn svg{width:18px;height:18px}
+.tool-btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
+.tool-btn.main:hover{background:var(--navy-deep)}
+.tool-btn.sunb{background:var(--sun);border-color:var(--sun);color:#3d2a00}
+.tool-btn[disabled]{opacity:.55;cursor:not-allowed}
+.book-status{font-weight:700;color:var(--teal);font-size:15px}
+.book-wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:30px;align-items:start}
+.book-viewer{position:sticky;top:0}
+.book-page{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 22px 48px rgba(10,77,124,.14),inset 6px 0 0 rgba(10,77,124,.06);
+  overflow:hidden;min-height:560px}
+.book-page.active{display:flex;flex-direction:column}
+@media(min-width:901px){.book-page{aspect-ratio:210/297;min-height:0}}
+.book-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.book-nav .page-ind{font-family:Almarai;font-weight:800;color:var(--navy);font-size:16px}
+.nav-btn{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:8px 20px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);
+  font-family:Almarai;font-weight:800;font-size:15.5px}
+.nav-btn:hover{border-color:var(--teal)}
+.nav-btn[disabled]{opacity:.45;cursor:not-allowed}
+.nav-btn svg{width:17px;height:17px}
+.book-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumb-btn{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;
+  min-height:42px;padding:7px 18px;font-family:Almarai;font-weight:700;font-size:14.5px}
+.thumb-btn:hover{color:var(--navy);border-color:var(--teal)}
+.thumb-btn[aria-current="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--navy)}
+/* صفحة الغلاف في المعاينة */
+.cover-page{padding:0;text-align:center;position:relative}
+.cover-bar{height:10px;background:linear-gradient(to left,var(--teal) 0 55%,var(--sun) 55% 82%,var(--berry) 82% 100%)}
+.cover-logos{display:flex;justify-content:space-between;align-items:center;padding:20px 26px 0}
+.cover-logos img{height:64px;width:auto}
+.cover-mid{padding:26px 34px 8px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.cover-eyebrow{color:var(--teal);font-weight:800;font-size:17px}
+.cover-title{font-size:clamp(38px,5.4vw,58px);font-weight:800;line-height:1.35;margin:10px 0 6px}
+.cover-sub{font-family:Almarai;font-weight:800;font-size:clamp(19px,2.6vw,25px);color:var(--sun);color:#b97a0d}
+.cover-included{margin:26px auto 0;background:var(--teal-soft);border-radius:16px;
+  padding:16px 24px;max-width:440px;width:100%;text-align:start}
+.cover-included h4{margin:0 0 8px;font-family:Almarai;font-size:16px;color:var(--teal)}
+.cover-included ol{margin:0;padding-inline-start:22px;list-style-type:arabic-indic;line-height:2;font-weight:700;color:var(--navy-deep);font-size:16.5px}
+.cover-slogan{font-family:Almarai;font-weight:800;font-size:21px;color:var(--navy);margin-top:26px}
+.cover-id{padding:18px 26px 26px;color:var(--muted);line-height:1.95;font-weight:600;font-size:15px}
+.cover-id b{color:var(--navy-deep);font-size:17px}
+/* صفحة استراتيجية في المعاينة */
+.strat-head{background:var(--navy);color:#fff;padding:20px 28px}
+.strat-head .subj{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;
+  padding:2px 14px;font-size:13.5px;font-weight:700;margin-bottom:7px}
+.strat-head h3{color:#fff;font-size:clamp(24px,3.4vw,32px);font-weight:800;line-height:1.5}
+.strat-body{padding:18px 28px 8px;flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.step-row{display:flex;gap:18px;align-items:stretch;flex:1;min-height:150px}
+.step-row img{width:47%;flex:none;object-fit:cover;border-radius:14px}
+.step-text{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.step-text h5{font-family:Almarai;font-size:19px;font-weight:800;color:var(--navy-deep);
+  margin:0 0 7px;display:flex;align-items:center;gap:10px;line-height:1.5}
+.step-num{width:34px;height:34px;flex:none;border-radius:50%;background:var(--teal);color:#fff;
+  font-size:16px;display:grid;place-items:center}
+.step-text p{margin:0;line-height:1.95;font-size:15.5px;color:var(--ink)}
+.strat-sec{margin-bottom:15px}
+.strat-sec h4{font-family:Almarai;font-size:17.5px;color:var(--teal);margin:0 0 5px;
+  display:flex;align-items:center;gap:9px}
+.strat-sec h4::before{content:"";width:9px;height:22px;border-radius:4px;background:var(--sun);flex:none}
+.strat-sec p{margin:0;line-height:1.95;font-size:15.5px;color:var(--ink)}
+.strat-source{border-top:1px dashed var(--line);padding-top:11px;color:var(--muted);
+  font-size:14px;font-weight:600;line-height:1.85}
+.strat-foot{padding:12px 28px 18px;display:flex;justify-content:space-between;gap:12px;
+  color:var(--muted);font-size:13.5px;font-weight:700}
+/* صفحة فيها ثلاث خطوات مصوّرة: إيقاع أضيق حتى تتسع الصفحة كلها */
+.strat-body.dense{gap:10px}
+.strat-body.dense .step-row{min-height:0}
+.strat-body.dense .step-text h5{font-size:17.5px;margin-bottom:4px}
+.strat-body.dense .step-text p{font-size:14.5px;line-height:1.8}
+.strat-body.dense .strat-sec{margin-bottom:10px}
+.strat-body.dense .strat-sec p{font-size:14.5px;line-height:1.8}
+/* بطاقات الاختيار والتحميل */
+.pick-list{display:flex;flex-direction:column;gap:16px}
+.pick-card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:16px;display:flex;gap:16px;align-items:center}
+.pick-card.selected{border-color:var(--teal);box-shadow:0 12px 30px rgba(11,127,140,.13)}
+.pick-card img{width:128px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;flex:none}
+.pick-card .pbody{flex:1;min-width:0}
+.pick-card .psubj{font-size:13px;font-weight:700;color:var(--teal)}
+.pick-card h3{font-size:19.5px;font-weight:800;line-height:1.55;margin:2px 0 10px}
+.pick-actions{display:flex;gap:9px;flex-wrap:wrap}
+.pick-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 18px;
+  border-radius:999px;font-family:Almarai;font-weight:800;font-size:14.5px;
+  border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.pick-btn svg{width:16px;height:16px}
+.pick-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.pick-btn.dl-one{border-color:var(--sun);color:var(--navy)}
+.pick-btn.dl-one:hover{background:var(--sun-soft)}
+.pick-note{color:var(--muted);line-height:1.9;font-size:15px;margin:2px 0 0}
+.pick-note b{color:var(--navy)}
+@media(max-width:900px){
+  .book-wrap{grid-template-columns:1fr;gap:22px}
+  .book-viewer{position:static}
+}
+@media(max-width:640px){
+  .tab .tl{display:none}
+  .tab .ts{display:inline}
+  .tab{font-size:12px}
+  .book-page{min-height:0}
+  .cover-logos img{height:48px}
+  .cover-mid{padding:16px 20px 4px}
+  .strat-head{padding:16px 20px}
+  .strat-body{padding:14px 20px 4px}
+  .step-row{flex-direction:column;gap:10px;min-height:0}
+  .step-row img{width:100%;aspect-ratio:16/10}
+  .step-text{justify-content:flex-start}
+  .strat-foot{padding:10px 20px 14px}
+  .pick-card{flex-direction:column;align-items:stretch}
+  .pick-card img{width:100%;aspect-ratio:16/8}
+  .book-toolbar{display:grid;grid-template-columns:1fr 1fr}
+  .book-toolbar .tool-btn{justify-content:center;white-space:nowrap;font-size:14.5px;padding:9px 8px}
+  .book-toolbar .spacer{display:none}
+}
+
+/* ===== التنزيل الفعّال + تثبيت المنصة كتطبيق ===== */
+a.dl.busy,.btn.busy{opacity:.65;pointer-events:none}
+[hidden]{display:none!important}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:60;max-width:560px;margin:0 auto;background:var(--navy-deep);color:#fff;
+  border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.8;font-weight:600;
+  box-shadow:0 12px 32px rgba(7,58,95,.35);display:none}
+.toast.show{display:block}
+.toast a{color:#ffd98a;font-weight:800}
+.toast button{float:inline-end;background:transparent;border:0;color:#fff;font-size:18px;line-height:1;padding:2px 6px}
+.toast .toast-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.toast button.toast-save{float:none;background:var(--sun);color:#3d2a00;font-family:Almarai,sans-serif;
+  font-weight:800;border:0;border-radius:999px;padding:11px 20px;font-size:15px;line-height:1.4;cursor:pointer}
+.toast .toast-hint{display:block;margin-top:8px;font-size:13.5px;opacity:.88}
+.vcard.buffering .vwrap::after{content:'جارٍ التحميل…';position:absolute;inset-inline-start:12px;bottom:12px;
+  background:rgba(7,58,95,.88);color:#fff;font-family:Almarai,sans-serif;font-weight:800;font-size:13.5px;
+  border-radius:999px;padding:6px 14px;pointer-events:none;z-index:3}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(7,58,95,.55);display:none;
+  align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:88dvh;overflow-y:auto;
+  padding:24px 24px 20px;box-shadow:0 20px 50px rgba(7,58,95,.4)}
+.modal-card h3{font-size:21px;font-weight:800;margin-bottom:8px}
+.modal-card p{margin:0 0 12px;color:var(--muted);line-height:1.9;font-size:15px}
+.modal-card ol{margin:0 0 16px;padding-inline-start:22px;line-height:2;font-size:15px}
+.modal-card .plat{font-family:Almarai;font-weight:800;color:var(--navy);margin:14px 0 2px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="decor" aria-hidden="true">
+  <div class="sun-glow"></div>
+  <svg class="piece" style="top:16%;inset-inline-start:3%;--r:-14deg" width="92" height="92" viewBox="0 0 90 90"><path d="M35 6h16a9 9 0 1 1 18 0h16v16a9 9 0 1 0 0 18v16H69a9 9 0 1 1-18 0H35V40a9 9 0 1 0 0-18z" fill="#0b7f8c" opacity=".12"/></svg>
+  <svg class="piece" style="top:58%;inset-inline-start:1.5%;--r:18deg;animation-delay:-6s" width="64" height="64" viewBox="0 0 90 90"><path d="M35 6h16a9 9 0 1 1 18 0h16v16a9 9 0 1 0 0 18v16H69a9 9 0 1 1-18 0H35V40a9 9 0 1 0 0-18z" fill="#e89b1c" opacity=".14"/></svg>
+  <svg class="piece" style="top:24%;inset-inline-end:2.5%;--r:10deg;animation-delay:-3s" width="76" height="76" viewBox="0 0 90 90"><path d="M35 6h16a9 9 0 1 1 18 0h16v16a9 9 0 1 0 0 18v16H69a9 9 0 1 1-18 0H35V40a9 9 0 1 0 0-18z" fill="#b83a8c" opacity=".09"/></svg>
+  <svg class="piece" style="bottom:14%;inset-inline-end:5%;--r:-8deg;animation-delay:-9s" width="56" height="56" viewBox="0 0 90 90"><path d="M35 6h16a9 9 0 1 1 18 0h16v16a9 9 0 1 0 0 18v16H69a9 9 0 1 1-18 0H35V40a9 9 0 1 0 0-18z" fill="#0a4d7c" opacity=".10"/></svg>
+  <svg class="drop" style="top:38%;inset-inline-end:8%" width="26" height="26" viewBox="0 0 24 24"><path d="M12 2c0 0-7 8.2-7 13a7 7 0 0 0 14 0C19 10.2 12 2 12 2z" fill="#0b7f8c" opacity=".28"/></svg>
+  <svg class="drop" style="bottom:26%;inset-inline-start:7%;animation-delay:-4s" width="20" height="20" viewBox="0 0 24 24"><path d="M12 2c0 0-7 8.2-7 13a7 7 0 0 0 14 0C19 10.2 12 2 12 2z" fill="#0a4d7c" opacity=".22"/></svg>
+  <svg class="drop" style="top:12%;inset-inline-start:42%;animation-delay:-7s" width="17" height="17" viewBox="0 0 24 24"><path d="M12 2c0 0-7 8.2-7 13a7 7 0 0 0 14 0C19 10.2 12 2 12 2z" fill="#e89b1c" opacity=".35"/></svg>
+  <svg class="wave" viewBox="0 0 1200 96" preserveAspectRatio="none">
+    <path d="M0 52 Q75 22 150 52 T300 52 T450 52 T600 52 T750 52 T900 52 T1050 52 T1200 52 V96 H0 Z" fill="#0b7f8c"/>
+    <path d="M0 68 Q75 42 150 68 T300 68 T450 68 T600 68 T750 68 T900 68 T1050 68 T1200 68 V96 H0 Z" fill="#0a4d7c" opacity=".55"/>
+  </svg>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
+      <div class="btext">
+        <div class="bname">مدرسة حمزة بن عبد المطلب</div>
+        <div class="bsub">للبنين (5-12)</div>
+      </div>
+    </div>
+    <div class="top-title">
+      <div class="t1">مبادرة استراتيجية في دقيقتين</div>
+      <div class="t2">بَساطة التعلّم — استراتيجية في دقيقتين</div>
+    </div>
+    <div class="vision">
+      <img src="assets/oman-vision-2040.jpg" alt="شعار رؤية عُمان 2040 — نتقدّم بثقة">
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="أقسام المنصة">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-panel="panel-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>
+      <span class="tl">الرئيسية</span><span class="ts">الرئيسية</span></button>
+    <button class="tab" role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" data-panel="panel-library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+      <span class="tl">مكتبة الاستراتيجيات</span><span class="ts">الاستراتيجيات</span></button>
+    <button class="tab" role="tab" id="tab-audio" aria-controls="panel-audio" aria-selected="false" data-panel="panel-audio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      <span class="tl">المكتبة الصوتية</span><span class="ts">الصوتية</span></button>
+    <button class="tab" role="tab" id="tab-book" aria-controls="panel-book" aria-selected="false" data-panel="panel-book">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="tl">كتيّب الاستراتيجيات</span><span class="ts">الكتيّب</span></button>
+    <button class="tab" role="tab" id="tab-intro" aria-controls="panel-intro" aria-selected="false" data-panel="panel-intro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      <span class="tl">عن المبادرة</span><span class="ts">عن المبادرة</span></button>
+  </div>
+</nav>
+
+<main>
+  <!-- الرئيسية -->
+  <section class="panel active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="panel-in">
+      <div class="hero">
+        <div>
+          <span class="eyebrow"><i></i>منصة مفتوحة للجميع</span><span class="net" id="netStatus"><i></i><span>متصل بالإنترنت</span></span>
+          <h1>استراتيجية <br><span class="hl">في</span> <span class="hl2">دقيقتين</span></h1>
+          <p class="slogan">استراتيجية تعلّم نشط واحدة… تُشرح ببساطة، وتُطبَّق في صفّك غداً.</p>
+          <div class="identity">
+            <div class="owner"><span>صاحب المبادرة:</span> مصطفى شعبان</div>
+            <div class="hierarchy">
+              <b>وزارة التعليم – سلطنة عُمان</b><br>
+              المديرية العامة للتعليم لمحافظة مسندم<br>
+              مدرسة حمزة بن عبد المطلب للبنين
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn primary" data-goto="panel-library">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              شاهد الاستراتيجيات</button>
+            <button class="btn ghost" data-goto="panel-audio">استمع صوتياً</button>
+            <button class="btn ghost" data-goto="panel-book">كتيّب الاستراتيجيات</button>
+          </div>
+          <div class="cta" style="margin-top:12px">
+            <a class="btn sun" href="assets/initiative.pdf" download="مبادرة استراتيجية في دقيقتين.pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل ملف المبادرة PDF</a>
+            <button class="btn ghost install-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+              تثبيت المنصة كتطبيق</button>
+            <button class="btn ghost" id="offlineBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              نسخة تعمل دون إنترنت</button>
+          </div>
+          <p class="offline-note">الصوت والفيديو يعملان <b>متصلاً بالإنترنت</b>، وللعمل <b>دون إنترنت</b> حمّل النسخة الكاملة مرة واحدة، فكّ ضغطها، وافتح ملف <b>index.html</b> — تعمل المنصة كلها بصوتها وفيديوهاتها بلا اتصال. <span id="offlineStatus" role="status"></span></p>
+        </div>
+        <div>
+          <div class="feature">
+            <button class="thumb" data-goto="panel-library" aria-label="الانتقال إلى مكتبة الاستراتيجيات لمشاهدة فيديو جيغسو">
+              <img src="assets/jigsaw-long-poster.jpg" alt="ملصق فيديو جيغسو — مجموعات الخبراء">
+              <span class="play"><span>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </span></span>
+            </button>
+            <div class="fbody">
+              <span class="flabel">من المكتبة — استراتيجية في دقيقتين (عرضي)</span>
+              <h3>جيغسو — مجموعات الخبراء</h3>
+              <p>المجموعة الأم تنقسم، وأصحاب الجزء نفسه يجتمعون خبراء، ثم يعود كل خبير بثمار النقاش إلى مجموعته.</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>٥</b><span>استراتيجيات منشورة</span></div>
+            <div class="stat"><b>٥</b><span>ملفات صوتية</span></div>
+            <div class="stat"><b>دقيقتان</b><span>شرح مبسّط مركّز</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- مكتبة الاستراتيجيات -->
+  <section class="panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library">
+    <div class="panel-in">
+      <div class="sec-head">
+        <div>
+          <h2>مكتبة الاستراتيجيات</h2>
+          <p>بطاقة واحدة لكل استراتيجية في المكتبة. الفيديو العرضي هو «استراتيجية في دقيقتين»، والفيديو الطولي القصير هو «استراتيجية في دقيقة» — وبدّل بينهما داخل البطاقة نفسها.</p>
+        </div>
+      </div>
+
+      <div class="grid" id="grid">
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/think-pair-share-poster.jpg" playsinline>
+              <source src="assets/think-pair-share.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو فكّر زاوج شارك بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الدراسات الاجتماعية</span><span class="tag">استراتيجية في دقيقتين — عرضي</span></div>
+            <h3>فكّر – زاوج – شارك</h3>
+            <p>ثلاث خطوات: دقيقة تفكير فردي، دقيقتان مناقشة مع الشريك، ثلاث دقائق مشاركة مع الصف — مع نصيحة للمعلم وخطأ شائع، ومثال الأفلاج في عُمان. المصدر: لايمان (1981).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٢</span>
+              <a class="dl" href="assets/think-pair-share.mp4" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/jigsaw-long-poster.jpg" playsinline>
+              <source src="assets/jigsaw-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو جيغسو بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">العلوم</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>جيغسو — مجموعات الخبراء</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو جيغسو">
+              <button type="button" aria-pressed="false"
+                data-src="assets/jigsaw-short.mp4" data-poster="assets/jigsaw-short-poster.jpg"
+                data-dur="١:٠٨" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/jigsaw-long.mp4" data-poster="assets/jigsaw-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>المجموعة الأم تنقسم، فيجتمع أصحاب الجزء نفسه في مجموعة خبراء يركّزون على شيء واحد، ثم يعود كل خبير إلى مجموعته الأم وينقل ثمار نقاش الخبراء. مثال: دورة الماء. المصدر: أرونسون وآخرون (1978).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <a class="dl" href="assets/jigsaw-long.mp4" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/numbered-heads-long-poster.jpg" playsinline>
+              <source src="assets/numbered-heads-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو الرؤوس المرقمة بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الرياضيات</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>الرؤوس المرقّمة معاً</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو الرؤوس المرقمة">
+              <button type="button" aria-pressed="false"
+                data-src="assets/numbered-heads-short.mp4" data-poster="assets/numbered-heads-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/numbered-heads-long.mp4" data-poster="assets/numbered-heads-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>مجموعات من أربعة مرقّمين من واحد إلى أربعة، تجتمع الرؤوس حتى يتقن الجميع الإجابة، ثم يُنادى رقم عشوائي فيجيب صاحبه عن مجموعته كلها. مثال: حل المعادلة س² − 5س + 6 = 0. المصدر: كيغان (1992).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <a class="dl" href="assets/numbered-heads-long.mp4" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/mind-maps-long-poster.jpg" playsinline>
+              <source src="assets/mind-maps-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو الخرائط الذهنية بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">اللغة العربية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>الخرائط الذهنية</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو الخرائط الذهنية">
+              <button type="button" aria-pressed="false"
+                data-src="assets/mind-maps-short.mp4" data-poster="assets/mind-maps-short-poster.jpg"
+                data-dur="١:٠١" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/mind-maps-long.mp4" data-poster="assets/mind-maps-long-poster.jpg"
+                data-dur="١:٥٤" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>فكرة مركزية في الوسط تنطلق منها فروع ملوّنة، على كل فرع كلمة مفتاحية وصورة، ثم فروع أصغر حتى تكتمل الصورة في صفحة واحدة. مثال: عناصر القصة الستة. المصدر: بوزان (1974).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٤</span></span>
+              <a class="dl" href="assets/mind-maps-long.mp4" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/gallery-walk-long-poster.jpg" playsinline>
+              <source src="assets/gallery-walk-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو جولة المعرض بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الدراسات الاجتماعية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>جولة المعرض</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو جولة المعرض">
+              <button type="button" aria-pressed="false"
+                data-src="assets/gallery-walk-short.mp4" data-poster="assets/gallery-walk-short-poster.jpg"
+                data-dur="٠:٥٨" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/gallery-walk-long.mp4" data-poster="assets/gallery-walk-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>كل مجموعة تعدّ لوحة وتعلّقها على الجدار، ثم يتجوّل الطلاب بين اللوحات يقرأون ويدوّنون، ويعود كل طالب ليناقش ما رآه مع مجموعته. مثال: المعالم التاريخية في عُمان. المصدر: فرانسك (2006).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <a class="dl" href="assets/gallery-walk-long.mp4" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      <p class="empty" id="empty">لا توجد فيديوهات في هذا التصنيف بعد.</p>
+    </div>
+  </section>
+
+  <!-- المكتبة الصوتية -->
+  <section class="panel" id="panel-audio" role="tabpanel" aria-labelledby="tab-audio">
+    <div class="panel-in">
+      <div class="sec-head">
+        <div>
+          <h2>المكتبة الصوتية</h2>
+          <p>التعليق الصوتي لكل استراتيجية — استمع إليه أو حمّله، ويُضاف ملف كل استراتيجية جديدة باسمها.</p>
+        </div>
+      </div>
+      <div class="audio-grid">
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الدراسات الاجتماعية</span>
+              <h3>فكّر – زاوج – شارك</h3>
+            </div>
+          </div>
+          <p>شرح الخطوات الثلاث مع التوقيت ونصيحة للمعلم وخطأ شائع، ومثال الأفلاج في عُمان. المصدر: لايمان (1981).</p>
+          <audio controls preload="none"><source src="assets/think-pair-share.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <a class="dl" href="assets/think-pair-share.mp3" download="فكّر – زاوج – شارك.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+          </div>
+        </article>
+
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · العلوم</span>
+              <h3>جيغسو — مجموعات الخبراء</h3>
+            </div>
+          </div>
+          <p>مجموعات الخبراء: المجموعة الأم تنقسم، وأصحاب الجزء نفسه يجتمعون خبراء، ثم يعود كل خبير بثمار النقاش. مثال: دورة الماء. المصدر: أرونسون وآخرون (1978).</p>
+          <audio controls preload="none"><source src="assets/jigsaw.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <a class="dl" href="assets/jigsaw.mp3" download="جيغسو.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+          </div>
+        </article>
+
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الرياضيات</span>
+              <h3>الرؤوس المرقّمة معاً</h3>
+            </div>
+          </div>
+          <p>مجموعات من أربعة مرقّمين، تجتمع الرؤوس حتى يتقن الجميع، ثم يُنادى رقم عشوائي فيجيب صاحبه عن مجموعته. مثال: حل المعادلة س² − 5س + 6 = 0. المصدر: كيغان (1992).</p>
+          <audio controls preload="none"><source src="assets/numbered-heads.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <a class="dl" href="assets/numbered-heads.mp3" download="الرؤوس المرقّمة معاً.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+          </div>
+        </article>
+
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · اللغة العربية</span>
+              <h3>الخرائط الذهنية</h3>
+            </div>
+          </div>
+          <p>فكرة مركزية تنطلق منها فروع ملوّنة، على كل فرع كلمة مفتاحية وصورة، حتى تكتمل الصورة في صفحة واحدة. مثال: عناصر القصة الستة. المصدر: بوزان (1974).</p>
+          <audio controls preload="none"><source src="assets/mind-maps.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٤</span>
+            <a class="dl" href="assets/mind-maps.mp3" download="الخرائط الذهنية.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+          </div>
+        </article>
+
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الدراسات الاجتماعية</span>
+              <h3>جولة المعرض</h3>
+            </div>
+          </div>
+          <p>كل مجموعة تعدّ لوحة وتعلّقها، ويتجوّل الطلاب بين اللوحات يقرأون ويدوّنون، ثم يناقش كل طالب ما رآه مع مجموعته. مثال: المعالم التاريخية في عُمان. المصدر: فرانسك (2006).</p>
+          <audio controls preload="none"><source src="assets/gallery-walk.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <a class="dl" href="assets/gallery-walk.mp3" download="جولة المعرض.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- كتيب الاستراتيجيات -->
+  <section class="panel" id="panel-book" role="tabpanel" aria-labelledby="tab-book">
+    <div class="panel-in">
+      <div class="sec-head">
+        <div>
+          <h2>كتيّب الاستراتيجيات</h2>
+          <p>كتاب مصوّر يجمع استراتيجيات المنصة، وكل خطوة من خطوات الاستراتيجية لها صورة معبّرة عن الخطوة نفسها. تصفّحه صفحة صفحة، ثم حمّل استراتيجية واحدة أو عدّة استراتيجيات أو الكتيّب كاملاً — وكل تحميل يبدأ بصفحة غلاف. وكل استراتيجية جديدة يُنتج فيديوها وصوتها تُضاف إلى الكتيّب.</p>
+        </div>
+      </div>
+
+      <div class="book-toolbar">
+        <button class="tool-btn main" id="dlAll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          تحميل الكتيّب كاملاً</button>
+        <button class="tool-btn sunb" id="dlSelected">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="dlSelectedLabel">تحميل المحدّد</span></button>
+        <span class="spacer"></span>
+        <button class="tool-btn" id="pickAll">تحديد الكل</button>
+        <button class="tool-btn" id="pickNone">إلغاء التحديد</button>
+      </div>
+      <p class="book-status" id="bookStatus" role="status" aria-live="polite"></p>
+
+      <div class="book-wrap">
+        <div class="book-viewer">
+          <div id="bookPages"></div>
+          <div class="book-nav">
+            <button class="nav-btn" id="pagePrev">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              السابق</button>
+            <span class="page-ind" id="pageInd"></span>
+            <button class="nav-btn" id="pageNext">التالي
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          </div>
+          <div class="book-thumbs" id="bookThumbs" role="group" aria-label="صفحات الكتيب"></div>
+        </div>
+
+        <div>
+          <div class="pick-list" id="pickList"></div>
+          <p class="pick-note" style="margin-top:16px">كل ملف PDF يُحمَّل يبدأ بـ<b>صفحة غلاف</b> تحمل اسم المبادرة وقائمة الاستراتيجيات المختارة، سواء اخترت استراتيجية واحدة أو عدّة استراتيجيات أو الكتيّب كاملاً، ثم صفحتان مصوّرتان لكل استراتيجية: الفكرة، وكل خطوة بصورة تعبّر عنها، ومثال من مناهج سلطنة عُمان والمصدر.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- عن المبادرة -->
+  <section class="panel" id="panel-intro" role="tabpanel" aria-labelledby="tab-intro">
+    <div class="panel-in">
+      <div class="sec-head"><div><h2>مقدمة المبادرة</h2></div></div>
+      <div class="intro-grid">
+        <div>
+          <p class="lead">«مبادرة استراتيجية في دقيقتين» منصة مفتوحة للجميع من قناة <b>بَساطة التعلّم</b>،
+          تقدّم استراتيجيات التعلّم النشط المتمركزة حول الطالب في فيديوهات واضحة: الفيديو العرضي «استراتيجية في دقيقتين»، والفيديو الطولي القصير «استراتيجية في دقيقة»:
+          نشرح الاستراتيجية أولاً بشكل عام كاملاً، ثم نطبّقها على مثال عملي من مناهج سلطنة عُمان،
+          مع ذكر مصدرها العلمي في كل حلقة.</p>
+          <p class="lead">صاحب المبادرة: <b>مصطفى شعبان</b> — <b>وزارة التعليم – سلطنة عُمان</b>،
+          <b>المديرية العامة للتعليم لمحافظة مسندم</b>، <b>مدرسة حمزة بن عبد المطلب للبنين</b>.
+          وتضم المنصة فيديوهات استراتيجيات التعلّم النشط شرحاً وتطبيقاً، مع مكتبة صوتية
+          لكل استراتيجية وكتيّب مصوّر يجمع الاستراتيجيات ويُحمَّل كاملاً أو جزئياً بصفحة غلاف، وتعمل متصلة بالإنترنت ودونه بعد تحميل نسختها الكاملة.</p>
+          <p class="lead">الهدف أن يخرج المعلم من كل فيديو بخطوات جاهزة للتطبيق في حصته القادمة،
+          وأن يتحوّل الطالب من متلقٍّ إلى مشارك يفكّر ويناقش ويعلّم زملاءه —
+          بما يواكب مستهدفات <b>رؤية عُمان 2040</b> في تعليم متميّز يقوده الإبداع والابتكار.</p>
+        </div>
+        <div class="fact-rows">
+          <div class="fact"><span class="num">كتيّب</span>
+            <p><b>مكتبة مرئية ومكتبة صوتية وكتيّب مصوّر</b> — شاهد الاستراتيجية فيديو، أو استمع إليها صوتاً، أو حمّلها من الكتيّب وحدها أو مع غيرها بصفحة غلاف.</p></div>
+          <div class="fact"><span class="num">دقيقتان</span>
+            <p><b>شرح مبسّط مركّز</b> — بطاقة واحدة لكل استراتيجية في المكتبة، ونسختا الفيديو داخلها متى توفرتا: العرضي «استراتيجية في دقيقتين» والطولي القصير «استراتيجية في دقيقة».</p></div>
+          <div class="fact"><span class="num">مثال</span>
+            <p><b>تطبيق عملي من مناهج سلطنة عُمان</b> يتناوب بين المواد الدراسية.</p></div>
+          <div class="fact"><span class="num">مصدر</span>
+            <p><b>مرجع علمي موثّق لكل استراتيجية</b>، مع وزارة التعليم – سلطنة عُمان.</p></div>
+        </div>
+      </div>
+      <div class="link-card">
+        <div class="qr">
+          <img src="assets/platform-qr.png" alt="رمز QR لرابط منصة مبادرة استراتيجية في دقيقتين">
+          <span>امسح الرمز لفتح المنصة</span>
+        </div>
+        <div class="lbody">
+          <h3>رابط المنصة العام</h3>
+          <p>هذا هو رابط «مبادرة استراتيجية في دقيقتين» العام، مفتوح للجميع لمشاهدة فيديوهات
+          استراتيجيات التعلّم النشط والاستماع إليها وتحميلها. وحمّل ملف المبادرة PDF لشرح
+          كامل للمبادرة وفيه رابط المنصة.</p>
+          <a class="platform-link" href="https://muse.ai/s/mbdr-strtyjytk-fy-dqyq-xlxv6rvxwxpx0xgxn7/DTlg61-CRpJq8wlPWxXbTsODs0Gq2nLGRypvp_Xi10g" target="_blank" rel="noopener">https://muse.ai/s/mbdr-strtyjytk-fy-dqyq-xlxv6rvxwxpx0xgxn7/DTlg61-CRpJq8wlPWxXbTsODs0Gq2nLGRypvp_Xi10g</a>
+          <div class="link-actions">
+            <a class="btn sun" href="assets/initiative.pdf" download="مبادرة استراتيجية في دقيقتين.pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل ملف المبادرة PDF</a>
+            <button class="btn ghost install-btn" type="button">تثبيت المنصة كتطبيق</button>
+            <button class="btn ghost" id="offlineBtn2">نسخة تعمل دون إنترنت</button>
+          </div>
+          <p class="offline-note"><span id="offlineStatus2" role="status"></span></p>
+        </div>
+      </div>
+      <div class="closing">
+        <div class="close">علّم ببساطة… تعلّم ببساطة</div>
+        <p>صاحب المبادرة: <b>مصطفى شعبان</b><br>
+        وزارة التعليم – سلطنة عُمان<br>
+        المديرية العامة للتعليم لمحافظة مسندم<br>
+        مدرسة حمزة بن عبد المطلب للبنين<br>
+        المصادر: وزارة التعليم، سلطنة عُمان – دليل المعلم للتعلم النشط.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal-card">
+    <h3 id="installTitle">تثبيت المنصة كتطبيق</h3>
+    <p>ثبّت «استراتيجية في دقيقتين» على جهازك لتفتح من أيقونتها مباشرة كأي تطبيق، على الهاتف أو الكمبيوتر.</p>
+    <div class="plat">أندرويد (Chrome)</div>
+    <ol><li>افتح رابط المنصة في متصفح Chrome.</li>
+    <li>اضغط قائمة النقاط الثلاث أعلى المتصفح.</li>
+    <li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم أكّد.</li></ol>
+    <div class="plat">آيفون وآيباد (Safari)</div>
+    <ol><li>افتح رابط المنصة في متصفح Safari.</li>
+    <li>اضغط زر المشاركة (المربع والسهم لأعلى).</li>
+    <li>اختر «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</li></ol>
+    <div class="plat">ويندوز (Chrome أو Edge)</div>
+    <ol><li>افتح رابط المنصة في Chrome أو Edge.</li>
+    <li>اضغط أيقونة التثبيت في شريط العنوان، أو قائمة المتصفح ثم «تثبيت».</li>
+    <li>أكّد التثبيت، وستظهر المنصة في قائمة ابدأ وسطح المكتب.</li></ol>
+    <div class="modal-actions">
+      <button class="btn primary" id="installNow" type="button" hidden>تثبيت الآن</button>
+      <button class="btn ghost" id="installClose" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var tabs=document.querySelectorAll('.tab'),
+    panels=document.querySelectorAll('.panel');
+function pauseMedia(scope){
+  scope.querySelectorAll('video,audio').forEach(function(m){m.pause()});
+}
+function showPanel(id){
+  tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.panel===id?'true':'false')});
+  panels.forEach(function(p){
+    var on=p.id===id;
+    p.classList.toggle('active',on);
+    if(on)p.scrollTop=0; else pauseMedia(p);
+  });
+}
+tabs.forEach(function(t){
+  t.addEventListener('click',function(){showPanel(t.dataset.panel)});
+});
+document.querySelectorAll('[data-goto]').forEach(function(b){
+  b.addEventListener('click',function(){showPanel(b.dataset.goto)});
+});
+
+/* تبديل عرض الفيديو: عرضي / طولي */
+document.querySelectorAll('.vcard').forEach(function(card){
+  var btn=card.querySelector('.orient'),label=btn.querySelector('span'),icon=btn.querySelector('svg');
+  btn.addEventListener('click',function(){
+    var portrait=card.classList.toggle('portrait');
+    btn.setAttribute('aria-pressed',portrait?'true':'false');
+    label.textContent=portrait?'عرض عرضي':'عرض طولي';
+    icon.innerHTML=portrait
+      ?'<rect x="2" y="7" width="20" height="10" rx="2"/>'
+      :'<rect x="7" y="2" width="10" height="20" rx="2"/>';
+  });
+});
+
+
+/* نسختا الفيديو داخل بطاقة الاستراتيجية نفسها */
+document.querySelectorAll('.versions').forEach(function(group){
+  var card=group.closest('.vcard'),video=card.querySelector('video'),
+      source=video.querySelector('source'),dl=card.querySelector('.dl'),
+      dur=card.querySelector('.dur-text'),orient=card.querySelector('.orient');
+  group.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(btn.getAttribute('aria-pressed')==='true')return;
+      group.querySelectorAll('button').forEach(function(b){
+        b.setAttribute('aria-pressed',b===btn?'true':'false')});
+      var wasPlaying=!video.paused&&!video.ended;
+      video.pause();
+      source.src=btn.dataset.src;
+      video.poster=btn.dataset.poster;
+      if(dl)dl.href=btn.dataset.src;
+      if(dur)dur.textContent=btn.dataset.dur;
+      var portrait=btn.dataset.portrait==='true';
+      card.classList.toggle('portrait',portrait);
+      if(orient){
+        orient.setAttribute('aria-pressed',portrait?'true':'false');
+        orient.querySelector('span').textContent=portrait?'عرض عرضي':'عرض طولي';
+        orient.querySelector('svg').innerHTML=portrait
+          ?'<rect x="2" y="7" width="20" height="10" rx="2"/>'
+          :'<rect x="7" y="2" width="10" height="20" rx="2"/>';
+      }
+      video.load();
+      if(wasPlaying){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+    });
+  });
+});
+
+/* تشغيل واحد فقط في كل مرة */
+document.querySelectorAll('video,audio').forEach(function(m){
+  m.addEventListener('play',function(){
+    document.querySelectorAll('video,audio').forEach(function(o){if(o!==m)o.pause()});
+  });
+});
+
+/* حالة الاتصال */
+var netEl=document.getElementById('netStatus');
+function updateNet(){
+  var on=navigator.onLine;
+  netEl.classList.toggle('off',!on);
+  netEl.querySelector('span').textContent=on?'متصل بالإنترنت':'دون اتصال — المحفوظ يعمل';
+}
+window.addEventListener('online',updateNet);
+window.addEventListener('offline',updateNet);
+updateNet();
+
+/* مؤثر التشغيل + معالجة خطأ التحميل */
+document.querySelectorAll('video,audio').forEach(function(m){
+  var card=m.closest('article');
+  m.addEventListener('play',function(){if(card)card.classList.add('playing')});
+  ['pause','ended'].forEach(function(ev){
+    m.addEventListener(ev,function(){if(card)card.classList.remove('playing')});
+  });
+  var err=document.createElement('p');
+  err.className='media-err';
+  err.innerHTML='تعذّر تحميل هذا الملف الآن. تحقق من الاتصال ثم أعد المحاولة، أو حمّل الملف من زر التنزيل.<button type="button">إعادة المحاولة</button>';
+  err.querySelector('button').addEventListener('click',function(){
+    err.classList.remove('show'); m.load(); m.play();
+  });
+  if(card)card.appendChild(err);
+  function onErr(){err.classList.add('show')}
+  m.addEventListener('error',onErr);
+  m.querySelectorAll('source').forEach(function(src){src.addEventListener('error',onErr)});
+  m.addEventListener('canplay',function(){err.classList.remove('show')});
+  ['waiting','stalled'].forEach(function(ev){m.addEventListener(ev,function(){
+    if(card&&!m.paused&&!m.ended)card.classList.add('buffering')})});
+  ['playing','canplay','pause','ended'].forEach(function(ev){m.addEventListener(ev,function(){
+    if(card)card.classList.remove('buffering')})});
+});
+
+/*ZIP-START*/
+var CRC_TABLE=(function(){
+  var t=new Int32Array(256);
+  for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}
+  return t;
+})();
+function crc32(bytes){
+  var c=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  var dosTime=0,dosDate=((2026-1980)<<9)|(12<<5)|11;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);
+    local.setUint16(6,0x0800,true);local.setUint16(8,0,true);
+    local.setUint16(10,dosTime,true);local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true);local.setUint32(18,size,true);local.setUint32(22,size,true);
+    local.setUint16(26,name.length,true);local.setUint16(28,0,true);
+    parts.push(new Uint8Array(local.buffer),name,f.data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint16(10,0,true);
+    cen.setUint16(12,dosTime,true);cen.setUint16(14,dosDate,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,size,true);cen.setUint32(24,size,true);
+    cen.setUint16(28,name.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+size;
+  });
+  var centralSize=central.reduce(function(a,b){return a+b.length},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+}
+/*ZIP-END*/
+
+/* نسخة كاملة تعمل دون إنترنت */
+var OFFLINE_FILES=[
+  'sw.js',
+  'assets/school-logo.jpg','assets/oman-vision-2040.jpg','assets/platform-qr.png',
+  'assets/manifest.json','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png',
+  'assets/initiative.pdf',
+  'assets/think-pair-share-poster.jpg','assets/think-pair-share.mp4','assets/think-pair-share.mp3',
+  'assets/jigsaw-long-poster.jpg','assets/jigsaw-long.mp4',
+  'assets/jigsaw-short-poster.jpg','assets/jigsaw-short.mp4','assets/jigsaw.mp3',
+  'assets/tps-step1-think.jpg','assets/tps-step2-pair.jpg','assets/tps-step3-share.jpg',
+  'assets/jigsaw-step1-home.jpg','assets/jigsaw-step2-experts.jpg',
+  'assets/jigsaw-step3-return.jpg','assets/jigsaw-step4-complete.jpg',
+  'assets/numbered-heads-long-poster.jpg','assets/numbered-heads-long.mp4',
+  'assets/numbered-heads-short-poster.jpg','assets/numbered-heads-short.mp4',
+  'assets/numbered-heads.mp3',
+  'assets/numbered-heads-step1.jpg','assets/numbered-heads-step2.jpg',
+  'assets/numbered-heads-step3.jpg',
+  'assets/mind-maps-long-poster.jpg','assets/mind-maps-long.mp4',
+  'assets/mind-maps-short-poster.jpg','assets/mind-maps-short.mp4',
+  'assets/mind-maps.mp3',
+  'assets/mind-maps-step1.jpg','assets/mind-maps-step2.jpg','assets/mind-maps-step3.jpg',
+  'assets/mind-maps-step4.jpg','assets/mind-maps-step5.jpg','assets/mind-maps-step6.jpg',
+  'assets/gallery-walk-long-poster.jpg','assets/gallery-walk-long.mp4',
+  'assets/gallery-walk-short-poster.jpg','assets/gallery-walk-short.mp4',
+  'assets/gallery-walk.mp3',
+  'assets/gallery-walk-step1.jpg','assets/gallery-walk-step2.jpg',
+  'assets/gallery-walk-step3.jpg','assets/gallery-walk-step4.jpg'
+];
+function buildOffline(btn,statusEl){
+  if(btn.disabled)return;
+  btn.disabled=true;
+  var files=[{name:'index.html',
+    data:new TextEncoder().encode('<!doctype html>\n'+document.documentElement.outerHTML)}];
+  var i=0;
+  function next(){
+    if(i>=OFFLINE_FILES.length){
+      saveBlob(makeZip(files),'مبادرة-استراتيجية-في-دقيقتين-دون-إنترنت.zip');
+      statusEl.textContent='تم تجهيز النسخة — اضغط «حفظ الملف على جهازك» في الأسفل، ثم فكّ ضغط الملف وافتح index.html لتعمل المنصة دون إنترنت.';
+      btn.disabled=false;
+      return;
+    }
+    var path=OFFLINE_FILES[i];
+    statusEl.textContent='جارٍ تجهيز النسخة دون إنترنت… '+(i+1)+' من '+OFFLINE_FILES.length;
+    fetch(path).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.arrayBuffer();
+    }).then(function(buf){
+      files.push({name:path,data:new Uint8Array(buf)});
+      i++;next();
+    }).catch(function(){
+      statusEl.textContent='تعذّر تجهيز النسخة الآن — تأكد أنك متصل بالإنترنت ثم أعد المحاولة، أو حمّل كل فيديو وصوت من أزرار التنزيل.';
+      btn.disabled=false;
+    });
+  }
+  next();
+}
+[['offlineBtn','offlineStatus'],['offlineBtn2','offlineStatus2']].forEach(function(pair){
+  var btn=document.getElementById(pair[0]),st=document.getElementById(pair[1]);
+  if(btn&&st)btn.addEventListener('click',function(){buildOffline(btn,st)});
+});
+
+/* ===== كتيب الاستراتيجيات =====
+   مصدر بيانات واحد: كل استراتيجية جديدة يُنتج فيديوها وصوتها تُضاف هنا
+   فتظهر في معاينة الكتيب وبطاقات الاختيار وملفات PDF المحمّلة. */
+var STRATEGIES=[
+  {
+    id:'think-pair-share',
+    title:'فكّر – زاوج – شارك',
+    subject:'الدراسات الاجتماعية',
+    idea:'استراتيجية تعلّم تعاوني من ثلاث خطوات متتابعة: يفكّر الطالب وحده أولاً، ثم يناقش شريكه، ثم يشارك الصف كله؛ فيشارك الجميع ولا يحتكر الإجابة طالب واحد.',
+    steps:[
+      {t:'فكّر',img:'assets/tps-step1-think.jpg',
+       alt:'طالب عُماني يجلس وحده يفكّر بهدوء، وفوق رأسه فقاعة تفكير فيها مصباح مضيء وساعة على الحائط',
+       d:'يطرح المعلم سؤالاً، ويفكّر كل طالب وحده بهدوء لمدة دقيقة، دون كلام ودون أن يجيب أحد قبله.'},
+      {t:'زاوج',img:'assets/tps-step2-pair.jpg',
+       alt:'طالبان عُمانيان متقابلان على طاولة واحدة يتناقشان، وكل منهما يرفع بطاقة فكرته ويقارنها ببطاقة شريكه',
+       d:'يناقش كل طالب إجابته مع شريكه لمدة دقيقتين، ويقارنان الأفكار ويطوّرانها معاً حتى يصنعا إجابة أفضل.'},
+      {t:'شارك',img:'assets/tps-step3-share.jpg',
+       alt:'طالب يقف أمام الصف يشارك إجابة زوجِه، وزملاؤه جالسون يستمعون ويرفعون أيديهم',
+       d:'يشارك بعض الأزواج إجابتهم مع الصف كله لمدة ثلاث دقائق، ويعلّق المعلم ويصحّح ويجمع الخلاصة.'}
+    ],
+    example:'في درس الأفلاج: لماذا بقيت الأفلاج تعمل منذ مئات السنين؟ يفكّر الطالب وحده، ثم يناقش شريكه، ثم تُجمع الإجابات على السبورة: صيانة جماعية، وتوزيع عادل للماء، وبناء متقن.',
+    tip:'نصيحة للمعلم: التزم بالتوقيت في كل خطوة، واحمِ وقت التفكير الفردي قبل أي مناقشة. الخطأ الشائع: القفز مباشرة إلى المشاركة الجماعية، فيجيب الأسرع ويسكت الباقون.',
+    source:'المصدر: لايمان (1981) — Think-Pair-Share، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'jigsaw',
+    title:'جيغسو — مجموعات الخبراء',
+    subject:'العلوم',
+    idea:'يتقسّم الدرس إلى أجزاء متكاملة كقطع البازل؛ كل طالب مسؤول عن جزء يدرسه بعمق مع خبراء مثله، ثم يعود ليعلّمه لزملائه، فلا يكتمل الدرس إلا بتعاون الجميع.',
+    steps:[
+      {t:'المجموعة الأم',img:'assets/jigsaw-step1-home.jpg',
+       alt:'ثلاث مجموعات أم على طاولات منفصلة، وكل طالب يحمل قطعة بازل بلون مختلف عن زملائه في مجموعته',
+       d:'يُقسَّم الصف إلى مجموعات أم، ويُقسَّم الدرس إلى أجزاء بعدد أعضاء كل مجموعة، فيأخذ كل طالب جزءاً واحداً بلونه الخاص.'},
+      {t:'مجموعة الخبراء',img:'assets/jigsaw-step2-experts.jpg',
+       alt:'أربعة طلاب اجتمعوا حول طاولة واحدة وكلهم يحملون قطعة البازل الصفراء نفسها يدرسونها معاً',
+       d:'تنقسم المجموعات الأم، فيجتمع أصحاب الجزء نفسه — واحد من كل مجموعة أم — في مجموعة خبراء يركّزون كلهم على شيء واحد ويناقشونه بعمق.'},
+      {t:'العودة والتعليم',img:'assets/jigsaw-step3-return.jpg',
+       alt:'طالب عاد إلى مجموعته الأم واقفاً يرفع قطعة البازل الصفراء ويعلّم زملاءه الجالسين ما تعلّمه مع الخبراء',
+       d:'يعود كل خبير إلى مجموعته الأم وينقل لزملائه ثمار نقاش الخبراء، فيعلّمهم جزأه كما تعلّمه.'},
+      {t:'اكتمال الصورة',img:'assets/jigsaw-step4-complete.jpg',
+       alt:'أربعة طلاب حول طاولة يجمعون قطع البازل الأربع الملوّنة في صورة واحدة كاملة ويحتفلون',
+       d:'تتجمع الأجزاء في المجموعة الأم فتكتمل صورة الدرس كاملة، ويتحقق المعلم من فهم الجميع.'}
+    ],
+    example:'في درس دورة الماء تُقسَّم الدورة إلى أربعة أجزاء: التبخّر، والتكثّف، والهطول، والتجمّع. يدرس كل خبير مرحلة مع خبراء مرحلته، ثم يعلّمها لمجموعته الأم حتى تكتمل الدورة.',
+    tip:'نصيحة للمعلم: اجعل الأجزاء متقاربة في الحجم والأهمية، وذكّر الخبراء أن مهمتهم أن يعلّموا زملاءهم لا أن يحفظوا فقط.',
+    source:'المصدر: أرونسون وآخرون (1978) – طريقة جيغسو (The Jigsaw Classroom)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'numbered-heads',
+    title:'الرؤوس المرقّمة معاً',
+    subject:'الرياضيات',
+    idea:'استراتيجية تعلّم تعاوني تجعل كل طالب مسؤولاً عن إجابة مجموعته؛ فلا يعتمد أحد على زميله، ولا يختبئ أحد خلف المجموعة، لأن أي رقم قد يُنادى في أي لحظة.',
+    steps:[
+      {t:'قسّم ورقّم',img:'assets/numbered-heads-step1.jpg',
+       alt:'ثلاث مجموعات، في كل مجموعة أربعة طلاب عُمانيين مرقّمين من واحد إلى أربعة بألوان مختلفة',
+       d:'قسّم الصف إلى مجموعات من أربعة طلاب، ويرقّم كل طالب نفسه من واحد إلى أربعة داخل مجموعته.'},
+      {t:'اجمع الرؤوس',img:'assets/numbered-heads-step2.jpg',
+       alt:'أربعة طلاب مرقّمين تجتمع رؤوسهم حول سؤال واحد، وشعار «الرؤوس معاً» أسفلهم',
+       d:'اطرح سؤالاً، وتجتمع الرؤوس معاً: يشرح كل طالب لزملائه ويسألهم حتى يتقن الجميع الإجابة، فلا يبقى طالب لا يفهم.'},
+      {t:'نادِ رقماً عشوائياً',img:'assets/numbered-heads-step3.jpg',
+       alt:'أربعة مربعات ملوّنة بالأرقام من واحد إلى أربعة، والرقم اثنان مظلّل، وصاحبه يقف رافعاً يده ليجيب',
+       d:'نادِ رقماً عشوائياً فيجيب صاحبه عن مجموعته كلها. والنداء العشوائي هو سر الاستراتيجية؛ فهو يجعل كل طالب مستعداً في كل لحظة.'}
+    ],
+    example:'في الرياضيات: حلّوا المعادلة س² − 5س + 6 = 0. تحلّلها كل مجموعة معاً: (س − 2)(س − 3) = 0، وتتحقق: 2 × 3 = 6 و2 + 3 = 5. ثم يُنادى الرقم ثلاثة فيجيب: س تساوي اثنين أو ثلاثة.',
+    tip:'نصيحة للمعلم: دقيقتان للنقاش تكفيان، ولا تنادِ الرقم نفسه مرتين، وبدّل الأرقام بين الأسئلة. وإن أخطأ المجيب تعود مجموعته لتصحيح الإجابة معاً؛ فالخطأ فرصة للتعلم لا سبب للخجل.',
+    source:'المصدر: كيغان (1992) — الرؤوس المرقّمة معاً (Numbered Heads Together)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'mind-maps',
+    title:'الخرائط الذهنية',
+    subject:'اللغة العربية',
+    idea:'استراتيجية تحوّل الأفكار إلى صورة ملوّنة تنطلق من فكرة مركزية؛ خريطة واحدة في صفحة واحدة، كلمات قليلة وصور كثيرة، لسهولة الحفظ والمراجعة.',
+    steps:[
+      {t:'الفكرة المركزية في الوسط',img:'assets/mind-maps-step1.jpg',
+       alt:'طالبان عُمانيان حول شعار «الفكرة المركزية» في الوسط ونجمة ذهبية تمثّل الصورة المعبّرة عنها',
+       d:'ابدأ بالفكرة المركزية في وسط الصفحة، في دائرة، وحولها صورة تعبّر عنها.'},
+      {t:'فروع ملوّنة من المركز',img:'assets/mind-maps-step2.jpg',
+       alt:'أربعة فروع ملوّنة تنطلق من الفكرة المركزية، في نهاية كل فرع «فكرة رئيسية»',
+       d:'أطلق من المركز فروعاً ملوّنة، ولكل فرع لون مختلف؛ فالألوان تساعد الذاكرة.'},
+      {t:'كلمة مفتاحية وصورة',img:'assets/mind-maps-step3.jpg',
+       alt:'الفروع الأربعة الملوّنة وعلى كل فرع «كلمة مفتاحية» ونجمة ذهبية رمزاً يذكّر بها',
+       d:'على كل فرع كلمة مفتاحية واحدة، وصورة أو رمز يذكّرك بها.'},
+      {t:'فروع أصغر حتى تكتمل الصورة',img:'assets/mind-maps-step4.jpg',
+       alt:'خريطة ذهنية تتفرّع فروعها إلى فروع أصغر: الكلمات والألوان والصور والتفرّع، وشعار «الصورة تكتمل»',
+       d:'تفرّع من كل فرع فروع أصغر، فكرة من فكرة، حتى تكتمل الصورة.'},
+      {t:'عناصر القصة الستة',img:'assets/mind-maps-step5.jpg',
+       alt:'خريطة ذهنية مركزها «القصة» وفروعها الستة: الشخصية والمكان والزمان والأحداث والمشكلة والحل',
+       d:'في درس عناصر القصة: الفكرة المركزية «القصة»، وفروعها: الشخصية، المكان، الزمان، الأحداث، المشكلة، والحل.'},
+      {t:'كل طالب يرسم فرعاً',img:'assets/mind-maps-step6.jpg',
+       alt:'طالبان عُمانيان بجانب خريطة القصة الكاملة وعلامة صح، بعد أن رسم كل طالب فرعاً وجمعوها',
+       d:'كل طالب يرسم فرعاً واحداً، ثم يجمعون الخريطة كاملة ويناقشونها.'}
+    ],
+    example:'فرع الشخصية: من الأبطال؟ والمكان: أين دارت الأحداث؟ والزمان: متى حدثت؟ والأحداث: ماذا حدث؟ والمشكلة: ما المشكلة؟ والحل: كيف حُلّت؟ واسأل كل طالب عن فرع لم يرسمه بنفسه.',
+    tip:'نصيحة للمعلم: ابدأ بخريطة جماعية على السبورة، ثم دع كل طالب يرسم خريطته، وشجّع الألوان والصور والكلمات القليلة.',
+    source:'المصدر: بوزان (1974) — الخرائط الذهنية (Mind Maps)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'gallery-walk',
+    title:'جولة المعرض',
+    subject:'الدراسات الاجتماعية',
+    idea:'تعلّم نشط يحوّل الطلاب صفّهم إلى معرض: جدران الصف معرض، وكل لوحة تحكي فكرة، وكل طالب زائر وقارئ يكتشف شيئاً جديداً بدل أن يسمع فقط.',
+    steps:[
+      {t:'مجموعة وموضوع ولوحة',img:'assets/gallery-walk-step1.jpg',
+       alt:'ثلاث مجموعات، في كل مجموعة طالبان عُمانيان ولوحة فارغة يعدّانها عن موضوعهما',
+       d:'قسّم الصف إلى مجموعات، وامنح كل مجموعة موضوعاً تعدّ عنه لوحة.'},
+      {t:'علّق اللوحات على الجدران',img:'assets/gallery-walk-step2.jpg',
+       alt:'أربع لوحات ملوّنة معلّقة على الجدار، لكل لوحة عنوان واضح وصورة، وطالب يقف أمامها',
+       d:'علّق اللوحات على جدران الصف، ولكل لوحة عنوان واضح وصورة تعبّر عن فكرتها.'},
+      {t:'تجوّل واقرأ ودوّن',img:'assets/gallery-walk-step3.jpg',
+       alt:'طالب عُماني يتجوّل بين ثلاث لوحات معلّقة ويدوّن ملاحظاته',
+       d:'يتجوّل الطلاب بين اللوحات، يقرأون ويدوّنون ملاحظاتهم وأسئلتهم، ويتركون تعليقاً أو سؤالاً بجانب كل لوحة.'},
+      {t:'عد وناقش مع مجموعتك',img:'assets/gallery-walk-step4.jpg',
+       alt:'ثلاثة طلاب عادوا إلى مجموعتهم وفوقهم فقاعات: علامة صح وتعجّب وسؤال، وشعار «نقاش جماعي»',
+       d:'يعود كل طالب إلى مجموعته، ويناقش ما رآه مع زملائه، فيتعلّم أصحاب اللوحات من آراء الزائرين وأسئلتهم.'}
+    ],
+    example:'في الدراسات الاجتماعية: معرض عن المعالم التاريخية في سلطنة عُمان؛ كل مجموعة تعدّ لوحة عن معلم: قلعة بهلاء، وقلعة نزوى، وحصن جبرين، وفي كل لوحة اسم المعلم وموقعه ومتى بُني ولماذا هو مهم للعُمانيين.',
+    tip:'نصيحة للمعلم: حدّد وقتاً لكل محطة، ووزّع الأدوار داخل المجموعات، وتأكد أن كل لوحة واضحة ومقروءة من بعيد.',
+    source:'المصدر: فرانسك (2006) — جولة المعرض (Gallery Walk)، مع وزارة التعليم – سلطنة عُمان.'
+  }
+];
+var AR_NUM=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function arNum(n){return String(n).replace(/\d/g,function(d){return AR_NUM[+d]})}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+var bookPagesEl=document.getElementById('bookPages'),
+    bookThumbsEl=document.getElementById('bookThumbs'),
+    pickListEl=document.getElementById('pickList'),
+    pageIndEl=document.getElementById('pageInd'),
+    bookStatusEl=document.getElementById('bookStatus'),
+    dlSelectedBtn=document.getElementById('dlSelected'),
+    dlSelectedLabel=document.getElementById('dlSelectedLabel'),
+    currentPage=0,
+    selected={};
+STRATEGIES.forEach(function(s){selected[s.id]=true});
+
+function coverHtml(list){
+  var items=list.map(function(s){return '<li>'+escHtml(s.title)+'</li>'}).join('');
+  return '<div class="cover-bar"></div>'
+    +'<div class="cover-logos">'
+    +'<img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">'
+    +'<img src="assets/oman-vision-2040.jpg" alt="شعار رؤية عُمان 2040">'
+    +'</div>'
+    +'<div class="cover-mid">'
+    +'<div class="cover-eyebrow">بَساطة التعلّم</div>'
+    +'<h3 class="cover-title">كتيّب الاستراتيجيات</h3>'
+    +'<div class="cover-sub">مبادرة استراتيجية في دقيقتين</div>'
+    +'<div class="cover-included"><h4>في هذا الكتيّب</h4><ol>'+items+'</ol></div>'
+    +'<div class="cover-slogan">علّم ببساطة… تعلّم ببساطة</div>'
+    +'</div>'
+    +'<div class="cover-id"><b>مصطفى شعبان</b><br>وزارة التعليم – سلطنة عُمان<br>'
+    +'المديرية العامة للتعليم لمحافظة مسندم<br>مدرسة حمزة بن عبد المطلب للبنين (5-12)</div>';
+}
+function stepRowHtml(step,idx){
+  return '<div class="step-row">'
+    +'<div class="step-text"><h5><span class="step-num">'+arNum(idx+1)+'</span>'
+    +'الخطوة '+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'][idx]+': '+escHtml(step.t)+'</h5>'
+    +'<p>'+escHtml(step.d)+'</p></div>'
+    +'<img loading="lazy" decoding="async" src="'+step.img+'" alt="'+escHtml(step.alt)+'">'
+    +'</div>';
+}
+function stratPageHtml(s,part,pageNo,total){
+  var half=Math.ceil(s.steps.length/2);
+  var steps=part===0?s.steps.slice(0,half):s.steps.slice(half);
+  var offset=part===0?0:half;
+  var rows=steps.map(function(step,i){return stepRowHtml(step,offset+i)}).join('');
+  var body='';
+  if(part===0){
+    body='<div class="strat-sec"><h4>فكرة الاستراتيجية</h4><p>'+escHtml(s.idea)+'</p></div>'+rows;
+  }else{
+    body=rows
+      +'<div class="strat-sec"><h4>مثال من مناهج سلطنة عُمان</h4><p>'+escHtml(s.example)+'</p></div>'
+      +'<div class="strat-sec"><h4>نصيحة للمعلم</h4><p>'+escHtml(s.tip)+'</p></div>'
+      +'<p class="strat-source">'+escHtml(s.source)+'</p>';
+  }
+  return '<div class="strat-head"><span class="subj">'+escHtml(s.subject)
+    +' — الخطوات المصوّرة '+arNum(part+1)+' من '+arNum(2)+'</span>'
+    +'<h3>'+escHtml(s.title)+'</h3></div>'
+    +'<div class="strat-body'+(steps.length>2?' dense':'')+'">'+body+'</div>'
+    +'<div class="strat-foot"><span>مبادرة استراتيجية في دقيقتين — كتيّب الاستراتيجيات</span>'
+    +'<span>صفحة '+arNum(pageNo)+' من '+arNum(total)+'</span></div>';
+}
+function renderBook(){
+  var total=STRATEGIES.length*2+1,html='',thumbs='',pageNo=1;
+  html+='<article class="book-page cover-page" aria-label="صفحة غلاف الكتيب">'+coverHtml(STRATEGIES)+'</article>';
+  thumbs+='<button class="thumb-btn" data-page="0">الغلاف</button>';
+  STRATEGIES.forEach(function(s){
+    for(var part=0;part<2;part++){
+      pageNo++;
+      html+='<article class="book-page" aria-label="صفحة استراتيجية '+escHtml(s.title)
+        +' — الخطوات المصوّرة '+(part+1)+'">'
+        +stratPageHtml(s,part,pageNo,total)+'</article>';
+      thumbs+='<button class="thumb-btn" data-page="'+(pageNo-1)+'">'
+        +escHtml(s.title)+' · '+arNum(part+1)+'</button>';
+    }
+  });
+  bookPagesEl.innerHTML=html;
+  bookThumbsEl.innerHTML=thumbs;
+  bookThumbsEl.querySelectorAll('.thumb-btn').forEach(function(b){
+    b.addEventListener('click',function(){goPage(+b.dataset.page)});
+  });
+  goPage(Math.min(currentPage,total-1));
+}
+function goPage(i){
+  var pages=bookPagesEl.querySelectorAll('.book-page');
+  currentPage=Math.max(0,Math.min(i,pages.length-1));
+  pages.forEach(function(p,j){p.classList.toggle('active',j===currentPage)});
+  bookThumbsEl.querySelectorAll('.thumb-btn').forEach(function(b,j){
+    b.setAttribute('aria-current',j===currentPage?'true':'false')});
+  pageIndEl.textContent='صفحة '+arNum(currentPage+1)+' من '+arNum(pages.length);
+  document.getElementById('pagePrev').disabled=currentPage===0;
+  document.getElementById('pageNext').disabled=currentPage===pages.length-1;
+}
+document.getElementById('pagePrev').addEventListener('click',function(){goPage(currentPage-1)});
+document.getElementById('pageNext').addEventListener('click',function(){goPage(currentPage+1)});
+
+function selectedList(){return STRATEGIES.filter(function(s){return selected[s.id]})}
+function renderPicks(){
+  pickListEl.innerHTML=STRATEGIES.map(function(s){
+    var on=!!selected[s.id];
+    return '<article class="pick-card'+(on?' selected':'')+'" data-id="'+s.id+'">'
+      +'<img loading="lazy" decoding="async" src="'+s.steps[0].img+'" alt="'+escHtml(s.steps[0].alt)+'">'
+      +'<div class="pbody"><span class="psubj">'+escHtml(s.subject)+'</span>'
+      +'<h3>'+escHtml(s.title)+'</h3>'
+      +'<div class="pick-actions">'
+      +'<button class="pick-btn toggle" aria-pressed="'+on+'" aria-label="تحديد استراتيجية '+escHtml(s.title)+' ضمن التحميل">'
+      +(on?'✓ محدّدة':'تحديد')+'</button>'
+      +'<button class="pick-btn dl-one" aria-label="تحميل استراتيجية '+escHtml(s.title)+' وحدها مع صفحة غلاف">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
+      +'تحميل هذه الاستراتيجية</button>'
+      +'</div></div></article>';
+  }).join('');
+  pickListEl.querySelectorAll('.pick-card').forEach(function(card){
+    var s=STRATEGIES.filter(function(x){return x.id===card.dataset.id})[0];
+    card.querySelector('.toggle').addEventListener('click',function(){
+      selected[s.id]=!selected[s.id];renderPicks();
+    });
+    card.querySelector('.dl-one').addEventListener('click',function(){
+      downloadBooklet([s],'كتيّب الاستراتيجيات — '+s.title+'.pdf');
+    });
+  });
+  var n=selectedList().length;
+  dlSelectedLabel.textContent='تحميل المحدّد ('+arNum(n)+')';
+  dlSelectedBtn.disabled=n===0;
+}
+document.getElementById('pickAll').addEventListener('click',function(){
+  STRATEGIES.forEach(function(s){selected[s.id]=true});renderPicks();
+});
+document.getElementById('pickNone').addEventListener('click',function(){
+  STRATEGIES.forEach(function(s){selected[s.id]=false});renderPicks();
+});
+document.getElementById('dlAll').addEventListener('click',function(){
+  downloadBooklet(STRATEGIES.slice(),'كتيّب الاستراتيجيات كاملاً.pdf');
+});
+dlSelectedBtn.addEventListener('click',function(){
+  var list=selectedList();
+  if(!list.length)return;
+  var name=list.length===STRATEGIES.length?'كتيّب الاستراتيجيات كاملاً.pdf'
+    :list.length===1?'كتيّب الاستراتيجيات — '+list[0].title+'.pdf'
+    :'كتيّب الاستراتيجيات — '+arNum(list.length)+' استراتيجيات.pdf';
+  downloadBooklet(list,name);
+});
+renderBook();
+renderPicks();
+
+/* ===== توليد PDF الكتيب: غلاف + صفحة مصوّرة لكل استراتيجية مختارة ===== */
+var PW=1240,PH=1754; /* A4 بنسبة 150dpi تقريباً */
+function loadImg(src){
+  return fetch(src).then(function(r){
+    if(!r.ok)throw new Error(r.status);return r.blob();
+  }).then(function(blob){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(blob),img=new Image();
+      img.onload=function(){res(img)};
+      img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('img'))};
+      img.src=url;
+    });
+  }).catch(function(){
+    return new Promise(function(res){
+      var img=new Image();
+      img.onload=function(){res(img)};
+      img.onerror=function(){res(null)};
+      img.src=src;
+    });
+  });
+}
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],line='';
+  words.forEach(function(w){
+    var t=line?line+' '+w:w;
+    if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}
+    else line=t;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function drawWrapped(ctx,text,rightX,y,maxW,lineH){
+  wrapLines(ctx,text,maxW).forEach(function(l){ctx.fillText(l,rightX,y);y+=lineH});
+  return y;
+}
+function puzzle(ctx,x,y,size,color,alpha,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(size/90,size/90);
+  ctx.globalAlpha=alpha;ctx.fillStyle=color;
+  ctx.fill(new Path2D('M35 6h16a9 9 0 1 1 18 0h16v16a9 9 0 1 0 0 18v16H69a9 9 0 1 1-18 0H35V40a9 9 0 1 0 0-18z'));
+  ctx.restore();
+}
+function drawCover(ctx,list,imgs){
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,PW,PH);
+  ctx.fillStyle='#0b7f8c';ctx.fillRect(0,0,PW*0.55,16);
+  ctx.fillStyle='#e89b1c';ctx.fillRect(PW*0.55,0,PW*0.27,16);
+  ctx.fillStyle='#b83a8c';ctx.fillRect(PW*0.82,0,PW*0.18,16);
+  puzzle(ctx,90,300,150,'#0b7f8c',0.10,-0.25);
+  puzzle(ctx,PW-190,PH-430,170,'#e89b1c',0.13,0.3);
+  puzzle(ctx,PW-150,330,110,'#b83a8c',0.08,0.18);
+  if(imgs.school){
+    var sw=imgs.school.naturalWidth,sh=imgs.school.naturalHeight,h=120;
+    ctx.drawImage(imgs.school,PW-70-(sw*h/sh),56,sw*h/sh,h);
+  }
+  if(imgs.vision){
+    var vw=imgs.vision.naturalWidth,vh=imgs.vision.naturalHeight,h2=116;
+    ctx.drawImage(imgs.vision,70,58,vw*h2/vh,h2);
+  }
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#0b7f8c';ctx.font='800 40px Almarai, sans-serif';
+  ctx.fillText('بَساطة التعلّم',PW/2,330);
+  ctx.fillStyle='#073a5f';ctx.font='800 104px Almarai, sans-serif';
+  ctx.fillText('كتيّب الاستراتيجيات',PW/2,470);
+  ctx.fillStyle='#b97a0d';ctx.font='800 50px Almarai, sans-serif';
+  ctx.fillText('مبادرة استراتيجية في دقيقتين',PW/2,560);
+  /* قائمة المحتويات */
+  var boxW=820,boxX=(PW-boxW)/2,boxY=650,rowH=74;
+  var boxH=92+list.length*rowH+26;
+  ctx.fillStyle='#e2f2f3';
+  ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxH,28);ctx.fill();
+  ctx.fillStyle='#0b7f8c';ctx.font='800 36px Almarai, sans-serif';
+  ctx.fillText('في هذا الكتيّب',PW/2,boxY+64);
+  ctx.fillStyle='#073a5f';ctx.font='700 40px Almarai, sans-serif';
+  list.forEach(function(s,i){
+    ctx.fillText(arNum(i+1)+'. '+s.title,PW/2,boxY+92+(i+1)*rowH-18);
+  });
+  var y=boxY+boxH+110;
+  ctx.fillStyle='#0a4d7c';ctx.font='800 46px Almarai, sans-serif';
+  ctx.fillText('علّم ببساطة… تعلّم ببساطة',PW/2,y);
+  y=PH-300;
+  ctx.fillStyle='#073a5f';ctx.font='800 44px Almarai, sans-serif';
+  ctx.fillText('مصطفى شعبان',PW/2,y);y+=62;
+  ctx.fillStyle='#55707f';ctx.font='600 36px "IBM Plex Sans Arabic", sans-serif';
+  ctx.fillText('وزارة التعليم – سلطنة عُمان',PW/2,y);y+=56;
+  ctx.fillText('المديرية العامة للتعليم لمحافظة مسندم',PW/2,y);y+=56;
+  ctx.fillText('مدرسة حمزة بن عبد المطلب للبنين (5-12)',PW/2,y);
+}
+function drawSection(ctx,title,rightX,y){
+  ctx.fillStyle='#e89b1c';
+  ctx.beginPath();ctx.roundRect(rightX-14,y-34,14,44,6);ctx.fill();
+  ctx.fillStyle='#0b7f8c';ctx.font='800 40px Almarai, sans-serif';ctx.textAlign='right';
+  ctx.fillText(title,rightX-34,y);
+  return y+58;
+}
+function drawCoverCrop(ctx,img,x,y,w,h,r){
+  var scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+  var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+  ctx.save();
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+  ctx.restore();
+}
+function drawStratPage(ctx,s,stepImgs,part,pageNo,total){
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,PW,PH);
+  ctx.fillStyle='#0a4d7c';ctx.fillRect(0,0,PW,196);
+  ctx.fillStyle='#e89b1c';ctx.fillRect(0,196,PW,8);
+  ctx.textAlign='right';
+  ctx.fillStyle='#ffd27a';ctx.font='700 32px Almarai, sans-serif';
+  ctx.fillText(s.subject+' — الخطوات المصوّرة '+arNum(part+1)+' من '+arNum(2),PW-80,72);
+  ctx.fillStyle='#ffffff';ctx.font='800 62px Almarai, sans-serif';
+  ctx.fillText(s.title,PW-80,152);
+  var rightX=PW-80,maxW=PW-160,y=262;
+  var half=Math.ceil(s.steps.length/2);
+  var steps=part===0?s.steps.slice(0,half):s.steps.slice(half);
+  var offset=part===0?0:half;
+  /* قياس المحتوى أولاً لتوزيع الفراغ وتكبير صور الخطوات */
+  ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';
+  var ideaH=part===0?58+wrapLines(ctx,s.idea,maxW).length*54+30:0;
+  var tailH=0;
+  if(part===1){
+    tailH=58+wrapLines(ctx,s.example,maxW).length*54+26
+         +58+wrapLines(ctx,s.tip,maxW).length*54+30
+         +wrapLines(ctx,s.source,maxW).length*48+26;
+  }
+  var avail=PH-110-y-ideaH-tailH;
+  var gap=34;
+  var imgH=Math.min(470,Math.floor((avail-gap*(steps.length-1))/steps.length));
+  var imgW=500,textW=maxW-imgW-36;
+  if(part===0){
+    y=drawSection(ctx,'فكرة الاستراتيجية',rightX,y);
+    ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';ctx.fillStyle='#12303f';ctx.textAlign='right';
+    y=drawWrapped(ctx,s.idea,rightX,y,maxW,54)+30;
+  }
+  var ordinals=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'];
+  steps.forEach(function(step,i){
+    var idx=offset+i,img=stepImgs[idx];
+    if(img)drawCoverCrop(ctx,img,80,y-40,imgW,imgH,24);
+    else{ctx.fillStyle='#e2f2f3';ctx.beginPath();ctx.roundRect(80,y-40,imgW,imgH,24);ctx.fill();}
+    ctx.fillStyle='#0b7f8c';
+    ctx.beginPath();ctx.arc(rightX-28,y-14,28,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.font='800 32px Almarai, sans-serif';ctx.textAlign='center';
+    ctx.fillText(arNum(idx+1),rightX-28,y-3);
+    ctx.textAlign='right';ctx.fillStyle='#073a5f';
+    ctx.font='800 42px Almarai, sans-serif';
+    ctx.fillText('الخطوة '+ordinals[idx]+': '+step.t,rightX-72,y);
+    ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';ctx.fillStyle='#12303f';
+    drawWrapped(ctx,step.d,rightX,y+62,textW,54);
+    y+=imgH+gap;
+  });
+  y-=gap-6;
+  if(part===1){
+    y=drawSection(ctx,'مثال من مناهج سلطنة عُمان',rightX,y);
+    ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';ctx.fillStyle='#12303f';ctx.textAlign='right';
+    y=drawWrapped(ctx,s.example,rightX,y,maxW,54)+26;
+    y=drawSection(ctx,'نصيحة للمعلم',rightX,y);
+    ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';ctx.fillStyle='#12303f';
+    y=drawWrapped(ctx,s.tip,rightX,y,maxW,54)+30;
+    ctx.strokeStyle='#d9e6ec';ctx.lineWidth=2;ctx.setLineDash([8,7]);
+    ctx.beginPath();ctx.moveTo(80,y-18);ctx.lineTo(PW-80,y-18);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#55707f';ctx.font='600 31px "IBM Plex Sans Arabic", sans-serif';
+    drawWrapped(ctx,s.source,rightX,y+22,maxW,48);
+  }
+  ctx.fillStyle='#55707f';ctx.font='700 29px Almarai, sans-serif';ctx.textAlign='right';
+  ctx.fillText('مبادرة استراتيجية في دقيقتين — كتيّب الاستراتيجيات',rightX,PH-52);
+  ctx.textAlign='left';
+  ctx.fillText('صفحة '+arNum(pageNo)+' من '+arNum(total),80,PH-52);
+}
+function canvasJpeg(canvas){
+  var url=canvas.toDataURL('image/jpeg',0.88);
+  var bin=atob(url.split(',')[1]),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function imagesToPdf(jpegs){
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(data){
+    if(typeof data==='string')data=enc.encode(data);
+    parts.push(data);pos+=data.length;
+  }
+  function obj(num,body){
+    offsets[num]=pos;
+    push(num+' 0 obj\n');push(body);push('\nendobj\n');
+  }
+  push('%PDF-1.4\n');
+  var pageNums=jpegs.map(function(_,i){return 3+i*3});
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pageNums.map(function(n){return n+' 0 R'}).join(' ')
+    +'] /Count '+jpegs.length+' >>');
+  jpegs.forEach(function(jpeg,i){
+    var page=3+i*3,content=page+1,image=page+2;
+    obj(page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] '
+      +'/Resources << /XObject << /Im'+i+' '+image+' 0 R >> >> /Contents '+content+' 0 R >>');
+    var stream='q 595.28 0 0 841.89 0 0 cm /Im'+i+' Do Q';
+    obj(content,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    offsets[image]=pos;
+    push(image+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH
+      +' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '
+      +jpeg.length+' >>\nstream\n');
+    push(jpeg);push('\nendstream\nendobj\n');
+  });
+  var xrefPos=pos,count=3+jpegs.length*3;
+  var xref='xref\n0 '+count+'\n0000000000 65535 f \n';
+  for(var n=1;n<count;n++){
+    xref+=('0000000000'+offsets[n]).slice(-10)+' 00000 n \n';
+  }
+  push(xref);
+  push('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+var bookletBusy=false;
+function downloadBooklet(list,filename){
+  if(bookletBusy||!list.length)return;
+  bookletBusy=true;
+  bookStatusEl.textContent='جارٍ تجهيز ملف PDF بصفحة غلاف و'+arNum(list.length)
+    +(list.length===1?' استراتيجية':' استراتيجيات')+'…';
+  var fontLoads=[];
+  if(document.fonts&&document.fonts.load){
+    fontLoads=[
+      document.fonts.load('800 60px Almarai'),
+      document.fonts.load('700 40px Almarai'),
+      document.fonts.load('400 35px "IBM Plex Sans Arabic"'),
+      document.fonts.load('600 35px "IBM Plex Sans Arabic"')
+    ];
+  }
+  Promise.all(fontLoads).catch(function(){}).then(function(){
+    var stepLoads=[];
+    list.forEach(function(s){s.steps.forEach(function(step){stepLoads.push(loadImg(step.img))})});
+    return Promise.all([
+      loadImg('assets/school-logo.jpg'),
+      loadImg('assets/oman-vision-2040.jpg')
+    ].concat(stepLoads));
+  }).then(function(imgs){
+    function build(withImages){
+      var jpegs=[],total=list.length*2+1,pageNo=1,imgIdx=2;
+      var cover=document.createElement('canvas');cover.width=PW;cover.height=PH;
+      drawCover(cover.getContext('2d'),list,
+        withImages?{school:imgs[0],vision:imgs[1]}:{});
+      jpegs.push(canvasJpeg(cover));
+      list.forEach(function(s){
+        var stepImgs=s.steps.map(function(){
+          var im=withImages?imgs[imgIdx]:null;imgIdx++;return im;
+        });
+        for(var part=0;part<2;part++){
+          pageNo++;
+          var c=document.createElement('canvas');c.width=PW;c.height=PH;
+          drawStratPage(c.getContext('2d'),s,stepImgs,part,pageNo,total);
+          jpegs.push(canvasJpeg(c));
+        }
+      });
+      return jpegs;
+    }
+    var jpegs;
+    try{jpegs=build(true)}
+    catch(e){jpegs=build(false)} /* دون صور إن تعذّرت قراءتها (مثلاً دون إنترنت) */
+    saveBlob(imagesToPdf(jpegs),filename);
+    bookStatusEl.textContent='ملف «'+filename+'» جاهز — اضغط «حفظ الملف على جهازك» في الأسفل. يبدأ بصفحة غلاف ثم صفحتين مصوّرتين لكل استراتيجية، وكل خطوة فيها صورة تعبّر عنها.';
+  }).catch(function(){
+    bookStatusEl.textContent='تعذّر تجهيز ملف PDF الآن — أعد المحاولة.';
+  }).then(function(){bookletBusy=false});
+}
+
+/* ===== تنزيل فعّال للفيديو والصوت وPDF =====
+   لماذا خطوتان؟ داخل إطارات العرض (رابط المنصة العام) يمنع المتصفح
+   التنزيل المباشر، ومشاركة الملف لا تعمل إلا بضغطة مستخدم فورية —
+   والجلب غير المتزامن يُفقد تلك الضغطة. لذا: الضغطة الأولى تجلب
+   الملف وتجهّزه مع بيان التقدم، ثم يظهر زر «حفظ الملف» يضغطه
+   المستخدم فيُحفظ فوراً (مشاركة/حفظ في الملفات على الهاتف،
+   وتنزيل مباشر على الكمبيوتر)، مع رابط فتح الملف في تبويب جديد
+   بديلاً دائماً. خارج الإطار (متصفح مباشر) يبدأ التنزيل تلقائياً. */
+var toastEl=document.getElementById('toast'),toastTimer=null;
+function showToast(html,ms){
+  toastEl.innerHTML='<button type="button" aria-label="إغلاق">✕</button>'+html;
+  toastEl.classList.add('show');
+  toastEl.querySelector('button').addEventListener('click',function(){
+    toastEl.classList.remove('show')});
+  clearTimeout(toastTimer);
+  if(ms)toastTimer=setTimeout(function(){toastEl.classList.remove('show')},ms);
+}
+var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var IN_FRAME=false; try{IN_FRAME=window.self!==window.top}catch(e){IN_FRAME=true}
+function escText(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function arNum(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function fmtSize(bytes){
+  if(bytes>=1048576)return arNum((bytes/1048576).toFixed(1).replace('.', '٫'))+' ميجابايت';
+  return arNum(Math.max(1,Math.round(bytes/1024)))+' كيلوبايت';
+}
+function blobDownload(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=filename;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},120000);
+  return url;
+}
+/* لوحة الحفظ: زر يضغطه المستخدم الآن فيُحفظ الملف بضغطة فورية */
+function presentSave(blob,filename,sourceHref){
+  var file=null;
+  try{file=new File([blob],filename,{type:blob.type||'application/octet-stream'})}catch(e){}
+  var canShareFile=!!(file&&navigator.canShare&&navigator.share
+    &&navigator.canShare({files:[file]}));
+  var html='الملف جاهز: <b>'+escText(filename)+'</b> ('+fmtSize(blob.size)+')'
+    +'<span class="toast-actions">'
+    +'<button type="button" class="toast-save" id="toastSave">حفظ الملف على جهازك</button>'
+    +(sourceHref?'<a class="toast-open" href="'+sourceHref+'" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>':'')
+    +'</span>'
+    +'<span class="toast-hint">'
+    +(canShareFile
+      ?'ستظهر قائمة الحفظ: اختر «حفظ في الملفات» أو «تنزيل» ليُحفظ الملف على جهازك.'
+      :'سيبدأ التنزيل إلى مجلد التنزيلات. إن لم يبدأ، افتح الملف في تبويب جديد ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).')
+    +'</span>';
+  showToast(html,0);
+  document.getElementById('toastSave').addEventListener('click',function(){
+    if(canShareFile){
+      navigator.share({files:[file],title:filename}).then(function(){
+        showToast('تم — إن اخترت «حفظ في الملفات» أو «تنزيل» فالملف «'+escText(filename)+'» محفوظ الآن على جهازك.',9000);
+      }).catch(function(err){
+        if(err&&err.name==='AbortError')return;
+        blobDownload(blob,filename);
+        showToast('طلبنا من المتصفح تنزيل «'+escText(filename)+'» — تجده في مجلد التنزيلات.'
+          +(sourceHref?' إن لم يبدأ، <a href="'+sourceHref+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> ثم احفظه من قائمة المتصفح.':''),12000);
+      });
+    }else{
+      blobDownload(blob,filename);
+      showToast('طلبنا من المتصفح تنزيل «'+escText(filename)+'» — تجده في مجلد التنزيلات.'
+        +(sourceHref?' إن لم يبدأ، <a href="'+sourceHref+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).':''),12000);
+    }
+  });
+}
+function saveBlob(blob,filename,sourceHref){
+  if(!IN_FRAME&&!IS_IOS){
+    /* متصفح مباشر على كمبيوتر/أندرويد: التنزيل المباشر يعمل */
+    blobDownload(blob,filename);
+    showToast('بدأ تنزيل «'+escText(filename)+'» ('+fmtSize(blob.size)+') — تجده في مجلد التنزيلات. '
+      +'إن لم يبدأ، <button type="button" class="toast-save" id="toastSave">حفظ الملف على جهازك</button>',12000);
+    var b=document.getElementById('toastSave');
+    if(b)b.addEventListener('click',function(){presentSave(blob,filename,sourceHref)});
+    return Promise.resolve();
+  }
+  presentSave(blob,filename,sourceHref);
+  return Promise.resolve();
+}
+var DL_NAMES={
+  'think-pair-share.mp4':'فكّر – زاوج – شارك — في دقيقتين.mp4',
+  'jigsaw-long.mp4':'جيغسو — في دقيقتين.mp4',
+  'jigsaw-short.mp4':'جيغسو — في دقيقة.mp4',
+  'numbered-heads-long.mp4':'الرؤوس المرقّمة معاً — في دقيقتين.mp4',
+  'numbered-heads-short.mp4':'الرؤوس المرقّمة معاً — في دقيقة.mp4',
+  'mind-maps-long.mp4':'الخرائط الذهنية — في دقيقتين.mp4',
+  'mind-maps-short.mp4':'الخرائط الذهنية — في دقيقة.mp4',
+  'gallery-walk-long.mp4':'جولة المعرض — في دقيقتين.mp4',
+  'gallery-walk-short.mp4':'جولة المعرض — في دقيقة.mp4'
+};
+var preparedFiles={};
+function fetchWithProgress(href,onProgress){
+  return fetch(href).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    var total=parseInt(r.headers.get('content-length')||'0',10);
+    if(!r.body||!r.body.getReader||!total)return r.blob();
+    var reader=r.body.getReader(),chunks=[],got=0;
+    function step(){
+      return reader.read().then(function(res){
+        if(res.done)return new Blob(chunks,{type:r.headers.get('content-type')||'application/octet-stream'});
+        chunks.push(res.value);got+=res.value.length;
+        if(onProgress)onProgress(Math.min(100,Math.round(got/total*100)));
+        return step();
+      });
+    }
+    return step();
+  });
+}
+document.querySelectorAll('a[download]').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+    ev.preventDefault();
+    if(a.classList.contains('busy'))return;
+    var href=a.getAttribute('href');
+    var base=href.split('/').pop();
+    var filename=a.getAttribute('download')||DL_NAMES[base]||base;
+    if(preparedFiles[href]){
+      presentSave(preparedFiles[href],filename,href);
+      return;
+    }
+    var label=a.innerHTML;
+    a.classList.add('busy');a.setAttribute('aria-busy','true');
+    a.innerHTML='جارٍ التجهيز…';
+    showToast('جارٍ تجهيز «'+escText(filename)+'» للتنزيل…',30000);
+    fetchWithProgress(href,function(pct){
+      a.innerHTML='جارٍ التجهيز '+arNum(pct)+'٪';
+    }).then(function(blob){
+      preparedFiles[href]=blob;
+      a.classList.remove('busy');a.removeAttribute('aria-busy');a.innerHTML=label;
+      return saveBlob(blob,filename,href);
+    }).catch(function(){
+      a.classList.remove('busy');a.removeAttribute('aria-busy');a.innerHTML=label;
+      showToast('تعذّر تجهيز «'+escText(filename)+'» الآن. تحقق من الاتصال وأعد المحاولة، أو '
+        +'<a href="'+href+'" target="_blank" rel="noopener">افتح الملف في تبويب جديد</a> '
+        +'ثم احفظه من قائمة المتصفح (على الهاتف: اضغط مطولاً ثم «تنزيل»).',12000);
+    });
+  });
+});
+
+/* ===== تثبيت المنصة كتطبيق (Android / Apple / Windows) ===== */
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(ev){
+  ev.preventDefault();deferredInstall=ev;
+  var b=document.getElementById('installNow');if(b)b.hidden=false;
+});
+window.addEventListener('appinstalled',function(){
+  deferredInstall=null;
+  document.getElementById('installModal').classList.remove('show');
+  showToast('تم تثبيت المنصة — افتحها الآن من أيقونتها على جهازك.');
+});
+var installModal=document.getElementById('installModal');
+function openInstall(){
+  if(deferredInstall){
+    deferredInstall['prompt']();
+    deferredInstall.userChoice.then(function(c){
+      if(c.outcome==='accepted')deferredInstall=null;
+      else installModal.classList.add('show');
+    }).catch(function(){installModal.classList.add('show')});
+  }else{
+    installModal.classList.add('show');
+  }
+}
+document.querySelectorAll('.install-btn').forEach(function(b){
+  b.addEventListener('click',openInstall);
+});
+document.getElementById('installClose').addEventListener('click',function(){
+  installModal.classList.remove('show')});
+installModal.addEventListener('click',function(ev){
+  if(ev.target===installModal)installModal.classList.remove('show')});
+document.getElementById('installNow').addEventListener('click',function(){
+  if(!deferredInstall)return;
+  deferredInstall['prompt']();
+  deferredInstall.userChoice.then(function(c){
+    if(c.outcome==='accepted'){deferredInstall=null;
+      installModal.classList.remove('show');}
+  }).catch(function(){});
+});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+</script>
+</body>
+</html>
