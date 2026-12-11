@@ -382,10 +382,11 @@ main{z-index:1}
 .cover-eyebrow{color:var(--teal);font-weight:800;font-size:17px}
 .cover-title{font-size:clamp(38px,5.4vw,58px);font-weight:800;line-height:1.35;margin:10px 0 6px}
 .cover-sub{font-family:Almarai;font-weight:800;font-size:clamp(19px,2.6vw,25px);color:var(--sun);color:#b97a0d}
-.cover-included{margin:26px auto 0;background:var(--teal-soft);border-radius:16px;
-  padding:16px 24px;max-width:440px;width:100%;text-align:start}
+.cover-included{margin:22px auto 0;background:var(--teal-soft);border-radius:16px;
+  padding:14px 22px;max-width:560px;width:100%;text-align:start}
 .cover-included h4{margin:0 0 8px;font-family:Almarai;font-size:16px;color:var(--teal)}
-.cover-included ol{margin:0;padding-inline-start:22px;list-style-type:arabic-indic;line-height:2;font-weight:700;color:var(--navy-deep);font-size:16.5px}
+.cover-included ol{margin:0;padding-inline-start:20px;list-style-type:arabic-indic;line-height:1.95;font-weight:700;color:var(--navy-deep);font-size:15px;columns:2;column-gap:30px}
+.cover-included li{break-inside:avoid}
 .cover-slogan{font-family:Almarai;font-weight:800;font-size:21px;color:var(--navy);margin-top:26px}
 .cover-id{padding:18px 26px 26px;color:var(--muted);line-height:1.95;font-weight:600;font-size:15px}
 .cover-id b{color:var(--navy-deep);font-size:17px}
@@ -434,6 +435,7 @@ main{z-index:1}
   border:1.5px solid var(--line);background:#fff;color:var(--muted)}
 .pick-btn svg{width:16px;height:16px}
 .pick-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.pick-btn{text-decoration:none}
 .pick-btn.dl-one{border-color:var(--sun);color:var(--navy)}
 .pick-btn.dl-one:hover{background:var(--sun-soft)}
 .pick-note{color:var(--muted);line-height:1.9;font-size:15px;margin:2px 0 0}
@@ -599,8 +601,8 @@ main{z-index:1}
             </div>
           </div>
           <div class="stats">
-            <div class="stat"><b>٥</b><span>استراتيجيات منشورة</span></div>
-            <div class="stat"><b>٥</b><span>ملفات صوتية</span></div>
+            <div class="stat"><b>١٧</b><span>استراتيجية منشورة</span></div>
+            <div class="stat"><b>١٧</b><span>ملفاً صوتياً</span></div>
             <div class="stat"><b>دقيقتان</b><span>شرح مبسّط مركّز</span></div>
           </div>
         </div>
@@ -771,6 +773,391 @@ main{z-index:1}
           </div>
         </article>
 
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/brainstorming-long-poster.jpg" playsinline>
+              <source src="assets/brainstorming-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو العصف الذهني بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">المهارات الحياتية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>العصف الذهني</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو العصف الذهني">
+              <button type="button" aria-pressed="false"
+                data-src="assets/brainstorming-short.mp4" data-poster="assets/brainstorming-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/brainstorming-long.mp4" data-poster="assets/brainstorming-long-poster.jpg"
+                data-dur="١:٥٥" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>سؤال مفتوح، ثم توليد أكبر عدد من الأفكار بحرية دون نقد، وتسجيلها كلها، ثم تصنيفها وتقييمها واختيار الأنسب. مثال: ترشيد استهلاك الماء في المدرسة. المصدر: أوزبورن (1953).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٥</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/brainstorming-long.mp4" download="العصف الذهني — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/brainstorming-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/kwl-long-poster.jpg" playsinline>
+              <source src="assets/kwl-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو أعرف – أريد أن أعرف – تعلّمت بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">العلوم</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>أعرف – أريد أن أعرف – تعلّمت</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو أعرف – أريد أن أعرف – تعلّمت">
+              <button type="button" aria-pressed="false"
+                data-src="assets/kwl-short.mp4" data-poster="assets/kwl-short-poster.jpg"
+                data-dur="٠:٥٨" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/kwl-long.mp4" data-poster="assets/kwl-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>جدول من ثلاثة أعمدة يرافق الطالب من بداية الدرس إلى نهايته: ما يعرفه، وما يريد أن يعرفه، وما تعلّمه فعلاً. مثال: درس المغناطيس. المصدر: أوغل (1986).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/kwl-long.mp4" download="أعرف – أريد أن أعرف – تعلّمت — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/kwl-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/discovery-learning-long-poster.jpg" playsinline>
+              <source src="assets/discovery-learning-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو التعلّم بالاكتشاف بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">تقنية المعلومات</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>التعلّم بالاكتشاف</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو التعلّم بالاكتشاف">
+              <button type="button" aria-pressed="false"
+                data-src="assets/discovery-learning-short.mp4" data-poster="assets/discovery-learning-short-poster.jpg"
+                data-dur="١:٠٠" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/discovery-learning-long.mp4" data-poster="assets/discovery-learning-long-poster.jpg"
+                data-dur="١:٥٧" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>موقف يثير الفضول، ثم ملاحظة وتجربة، ففرضية تُختبر، حتى يستنتج الطالب القاعدة بنفسه. مثال: الحلقات التكرارية في البرمجة. المصدر: برونر (1961).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٧</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/discovery-learning-long.mp4" download="التعلّم بالاكتشاف — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/discovery-learning-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/flipped-classroom-long-poster.jpg" playsinline>
+              <source src="assets/flipped-classroom-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو الفصل المقلوب بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الرياضيات</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>الفصل المقلوب</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو الفصل المقلوب">
+              <button type="button" aria-pressed="false"
+                data-src="assets/flipped-classroom-short.mp4" data-poster="assets/flipped-classroom-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/flipped-classroom-long.mp4" data-poster="assets/flipped-classroom-long-poster.jpg"
+                data-dur="١:٥٧" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>الشرح ينتقل إلى البيت قبل الحصة، ووقت الصف كله للمناقشة والتطبيق وحل المشكلات بمساعدة المعلم. مثال: جمع الكسور. المصدر: بيرغمان وسامز (2012).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٧</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/flipped-classroom-long.mp4" download="الفصل المقلوب — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/flipped-classroom-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/peer-instruction-long-poster.jpg" playsinline>
+              <source src="assets/peer-instruction-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو التعلّم بالأقران بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الفيزياء</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>التعلّم بالأقران</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو التعلّم بالأقران">
+              <button type="button" aria-pressed="false"
+                data-src="assets/peer-instruction-short.mp4" data-poster="assets/peer-instruction-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/peer-instruction-long.mp4" data-poster="assets/peer-instruction-long-poster.jpg"
+                data-dur="١:٥٥" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>سؤال مفاهيمي، تصويت فردي، نقاش مع الجار للإقناع بالدليل، ثم تصويت ثانٍ وشرح الإجابة. مثال: قانون نيوتن الأول. المصدر: مازور (1997).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٥</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/peer-instruction-long.mp4" download="التعلّم بالأقران — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/peer-instruction-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/six-thinking-hats-long-poster.jpg" playsinline>
+              <source src="assets/six-thinking-hats-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو القبعات الست للتفكير بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">اللغة العربية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>القبعات الست للتفكير</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو القبعات الست للتفكير">
+              <button type="button" aria-pressed="false"
+                data-src="assets/six-thinking-hats-short.mp4" data-poster="assets/six-thinking-hats-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/six-thinking-hats-long.mp4" data-poster="assets/six-thinking-hats-long-poster.jpg"
+                data-dur="١:٥٧" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>ست قبعات ملوّنة، وكل قبعة زاوية تفكير مختلفة في الموضوع نفسه دون خلط، يرتديها الجميع معاً ثم ينتقلون لغيرها. مثال: الكتاب الورقي أم اللوحي. المصدر: دي بونو (1985).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٧</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/six-thinking-hats-long.mp4" download="القبعات الست للتفكير — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/six-thinking-hats-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/project-based-learning-long-poster.jpg" playsinline>
+              <source src="assets/project-based-learning-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو التعلّم القائم على المشاريع بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">العلوم</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>التعلّم القائم على المشاريع</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو التعلّم القائم على المشاريع">
+              <button type="button" aria-pressed="false"
+                data-src="assets/project-based-learning-short.mp4" data-poster="assets/project-based-learning-short-poster.jpg"
+                data-dur="٠:٥٨" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/project-based-learning-long.mp4" data-poster="assets/project-based-learning-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>سؤال قيادي واقعي، تخطيط وتوزيع أدوار، بحث وبناء منتج حقيقي، ثم عرض أمام جمهور وتقويم وتأمل. مثال: تنقية الماء. المصدر: كيلباتريك (1918).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/project-based-learning-long.mp4" download="التعلّم القائم على المشاريع — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/project-based-learning-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/group-investigation-long-poster.jpg" playsinline>
+              <source src="assets/group-investigation-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو البحث الجماعي بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الدراسات الاجتماعية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>البحث الجماعي</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو البحث الجماعي">
+              <button type="button" aria-pressed="false"
+                data-src="assets/group-investigation-short.mp4" data-poster="assets/group-investigation-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/group-investigation-long.mp4" data-poster="assets/group-investigation-long-poster.jpg"
+                data-dur="١:٥٥" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>فرق بحث صغيرة تختار موضوعاً فرعياً، تخطط وتوزّع المهام، تجمع المعلومات وتحلّلها، ثم تعرض وتقيّم. مثال: محافظات عُمان. المصدر: شاران (1992).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٥</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/group-investigation-long.mp4" download="البحث الجماعي — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/group-investigation-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/fishbone-diagram-long-poster.jpg" playsinline>
+              <source src="assets/fishbone-diagram-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو عظم السمكة بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">المهارات الحياتية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>عظم السمكة</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو عظم السمكة">
+              <button type="button" aria-pressed="false"
+                data-src="assets/fishbone-diagram-short.mp4" data-poster="assets/fishbone-diagram-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/fishbone-diagram-long.mp4" data-poster="assets/fishbone-diagram-long-poster.jpg"
+                data-dur="١:٥٦" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>سمكة على اللوح رأسها المشكلة وعظامها أسبابها: اكتب المشكلة، ارسم فئات الأسباب، أضف الأسباب الفرعية، ثم حلّل واختر الأكثر تأثيراً. مثال: التأخر الصباحي. المصدر: إيشيكاوا (1968).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٦</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/fishbone-diagram-long.mp4" download="عظم السمكة — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/fishbone-diagram-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/gamification-long-poster.jpg" playsinline>
+              <source src="assets/gamification-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو التلعيب بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">الرياضيات</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>التلعيب</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو التلعيب">
+              <button type="button" aria-pressed="false"
+                data-src="assets/gamification-short.mp4" data-poster="assets/gamification-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/gamification-long.mp4" data-poster="assets/gamification-long-poster.jpg"
+                data-dur="١:٥٤" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>هدف وقواعد واضحة، تحديات متدرجة، نقاط وشارات ومستويات ولوحة صدارة، ومكافآت معنوية تحتفل بتقدم كل طالب. مثال: جدول الضرب. المصدر: كاب (2012).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٤</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/gamification-long.mp4" download="التلعيب — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/gamification-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/world-cafe-long-poster.jpg" playsinline>
+              <source src="assets/world-cafe-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو المقهى العالمي بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">اللغة العربية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>المقهى العالمي</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو المقهى العالمي">
+              <button type="button" aria-pressed="false"
+                data-src="assets/world-cafe-short.mp4" data-poster="assets/world-cafe-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/world-cafe-long.mp4" data-poster="assets/world-cafe-long-poster.jpg"
+                data-dur="١:٥٧" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>طاولات صغيرة بأجواء مقهى وسؤال لكل جولة، حوار وتدوين على الغطاء الورقي، تنقّل بين الطاولات ومضيف يبقى، ثم حصاد جماعي. مثال: أهمية القراءة. المصدر: براون وإسحاق (2005).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٧</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/world-cafe-long.mp4" download="المقهى العالمي — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/world-cafe-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
+        <article class="vcard" data-kind="long">
+          <div class="vwrap">
+            <video controls preload="none" poster="assets/learning-stations-long-poster.jpg" playsinline>
+              <source src="assets/learning-stations-long.mp4" type="video/mp4">
+            </video>
+            <button class="orient" aria-pressed="false" aria-label="تبديل عرض فيديو المحطات التعليمية بين العرضي والطولي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <span>عرض طولي</span></button>
+          </div>
+          <div class="vbody">
+            <div class="tags"><span class="tag teal">اللغة الإنجليزية</span><span class="tag">في دقيقة طولي · في دقيقتين عرضي</span></div>
+            <h3>المحطات التعليمية</h3>
+            <div class="versions" role="group" aria-label="نسختا فيديو المحطات التعليمية">
+              <button type="button" aria-pressed="false"
+                data-src="assets/learning-stations-short.mp4" data-poster="assets/learning-stations-short-poster.jpg"
+                data-dur="٠:٥٩" data-portrait="true">في دقيقة — طولي</button>
+              <button type="button" aria-pressed="true"
+                data-src="assets/learning-stations-long.mp4" data-poster="assets/learning-stations-long-poster.jpg"
+                data-dur="١:٥٥" data-portrait="false">في دقيقتين — عرضي</button>
+            </div>
+            <p>محطات بأنشطة مختلفة وهدف لكل محطة، مجموعات صغيرة تتنقل بوقت محدد وإشارة انتقال، حتى تكمل كل المجموعات كل المحطات. مثال: المهارات الأربع. المصدر: ستاكر وهورن (2012).</p>
+            <div class="meta">
+              <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dur-text">١:٥٥</span></span>
+              <span class="dl-actions"><a class="dl" href="assets/learning-stations-long.mp4" download="المحطات التعليمية — في دقيقتين.mp4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                تنزيل</a>
+              <a class="dl-open" href="assets/learning-stations-long.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+            </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+          </div>
+        </article>
+
       </div>
       <p class="empty" id="empty">لا توجد فيديوهات في هذا التصنيف بعد.</p>
     </div>
@@ -885,6 +1272,235 @@ main{z-index:1}
           </div>
             <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
         </article>
+
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · المهارات الحياتية</span>
+              <h3>العصف الذهني</h3>
+            </div>
+          </div>
+          <p>توليد الأفكار بحرية دون نقد: اطرح، ولّد، سجّل، ثم صنّف وقيّم واختر الأنسب. مثال: ترشيد استهلاك الماء في المدرسة. المصدر: أوزبورن (1953).</p>
+          <audio controls preload="none"><source src="assets/brainstorming.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <span class="dl-actions"><a class="dl" href="assets/brainstorming.mp3" download="العصف الذهني.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/brainstorming.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · العلوم</span>
+              <h3>أعرف – أريد أن أعرف – تعلّمت</h3>
+            </div>
+          </div>
+          <p>جدول الأعمدة الثلاثة: أعرف، أريد أن أعرف، تعلّمت، مع مقارنة ما تعلّمه الطالب بأسئلته الأولى. مثال: درس المغناطيس. المصدر: أوغل (1986).</p>
+          <audio controls preload="none"><source src="assets/kwl.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <span class="dl-actions"><a class="dl" href="assets/kwl.mp3" download="أعرف – أريد أن أعرف – تعلّمت.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/kwl.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · تقنية المعلومات</span>
+              <h3>التعلّم بالاكتشاف</h3>
+            </div>
+          </div>
+          <p>يبني الطالب معرفته بنفسه: موقف غامض، ملاحظة وتجربة، فرضية واختبار، ثم استنتاج القاعدة. مثال: الحلقات التكرارية في البرمجة. المصدر: برونر (1961).</p>
+          <audio controls preload="none"><source src="assets/discovery-learning.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <span class="dl-actions"><a class="dl" href="assets/discovery-learning.mp3" download="التعلّم بالاكتشاف.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/discovery-learning.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الرياضيات</span>
+              <h3>الفصل المقلوب</h3>
+            </div>
+          </div>
+          <p>شرح في البيت وتطبيق في الصف: فيديو قصير قبل الحصة، ثم مناقشة الأسئلة وتطبيق وحل مشكلات. مثال: جمع الكسور. المصدر: بيرغمان وسامز (2012).</p>
+          <audio controls preload="none"><source src="assets/flipped-classroom.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٧</span>
+            <span class="dl-actions"><a class="dl" href="assets/flipped-classroom.mp3" download="الفصل المقلوب.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/flipped-classroom.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الفيزياء</span>
+              <h3>التعلّم بالأقران</h3>
+            </div>
+          </div>
+          <p>يحوّل الطلاب إلى معلّمين لبعضهم: سؤال، تفكير وتصويت، إقناع الجار بالدليل، تصويت ثانٍ. مثال: قانون نيوتن الأول. المصدر: مازور (1997).</p>
+          <audio controls preload="none"><source src="assets/peer-instruction.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <span class="dl-actions"><a class="dl" href="assets/peer-instruction.mp3" download="التعلّم بالأقران.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/peer-instruction.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · اللغة العربية</span>
+              <h3>القبعات الست للتفكير</h3>
+            </div>
+          </div>
+          <p>ست زوايا لقرار واحد: حقائق، مشاعر، حذر، مزايا، إبداع، وتنظيم واتخاذ قرار. مثال: الكتاب الورقي أم اللوحي. المصدر: دي بونو (1985).</p>
+          <audio controls preload="none"><source src="assets/six-thinking-hats.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٧</span>
+            <span class="dl-actions"><a class="dl" href="assets/six-thinking-hats.mp3" download="القبعات الست للتفكير.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/six-thinking-hats.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · العلوم</span>
+              <h3>التعلّم القائم على المشاريع</h3>
+            </div>
+          </div>
+          <p>يتعلّم الطلاب ببناء منتج حقيقي يخدم مجتمعهم: سؤال، خطة وأدوار، بحث وبناء، عرض وتأمل. مثال: تنقية الماء. المصدر: كيلباتريك (1918).</p>
+          <audio controls preload="none"><source src="assets/project-based-learning.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٦</span>
+            <span class="dl-actions"><a class="dl" href="assets/project-based-learning.mp3" download="التعلّم القائم على المشاريع.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/project-based-learning.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الدراسات الاجتماعية</span>
+              <h3>البحث الجماعي</h3>
+            </div>
+          </div>
+          <p>صفّك فرق بحث صغيرة، كل فريق يدرس جزءاً ثم تتكامل الصورة: اختيار، تخطيط، بحث وتحليل، عرض. مثال: محافظات عُمان. المصدر: شاران (1992).</p>
+          <audio controls preload="none"><source src="assets/group-investigation.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <span class="dl-actions"><a class="dl" href="assets/group-investigation.mp3" download="البحث الجماعي.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/group-investigation.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · المهارات الحياتية</span>
+              <h3>عظم السمكة</h3>
+            </div>
+          </div>
+          <p>تحليل أسباب المشكلات بمخطط السمكة: المشكلة في الرأس، وفئات الأسباب عظاماً رئيسية وفرعية. مثال: التأخر الصباحي. المصدر: إيشيكاوا (1968).</p>
+          <audio controls preload="none"><source src="assets/fishbone-diagram.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <span class="dl-actions"><a class="dl" href="assets/fishbone-diagram.mp3" download="عظم السمكة.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/fishbone-diagram.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · الرياضيات</span>
+              <h3>التلعيب</h3>
+            </div>
+          </div>
+          <p>تحويل الدرس إلى لعبة تعليمية: قواعد، تحديات متدرجة، نقاط وشارات ولوحة صدارة. مثال: جدول الضرب بالنقاط والشارات. المصدر: كاب (2012).</p>
+          <audio controls preload="none"><source src="assets/gamification.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٤</span>
+            <span class="dl-actions"><a class="dl" href="assets/gamification.mp3" download="التلعيب.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/gamification.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · اللغة العربية</span>
+              <h3>المقهى العالمي</h3>
+            </div>
+          </div>
+          <p>حوار جماعي متنقّل: طاولات مقهى، تدوين على الغطاء، مضيف يلخّص للزوار، وحصاد أخير. مثال: أهمية القراءة. المصدر: براون وإسحاق (2005).</p>
+          <audio controls preload="none"><source src="assets/world-cafe.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٧</span>
+            <span class="dl-actions"><a class="dl" href="assets/world-cafe.mp3" download="المقهى العالمي.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/world-cafe.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
+        <article class="acard">
+          <div class="ahead">
+            <span class="aicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <span class="alabel">استراتيجية في دقيقتين — صوتية · اللغة الإنجليزية</span>
+              <h3>المحطات التعليمية</h3>
+            </div>
+          </div>
+          <p>أنشطة متنوعة متنقلة: محطات بهدف واضح، مجموعات تتنقل بوقت محدد، وتقويم ختامي. مثال: مهارات اللغة الإنجليزية الأربع. المصدر: ستاكر وهورن (2012).</p>
+          <audio controls preload="none"><source src="assets/learning-stations.mp3" type="audio/mpeg"></audio>
+          <div class="meta">
+            <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>١:٥٥</span>
+            <span class="dl-actions"><a class="dl" href="assets/learning-stations.mp3" download="المحطات التعليمية.mp3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              تحميل الصوت</a>
+              <a class="dl-open" href="assets/learning-stations.mp3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>فتح الملف في تبويب جديد</a></span>
+          </div>
+            <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
+        </article>
       </div>
     </div>
   </section>
@@ -903,15 +1519,16 @@ main{z-index:1}
         <a class="tool-btn main" href="assets/booklet.pdf" download="كتيّب الاستراتيجيات كاملاً.pdf">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
           تحميل الكتيّب كاملاً</a>
-        <a class="tool-btn" href="assets/booklet.pdf" target="_blank" rel="noopener">فتح الملف في تبويب جديد</a>
+        <a class="tool-btn" href="assets/booklet.pdf" target="_blank" rel="noopener">فتح الكتيّب في تبويب جديد</a>
         <button class="tool-btn sunb" id="dlSelected">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span id="dlSelectedLabel">تحميل المحدّد</span></button>
+        <a class="tool-btn" href="assets/booklet.pdf" target="_blank" rel="noopener">فتح الكتيّب كاملاً في تبويب جديد</a>
         <span class="spacer"></span>
         <button class="tool-btn" id="pickAll">تحديد الكل</button>
         <button class="tool-btn" id="pickNone">إلغاء التحديد</button>
       </div>
-      <p class="dl-hint">على الهاتف: إن فُتح ملف الكتيّب بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»). وتحميل المحدّد أو استراتيجية واحدة يُجهَّز أولاً ثم تظهر لوحة الحفظ وتبقى حتى تحفظ أو تغلقها.</p>
+      <p class="dl-hint">تحميل الكتيّب كاملاً وتحميل كل استراتيجية وحدها تنزيل مباشر فوري لملف PDF جاهز بضغطة واحدة. وتحميل عدّة استراتيجيات محدّدة يُجهَّز أولاً ثم تظهر لوحة الحفظ وتبقى حتى تحفظ أو تغلقها. وعلى الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»)، أو افتحه في تبويب جديد من الزر المجاور.</p>
       <p class="book-status" id="bookStatus" role="status" aria-live="polite"></p>
 
       <div class="book-wrap">
@@ -1205,7 +1822,80 @@ var OFFLINE_FILES=[
   'assets/gallery-walk-short-poster.jpg','assets/gallery-walk-short.mp4',
   'assets/gallery-walk.mp3',
   'assets/gallery-walk-step1.jpg','assets/gallery-walk-step2.jpg',
-  'assets/gallery-walk-step3.jpg','assets/gallery-walk-step4.jpg'
+  'assets/gallery-walk-step3.jpg','assets/gallery-walk-step4.jpg',
+  'assets/brainstorming-long-poster.jpg', 'assets/brainstorming-long.mp4',
+  'assets/brainstorming-short-poster.jpg', 'assets/brainstorming-short.mp4',
+  'assets/brainstorming.mp3', 'assets/brainstorming-step1.jpg',
+  'assets/brainstorming-step2.jpg', 'assets/brainstorming-step3.jpg',
+  'assets/brainstorming-step4.jpg',
+  'assets/kwl-long-poster.jpg', 'assets/kwl-long.mp4', 'assets/kwl-short-poster.jpg',
+  'assets/kwl-short.mp4', 'assets/kwl.mp3', 'assets/kwl-step1.jpg', 'assets/kwl-step2.jpg',
+  'assets/kwl-step3.jpg',
+  'assets/discovery-learning-long-poster.jpg', 'assets/discovery-learning-long.mp4',
+  'assets/discovery-learning-short-poster.jpg', 'assets/discovery-learning-short.mp4',
+  'assets/discovery-learning.mp3', 'assets/discovery-learning-step1.jpg',
+  'assets/discovery-learning-step2.jpg', 'assets/discovery-learning-step3.jpg',
+  'assets/discovery-learning-step4.jpg',
+  'assets/flipped-classroom-long-poster.jpg', 'assets/flipped-classroom-long.mp4',
+  'assets/flipped-classroom-short-poster.jpg', 'assets/flipped-classroom-short.mp4',
+  'assets/flipped-classroom.mp3', 'assets/flipped-classroom-step1.jpg',
+  'assets/flipped-classroom-step2.jpg', 'assets/flipped-classroom-step3.jpg',
+  'assets/peer-instruction-long-poster.jpg', 'assets/peer-instruction-long.mp4',
+  'assets/peer-instruction-short-poster.jpg', 'assets/peer-instruction-short.mp4',
+  'assets/peer-instruction.mp3', 'assets/peer-instruction-step1.jpg',
+  'assets/peer-instruction-step2.jpg', 'assets/peer-instruction-step3.jpg',
+  'assets/peer-instruction-step4.jpg',
+  'assets/six-thinking-hats-long-poster.jpg', 'assets/six-thinking-hats-long.mp4',
+  'assets/six-thinking-hats-short-poster.jpg', 'assets/six-thinking-hats-short.mp4',
+  'assets/six-thinking-hats.mp3', 'assets/six-thinking-hats-step1.jpg',
+  'assets/six-thinking-hats-step2.jpg', 'assets/six-thinking-hats-step3.jpg',
+  'assets/six-thinking-hats-step4.jpg', 'assets/six-thinking-hats-step5.jpg',
+  'assets/six-thinking-hats-step6.jpg',
+  'assets/project-based-learning-long-poster.jpg', 'assets/project-based-learning-long.mp4',
+  'assets/project-based-learning-short-poster.jpg', 'assets/project-based-learning-short.mp4',
+  'assets/project-based-learning.mp3', 'assets/project-based-learning-step1.jpg',
+  'assets/project-based-learning-step2.jpg', 'assets/project-based-learning-step3.jpg',
+  'assets/project-based-learning-step4.jpg',
+  'assets/group-investigation-long-poster.jpg', 'assets/group-investigation-long.mp4',
+  'assets/group-investigation-short-poster.jpg', 'assets/group-investigation-short.mp4',
+  'assets/group-investigation.mp3', 'assets/group-investigation-step1.jpg',
+  'assets/group-investigation-step2.jpg', 'assets/group-investigation-step3.jpg',
+  'assets/group-investigation-step4.jpg',
+  'assets/fishbone-diagram-long-poster.jpg', 'assets/fishbone-diagram-long.mp4',
+  'assets/fishbone-diagram-short-poster.jpg', 'assets/fishbone-diagram-short.mp4',
+  'assets/fishbone-diagram.mp3', 'assets/fishbone-diagram-step1.jpg',
+  'assets/fishbone-diagram-step2.jpg', 'assets/fishbone-diagram-step3.jpg',
+  'assets/fishbone-diagram-step4.jpg',
+  'assets/gamification-long-poster.jpg', 'assets/gamification-long.mp4',
+  'assets/gamification-short-poster.jpg', 'assets/gamification-short.mp4',
+  'assets/gamification.mp3', 'assets/gamification-step1.jpg', 'assets/gamification-step2.jpg',
+  'assets/gamification-step3.jpg', 'assets/gamification-step4.jpg',
+  'assets/world-cafe-long-poster.jpg', 'assets/world-cafe-long.mp4',
+  'assets/world-cafe-short-poster.jpg', 'assets/world-cafe-short.mp4', 'assets/world-cafe.mp3',
+  'assets/world-cafe-step1.jpg', 'assets/world-cafe-step2.jpg', 'assets/world-cafe-step3.jpg',
+  'assets/world-cafe-step4.jpg',
+  'assets/learning-stations-long-poster.jpg', 'assets/learning-stations-long.mp4',
+  'assets/learning-stations-short-poster.jpg', 'assets/learning-stations-short.mp4',
+  'assets/learning-stations.mp3', 'assets/learning-stations-step1.jpg',
+  'assets/learning-stations-step2.jpg', 'assets/learning-stations-step3.jpg',
+  'assets/learning-stations-step4.jpg',
+  'assets/booklet-think-pair-share.pdf',
+  'assets/booklet-jigsaw.pdf',
+  'assets/booklet-numbered-heads.pdf',
+  'assets/booklet-mind-maps.pdf',
+  'assets/booklet-gallery-walk.pdf',
+  'assets/booklet-brainstorming.pdf',
+  'assets/booklet-kwl.pdf',
+  'assets/booklet-discovery-learning.pdf',
+  'assets/booklet-flipped-classroom.pdf',
+  'assets/booklet-peer-instruction.pdf',
+  'assets/booklet-six-thinking-hats.pdf',
+  'assets/booklet-project-based-learning.pdf',
+  'assets/booklet-group-investigation.pdf',
+  'assets/booklet-fishbone-diagram.pdf',
+  'assets/booklet-gamification.pdf',
+  'assets/booklet-world-cafe.pdf',
+  'assets/booklet-learning-stations.pdf'
 ];
 function buildOffline(btn,statusEl){
   if(btn.disabled)return;
@@ -1358,6 +2048,282 @@ var STRATEGIES=[
     example:'في الدراسات الاجتماعية: معرض عن المعالم التاريخية في سلطنة عُمان؛ كل مجموعة تعدّ لوحة عن معلم: قلعة بهلاء، وقلعة نزوى، وحصن جبرين، وفي كل لوحة اسم المعلم وموقعه ومتى بُني ولماذا هو مهم للعُمانيين.',
     tip:'نصيحة للمعلم: حدّد وقتاً لكل محطة، ووزّع الأدوار داخل المجموعات، وتأكد أن كل لوحة واضحة ومقروءة من بعيد.',
     source:'المصدر: فرانسك (2006) — جولة المعرض (Gallery Walk)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'brainstorming',
+    title:'العصف الذهني',
+    subject:'المهارات الحياتية',
+    idea:'استراتيجية تعلّم نشط لتوليد الأفكار بحرية؛ تتطاير فقاعات الأفكار من كل طالب وتتجمع على لوح واحد دون خوف من الخطأ، فالكمّ قبل الكيف.',
+    steps:[
+      {t:'اطرح سؤالاً مفتوحاً',img:'assets/brainstorming-step1.jpg',
+       alt:'طالب عُماني أمام سؤال مفتوح كبير على اللوح وعلامة استفهام مضيئة فوق رأسه',
+       d:'اطرح سؤالاً مفتوحاً أو مشكلة حقيقية تهمّ الطلاب في حياتهم، واكتبه بوضوح أمام الصف كله.'},
+      {t:'ولّد الأفكار بحرية',img:'assets/brainstorming-step2.jpg',
+       alt:'طلاب عُمانيون تتطاير فوق رؤوسهم فقاعات أفكار ملوّنة كثيرة، ولافتة «لا نقد» مشطوبة',
+       d:'ولّدوا أكبر عدد ممكن من الأفكار بحرية تامة ودون قيود، وأجّلوا الحكم تماماً: لا نقد ولا تقييم أثناء التوليد، وابنوا على أفكار الآخرين وطوّروها.'},
+      {t:'سجّل كل الأفكار',img:'assets/brainstorming-step3.jpg',
+       alt:'طالب يكتب الأفكار واحدة واحدة على لوح كبير امتلأ بالبطاقات الملوّنة',
+       d:'سجّلوا كل الأفكار كما هي على اللوح، دون حذف أي فكرة مهما بدت غريبة أو بسيطة.'},
+      {t:'صنّف وقيّم واختر',img:'assets/brainstorming-step4.jpg',
+       alt:'أفكار مصنّفة في مجموعات ملوّنة على اللوح، ونجمة ذهبية على الفكرة المختارة',
+       d:'صنّفوا الأفكار في مجموعات، وقيّموها بهدوء، واختاروا الأنسب منها والقابل للتطبيق.'}
+    ],
+    example:'في المهارات الحياتية: كيف نرشّد استهلاك الماء في مدرستنا كل يوم؟ ولّد الطلاب أفكاراً كثيرة: إصلاح التسرب، وريّ النباتات صباحاً، وملصقات توعية قرب الصنابير، ثم صنّفوها واختاروا الأفضل القابل للتطبيق في المدرسة.',
+    tip:'نصيحة للمعلم: حدّد وقتاً واضحاً للتوليد، وشجّع الأفكار الغريبة والمختلفة أيضاً، وذكّر الطلاب دائماً: لا توجد فكرة خاطئة في مرحلة التوليد.',
+    source:'المصدر: أوزبورن (1953) — العصف الذهني (Brainstorming)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'kwl',
+    title:'أعرف – أريد أن أعرف – تعلّمت',
+    subject:'العلوم',
+    idea:'جدول من ثلاثة أعمدة يرافق الطالب من بداية الدرس إلى نهايته؛ قبل الدرس يعبّر الطلاب عن فضولهم وأسئلتهم، وبعده يرون بأنفسهم ما تغيّر في فهمهم.',
+    steps:[
+      {t:'أعرف',img:'assets/kwl-step1.jpg',
+       alt:'طالب عُماني يكتب في العمود الأول «أعرف» من جدول الأعمدة الثلاثة',
+       d:'قبل الدرس يكتب الطلاب في العمود الأول كل ما يعرفونه عن الموضوع، مهما كان بسيطاً.'},
+      {t:'أريد أن أعرف',img:'assets/kwl-step2.jpg',
+       alt:'طالب يكتب أسئلته في العمود الثاني «أريد أن أعرف» وعلامات استفهام حوله',
+       d:'يكتبون في العمود الثاني أسئلة محددة يريدون إجابتها أثناء الدرس، فتتحول الحصة إلى بحث عن إجاباتهم.'},
+      {t:'تعلّمت',img:'assets/kwl-step3.jpg',
+       alt:'طالب يكتب في العمود الثالث «تعلّمت» وعلامة صح خضراء بجانب الجدول المكتمل',
+       d:'بعد الدرس يكتبون ما تعلّموه فعلاً، ثم يقارنونه بأسئلتهم الأولى ويصححون أي مفاهيم خاطئة ظهرت.'}
+    ],
+    example:'في العلوم، درس المغناطيس: في عمود «أعرف» كتب الطلاب أن المغناطيس يجذب الحديد والمشابك، وفي «أريد أن أعرف» سألوا: لماذا يجذب الحديد؟ وهل يجذب كل المعادن؟ وبعد التجربة كتبوا في «تعلّمت»: للمغناطيس قطبان، المتشابهان يتنافران والمختلفان يتجاذبان، وصححوا فكرة أن كل معدن ينجذب.',
+    tip:'نصيحة للمعلم: خمس دقائق قبل الدرس للعمودين الأولين، وخمس دقائق بعده للعمود الثالث، ولا تهمل مقارنة ما تعلّموه بأسئلتهم الأولى.',
+    source:'المصدر: أوغل (1986) — أعرف – أريد أن أعرف – تعلّمت (KWL)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'discovery-learning',
+    title:'التعلّم بالاكتشاف',
+    subject:'تقنية المعلومات',
+    idea:'استراتيجية نشطة يبني فيها الطالب معرفته بنفسه؛ يقف أمام موقف غامض يثير فضوله ويدفعه للسؤال والتجربة والبحث، والمعلم ميسّر يوجّه بالأسئلة الذكية لا ملقّن يعطي الإجابة جاهزة.',
+    steps:[
+      {t:'اعرض موقفاً يثير الفضول',img:'assets/discovery-learning-step1.jpg',
+       alt:'طالب عُماني أمام موقف غامض مضيء وعلامة استفهام كبيرة تثير فضوله',
+       d:'اعرض موقفاً أو مشكلة تثير الفضول، دون أن تشرح الحل مباشرة، ودع الأسئلة تبدأ من الطلاب.'},
+      {t:'لاحظ وجرّب',img:'assets/discovery-learning-step2.jpg',
+       alt:'طلاب يجرّبون ويلاحظون النتائج ويدوّنون ملاحظاتهم على أوراقهم',
+       d:'يلاحظ الطلاب ويجرّبون بأنفسهم، ويجمعون الأدلة والملاحظات خطوة خطوة.'},
+      {t:'صُغ فرضية واختبرها',img:'assets/discovery-learning-step3.jpg',
+       alt:'طالب يختبر فرضيته المكتوبة على اللوح بتجربة صغيرة أمام زملائه',
+       d:'يصوغ الطلاب فرضية واضحة، ثم يختبرونها بالتجربة والملاحظة الدقيقة ليتأكدوا منها.'},
+      {t:'استنتج القاعدة',img:'assets/discovery-learning-step4.jpg',
+       alt:'طالب يرفع يده فرحاً لحظة اكتشافه القاعدة، ومصباح مضيء فوق رأسه',
+       d:'يستنتج الطلاب القاعدة بأنفسهم ويربطونها بخبرتهم وحياتهم اليومية، فتثبت في أذهانهم.'}
+    ],
+    example:'في تقنية المعلومات: يعرض المعلم برنامجاً يرسم مربعات متكررة دون أن يشرح سر التكرار، فيلاحظ الطالب ويجرّب تغيير العدد، ويصوغ فرضيته: كلما زاد العدد زادت المربعات، فيكتشف أن الحلقة التكرارية تكرر الأمر الواحد بدل كتابته مرات كثيرة.',
+    tip:'نصيحة للمعلم: امنح وقتاً للتجربة والخطأ، فالخطأ جزء من الاكتشاف، ولا تستعجل إعطاء القاعدة جاهزة.',
+    source:'المصدر: برونر (1961) — التعلّم بالاكتشاف (Discovery Learning)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'flipped-classroom',
+    title:'الفصل المقلوب',
+    subject:'الرياضيات',
+    idea:'استراتيجية تعلّم نشط حديثة تنقل الشرح إلى البيت قبل الحصة، فيصبح وقت الصف للتطبيق والمناقشة وحل المشكلات معاً بدل الشرح الطويل.',
+    steps:[
+      {t:'في البيت: شاهد ودوّن',img:'assets/flipped-classroom-step1.jpg',
+       alt:'طالب عُماني في بيته يشاهد فيديو الدرس على حاسوب لوحي ويدوّن أسئلته',
+       d:'يشاهد الطالب في البيت فيديو قصيراً أو يقرأ الدرس قبل الحصة، ويدوّن أسئلته وما لم يفهمه ليحضره معه إلى الصف.'},
+      {t:'في الصف: ناقش وصحّح',img:'assets/flipped-classroom-step2.jpg',
+       alt:'طلاب في الصف يناقشون أسئلتهم المكتوبة على السبورة مع المعلم',
+       d:'تبدأ الحصة بمناقشة سريعة لأسئلة الطلاب، وتصحيح أي فهم غير دقيق قبل التطبيق.'},
+      {t:'طبّق وحلّ المشكلات',img:'assets/flipped-classroom-step3.jpg',
+       alt:'طلاب يعملون معاً على أنشطة ومسائل في الصف والمعلم يوجّههم ويساعدهم',
+       d:'وقت الحصة كله للتطبيق والأنشطة وحل المشكلات مع الزملاء، بمساعدة المعلم وتوجيهه.'}
+    ],
+    example:'في الرياضيات، درس جمع الكسور وتوحيد المقامات: في البيت يشاهد الطالب فيديو جمع الكسور ويجرّب مثالاً واحداً ويدوّن سؤاله عن توحيد المقامات، وفي الصف تُناقش الأسئلة وتُصحَّح الخطوات معاً، ثم يحل الطلاب مسائل وتطبيقات مع زملائهم.',
+    tip:'نصيحة للمعلم: اجعل فيديو البيت قصيراً وواضحاً، وتابع من شاهده قبل الحصة حتى لا يضيع وقت الصف في إعادة الشرح.',
+    source:'المصدر: بيرغمان وسامز (2012) — الفصل المقلوب (Flipped Classroom)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'peer-instruction',
+    title:'التعلّم بالأقران',
+    subject:'الفيزياء',
+    idea:'تعلّم نشط يحوّل الطلاب إلى معلّمين لبعضهم؛ سؤال واحد يقسم الصف، وكل طالب يدافع عن إجابته بالدليل أمام جاره، فيصحّح كل طالب فكرته بنقاش زميله المقنع.',
+    steps:[
+      {t:'اطرح سؤالاً مفاهيمياً',img:'assets/peer-instruction-step1.jpg',
+       alt:'سؤال مفاهيمي بخيارات واضحة على السبورة وطلاب ينظرون إليه بتركيز',
+       d:'يطرح المعلم سؤالاً مفاهيمياً قصيراً بخيارات واضحة على السبورة، يكشف فهم الطلاب الحقيقي.'},
+      {t:'فكّر وصوّت وحدك',img:'assets/peer-instruction-step2.jpg',
+       alt:'طلاب يرفعون بطاقات تصويت ملوّنة مختلفة بعد تفكير فردي صامت',
+       d:'يفكّر كل طالب وحده بصمت، ثم يصوّت برفع بطاقته الملوّنة دون أن يتأثر بزملائه.'},
+      {t:'ناقش جارك وأقنعه',img:'assets/peer-instruction-step3.jpg',
+       alt:'طالبان متقابلان يتناقشان بحماس، وكل منهما يشرح دليله لزميله',
+       d:'يناقش كل طالب إجابته مع جاره ويحاول إقناعه بالدليل والحجة، فيتعلّم الطرفان.'},
+      {t:'صوّت ثانية واشرح',img:'assets/peer-instruction-step4.jpg',
+       alt:'الصف يصوّت من جديد ببطاقات متفقة، وعلامة صح على الإجابة الصحيحة',
+       d:'تصويت ثانٍ للصف كله بعد النقاش، ثم يشرح المعلم الإجابة الصحيحة وسببها.'}
+    ],
+    example:'في الفيزياء، قانون نيوتن الأول: ماذا يحدث لكرة تتدحرج على سطح أملس تماماً بلا احتكاك؟ هل تقف تدريجياً أم تستمر بسرعتها؟ يفكّر كل طالب ويصوّت، ثم يناقش جاره: هل تحتاج الكرة قوة لتبقى متحركة؟ وفي التصويت الثاني يظهر التفسير: تستمر الكرة في حركتها ما لم تؤثر عليها قوة خارجية.',
+    tip:'نصيحة للمعلم: دقيقة للتفكير ودقيقتان للنقاش، ولا تكشف الإجابة قبل التصويت الثاني مهما طلب الطلاب.',
+    source:'المصدر: مازور (1997) — التعلّم بالأقران (Peer Instruction)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'six-thinking-hats',
+    title:'القبعات الست للتفكير',
+    subject:'اللغة العربية',
+    idea:'ست قبعات ملوّنة، وكل قبعة تفتح زاوية جديدة للتفكير في الموضوع نفسه دون خلط؛ يرتدي الجميع القبعة نفسها في الوقت نفسه فينظرون من زاوية واحدة، ثم ينتقلون إلى غيرها.',
+    steps:[
+      {t:'القبعة البيضاء: الحقائق',img:'assets/six-thinking-hats-step1.jpg',
+       alt:'طالب عُماني يرتدي قبعة بيضاء وبجانبه أرقام وحقائق على لوح',
+       d:'للحقائق والمعلومات: ماذا نعرف؟ وما الأرقام والأدلة عندنا؟ دون آراء أو مشاعر.'},
+      {t:'القبعة الحمراء: المشاعر',img:'assets/six-thinking-hats-step2.jpg',
+       alt:'طالب يرتدي قبعة حمراء وقلب أحمر بجانبه يعبّر عن المشاعر',
+       d:'للمشاعر والانطباع الأول: ما شعورنا الآن؟ دون شرح أو تبرير أو تعليل.'},
+      {t:'القبعة السوداء: الحذر',img:'assets/six-thinking-hats-step3.jpg',
+       alt:'طالب يرتدي قبعة سوداء وعلامة تحذير بجانبه تنبّه إلى المخاطر',
+       d:'للحذر والمخاطر: ما الصعوبات والعقبات؟ وما الذي قد يفشل أو يتعثر؟'},
+      {t:'القبعة الصفراء: المزايا',img:'assets/six-thinking-hats-step4.jpg',
+       alt:'طالب يرتدي قبعة صفراء وشمس مشرقة بجانبه رمزاً للتفاؤل والمزايا',
+       d:'للمزايا والتفاؤل: ما الفوائد لنا جميعاً؟ وما أفضل النتائج الممكنة؟'},
+      {t:'القبعة الخضراء: الإبداع',img:'assets/six-thinking-hats-step5.jpg',
+       alt:'طالب يرتدي قبعة خضراء ونبتة تنمو بجانبه رمزاً للأفكار الجديدة',
+       d:'للأفكار الجديدة والإبداع: ما البدائل والحلول غير المعتادة؟'},
+      {t:'القبعة الزرقاء: التنظيم والقرار',img:'assets/six-thinking-hats-step6.jpg',
+       alt:'طالب يرتدي قبعة زرقاء ولوح خطوات منظمة بجانبه لاتخاذ القرار',
+       d:'لتنظيم التفكير واتخاذ القرار: نرتّب الخطوات ونلخّص ما قيل ونقرّر معاً.'}
+    ],
+    example:'في اللغة العربية نناقش قضية: هل نستبدل الكتاب الورقي بالحاسوب اللوحي؟ بالبيضاء نجمع الحقائق، وبالحمراء نعبّر عن المشاعر، وبالسوداء نرصد المخاطر، وبالصفراء نرى المزايا، وبالخضراء نقترح حلولاً جديدة، وبالزرقاء نتخذ قراراً منظماً.',
+    tip:'نصيحة للمعلم: دقيقة أو دقيقتان لكل قبعة، واعرض لونها على السبورة حتى يعرف الجميع من أي زاوية يفكّرون الآن.',
+    source:'المصدر: دي بونو (1985) — القبعات الست للتفكير (Six Thinking Hats)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'project-based-learning',
+    title:'التعلّم القائم على المشاريع',
+    subject:'العلوم',
+    idea:'استراتيجية تعلّم نشط بالبناء والعمل؛ فريق من الطلاب يخطط ويبحث ويبني ثم يعرض منتجه بفخر من البداية إلى النهاية، فيتعلّم ببناء منتج حقيقي يحلّ مشكلة واقعية.',
+    steps:[
+      {t:'ابدأ بسؤال قيادي',img:'assets/project-based-learning-step1.jpg',
+       alt:'فريق طلاب حول سؤال قيادي كبير على اللوح يثير حماسهم للمشروع',
+       d:'ابدأ بسؤال قيادي أو مشكلة واقعية تهمّ الطلاب وتمسّ مجتمعهم، فيشعرون أن عملهم له معنى.'},
+      {t:'خطّط ووزّع الأدوار',img:'assets/project-based-learning-step2.jpg',
+       alt:'طلاب يخططون على لوح بجدول خطوات، وكل طالب يحمل بطاقة دوره في الفريق',
+       d:'خطّطوا المشروع معاً وحدّدوا الخطوات والوقت والأدوات، ووزّعوا الأدوار بوضوح فلكل طالب مهمة ومسؤولية.'},
+      {t:'ابحث وابنِ المنتج',img:'assets/project-based-learning-step3.jpg',
+       alt:'طلاب يبنون منتجهم بأيديهم على طاولة العمل ويختبرونه ويحسّنونه',
+       d:'ابحثوا عن المعلومات وابنوا منتجاً حقيقياً بأيديكم، ثم راجعوه بالتغذية الراجعة وعدّلوه وحسّنوه مرة بعد مرة.'},
+      {t:'اعرض وقوّم وتأمّل',img:'assets/project-based-learning-step4.jpg',
+       alt:'فريق يعرض منتجه النهائي أمام زملائه بفخر، وهم يصفّقون له',
+       d:'اعرضوا المنتج أمام جمهور حقيقي داخل المدرسة أو خارجها، وبعد العرض قوّموا العمل وتأمّلوا ما تعلّمتموه.'}
+    ],
+    example:'في العلوم: مشروع تنقية الماء بأدوات بسيطة من البيئة المحيطة؛ سأل الطلاب: كيف ننقّي الماء العكر بأدوات متوفرة حولنا؟ خطّطوا ووزّعوا الأدوار وبنوا مرشّحاً من رمل وحصى وقطن في قارورة، وصبّوا الماء العكر واختبروا الناتج، ثم عرضوا المرشّح ونتيجته أمام زملائهم.',
+    tip:'نصيحة للمعلم: قسّم المشروع مراحل قصيرة، وتابعها بتغذية راجعة مستمرة حتى لا يتعثر الفريق في النهاية.',
+    source:'المصدر: كيلباتريك (1918) — التعلّم القائم على المشاريع (Project-Based Learning)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'group-investigation',
+    title:'البحث الجماعي',
+    subject:'الدراسات الاجتماعية',
+    idea:'استراتيجية تعلّم نشط بالبحث والتعاون؛ يتحول الصف إلى فرق بحث صغيرة، كل فريق يدرس جزءاً من الموضوع، ثم تتكامل الصورة كاملة بعروض الجميع.',
+    steps:[
+      {t:'قسّم الموضوع واختر',img:'assets/group-investigation-step1.jpg',
+       alt:'مجموعات طلاب تختار موضوعاتها الفرعية من لوح الموضوعات الكبير',
+       d:'قسّموا الموضوع العام إلى موضوعات فرعية، وتختار كل مجموعة موضوعها؛ واتركوا الاختيار للطلاب قدر الإمكان فالاهتمام يرفع الدافعية.'},
+      {t:'خطّط ووزّع المهام',img:'assets/group-investigation-step2.jpg',
+       alt:'مجموعة تخطط بحثها على ورقة كبيرة وتوزّع المهام على أعضائها',
+       d:'خطّطوا البحث ووزّعوا المهام على الأعضاء: من يجمع المعلومات؟ ومن يكتب؟ ومن يعرض؟ أدوار واضحة للجميع.'},
+      {t:'اجمع المعلومات وحلّلها',img:'assets/group-investigation-step3.jpg',
+       alt:'طلاب يبحثون في كتب وخرائط ويقارنون المعلومات من مصادر مختلفة',
+       d:'اجمعوا المعلومات من مصادر متنوعة كالكتب والخرائط والمقابلات وحلّلوها، وقارنوا بين المصادر وتأكدوا من صحتها قبل اعتمادها.'},
+      {t:'اعرض وقيّم',img:'assets/group-investigation-step4.jpg',
+       alt:'مجموعة تعرض تقرير بحثها أمام الصف بالخرائط والصور',
+       d:'أعدّوا تقريراً أو عرضاً وقدّموه للصف، ثم قيّموا العمل وما تعلّمتموه من بحثكم وبحث زملائكم.'}
+    ],
+    example:'في الدراسات الاجتماعية: بحث جماعي عن محافظات سلطنة عُمان؛ كل مجموعة تختار محافظة وتبحث موقعها ومعالمها وأنشطتها: مجموعة مسقط، وأخرى ظفار، وثالثة مسندم، ورابعة الداخلية، ثم تعرض كل مجموعة محافظتها على الصف بالخرائط والصور.',
+    tip:'نصيحة للمعلم: حدّد وقتاً لكل مرحلة وتابع تقدم المجموعات أولاً بأول، ولا تترك البحث للنهاية.',
+    source:'المصدر: شاران (1992) — البحث الجماعي (Group Investigation)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'fishbone-diagram',
+    title:'عظم السمكة',
+    subject:'المهارات الحياتية',
+    idea:'استراتيجية تعلّم نشط لتحليل أسباب المشكلات؛ تخيّل سمكة على اللوح، رأسها المشكلة وعظامها أسبابها المحتملة، فتتحول المشكلات إلى أسباب واضحة وحلول أذكى.',
+    steps:[
+      {t:'اكتب المشكلة في الرأس',img:'assets/fishbone-diagram-step1.jpg',
+       alt:'رأس سمكة كبير على اللوح مكتوب داخله نص المشكلة بوضوح',
+       d:'اكتب المشكلة بوضوح داخل رأس السمكة في طرف اللوح، بصياغة واحدة يتفق عليها الجميع.'},
+      {t:'ارسم فئات الأسباب',img:'assets/fishbone-diagram-step2.jpg',
+       alt:'هيكل سمكة بعظام رئيسية ملوّنة، وكل عظمة تحمل اسم فئة من فئات الأسباب',
+       d:'ارسم العمود الفقري ثم عظاماً رئيسية تمثل فئات الأسباب، وسمّ كل فئة باسم واضح مثل الإنسان والطريقة والأدوات والبيئة.'},
+      {t:'أضف الأسباب الفرعية',img:'assets/fishbone-diagram-step3.jpg',
+       alt:'أسباب فرعية صغيرة تتفرع من العظام الرئيسية على هيكل السمكة',
+       d:'أضف على كل عظمة رئيسية أسباباً فرعية صغيرة متفرعة منها، واسأل دائماً: لماذا يحدث هذا؟ حتى تصل إلى السبب الحقيقي.'},
+      {t:'حلّل واختر الأكثر تأثيراً',img:'assets/fishbone-diagram-step4.jpg',
+       alt:'طلاب يحلّلون مخطط السمكة المكتمل ويشيرون إلى السبب الأكثر تأثيراً',
+       d:'حلّل كل الأسباب مع طلابك، واختر الأكثر تأثيراً لمعالجته أولاً بدل تشتيت الجهد على كل شيء.'}
+    ],
+    example:'في المهارات الحياتية: لماذا نتأخر صباحاً عن المدرسة؟ نكتب المشكلة في رأس السمكة: التأخر الصباحي، ثم نضيف الأسباب: النوم المتأخر، وعدم تجهيز الحقيبة ليلاً، وازدحام الطريق، ونسيان المنبه، ونختار الأكبر تأثيراً: النوم المتأخر وعدم تجهيز الحقيبة.',
+    tip:'نصيحة للمعلم: حدّد وقتاً واضحاً للرسم وشجّع كل طالب على إضافة سبب، وذكّرهم دائماً: لا نلوم الأشخاص بل نبحث عن الأسباب.',
+    source:'المصدر: إيشيكاوا (1968) — عظم السمكة (Fishbone Diagram)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'gamification',
+    title:'التلعيب',
+    subject:'الرياضيات',
+    idea:'استراتيجية تعلّم نشط تحوّل الدرس إلى لعبة تعليمية؛ نجوم نقاط ذهبية تتطاير فوق الطلاب وشارات تلمع كلما أتقنوا مهارة جديدة، وحماس اللعبة في خدمة التعلم العميق.',
+    steps:[
+      {t:'حدّد الهدف والقواعد',img:'assets/gamification-step1.jpg',
+       alt:'لوح قواعد اللعبة وهدف التعلم واضحاً أمام الطلاب قبل البدء',
+       d:'حدّد هدف التعلم وقواعد اللعبة بوضوح قبل أن تبدأ، واشرح للطلاب كيف يكسبون النقاط ومتى ينتقلون إلى المستوى التالي.'},
+      {t:'صمّم تحديات متدرجة',img:'assets/gamification-step2.jpg',
+       alt:'سلّم مستويات متدرجة يصعده الطلاب تحدياً بعد تحدي',
+       d:'صمّم تحديات متدرجة المستوى تبدأ سهلة ثم تزداد صعوبة، فالتحدي المناسب لكل طالب يبقي الحماس عالياً دون ملل أو إحباط.'},
+      {t:'نقاط وشارات ولوحة صدارة',img:'assets/gamification-step3.jpg',
+       alt:'لوحة صدارة بأسماء الطلاب ونقاطهم وشارات ذهبية بجانب المتفوقين',
+       d:'امنح نقاطاً وشارات ومستويات واعرض لوحة صدارة للصف؛ فهي تغذية راجعة فورية يعرف بها كل طالب تقدمه أولاً بأول.'},
+      {t:'كافئ واحتفل بالتقدم',img:'assets/gamification-step4.jpg',
+       alt:'طالب يحتفل بشارته الذهبية وزملاؤه يصفّقون له فرحاً بتقدمه',
+       d:'قدّم مكافآت معنوية واحتفل بتقدم كل طالب مهما صغُر، وتذكّر أن الهدف الحقيقي هو التعلم العميق لا جمع النقاط وحدها.'}
+    ],
+    example:'في الرياضيات: حوّل جدول الضرب إلى تحديات على مراحل متدرجة؛ كل إجابة صحيحة تمنح نقاطاً وتقرّب الطالب من المستوى التالي، ومن يتقن الجدول كاملاً ينال شارة بطل الضرب الذهبية، وتُعرض أسماء الأبطال في لوحة صدارة الصف كل أسبوع.',
+    tip:'نصيحة للمعلم: ابدأ بتحدٍّ قصير من خمس دقائق في نهاية الحصة، ووازِن بين حماس المنافسة وهدف التعلم نفسه.',
+    source:'المصدر: كاب (2012) — التلعيب (Gamification)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'world-cafe',
+    title:'المقهى العالمي',
+    subject:'اللغة العربية',
+    idea:'استراتيجية تعلّم نشط للحوار الجماعي؛ يتحول الصف إلى مقهى صغير: طاولات دائرية وفناجين وأسئلة مهمة وطلاب يتنقّلون بين الطاولات، فتتكاثر الأفكار من طاولة إلى طاولة.',
+    steps:[
+      {t:'جهّز الطاولات والأسئلة',img:'assets/world-cafe-step1.jpg',
+       alt:'طاولات دائرية صغيرة بأجواء مقهى، وعلى كل طاولة سؤال الجولة',
+       d:'جهّز طاولات صغيرة بأجواء مقهى، ولكل جولة سؤال مهم مفتوح قصير يدعو كل طالب إلى الكلام والمشاركة والاستماع.'},
+      {t:'تحاوروا ودوّنوا على الغطاء',img:'assets/world-cafe-step2.jpg',
+       alt:'طلاب حول طاولة مقهى يكتبون ويرسمون أفكارهم على الغطاء الورقي',
+       d:'تحاوروا على الطاولة ودوّنوا أفكاركم على الغطاء الورقي؛ اكتبوا وارسموا بحرية فهو ذاكرة الطاولة التي تبقى بعدكم.'},
+      {t:'انتقلوا ويبقى المضيف',img:'assets/world-cafe-step3.jpg',
+       alt:'طلاب يتنقّلون بين الطاولات، ومضيف واحد يبقى يرحّب بالزوار الجدد',
+       d:'انتقلوا إلى طاولات أخرى ويبقى مضيف واحد عند طاولته يلخّص للزوار الجدد أهم ما قيل، ثم يبدأ حوار جديد.'},
+      {t:'حصاد جماعي أخير',img:'assets/world-cafe-step4.jpg',
+       alt:'الصف كله يجمع حصاد الأفكار من كل الطاولات على لوح واحد كبير',
+       d:'جولة أخيرة ثم حصاد جماعي للأفكار المشتركة أمام الصف كله، فتتجمع خلاصة كل الطاولات.'}
+    ],
+    example:'في اللغة العربية نناقش أهمية القراءة على طاولات متنقّلة: على طاولة ما فوائد القراءة لعقولنا ولغتنا وحياتنا؟ وعلى أخرى كيف نُحبّب القراءة إلى الطلاب كل يوم؟ ويتنقّل الطلاب بين الطاولات ويضيفون أفكاراً جديدة إلى كل غطاء.',
+    tip:'نصيحة للمعلم: حدّد وقتاً واضحاً لكل جولة ووزّع الأدوار بين الطلاب، واختر أسئلة مفتوحة قصيرة ومهمة.',
+    source:'المصدر: براون وإسحاق (2005) — المقهى العالمي (World Café)، مع وزارة التعليم – سلطنة عُمان.'
+  },
+  {
+    id:'learning-stations',
+    title:'المحطات التعليمية',
+    subject:'اللغة الإنجليزية',
+    idea:'استراتيجية تعلّم نشط بأنشطة متنوعة متنقلة؛ يتحول الصف إلى محطات صغيرة، وكل مجموعة تعمل في نشاط مختلف ثم تنتقل، فيتعلم الصف كله مهارات مختلفة في حصة واحدة.',
+    steps:[
+      {t:'جهّز المحطات وأهدافها',img:'assets/learning-stations-step1.jpg',
+       alt:'محطات تعليمية ملوّنة في الصف، ولكل محطة لوحة هدف واضحة',
+       d:'جهّز محطات بأنشطة مختلفة، وهدف واضح مكتوب لكل محطة يعرف به الطلاب ما المطلوب منهم فيها.'},
+      {t:'قسّم المجموعات ووزّعها',img:'assets/learning-stations-step2.jpg',
+       alt:'مجموعات صغيرة موزّعة على المحطات، وكل مجموعة تبدأ نشاطها',
+       d:'قسّم الطلاب إلى مجموعات صغيرة، ووزّع كل مجموعة على محطة تبدأ منها جولتها.'},
+      {t:'تنقّلوا بوقت محدد',img:'assets/learning-stations-step3.jpg',
+       alt:'مجموعات تتنقل بهدوء بين المحطات عند إشارة الانتقال والمؤقّت واضح',
+       d:'تتنقل المجموعات بين المحطات بوقت محدد لكل محطة، وعند سماع إشارة الانتقال تتحرك كل مجموعة بهدوء إلى المحطة التالية.'},
+      {t:'أكملوا كل المحطات وقوّموا',img:'assets/learning-stations-step4.jpg',
+       alt:'مجموعة أكملت محطتها الأخيرة وعلامات صح على كل المحطات الأربع',
+       d:'تكمل كل المجموعات كل المحطات دون استثناء أي محطة، ثم اختم بتقويم سريع وتأمل قصير فيما تعلّمه الطلاب.'}
+    ],
+    example:'في اللغة الإنجليزية: أربع محطات للقراءة والكتابة والاستماع والتحدّث؛ في القراءة يقرأ الطلاب نصاً قصيراً ويجيبون عن أسئلته، وفي الكتابة يكتبون جملاً، وفي الاستماع يصغون ويكملون الفراغات، وفي التحدّث يتحاورون، ثم تنتقل كل مجموعة حتى تكمل المهارات الأربع.',
+    tip:'نصيحة للمعلم: حدّد سبع دقائق لكل محطة واعرض مؤقّتاً واضحاً للجميع، ودرّب الطلاب على الانتقال الهادئ قبل بدء النشاط الحقيقي.',
+    source:'المصدر: ستاكر وهورن (2012) — المحطات التعليمية (Learning Stations)، مع وزارة التعليم – سلطنة عُمان.'
   }
 ];
 var AR_NUM=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -1466,18 +2432,16 @@ function renderPicks(){
       +'<div class="pick-actions">'
       +'<button class="pick-btn toggle" aria-pressed="'+on+'" aria-label="تحديد استراتيجية '+escHtml(s.title)+' ضمن التحميل">'
       +(on?'✓ محدّدة':'تحديد')+'</button>'
-      +'<button class="pick-btn dl-one" aria-label="تحميل استراتيجية '+escHtml(s.title)+' وحدها مع صفحة غلاف">'
+      +'<a class="pick-btn dl-one" href="assets/booklet-'+s.id+'.pdf" download="كتيّب الاستراتيجيات — '+escHtml(s.title)+'.pdf" aria-label="تحميل استراتيجية '+escHtml(s.title)+' وحدها مع صفحة غلاف">'
       +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
-      +'تحميل هذه الاستراتيجية</button>'
+      +'تحميل هذه الاستراتيجية</a>'
+      +'<a class="dl-open" href="assets/booklet-'+s.id+'.pdf" target="_blank" rel="noopener">فتح في تبويب جديد</a>'
       +'</div></div></article>';
   }).join('');
   pickListEl.querySelectorAll('.pick-card').forEach(function(card){
     var s=STRATEGIES.filter(function(x){return x.id===card.dataset.id})[0];
     card.querySelector('.toggle').addEventListener('click',function(){
       selected[s.id]=!selected[s.id];renderPicks();
-    });
-    card.querySelector('.dl-one').addEventListener('click',function(){
-      downloadBooklet([s],'كتيّب الاستراتيجيات — '+s.title+'.pdf');
     });
   });
   var n=selectedList().length;
@@ -1490,13 +2454,30 @@ document.getElementById('pickAll').addEventListener('click',function(){
 document.getElementById('pickNone').addEventListener('click',function(){
   STRATEGIES.forEach(function(s){selected[s.id]=false});renderPicks();
 });
+function directPdf(href,name){
+  var a=document.createElement('a');
+  a.href=href;a.download=name;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  bookStatusEl.textContent='بدأ تنزيل «'+name+'» إلى مجلد التنزيلات — إن لم يبدأ، افتح الكتيّب في تبويب جديد من الزر المجاور واحفظه من قائمة المتصفح.';
+}
 dlSelectedBtn.addEventListener('click',function(){
   var list=selectedList();
   if(!list.length)return;
-  var name=list.length===STRATEGIES.length?'كتيّب الاستراتيجيات كاملاً.pdf'
-    :list.length===1?'كتيّب الاستراتيجيات — '+list[0].title+'.pdf'
-    :'كتيّب الاستراتيجيات — '+arNum(list.length)+' استراتيجيات.pdf';
-  downloadBooklet(list,name);
+  if(list.length===STRATEGIES.length){
+    directPdf('assets/booklet.pdf','كتيّب الاستراتيجيات كاملاً.pdf');return;
+  }
+  if(list.length===1){
+    directPdf('assets/booklet-'+list[0].id+'.pdf',
+      'كتيّب الاستراتيجيات — '+list[0].title+'.pdf');return;
+  }
+  downloadBooklet(list,'كتيّب الاستراتيجيات — '+arNum(list.length)+' استراتيجيات.pdf');
+});
+/* إرشاد صادق بعد ضغط روابط التحميل المباشر للكتيب — لا ادّعاء اكتمال قبل حدوثه */
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href="assets/booklet.pdf"][download],a.pick-btn.dl-one'):null;
+  if(!a)return;
+  bookStatusEl.textContent='بدأ تنزيل «'+a.getAttribute('download')
+    +'» إلى مجلد التنزيلات — إن لم يبدأ، افتح الكتيّب في تبويب جديد من الزر المجاور واحفظه من قائمة المتصفح.';
 });
 renderBook();
 renderPicks();
@@ -1565,16 +2546,22 @@ function drawCover(ctx,list,imgs){
   ctx.fillText('كتيّب الاستراتيجيات',PW/2,470);
   ctx.fillStyle='#b97a0d';ctx.font='800 50px Almarai, sans-serif';
   ctx.fillText('مبادرة استراتيجية في دقيقتين',PW/2,560);
-  /* قائمة المحتويات */
-  var boxW=820,boxX=(PW-boxW)/2,boxY=650,rowH=74;
-  var boxH=92+list.length*rowH+26;
+  /* قائمة المحتويات — عمودان عندما يكثر العدد حتى تتسع الصفحة كلها */
+  var twoCol=list.length>6;
+  var boxW=twoCol?980:820,boxX=(PW-boxW)/2,boxY=twoCol?606:650;
+  var rows=twoCol?Math.ceil(list.length/2):list.length;
+  var rowH=twoCol?60:74;
+  var boxH=92+rows*rowH+26;
   ctx.fillStyle='#e2f2f3';
   ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxH,28);ctx.fill();
   ctx.fillStyle='#0b7f8c';ctx.font='800 36px Almarai, sans-serif';
   ctx.fillText('في هذا الكتيّب',PW/2,boxY+64);
-  ctx.fillStyle='#073a5f';ctx.font='700 40px Almarai, sans-serif';
+  ctx.fillStyle='#073a5f';
+  ctx.font='700 '+(twoCol?33:40)+'px Almarai, sans-serif';
   list.forEach(function(s,i){
-    ctx.fillText(arNum(i+1)+'. '+s.title,PW/2,boxY+92+(i+1)*rowH-18);
+    var col=twoCol&&i>=rows?1:0,row=twoCol?i-col*rows:i;
+    var cx=twoCol?(col===0?boxX+boxW*0.74:boxX+boxW*0.26):PW/2;
+    ctx.fillText(arNum(i+1)+'. '+s.title,cx,boxY+92+(row+1)*rowH-16);
   });
   var y=boxY+boxH+110;
   ctx.fillStyle='#0a4d7c';ctx.font='800 46px Almarai, sans-serif';
@@ -1643,8 +2630,12 @@ function drawStratPage(ctx,s,stepImgs,part,pageNo,total){
     ctx.fillStyle='#ffffff';ctx.font='800 32px Almarai, sans-serif';ctx.textAlign='center';
     ctx.fillText(arNum(idx+1),rightX-28,y-3);
     ctx.textAlign='right';ctx.fillStyle='#073a5f';
-    ctx.font='800 42px Almarai, sans-serif';
-    ctx.fillText('الخطوة '+ordinals[idx]+': '+step.t,rightX-72,y);
+    var stepTitle='الخطوة '+ordinals[idx]+': '+step.t,tsize=42;
+    ctx.font='800 '+tsize+'px Almarai, sans-serif';
+    while(tsize>28&&ctx.measureText(stepTitle).width>textW-40){
+      tsize-=2;ctx.font='800 '+tsize+'px Almarai, sans-serif';
+    }
+    ctx.fillText(stepTitle,rightX-72,y);
     ctx.font='400 35px "IBM Plex Sans Arabic", sans-serif';ctx.fillStyle='#12303f';
     drawWrapped(ctx,step.d,rightX,y+62,textW,54);
     y+=imgH+gap;
@@ -1668,7 +2659,10 @@ function drawStratPage(ctx,s,stepImgs,part,pageNo,total){
   ctx.fillText('صفحة '+arNum(pageNo)+' من '+arNum(total),80,PH-52);
 }
 function canvasJpeg(canvas){
-  var url=canvas.toDataURL('image/jpeg',0.88);
+  var small=document.createElement('canvas');
+  small.width=Math.round(PW*0.75);small.height=Math.round(PH*0.75);
+  small.getContext('2d').drawImage(canvas,0,0,small.width,small.height);
+  var url=small.toDataURL('image/jpeg',0.75);
   var bin=atob(url.split(',')[1]),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return bytes;
@@ -1695,7 +2689,7 @@ function imagesToPdf(jpegs){
     var stream='q 595.28 0 0 841.89 0 0 cm /Im'+i+' Do Q';
     obj(content,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
     offsets[image]=pos;
-    push(image+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH
+    push(image+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+Math.round(PW*0.75)+' /Height '+Math.round(PH*0.75)
       +' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '
       +jpeg.length+' >>\nstream\n');
     push(jpeg);push('\nendstream\nendobj\n');
@@ -1839,7 +2833,31 @@ var DL_NAMES={
   'mind-maps-long.mp4':'الخرائط الذهنية — في دقيقتين.mp4',
   'mind-maps-short.mp4':'الخرائط الذهنية — في دقيقة.mp4',
   'gallery-walk-long.mp4':'جولة المعرض — في دقيقتين.mp4',
-  'gallery-walk-short.mp4':'جولة المعرض — في دقيقة.mp4'
+  'gallery-walk-short.mp4':'جولة المعرض — في دقيقة.mp4',
+  'brainstorming-long.mp4':'العصف الذهني — في دقيقتين.mp4',
+  'brainstorming-short.mp4':'العصف الذهني — في دقيقة.mp4',
+  'kwl-long.mp4':'أعرف – أريد أن أعرف – تعلّمت — في دقيقتين.mp4',
+  'kwl-short.mp4':'أعرف – أريد أن أعرف – تعلّمت — في دقيقة.mp4',
+  'discovery-learning-long.mp4':'التعلّم بالاكتشاف — في دقيقتين.mp4',
+  'discovery-learning-short.mp4':'التعلّم بالاكتشاف — في دقيقة.mp4',
+  'flipped-classroom-long.mp4':'الفصل المقلوب — في دقيقتين.mp4',
+  'flipped-classroom-short.mp4':'الفصل المقلوب — في دقيقة.mp4',
+  'peer-instruction-long.mp4':'التعلّم بالأقران — في دقيقتين.mp4',
+  'peer-instruction-short.mp4':'التعلّم بالأقران — في دقيقة.mp4',
+  'six-thinking-hats-long.mp4':'القبعات الست للتفكير — في دقيقتين.mp4',
+  'six-thinking-hats-short.mp4':'القبعات الست للتفكير — في دقيقة.mp4',
+  'project-based-learning-long.mp4':'التعلّم القائم على المشاريع — في دقيقتين.mp4',
+  'project-based-learning-short.mp4':'التعلّم القائم على المشاريع — في دقيقة.mp4',
+  'group-investigation-long.mp4':'البحث الجماعي — في دقيقتين.mp4',
+  'group-investigation-short.mp4':'البحث الجماعي — في دقيقة.mp4',
+  'fishbone-diagram-long.mp4':'عظم السمكة — في دقيقتين.mp4',
+  'fishbone-diagram-short.mp4':'عظم السمكة — في دقيقة.mp4',
+  'gamification-long.mp4':'التلعيب — في دقيقتين.mp4',
+  'gamification-short.mp4':'التلعيب — في دقيقة.mp4',
+  'world-cafe-long.mp4':'المقهى العالمي — في دقيقتين.mp4',
+  'world-cafe-short.mp4':'المقهى العالمي — في دقيقة.mp4',
+  'learning-stations-long.mp4':'المحطات التعليمية — في دقيقتين.mp4',
+  'learning-stations-short.mp4':'المحطات التعليمية — في دقيقة.mp4'
 };
 
 /* ===== تثبيت المنصة كتطبيق (Android / Apple / Windows) ===== */
