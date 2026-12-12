@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/blobs":"^11.1.13"},"description":"منصة استراتيجية في دقيقتين + خادم مزامنة مبادرات مجلس أولياء الأمور (Netlify Functions + Blobs)","engines":{"node":">=22.12.0"},"name":"strategy-in-two-minutes","private":true,"version":"1.0.0"}

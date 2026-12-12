@@ -1,0 +1,9 @@
+# إعداد Netlify لمزامنة مبادرات مجلس أولياء الأمور.
+# تنبيه مقصود: لا يوجد قسم [build] هنا إطلاقاً، فلا يتغيّر أمر البناء ولا
+# مجلد النشر (publish) الحاليان للموقع الأساسي — تُضاف الدالة فقط.
+# الدالة: netlify/functions/initiatives.mjs
+# الرابط: https://strategy-in-two-minutes.netlify.app/.netlify/functions/initiatives
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
