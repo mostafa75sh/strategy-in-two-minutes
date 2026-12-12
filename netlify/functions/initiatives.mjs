@@ -2,8 +2,9 @@
 // Endpoint: /.netlify/functions/initiatives
 //   GET  -> { initiatives: [...] }            (الأقدم أولاً)
 //   POST -> { ok: true, initiative }          (201)
+//   PUT  -> { ok: true, initiative }          (200، تعديل مبادرة بنفس id)
 //   ?ns=test يعزل بيانات الاختبار عن الإنتاج (المفاتيح تبدأ بـ test/ بدل prod/)
-// لا يوجد حذف أو تعديل. لا مفاتيح ولا أسرار: Blobs يُهيَّأ تلقائياً داخل الدالة.
+// لا يوجد حذف. التعديل بـPUT بنفس id ويُحفظ مفتاحاً ثابتاً لكل مبادرة. لا مفاتيح ولا أسرار: Blobs يُهيَّأ تلقائياً داخل الدالة.
 
 import { getStore } from "@netlify/blobs";
 
@@ -37,7 +38,7 @@ const HONEYPOT_FIELDS = ["website", "honeypot", "_honeypot", "hp"];
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Max-Age": "86400",
 };
@@ -225,27 +226,39 @@ function validateInitiative(body) {
   }
   initiative.images = images.map((img) => img.dataUrl);
 
-  // الفيديو: اختياري، واحد فقط (video نص أو videos مصفوفة بعنصر واحد).
-  let rawVideo = body.video;
-  if (rawVideo === undefined && Array.isArray(body.videos)) {
-    if (body.videos.length > 1) {
-      throw new ValidationError(400, "الحد الأقصى فيديو واحد لكل مبادرة.", "video");
-    }
-    rawVideo = body.videos[0];
+  // الفيديو: اختياري (video مفرد أو videos مصفوفة حتى 6 للحفاظ على فيديوهات المبادرات الأصلية عند تعديلها).
+  let rawVideos = [];
+  if (Array.isArray(body.videos)) rawVideos = body.videos.filter((v) => v !== null && v !== undefined && v !== "");
+  else if (body.video !== undefined && body.video !== null && body.video !== "") rawVideos = [body.video];
+  if (rawVideos.length > 6) {
+    throw new ValidationError(400, "الحد الأقصى 6 مقاطع فيديو لكل مبادرة.", "video");
   }
-  initiative.video = null;
-  let videoBytes = 0;
-  if (rawVideo !== undefined && rawVideo !== null && rawVideo !== "") {
-    const video = parseDataUrl(rawVideo, VIDEO_TYPES, "الفيديو", "video");
+  const videos = rawVideos.map((v, i) => parseDataUrl(v, VIDEO_TYPES, `الفيديو ${i + 1}`, "video"));
+  for (const [i, video] of videos.entries()) {
     if (video.bytes > LIMITS.maxVideoBytes) {
       throw new ValidationError(
         413,
-        `الفيديو كبير جداً (${mb(video.bytes)}). الحد الأقصى ${mb(LIMITS.maxVideoBytes)} — قصّره أو اضغطه، أو أرسل المبادرة بالصور فقط.`,
+        `الفيديو ${i + 1} كبير جداً (${mb(video.bytes)}). الحد الأقصى ${mb(LIMITS.maxVideoBytes)} — قصّره أو اضغطه، أو أرسل المبادرة بالصور فقط.`,
         "video",
       );
     }
-    initiative.video = video.dataUrl;
-    videoBytes = video.bytes;
+  }
+  initiative.videos = videos.map((v) => v.dataUrl);
+  initiative.video = initiative.videos[0] ?? null;
+  const videoBytes = videos.reduce((sum, v) => sum + v.bytes, 0);
+
+  // حقول اختيارية محفوظة عند التعديل: المحاور ورابط https فقط.
+  initiative.axes = "";
+  if (typeof body.axes === "string" && body.axes.trim()) {
+    initiative.axes = validateText(body.axes, "axes", "محاور المبادرة", 300, false);
+  }
+  initiative.link = "";
+  if (typeof body.link === "string" && body.link.trim()) {
+    const link = body.link.trim();
+    if (!/^https:\/\/[^\s<>"']+$/.test(link) || link.length > 300) {
+      throw new ValidationError(400, "رابط المبادرة يجب أن يكون رابط https صالحاً.", "link");
+    }
+    initiative.link = link;
   }
 
   if (imagesTotal + videoBytes > LIMITS.maxMediaTotalBytes) {
@@ -283,11 +296,11 @@ export function createHandler({ getStore: getStoreFn }) {
     if (req.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
-    if (req.method !== "GET" && req.method !== "POST") {
+    if (req.method !== "GET" && req.method !== "POST" && req.method !== "PUT") {
       return jsonResponse(
         405,
-        { ok: false, error: "الطريقة غير مسموحة. المسموح: GET للقراءة وPOST للإضافة فقط." },
-        { Allow: "GET, POST, OPTIONS" },
+        { ok: false, error: "الطريقة غير مسموحة. المسموح: GET للقراءة وPOST للإضافة وPUT للتعديل فقط." },
+        { Allow: "GET, POST, PUT, OPTIONS" },
       );
     }
 
@@ -317,6 +330,14 @@ export function createHandler({ getStore: getStoreFn }) {
             }
           }
         }
+        const byId = new Map();
+        for (const item of initiatives) {
+          const prev = byId.get(item.id);
+          const stamp = String(item.updatedAt ?? item.createdAt ?? "");
+          if (!prev || stamp >= String(prev.updatedAt ?? prev.createdAt ?? "")) byId.set(item.id, item);
+        }
+        initiatives.length = 0;
+        initiatives.push(...byId.values());
         initiatives.sort((a, b) =>
           String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")),
         );
@@ -377,6 +398,34 @@ export function createHandler({ getStore: getStoreFn }) {
           return errorResponse(err.status, err.message, err.field);
         }
         throw err;
+      }
+
+      if (req.method === "PUT") {
+        const id = typeof body.id === "string" ? body.id.trim() : "";
+        if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(id)) {
+          return errorResponse(400, "معرّف المبادرة المراد تعديلها غير صالح.", "id");
+        }
+        // ابحث عن النسخة الحالية للحفاظ على createdAt (المبادرات الأصلية المدمجة قد لا تكون في المخزن بعد).
+        let existing = null;
+        const { blobs } = await store.list({ prefix });
+        for (let i = 0; i < blobs.length; i += 8) {
+          const batch = await Promise.all(
+            blobs.slice(i, i + 8).map((b) => store.get(b.key, { type: "json" })),
+          );
+          for (const item of batch) {
+            if (item && item.id === id &&
+                (!existing || String(item.updatedAt ?? item.createdAt ?? "") >= String(existing.updatedAt ?? existing.createdAt ?? ""))) {
+              existing = item;
+            }
+          }
+        }
+        const createdAt = existing?.createdAt ||
+          (typeof body.createdAt === "string" && !Number.isNaN(Date.parse(body.createdAt)) ? body.createdAt : new Date().toISOString());
+        const updatedAt = new Date().toISOString();
+        const initiative = { id, ...validated, createdAt, updatedAt };
+        // مفتاح ثابت لكل مبادرة معدّلة: آخر تعديل يفوز، وGET يدمج بالأحدث.
+        await store.setJSON(`${prefix}by-id/${id}.json`, initiative, { metadata: { createdAt, updatedAt, ns } });
+        return jsonResponse(200, { ok: true, initiative });
       }
 
       const id = newId();
