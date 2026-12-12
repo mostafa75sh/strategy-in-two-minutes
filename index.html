@@ -6885,7 +6885,7 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
 .vcard .key-btn:hover{filter:brightness(.98)}
 #grid.view-grid .vcard .key-actions{margin:0 12px 12px}
 #grid.view-grid .vcard .key-btn{flex-basis:100%;font-size:12.5px;min-height:42px}
-.key-modal{position:fixed;inset:0;z-index:85;background:rgba(7,58,95,.55);
+.key-modal{position:fixed;inset:0;z-index:120;background:rgba(7,58,95,.55);
   display:none;align-items:center;justify-content:center;padding:16px}
 .key-modal.show{display:flex}
 .key-card{background:#fff;border-radius:20px;max-width:680px;width:100%;
@@ -7012,7 +7012,9 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
     if(ev.target===modal||ev.target.closest('.key-close'))closeKey();
   });
   document.addEventListener('keydown',function(ev){
-    if(ev.key==='Escape')closeKey();
+    if(ev.key==='Escape'&&modal.classList.contains('show')){
+      closeKey();ev.stopImmediatePropagation();
+    }
   });
   document.querySelectorAll('.vcard').forEach(function(card){
     var h=card.querySelector('h3');if(!h)return;
@@ -7623,7 +7625,7 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
  function closeZoom(){ov.classList.remove('show');zc.innerHTML='';document.body.style.overflow='';}
  document.getElementById('zoomClose').addEventListener('click',closeZoom);
  ov.addEventListener('click',function(e){if(e.target===ov)closeZoom();});
- document.addEventListener('keydown',function(e){if(e.key==='Escape')closeZoom();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var km=document.getElementById('keyModal');if(km&&km.classList.contains('show'))return;closeZoom();}});
  function openZoom(card){
    var clone=card.cloneNode(true);
    clone.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id');});
