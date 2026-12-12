@@ -258,6 +258,76 @@ button[disabled]{opacity:.55;cursor:wait}
  .gallery img{width:100%;height:60mm;object-fit:cover;aspect-ratio:auto}
  .gallery figcaption{font-size:11.5pt;padding-top:4px}
 }
+
+/* ===== phone responsive fix: no text overflow ===== */
+@media screen{
+ html,body{overflow-x:clip;max-width:100%}
+ img,video{max-width:100%}
+ .cover .over{white-space:normal;font-size:clamp(12px,1.9vw,20px);overflow-wrap:break-word;text-wrap:balance}
+ .cover .over2{white-space:normal;font-size:clamp(15px,2.6vw,28px);overflow-wrap:break-word;text-wrap:balance}
+ .cover h1{white-space:normal;font-size:clamp(19px,4.2vw,52px);overflow-wrap:break-word;text-wrap:balance}
+ .cover .sub{white-space:normal;font-size:clamp(13px,2.1vw,24px);overflow-wrap:break-word;text-wrap:balance}
+ .emblem-text{white-space:normal;font-size:clamp(16px,2.7vw,32px);overflow-wrap:break-word;text-wrap:balance}
+ .credits .credit-box{white-space:normal;min-width:0}
+ .credits b{white-space:normal;font-size:clamp(14px,2vw,21px);overflow-wrap:break-word}
+}
+@media screen and (max-width:760px){
+ body{font-size:19px;line-height:1.9}
+ .wrap{padding:0 12px 56px}
+ .logos{padding:12px 12px 0;gap:10px}
+ .logos img.school{height:64px;max-width:44vw;object-fit:contain}
+ .logos img.vision{height:46px;max-width:44vw;object-fit:contain}
+ .cover{margin-bottom:22px}
+ .cover .titles{padding:8px 12px 2px}
+ .cover .box{padding:10px 12px;margin-bottom:10px;border-radius:14px}
+ .cover .box-ministry,.cover .box-sub{padding:8px 12px}
+ .cover .over{font-size:clamp(12px,3.7vw,15px);line-height:1.8}
+ .cover .over2{font-size:clamp(15px,4.7vw,19px);line-height:1.8}
+ .cover .box-title{padding:14px 10px}
+ .cover h1{font-size:clamp(19px,6.1vw,26px);line-height:1.65}
+ .cover h1::after{width:96px;margin-top:8px}
+ .cover .sub{font-size:clamp(13px,4.1vw,16px);line-height:1.85}
+ .emblem{padding:0 12px}
+ .emblem img{border-radius:16px}
+ .emblem-text{font-size:clamp(17px,5.1vw,22px);line-height:1.75;padding:12px 6px 4px}
+ .credits{flex-direction:column;gap:10px;padding:8px 12px 46px}
+ .credits .credit-box{flex:none;width:100%;padding:10px 16px}
+ .credits .side-r,.credits .side-l{text-align:center}
+ .credits b{font-size:clamp(15px,4.4vw,18px)}
+ .credits .designer{left:14px;bottom:12px}
+ .toolbar{gap:8px}
+ .toolbar button{flex:1 1 100%;padding:13px 14px;font-size:19px;white-space:normal}
+ input[type=search]{flex:1 1 100%;min-width:0;font-size:19px}
+ .toolbar .sort-label{flex:1 1 100%;font-size:18px}
+ .toolbar .sort-label select{min-width:0;font-size:18px}
+ .sync-status{font-size:15px;padding:8px 12px;text-align:center}
+ .stats{gap:8px}
+ .stat{flex:1 1 29%;min-width:0;padding:10px 6px}
+ .stat .n{font-size:32px}.stat .l{font-size:14px;line-height:1.6}
+ .dashboard{padding:18px 14px;border-radius:20px}
+ .dashboard h2{font-size:26px;padding-inline-start:12px}
+ .dash-card{padding:14px 16px}
+ .dash-card h3{font-size:21px}
+ .dash-total .n{font-size:44px}
+ .dash-list,.dash-latest{font-size:17px}
+ .dash-latest button{font-size:17px;white-space:normal;text-align:right}
+ .card{border-radius:20px}
+ .card .body{padding:18px 18px 20px}
+ .card h3{font-size:26px;line-height:1.6;overflow-wrap:break-word}
+ .meta{font-size:17px}.chip{font-size:16px}
+ .card .desc{font-size:18px;line-height:1.9}
+ .card .actions{flex-wrap:wrap}
+ .card .actions button{flex:1 1 auto;white-space:normal}
+ .detail{padding:20px 16px;font-size:19px;border-radius:20px}
+ .detail h2{font-size:29px;line-height:1.6;overflow-wrap:break-word}
+ .detail h4{font-size:24px}
+ .detail .meta-grid{padding:12px 16px;gap:6px 18px}
+ form.add{padding:18px 14px}
+ form.add h2{font-size:28px}
+ label{font-size:18px}
+ label input,label textarea,label select{font-size:18px;min-width:0}
+ footer{font-size:17px;padding:24px 12px}
+}
 </style>
 </head>
 <body>
