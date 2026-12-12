@@ -2506,8 +2506,6 @@ body::after{content:"";flex:none;height:102px}
             <p class="dl-hint">على الهاتف: إن فُتح الملف بدل تنزيله، احفظه من قائمة المتصفح (اضغط مطولاً ثم «تنزيل»).</p>
           </div>
         </article>
-
-      </div>
               <article class="vcard" data-kind="long">
           <div class="vwrap">
             <video controls preload="none" poster="assets/educational-escape-rooms-long-poster.jpg" playsinline>
@@ -4062,7 +4060,7 @@ body::after{content:"";flex:none;height:102px}
       </div>
       <div class="progress-card">
         <div class="pc-star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
-          <div><div class="pc-num"><span id="starCount">٠</span> / <span id="starTotal">٦٥</span></div>
+          <div><div class="pc-num"><span id="starCount">٠</span> / <span id="starTotal">٧٠</span></div>
           <div class="pc-lab">نجمة جمعتها من تحديات الاستراتيجيات</div></div>
         </div>
         <div class="pc-body">
@@ -4078,7 +4076,7 @@ body::after{content:"";flex:none;height:102px}
           <h4>تحدياتي</h4>
           <div class="dash-nums">
             <div class="dash-num"><b id="doneCount">٠</b><span>تحدٍّ منجز</span></div>
-            <div class="dash-num remain"><b id="remainCount">٦٥</b><span>تحدٍّ متبقٍّ</span></div>
+            <div class="dash-num remain"><b id="remainCount">٧٠</b><span>تحدٍّ متبقٍّ</span></div>
           </div>
         </div>
         <div class="dash-tile">
@@ -5895,12 +5893,18 @@ body::after{content:"";flex:none;height:102px}
       'place-based-learning':'تعلم قائم على المكان بيئه محليه وادي ساحل فلج ملاحظه بيانات مجتمع انتماء سوبل place based learning',
       'phenomenon-based-learning':'تعلم قائم على الظواهر ظاهره حياتيه مواد متعدده مد جزر ادله تفسير متكامل سيلاندر phenomenon based learning',
       'advance-organizer':'منظم متقدم اطار عام جسر قبلي معرفه سابقه تنبو ربط قديم جديد اوزوبل advance organizer',
-      'learning-analytics':'تحليلات تعلم بيانات متعلمين انماط تعثر تدخل مبكر دعم موجه خصوصيه سيمنز لونغ learning analytics'
+      'learning-analytics':'تحليلات تعلم بيانات متعلمين انماط تعثر تدخل مبكر دعم موجه خصوصيه سيمنز لونغ learning analytics',
+      'educational-escape-rooms':'غرف هروب الغاز اقفال مهمه جماعيه وقت نيكولسون escape rooms',
+      'computational-thinking':'تفكير حاسوبي تفكيك انماط تجريد خوارزميه وينغ computational thinking',
+      'lateral-reading':'قراءه جانبيه تحقق مصادر مصداقيه معلومه واينبرغ lateral reading',
+      'sketchnoting':'تدوين بصري رسم ملاحظات كلمات مفتاحيه رودي sketchnoting',
+      'ai-output-auditing':'تدقيق مخرجات ذكاء اصطناعي هلوسه نقد تحقق لونغ ماغيركو ai auditing'
     };
     var index=cards.map(function(card){
       var h=card.querySelector('h3');
       var tags=card.querySelector('.tags');
       var rawId=card.getAttribute('data-strat')||'';
+      if(!rawId){var srcEl=card.querySelector('video source,video');var src=(srcEl&&(srcEl.getAttribute('src')||''))||'';var mm=/assets\/([a-z0-9-]+?)(?:-long|-short)?\.mp4/.exec(src);if(mm)rawId=mm[1];}
       var id=rawId.replace(/-/g,' ');
       return norm((h?h.textContent:'')+' '+(tags?tags.textContent:'')+' '+id+
         ' '+(ALIASES[rawId]||''));
@@ -7612,8 +7616,9 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
 </div>
 <script>
 (function(){
- document.getElementById('goTopBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
- document.getElementById('goBottomBtn').addEventListener('click',function(){window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});});
+ function activeScroller(){var ov2=document.getElementById('zoomOverlay');if(ov2&&ov2.classList.contains('show'))return ov2;var ps=document.querySelectorAll('.panel');for(var i=0;i<ps.length;i++){if(getComputedStyle(ps[i]).display!=='none')return ps[i];}return document.scrollingElement||document.documentElement;}
+ document.getElementById('goTopBtn').addEventListener('click',function(){var el=activeScroller();el.scrollTo({top:0,behavior:'smooth'});});
+ document.getElementById('goBottomBtn').addEventListener('click',function(){var el=activeScroller();el.scrollTo({top:el.scrollHeight,behavior:'smooth'});});
  var ov=document.getElementById('zoomOverlay'),zc=document.getElementById('zoomContent');
  function closeZoom(){ov.classList.remove('show');zc.innerHTML='';document.body.style.overflow='';}
  document.getElementById('zoomClose').addEventListener('click',closeZoom);
@@ -7650,7 +7655,7 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
  var saveBtn=document.getElementById('saveOfflineApp'),status=document.getElementById('dlAllStatus');
  if(saveBtn)saveBtn.addEventListener('click',function(){
    if(!('serviceWorker' in navigator)){status.textContent='هذا المتصفح لا يدعم حفظ التطبيق دون إنترنت؛ استخدم «نسخة تعمل دون إنترنت».';return;}
-   status.textContent='جارٍ حفظ المنصة وأصولها على الجهاز للعمل دون إنترنت… اترك الصفحة مفتوحة.';
+   status.textContent='جارٍ حفظ المنصة والفيديو والصوت على الجهاز (نحو ٥٠٠ ميجابايت)… اترك الصفحة مفتوحة ومتصلة بالإنترنت حتى تظهر رسالة الاكتمال.'; if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
    navigator.serviceWorker.ready.then(function(reg){
      var sw=reg.active||reg.waiting||reg.installing;
      if(!sw){status.textContent='عامل الخدمة لم يجهز بعد؛ أعد المحاولة بعد ثوانٍ.';return;}
@@ -7660,7 +7665,7 @@ document.querySelectorAll('[data-guide-basit]').forEach(function(b){
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
    if(!e.data||!status)return;
    if(e.data.type==='CACHE_PROGRESS')status.textContent='حفظ دون إنترنت: '+e.data.done+' من '+e.data.total+' ملفاً…';
-   if(e.data.type==='CACHE_DONE')status.textContent='تم حفظ '+e.data.done+' من '+e.data.total+' ملفاً على الجهاز. التطبيق المثبت يعمل الآن دون إنترنت، والفيديو والصوت المحفوظان يعملان دون اتصال.';
+   if(e.data.type==='CACHE_DONE')status.textContent=(e.data.failed?('حُفظ '+e.data.done+' من '+e.data.total+' ملفاً وبقي '+e.data.failed+' لم يُحفظ؛ اضغط الزر مرة أخرى وأنت متصل لإكمالها.'):'اكتمل الحفظ: '+e.data.done+' من '+e.data.total+' ملفاً على الجهاز. الآن يعمل التطبيق والفيديو والصوت دون إنترنت.');
  });
 })();
 </script>
