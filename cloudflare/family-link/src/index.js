@@ -160,8 +160,8 @@ export default{async fetch(req,env){
         return json({ok:true,student:{id:st.id,alias:st.alias,grade:st.grade}},200,origin);
       }
       if(path==='/api/parent/children'&&req.method==='POST'){
-        const b=await body(req),grade=Math.max(5,Math.min(12,parseInt(b.grade)||0));
-        if(!grade)return err('اختر صف ابنك من ٥ إلى ١٢',400,origin);
+        const b=await body(req),grade=Math.max(1,Math.min(12,parseInt(b.grade)||0));
+        if(!grade)return err('اختر صف ابنك من ١ إلى ١٢',400,origin);
         const cnt=await env.DB.prepare('SELECT COUNT(*) AS n FROM child_cards WHERE owner_parent_id=?').bind(me.id).first();
         if((cnt?.n||0)>=MAX_CHILDREN_PER_PARENT)return err('الحد الأقصى خمسة أبناء لكل ولي أمر',409,origin);
         const id=rand(16),code=await uniqueCode(env),dummy=await sha(rand(32));
