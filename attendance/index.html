@@ -11002,9 +11002,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <div class="card" id="sec-import">
       <h2>استيراد كشف الصفوف (أسماء الطلاب)</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
-      <p class="hint">ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
+      <p class="hint"><b>قوائم الطلاب PDF الرسمية:</b> اختر ملف PDF بنفس شكل قوائم المدرسة (صفحة لكل صف) — يقرأ البرنامج <b>الاسم والصف فقط</b> ويتجاهل الرقم المدني والمدرسي وتاريخ الميلاد وكل الأعمدة الأخرى. القراءة تتم <b>محلياً على هذا الجهاز فقط</b>، فلا يُرفع الملف ولا تخرج الأسماء لأي خادم أو ذكاء اصطناعي. ستظهر معاينة بعدد الطلاب في كل صف قبل الاعتماد.</p>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 170px">اختيار ملف الكشف CSV
+        <label class="btn" style="flex:1 1 200px">اختيار قوائم الطلاب PDF
+          <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
+        </label>
+      </div>
+      <div id="pdfPreview"></div>
+      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
+      <div class="btnrow">
+        <label class="btn secondary" style="flex:1 1 170px">اختيار ملف الكشف CSV
           <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
         </label>
         <button class="btn secondary" id="templateBtn">تنزيل نموذج فارغ</button>
@@ -12680,6 +12687,234 @@ $("csvInput").addEventListener("change",function(){
   reader.readAsText(f,"utf-8");
   this.value="";
 });
+
+/* ---------- استيراد قوائم الطلاب PDF (الاسم والصف فقط — محلياً) ---------- */
+var pdfPending=null;
+function pdfBytesToLatin1(bytes){ var out="",i; for(i=0;i<bytes.length;i+=32768){ out+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768)); } return out; }
+async function pdfInflate(bytes){
+  if(typeof DecompressionStream==="undefined") throw new Error("no-inflate");
+  var formats=["deflate","deflate-raw"],i;
+  for(i=0;i<formats.length;i++){
+    try{
+      var ds=new DecompressionStream(formats[i]);
+      var buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+      return new Uint8Array(buf);
+    }catch(e){}
+  }
+  throw new Error("inflate-failed");
+}
+function pdfObjects(text){
+  var objs={},re=/(\d+)\s+0\s+obj([\s\S]*?)endobj/g,m;
+  while((m=re.exec(text))){ objs[+m[1]]={body:m[2],start:m.index}; }
+  return objs;
+}
+async function pdfStreamText(obj,fullText){
+  if(!obj) return "";
+  var body=obj.body,si=body.indexOf("stream");
+  if(si<0) return "";
+  var start=si+6;
+  if(body[start]==="\r") start++;
+  if(body[start]==="\n") start++;
+  var ei=body.lastIndexOf("endstream");
+  var raw=body.slice(start,ei).replace(/[\r\n]+$/,"");
+  var bytes=new Uint8Array(raw.length),i;
+  for(i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i)&255;
+  if(/FlateDecode/.test(body.slice(0,si))){
+    return pdfBytesToLatin1(await pdfInflate(bytes));
+  }
+  return raw;
+}
+function pdfCmap(text){
+  var map={},m,block;
+  var rangeBlocks=text.match(/beginbfrange[\s\S]*?endbfrange/g)||[];
+  rangeBlocks.forEach(function(blk){
+    var re=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    while((m=re.exec(blk))){
+      var a=parseInt(m[1],16),b=parseInt(m[2],16),c=parseInt(m[3],16),i;
+      if(b-a>=0&&b-a<1000){ for(i=a;i<=b;i++) map[i]=String.fromCodePoint(c+(i-a)); }
+    }
+    var arrRe=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([^\]]*)\]/g;
+    while((m=arrRe.exec(blk))){
+      var start=parseInt(m[1],16),vals=m[3].match(/<([0-9A-Fa-f]+)>/g)||[],i;
+      for(i=0;i<vals.length;i++) map[start+i]=String.fromCodePoint(parseInt(vals[i].replace(/[< >]/g,""),16));
+    }
+  });
+  var charBlocks=text.match(/beginbfchar[\s\S]*?endbfchar/g)||[];
+  charBlocks.forEach(function(blk){
+    var re=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    while((m=re.exec(blk))){
+      var src=parseInt(m[1],16),dst=m[2],out="",i;
+      if(dst.length%4===0){ for(i=0;i<dst.length;i+=4) out+=String.fromCodePoint(parseInt(dst.substr(i,4),16)); }
+      else out=String.fromCodePoint(parseInt(dst,16));
+      map[src]=out;
+    }
+  });
+  return map;
+}
+function pdfDecodeString(raw,map){
+  var out="",i;
+  for(i=0;i<raw.length;i++){ var code=raw.charCodeAt(i)&255; out+=(map&&map[code]!=null)?map[code]:String.fromCharCode(code); }
+  return out;
+}
+function pdfNormText(t){
+  t=String(t||"").normalize("NFKC").replace(/\s+/g," ").trim();
+  if(/[\u0600-\u06FF]/.test(t)) t=t.split("").reverse().join("").replace(/\s+/g," ").trim();
+  return t;
+}
+async function parseStudentListPdf(buffer){
+  var text=pdfBytesToLatin1(new Uint8Array(buffer));
+  if(text.slice(0,5)!=="%PDF-") throw new Error("not-pdf");
+  var objs=pdfObjects(text),pageRefs=[],num,body,m;
+  for(num in objs){
+    body=objs[num].body;
+    if(/\/Type\s*\/Pages/.test(body)){
+      m=body.match(/\/Kids\s*\[([\s\S]*?)\]/);
+      if(m){ var refs=m[1].match(/(\d+)\s+0\s+R/g)||[]; pageRefs=refs.map(function(r){return +r.match(/\d+/)[0];}); }
+    }
+  }
+  if(!pageRefs.length){
+    for(num in objs){ if(/\/Type\s*\/Page(?![a-zA-Z])/.test(objs[num].body)) pageRefs.push(+num); }
+    pageRefs.sort(function(a,b){return a-b;});
+  }
+  if(!pageRefs.length) throw new Error("no-pages");
+  var ordinals={"الخامس":5,"السادس":6,"السابع":7,"الثامن":8,"التاسع":9,"العاشر":10};
+  var students=[];
+  for(var pi=0;pi<pageRefs.length;pi++){
+    var page=objs[pageRefs[pi]]; if(!page) continue;
+    var mb=page.body.match(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+    var W=mb?+mb[3]:595,H=mb?+mb[4]:841;
+    var fonts={},fdict=page.body.match(/\/Font\s*<<([\s\S]*?)>>/);
+    if(fdict){
+      var fre=/\/([^\s\/<>\[\]]+)\s+(\d+)\s+0\s+R/g,fm;
+      while((fm=fre.exec(fdict[1]))){
+        var fobj=objs[+fm[2]],cmap={};
+        if(fobj){
+          var tu=fobj.body.match(/\/ToUnicode\s+(\d+)\s+0\s+R/);
+          if(tu&&objs[+tu[1]]) cmap=pdfCmap(await pdfStreamText(objs[+tu[1]],text));
+        }
+        fonts[fm[1]]=cmap;
+      }
+    }
+    var cm=page.body.match(/\/Contents\s*(\[[\s\S]*?\]|\d+\s+0\s+R)/);
+    if(!cm) continue;
+    var content="",crefs=cm[1].match(/(\d+)\s+0\s+R/g)||[],ci;
+    for(ci=0;ci<crefs.length;ci++){ content+=await pdfStreamText(objs[+crefs[ci].match(/\d+/)[0]],text)+"\n"; }
+    var items=[],x=0,y=0,font=null;
+    var tokenRe=/\/([^\s\/<>\[\]]+)\s+[\d.]+\s+Tf|(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+Tm|(-?[\d.]+)\s+(-?[\d.]+)\s+T[dD]|\(((?:\\.|[^\\()])*)\)\s*Tj|<([0-9A-Fa-f\s]+)>\s*Tj/g,tm;
+    while((tm=tokenRe.exec(content))){
+      if(tm[1]){ font=tm[1]; }
+      else if(tm[6]!=null){ x=+tm[6]; y=+tm[7]; }
+      else if(tm[8]!=null){ x+=+tm[8]; y+=+tm[9]; }
+      else{
+        var raw="";
+        if(tm[10]!=null){
+          raw=tm[10].replace(/\\([0-7]{1,3})/g,function(_,o){return String.fromCharCode(parseInt(o,8));})
+                     .replace(/\\\(/g,"(").replace(/\\\)/g,")").replace(/\\\\/g,"\\");
+        }else if(tm[11]!=null){
+          var hex=tm[11].replace(/\s/g,""),hi;
+          for(hi=0;hi+1<hex.length;hi+=2) raw+=String.fromCharCode(parseInt(hex.substr(hi,2),16));
+        }
+        var txt=pdfNormText(pdfDecodeString(raw,fonts[font]||{}));
+        if(txt) items.push({x:x,top:(y<0?-y-10:H-y),text:txt});
+      }
+    }
+    var grade=null,section=null;
+    items.forEach(function(it){
+      if(it.top>H*0.19&&it.top<H*0.24){
+        if(ordinals[it.text]) grade=ordinals[it.text];
+        else if(it.text.indexOf("الحادي")>-1) grade=11;
+        else if(it.text.indexOf("الثاني")>-1) grade=12;
+        else if(/^\d{1,2}$/.test(it.text)) section=+it.text;
+        var gm=it.text.match(/(?:^|\D)([5-9]|1[0-2])\s*\/\s*(\d{1,2})(?:\D|$)/);
+        if(gm){ grade=+gm[1]; section=+gm[2]; }
+      }
+    });
+    if(!grade) continue;
+    if(!section) section=1;
+    var rows=[];
+    items.forEach(function(it){
+      if(it.top>H*0.26&&it.x>=W*0.63&&it.x<=W*0.925&&/[\u0600-\u06FF]/.test(it.text)){
+        var row=null,i;
+        for(i=0;i<rows.length;i++){ if(Math.abs(rows[i].top-it.top)<=8){ row=rows[i]; break; } }
+        if(!row){ row={top:it.top,parts:[]}; rows.push(row); }
+        row.parts.push(it);
+      }
+    });
+    rows.sort(function(a,b){return a.top-b.top;});
+    var seat=0;
+    rows.forEach(function(row){
+      row.parts.sort(function(a,b){return b.x-a.x;});
+      var name=row.parts.map(function(p){return p.text;}).join(" ").replace(/\s+/g," ").trim();
+      if(name.split(" ").length>=3){
+        seat++;
+        students.push({name:name,cls:grade+" / "+section,grade:grade,section:section,seat:String(seat)});
+      }
+    });
+  }
+  if(!students.length) throw new Error("no-students");
+  return students;
+}
+function renderPdfPreview(list){
+  var counts={},order=[];
+  list.forEach(function(s){ if(!counts[s.cls]){counts[s.cls]=0;order.push(s.cls);} counts[s.cls]++; });
+  order.sort(classSort);
+  var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">معاينة الاستيراد — الاسم والصف فقط</h3>';
+  html+='<p class="hint">وُجد <b>'+list.length+' طالباً</b> في '+order.length+' صفاً: '+order.map(function(c){return esc(c)+" ("+counts[c]+")";}).join("، ")+'. لم تُحفظ أي بيانات بعد — راجع الأسماء ثم اعتمد.</p>';
+  html+='<div style="max-height:300px;overflow:auto"><table class="tbl"><thead><tr><th>م</th><th>الاسم</th><th>الصف</th></tr></thead><tbody>';
+  list.forEach(function(s,i){ html+='<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td></tr>'; });
+  html+='</tbody></table></div><div class="btnrow" style="margin-top:10px">';
+  html+='<button class="btn" type="button" id="pdfApproveReplaceBtn" style="flex:2 1 200px">اعتماد — استبدال الكشف الحالي</button>';
+  html+='<button class="btn secondary" type="button" id="pdfApproveMergeBtn" style="flex:1 1 160px">دمج مع الحالي</button>';
+  html+='<button class="btn secondary" type="button" id="pdfCancelBtn" style="flex:1 1 110px">إلغاء</button></div></div>';
+  $("pdfPreview").innerHTML=html;
+  $("pdfApproveReplaceBtn").addEventListener("click",function(){ applyPdfImport(false); });
+  $("pdfApproveMergeBtn").addEventListener("click",function(){ applyPdfImport(true); });
+  $("pdfCancelBtn").addEventListener("click",function(){ pdfPending=null; $("pdfPreview").innerHTML=""; feedback($("importFeedback"),"ok","أُلغي استيراد PDF — لم يتغير شيء."); });
+}
+function applyPdfImport(merge){
+  if(!pdfPending||!pdfPending.length) return;
+  var list=pdfPending,perClass={};
+  var incoming=list.map(function(s){
+    perClass[s.cls]=(perClass[s.cls]||0)+1;
+    return {id:s.grade+"-"+s.section+"-"+String(perClass[s.cls]).padStart(2,"0"),name:s.name,cls:s.cls,seat:s.seat};
+  });
+  var added=0;
+  if(merge&&!state.isDemo&&state.students.length){
+    var seen={};
+    state.students.forEach(function(s){ seen[s.name+"|"+s.cls]=1; });
+    var usedIds={};
+    state.students.forEach(function(s){ usedIds[s.id]=1; });
+    incoming.forEach(function(s){
+      if(seen[s.name+"|"+s.cls]) return;
+      var base=s.id,n=1;
+      while(usedIds[s.id]){ n++; s.id=base+"-"+n; }
+      usedIds[s.id]=1; state.students.push(s); added++;
+    });
+  }else{
+    state.students=incoming; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null;
+    added=incoming.length;
+  }
+  state.isDemo=false;
+  audit("استيراد قوائم PDF","استُورد "+added+" طالباً (الاسم والصف فقط)"+(merge?" بالدمج":" باستبدال الكشف")+" — محلياً على الجهاز");
+  pdfPending=null; $("pdfPreview").innerHTML="";
+  render();
+  feedback($("importFeedback"),"ok","✓ استُورد "+added+" طالباً من PDF في "+classes().length+" صفاً — الاسم والصف فقط، محلياً على هذا الجهاز. أنشئ الآن مجموعات المواد الاختيارية للحادي عشر والثاني عشر إن لزم.");
+}
+$("pdfInput").addEventListener("change",async function(){
+  var f=this.files[0]; this.value="";
+  if(!f) return;
+  feedback($("importFeedback"),"ok","جارٍ قراءة PDF محلياً على الجهاز…");
+  try{
+    var list=await parseStudentListPdf(await f.arrayBuffer());
+    pdfPending=list;
+    renderPdfPreview(list);
+    feedback($("importFeedback"),"ok","قُرئ الملف محلياً: "+list.length+" طالباً. راجع المعاينة أسفل ثم اعتمد الاستيراد.");
+  }catch(e){
+    pdfPending=null; $("pdfPreview").innerHTML="";
+    feedback($("importFeedback"),"err","تعذّرت قراءة قوائم PDF — تأكد أن الملف هو قوائم الطلاب الرسمية بنفس الشكل (صفحة لكل صف، وفيها عمود اسم الطالب)، وأنه PDF نصي غير ممسوح ضوئياً.");
+  }
+});
+
 $("templateBtn").addEventListener("click",function(){
   download("نموذج-كشف-الصفوف.csv","\uFEFFالرقم,الاسم,الصف\n5001,اسم الطالب هنا,5 / 1\n5002,اسم الطالب هنا,5 / 1\n","text/csv;charset=utf-8");
 });
