@@ -11009,6 +11009,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         </label>
       </div>
       <div id="pdfPreview"></div>
+      <p class="hint"><b>كشف المعلمين الممسوح ضوئياً (PDF أو صورة):</b> اختر ملف الكشف بنفس شكله الممسوح — تظهر صورته مكبّرة على هذا الجهاز فقط، وتُقرأ الأسماء محلياً إن دعم الجهاز التعرف على النص أو بتحميل محرك قراءة ضوئية مرة واحدة عند توفر الإنترنت (الصورة والأسماء لا تُرفع لأي خادم أو ذكاء اصطناعي). ثم تراجع معاينة قابلة للتصحيح، فيُربط كل معلم بحساب من الحسابات الـ35 وبكود فريد قبل الاعتماد.</p>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 220px">اختيار كشف المعلمين الممسوح PDF
+          <input type="file" id="teacherPdfInput" accept=".pdf,application/pdf,image/*" hidden>
+        </label>
+      </div>
+      <div id="teacherPdfPreview"></div>
+      <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 220px">اختيار ملف Word — طلاب / معلمون
+          <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
+        </label>
+      </div>
+      <div id="wordPreview"></div>
       <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
       <div class="btnrow">
         <label class="btn secondary" style="flex:1 1 170px">اختيار ملف الكشف CSV
@@ -12912,6 +12926,361 @@ $("pdfInput").addEventListener("change",async function(){
   }catch(e){
     pdfPending=null; $("pdfPreview").innerHTML="";
     feedback($("importFeedback"),"err","تعذّرت قراءة قوائم PDF — تأكد أن الملف هو قوائم الطلاب الرسمية بنفس الشكل (صفحة لكل صف، وفيها عمود اسم الطالب)، وأنه PDF نصي غير ممسوح ضوئياً.");
+  }
+});
+
+
+/* ---------- استيراد كشف المعلمين الممسوح + Word بأي تنسيق (محلياً، معاينة قبل الاعتماد) ---------- */
+var impPending={students:[],teachers:[],unknown:[]};
+var impSubjects=["اللغة العربية","الرياضيات","العلوم","الفيزياء","الكيمياء","الأحياء","اللغة الإنجليزية","الإنجليزية","الدراسات الاجتماعية","التربية الإسلامية","تقنية المعلومات","الحاسوب","المهارات الحياتية","الفنون التشكيلية","الرياضة المدرسية","الموسيقى","اللغة الفرنسية","الجغرافيا","التاريخ","التربية الوطنية"];
+function impNorm(t){ return String(t||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[\u064B-\u0652\u0640]/g,"").replace(/\s+/g," ").trim(); }
+function impCleanName(t){
+  t=impNorm(t).replace(/^[\d\s\.\-\)\(|،,:؛]+/,"").replace(/[\d\s\.\-\)\(|،,:؛]+$/,"").trim();
+  t=t.replace(/^(الأستاذ|الاستاذ|المعلم|الطالب|أ\.|د\.)\s+/,"").trim();
+  return t;
+}
+function impIsName(t){
+  t=impCleanName(t);
+  if(!t||!/[؀-ۿ]/.test(t)) return false;
+  if(/\d{4,}/.test(t)) return false;
+  var bad=/وزارة|مديرية|مدرسة|كشف|قائمة|قوائم|طلاب|طالبات|المعلمين|أسماء|اسماء|العام الدراسي|الفصل الدراسي|يعتمد|مدير المدرسة|التوقيع|المجموع|الإجمالي|الصف|الشعبة|المادة|التخصص|مسلسل|الرقم|تاريخ|ملاحظات|حضور|غياب/;
+  if(bad.test(t)) return false;
+  if(impSubjects.indexOf(t)>-1) return false;
+  var w=t.split(" ").filter(Boolean);
+  return w.length>=2&&w.length<=7&&w.every(function(x){return /^[؀-ۿ\-']+$/.test(x);});
+}
+function impClassOf(t){
+  t=impNorm(t);
+  var m=t.match(/(?:الصف\s*)?([5-9]|1[0-2])\s*[\/\-]\s*(\d{1,2})/);
+  if(m) return m[1]+" / "+(+m[2]);
+  var ord={"الخامس":5,"السادس":6,"السابع":7,"الثامن":8,"التاسع":9,"العاشر":10,"الحادي عشر":11,"الثاني عشر":12};
+  for(var k in ord){ if(t.indexOf(k)>-1){ var sm=t.match(/شعبة\s*(\d{1,2})/); return ord[k]+" / "+(sm?+sm[1]:1); } }
+  m=t.match(/(?:الصف|صف)\s*([5-9]|1[0-2])\b/);
+  if(m) return m[1]+" / 1";
+  return "";
+}
+function impSubjectOf(t){
+  t=impNorm(t);
+  for(var i=0;i<impSubjects.length;i++){ if(t.indexOf(impSubjects[i])>-1) return impSubjects[i]; }
+  var m=t.match(/(?:المادة|التخصص)\s*[:\-]?\s*([؀-ۿ ]{3,30})/);
+  return m?impNorm(m[1]):"";
+}
+function impSortAll(){
+  impPending.students.sort(function(a,b){ var c=classSort(a.cls,b.cls); return c||a.name.localeCompare(b.name,"ar"); });
+  impPending.teachers.sort(function(a,b){ return (a.subject||"").localeCompare(b.subject||"","ar")||a.name.localeCompare(b.name,"ar"); });
+  impPending.unknown.sort(function(a,b){ return a.name.localeCompare(b.name,"ar"); });
+}
+function impAdd(rec){
+  rec.name=impCleanName(rec.name);
+  if(!impIsName(rec.name)) return;
+  var list=rec.type==="teacher"?impPending.teachers:rec.type==="student"?impPending.students:impPending.unknown;
+  if(list.some(function(x){return x.name===rec.name&&(x.cls||"")===(rec.cls||"");})) return;
+  list.push(rec);
+}
+function impParseRows(rows){
+  impPending={students:[],teachers:[],unknown:[]};
+  var ctxCls="",ctxType="",hdr=null;
+  rows.forEach(function(cells){
+    cells=(cells||[]).map(impNorm).filter(Boolean);
+    if(!cells.length) return;
+    var line=cells.join(" | ");
+    if(/معلم|هيئة تدريسية|أعضاء هيئة التدريس/.test(line)&&cells.length<=3) ctxType="teacher";
+    if(/طلاب|طالبات|قوائم الصفوف/.test(line)&&cells.length<=3) ctxType="student";
+    var lc=impClassOf(line);
+    if(lc&&cells.length<=3) ctxCls=lc;
+    /* ترويسة أعمدة */
+    var nameIdx=-1,clsIdx=-1,subIdx=-1;
+    cells.forEach(function(c,i){
+      if(/اسم/.test(c)&&nameIdx<0) nameIdx=i;
+      if(/صف|شعبة/.test(c)&&clsIdx<0) clsIdx=i;
+      if(/مادة|تخصص/.test(c)&&subIdx<0) subIdx=i;
+    });
+    if(nameIdx>-1&&(clsIdx>-1||subIdx>-1||cells.length>1)){ hdr={name:nameIdx,cls:clsIdx,sub:subIdx,len:cells.length}; return; } /* صف ترويسة */
+    if(hdr&&cells.length===hdr.len){ nameIdx=hdr.name; clsIdx=hdr.cls; subIdx=hdr.sub; }
+    var cls=(clsIdx>-1?impClassOf(cells[clsIdx]):"")||lc||ctxCls;
+    var subject=subIdx>-1?impNorm(cells[subIdx]):impSubjectOf(line);
+    var name="";
+    if(nameIdx>-1) name=cells[nameIdx];
+    else{
+      var cands=cells.filter(function(c){return impIsName(c)&&impSubjects.indexOf(impNorm(c))<0&&!impClassOf(c);}).sort(function(a,b){return b.length-a.length;});
+      if(cands.length) name=cands[0];
+      else if(cells.length===1){
+        var t=cells[0].replace(/(?:الصف\s*)?([5-9]|1[0-2])\s*[\/\-]\s*\d{1,2}/g," ");
+        impSubjects.forEach(function(sb){ t=t.split(sb).join(" "); });
+        t=t.split(/[\t|\-–—:،]/).filter(impIsName).sort(function(a,b){return b.length-a.length;})[0]||"";
+        name=t;
+      }
+    }
+    if(!impIsName(name)) return;
+    var type=subject?"teacher":cls?"student":ctxType;
+    impAdd({name:name,cls:type==="student"?cls:"",subject:type==="teacher"?subject:"",type:type||"unknown"});
+  });
+  impSortAll();
+  return impPending;
+}
+function impNextCodes(n){
+  var free=(state.teachers||[]).filter(function(t){return !t.name;}).slice().sort(function(a,b){return a.code<b.code?-1:1;});
+  var out=[],used={};
+  (state.teachers||[]).forEach(function(t){used[normCode(t.code)]=1;});
+  for(var i=0;i<n;i++){
+    if(free[i]) out.push(free[i].code);
+    else{ var k=36; while(used["T"+k]) k++; used["T"+k]=1; out.push("T"+k); }
+  }
+  return out;
+}
+function impRowHtml(rec,i,kind,code){
+  var typeSel='<select data-imp-type style="max-width:110px">'
+    +'<option value="student"'+(kind==="student"?" selected":"")+'>طالب</option>'
+    +'<option value="teacher"'+(kind==="teacher"?" selected":"")+'>معلم</option>'
+    +'<option value="ignore">تجاهل</option></select>';
+  return '<tr><td>'+(i+1)+'</td><td><input data-imp-name value="'+esc(rec.name)+'" style="min-width:150px"></td>'
+    +'<td><input data-imp-cls value="'+esc(rec.cls||"")+'" placeholder="الصف مثال 7 / 1" style="max-width:105px"></td>'
+    +'<td><input data-imp-subject value="'+esc(rec.subject||"")+'" placeholder="المادة" style="max-width:130px"></td>'
+    +'<td>'+typeSel+'</td>'+(code!=null?'<td><b>'+esc(code)+'</b></td>':"")+'</tr>';
+}
+function impRenderPreview(elId,title){
+  impSortAll();
+  var codes=impNextCodes(impPending.teachers.length);
+  var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">'+esc(title)+' — معاينة قابلة للتصحيح قبل الاعتماد</h3>';
+  html+='<p class="hint">وُجد <b>'+impPending.students.length+' طالباً</b> مرتبين بالصف ثم الاسم، و<b>'+impPending.teachers.length+' معلماً</b> مرتبين بالمادة ثم الاسم'
+    +(impPending.unknown.length?'، و<b>'+impPending.unknown.length+'</b> اسماً غير مصنّف — حدّد نوعه من القائمة':'')
+    +'. لم يُحفظ شيء بعد. صحّح أي اسم أو صف أو مادة، واجعل الخاطئ «تجاهل»، ثم اعتمد. أكواد المعلمين المقترحة من الحسابات الـ35 ظاهرة بجانب كل معلم.</p>';
+  html+='<div style="max-height:380px;overflow:auto"><table class="tbl"><thead><tr><th>م</th><th>الاسم</th><th>الصف (للطالب)</th><th>المادة (للمعلم)</th><th>النوع</th><th>كود المعلم</th></tr></thead><tbody>';
+  impPending.students.forEach(function(r,i){ html+=impRowHtml(r,i,"student",""); });
+  impPending.teachers.forEach(function(r,i){ html+=impRowHtml(r,i,"teacher",codes[i]); });
+  impPending.unknown.forEach(function(r,i){ html+=impRowHtml(r,i,"unknown",""); });
+  html+='</tbody></table></div><div class="btnrow" style="margin-top:10px">'
+    +'<button class="btn" type="button" data-imp-approve="merge" style="flex:2 1 220px">اعتماد — دمج مع الحالي وربط المعلمين بالأكواد</button>'
+    +'<button class="btn secondary" type="button" data-imp-approve="replace" style="flex:1 1 220px">اعتماد — استبدال كشف الطلاب ودمج المعلمين</button>'
+    +'<button class="btn secondary" type="button" data-imp-cancel style="flex:1 1 110px">إلغاء</button></div></div>';
+  var el=$(elId); el.innerHTML=html;
+  el.querySelectorAll("[data-imp-approve]").forEach(function(b){ b.addEventListener("click",function(){ impApply(el,b.getAttribute("data-imp-approve")==="replace"); }); });
+  el.querySelector("[data-imp-cancel]").addEventListener("click",function(){ impPending={students:[],teachers:[],unknown:[]}; el.innerHTML=""; feedback($("importFeedback"),"ok","أُلغي الاستيراد — لم يتغير شيء."); });
+}
+function impApply(replaceStudents){
+  if(!isManager()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
+  var rows=document.querySelectorAll("#teacherPdfPreview tbody tr, #wordPreview tbody tr");
+  var students=[],teachers=[];
+  rows.forEach(function(tr){
+    var type=tr.querySelector("[data-imp-type]").value;
+    var name=impCleanName(tr.querySelector("[data-imp-name]").value);
+    var cls=impClassOf(tr.querySelector("[data-imp-cls]").value)||impNorm(tr.querySelector("[data-imp-cls]").value);
+    var subject=impNorm(tr.querySelector("[data-imp-subject]").value);
+    if(type==="ignore"||!impIsName(name)) return;
+    if(type==="student"){ if(!cls) cls="5 / 1"; students.push({name:name,cls:cls}); }
+    else teachers.push({name:name,subject:subject});
+  });
+  students.sort(function(a,b){return classSort(a.cls,b.cls)||a.name.localeCompare(b.name,"ar");});
+  teachers.sort(function(a,b){return (a.subject||"").localeCompare(b.subject||"","ar")||a.name.localeCompare(b.name,"ar");});
+  var addedS=0,addedT=0,skippedT=0;
+  if(students.length){
+    var per={},incoming=students.map(function(s){
+      per[s.cls]=(per[s.cls]||0)+1;
+      var g=(s.cls.match(/\d+/)||["5"])[0],sec=(s.cls.match(/\/\s*(\d+)/)||[,"1"])[1];
+      return {id:g+"-"+sec+"-"+String(per[s.cls]).padStart(2,"0"),name:s.name,cls:s.cls,seat:String(per[s.cls])};
+    });
+    if(replaceStudents||state.isDemo||!state.students.length){
+      state.students=incoming; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null; addedS=incoming.length;
+    }else{
+      var seen={},usedIds={};
+      state.students.forEach(function(s){seen[s.name+"|"+s.cls]=1;usedIds[s.id]=1;});
+      incoming.forEach(function(s){
+        if(seen[s.name+"|"+s.cls]) return;
+        var base=s.id,n=1; while(usedIds[s.id]){n++;s.id=base+"-"+n;}
+        usedIds[s.id]=1; state.students.push(s); addedS++;
+      });
+    }
+    state.isDemo=false;
+  }
+  teachers.forEach(function(tc){
+    var exist=(state.teachers||[]).filter(function(x){return x.name===tc.name;})[0];
+    if(exist){ if(tc.subject&&!exist.subject) exist.subject=tc.subject; skippedT++; return; }
+    var free=(state.teachers||[]).filter(function(x){return !x.name;}).sort(function(a,b){return a.code<b.code?-1:1;})[0];
+    if(free){ free.name=tc.name; free.subject=tc.subject||free.subject||""; free.enabled=true; free.pendingActivation=false; }
+    else{
+      var used={},k=36; state.teachers.forEach(function(x){used[normCode(x.code)]=1;});
+      while(used["T"+k]) k++;
+      state.teachers.push({id:"tch-T"+k,code:"T"+k,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]});
+    }
+    addedT++;
+  });
+  audit("استيراد كشف محلي (معلمون/Word)","رُبط "+addedT+" معلماً بحسابات وأكواد فريدة"+(skippedT?"، و"+skippedT+" موجوداً أصلاً":"")+"، واستُورد "+addedS+" طالباً — محلياً على الجهاز، بلا أسماء في سجل التدقيق");
+  impPending={students:[],teachers:[],unknown:[]};
+  $("teacherPdfPreview").innerHTML=""; $("wordPreview").innerHTML="";
+  render();
+  feedback($("importFeedback"),"ok","✓ اعتُمد الاستيراد محلياً: "+addedS+" طالباً مرتبين بالصف، و"+addedT+" معلماً رُبط كلٌّ منهم بحساب وكود فريد"+(skippedT?" ("+skippedT+" كان موجوداً)":"")+". اطبع بطاقات المعلمين وسلّم كل كود لصاحبه بيده، ويُنصح بتوليد لاحقة سرية عشوائية للأكواد من حسابات المعلمين.");
+}
+/* --- فك ضغط docx محلياً --- */
+async function impUnzipEntry(buffer,want){
+  var b=new Uint8Array(buffer),dv=new DataView(buffer),eocd=-1,i;
+  for(i=b.length-22;i>=0;i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error("not-zip");
+  var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),found=[];
+  for(i=0;i<count;i++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true);
+    var nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+    var lho=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(b.subarray(off+46,off+46+nlen));
+    if(want(name)){
+      var lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+      var start=lho+30+lnlen+lelen,comp=b.subarray(start,start+csize);
+      var data=method===0?comp:await pdfInflate(comp);
+      found.push({name:name,text:new TextDecoder("utf-8").decode(data)});
+    }
+    off+=46+nlen+elen+clen;
+  }
+  return found;
+}
+function impWordRows(xmlTexts){
+  var rows=[];
+  xmlTexts.forEach(function(xml){
+    var doc=new DOMParser().parseFromString(xml,"text/xml");
+    var ns="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    function txt(el){ var out=[],ts=el.getElementsByTagNameNS(ns,"t"); for(var i=0;i<ts.length;i++) out.push(ts[i].textContent); return out.join(" "); }
+    var tables=doc.getElementsByTagNameNS(ns,"tbl"),ti,ri,ci;
+    for(ti=0;ti<tables.length;ti++){
+      var trs=tables[ti].getElementsByTagNameNS(ns,"tr");
+      for(ri=0;ri<trs.length;ri++){
+        var cells=[],tcs=trs[ri].getElementsByTagNameNS(ns,"tc");
+        for(ci=0;ci<tcs.length;ci++) cells.push(txt(tcs[ci]));
+        if(cells.join("").trim()) rows.push(cells);
+      }
+    }
+    var ps=doc.getElementsByTagNameNS(ns,"p");
+    for(var pi=0;pi<ps.length;pi++){
+      var inTable=false,node=ps[pi].parentNode;
+      while(node){ if(node.localName==="tbl"){inTable=true;break;} node=node.parentNode; }
+      if(inTable) continue;
+      var t=txt(ps[pi]).trim();
+      if(t) rows.push(t.split(/\t+|\s{3,}|\|/).map(function(x){return x.trim();}).filter(Boolean));
+    }
+  });
+  return rows;
+}
+$("wordInput").addEventListener("change",async function(){
+  var f=this.files[0]; this.value=""; if(!f) return;
+  feedback($("importFeedback"),"ok","جارٍ قراءة ملف Word محلياً على الجهاز…");
+  try{
+    var buffer=await f.arrayBuffer(),rows;
+    if(/\.docx$/i.test(f.name)||new Uint8Array(buffer)[0]===0x50){
+      var parts=await impUnzipEntry(buffer,function(n){return /^word\/(document|header\d*|footer\d*)\.xml$/.test(n);});
+      if(!parts.length) throw new Error("no-document");
+      rows=impWordRows(parts.map(function(p){return p.text;}));
+    }else{
+      /* .doc القديم: استخراج نصوص عربية من الترميز الثنائي محلياً */
+      var u=new Uint16Array(buffer),line="",lines=[];
+      for(var i=0;i<u.length;i++){ var c=u[i];
+        if(c===13||c===10){ if(line.trim()) lines.push(line); line=""; }
+        else if(c>=0x600&&c<=0x6FF||c===32||c>=48&&c<=57||c===47) line+=String.fromCharCode(c);
+        else if(line.trim().length>8){ lines.push(line); line=""; } else line="";
+      }
+      if(line.trim()) lines.push(line);
+      rows=lines.map(function(l){return [l];});
+    }
+    impParseRows(rows);
+    if(!impPending.students.length&&!impPending.teachers.length&&!impPending.unknown.length) throw new Error("empty");
+    impRenderPreview("wordPreview","استيراد Word");
+    feedback($("importFeedback"),"ok","قُرئ ملف Word محلياً ورُتّبت الأسماء. راجع المعاينة وصحّح التصنيف ثم اعتمد.");
+  }catch(e){
+    $("wordPreview").innerHTML="";
+    feedback($("importFeedback"),"err","تعذّرت قراءة ملف Word — جرّب حفظه بصيغة .docx من Word ثم اختره من جديد. القراءة محلية ولا يُرفع الملف لأي مكان.");
+  }
+});
+/* --- كشف المعلمين الممسوح: صورة من PDF + قراءة ضوئية محلية + إدخال سريع احتياطي --- */
+var impScanBlob=null,impScanUrl="";
+function impPdfLargestImage(buffer){
+  var text=pdfBytesToLatin1(new Uint8Array(buffer)),objs=pdfObjects(text),best=null;
+  for(var num in objs){
+    var body=objs[num].body;
+    if(/\/Subtype\s*\/Image/.test(body)&&/\/DCTDecode/.test(body)){
+      var wm=body.match(/\/Width\s+(\d+)/),hm=body.match(/\/Height\s+(\d+)/);
+      var area=(wm?+wm[1]:0)*(hm?+hm[1]:0);
+      if(!best||area>best.area) best={obj:objs[num],area:area};
+    }
+  }
+  if(!best) return null;
+  var si=best.obj.body.indexOf("stream"); if(si<0) return null;
+  var start=si+6; if(best.obj.body[start]==="\r") start++; if(best.obj.body[start]==="\n") start++;
+  var ei=best.obj.body.lastIndexOf("endstream");
+  var raw=best.obj.body.slice(start,ei).replace(/[\r\n]+$/,"");
+  var bytes=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i)&255;
+  return new Blob([bytes],{type:"image/jpeg"});
+}
+function impOcrLinesToRows(text){
+  return String(text||"").split(/\n+/).map(function(l){return l.split(/\t+|\s{3,}|\|/).map(function(x){return x.trim();}).filter(Boolean);}).filter(function(r){return r.length;});
+}
+function impScanPreview(extraHtml){
+  var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">كشف المعلمين الممسوح — على هذا الجهاز فقط</h3>';
+  if(impScanUrl) html+='<img src="'+impScanUrl+'" alt="صورة كشف المعلمين الممسوح" style="width:100%;max-height:70vh;object-fit:contain;background:#fff;border:1px solid #c9d8e4;border-radius:10px">';
+  html+='<p class="hint">الصورة لا تُرفع لأي خادم أو ذكاء اصطناعي. جرّب القراءة الضوئية المحلية، أو اكتب/الصق أسماء المعلمين سطراً لكل معلم (والمادة بجانب الاسم إن وُجدت) من الصورة أعلاه، ثم «تجهيز المعاينة» لربط كل معلم بحساب وكود فريد.</p>'
+    +'<div class="btnrow"><button class="btn" type="button" id="impOcrBtn" style="flex:1 1 220px">قراءة ضوئية محلية للأسماء</button></div>'
+    +'<textarea id="impScanText" rows="8" style="width:100%;margin-top:10px" placeholder="اسم المعلم — المادة&#10;اسم المعلم — المادة"></textarea>'
+    +'<div class="btnrow" style="margin-top:10px"><button class="btn" type="button" id="impScanPrepareBtn" style="flex:2 1 220px">تجهيز المعاينة وربط الأكواد</button></div>'
+    +(extraHtml||"")+'</div><div id="impScanResult"></div>';
+  $("teacherPdfPreview").innerHTML=html;
+  $("impScanPrepareBtn").addEventListener("click",function(){
+    var rows=impOcrLinesToRows($("impScanText").value);
+    impParseRows([["كشف المعلمين"]].concat(rows));
+    /* كل ما في الكشف الممسوح معلمون حتى لو لم تُذكر المادة */
+    impPending.teachers=impPending.teachers.concat(impPending.unknown.map(function(r){return {name:r.name,subject:r.subject||"",type:"teacher"};}),
+      impPending.students.map(function(r){return {name:r.name,subject:"",type:"teacher"};}));
+    impPending.students=[]; impPending.unknown=[];
+    var seen={},ded=[];
+    impPending.teachers.forEach(function(r){ if(!seen[r.name]){seen[r.name]=1;ded.push(r);} });
+    impPending.teachers=ded;
+    if(!ded.length){ feedback($("importFeedback"),"err","لم أجد أسماء صالحة — اكتب كل اسم في سطر من الصورة ثم أعد تجهيز المعاينة."); return; }
+    impRenderPreview("impScanResult","كشف المعلمين الممسوح");
+    feedback($("importFeedback"),"ok","جُهّزت معاينة "+ded.length+" معلماً بأكوادهم المقترحة. راجع وصحّح ثم اعتمد.");
+  });
+  $("impOcrBtn").addEventListener("click",async function(){
+    if(!impScanBlob) return;
+    feedback($("importFeedback"),"ok","جارٍ القراءة الضوئية محلياً على الجهاز… قد تستغرق دقيقة أول مرة.");
+    try{
+      var text="";
+      if("TextDetector" in window){
+        var bmp=await createImageBitmap(impScanBlob);
+        var det=new window.TextDetector();
+        var found=await det.detect(bmp);
+        text=found.map(function(x){return x.rawValue;}).join("\n");
+      }
+      if(!/[؀-ۿ]{20,}/.test(text)){
+        if(!window.Tesseract){
+          await new Promise(function(res,rej){
+            var sc=document.createElement("script");
+            sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+            sc.onload=res; sc.onerror=rej; document.head.appendChild(sc);
+          });
+        }
+        var out=await window.Tesseract.recognize(impScanBlob,"ara");
+        text=out&&out.data?out.data.text:"";
+      }
+      if(!text.trim()) throw new Error("ocr-empty");
+      $("impScanText").value=text;
+      feedback($("importFeedback"),"ok","اكتملت القراءة الضوئية محلياً — راجع الأسماء في الخانة وصحّح أي خطأ ثم اضغط «تجهيز المعاينة».");
+    }catch(e){
+      feedback($("importFeedback"),"err","تعذّرت القراءة الضوئية على هذا الجهاز (قد تحتاج إنترنت مرة واحدة لتحميل محركها) — الصورة ظاهرة أعلاه، اكتب الأسماء سطراً لكل معلم ثم جهّز المعاينة. لم تُرفع الصورة لأي مكان.");
+    }
+  });
+}
+$("teacherPdfInput").addEventListener("change",async function(){
+  var f=this.files[0]; this.value=""; if(!f) return;
+  feedback($("importFeedback"),"ok","جارٍ فتح كشف المعلمين محلياً على الجهاز…");
+  try{
+    if(/^image\//.test(f.type)){ impScanBlob=f; }
+    else{
+      var buffer=await f.arrayBuffer();
+      impScanBlob=impPdfLargestImage(buffer);
+      if(!impScanBlob) throw new Error("no-image");
+    }
+    if(impScanUrl) URL.revokeObjectURL(impScanUrl);
+    impScanUrl=URL.createObjectURL(impScanBlob);
+    impScanPreview("");
+    feedback($("importFeedback"),"ok","فُتح الكشف الممسوح محلياً. اضغط «قراءة ضوئية محلية» أو اكتب الأسماء من الصورة ثم جهّز المعاينة.");
+  }catch(e){
+    $("teacherPdfPreview").innerHTML="";
+    feedback($("importFeedback"),"err","تعذّر فتح كشف المعلمين — تأكد أنه PDF ممسوح ضوئياً أو صورة للكشف، واختره من جهاز المدرسة.");
   }
 });
 
@@ -15750,6 +16119,10 @@ console.log("%cحضور بلا ورق — الملكية الفكرية والت
 <style>
 #pwaInstallBtn{position:fixed;inset-inline-start:14px;bottom:14px;z-index:2147482000;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 20px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer}
 #pwaInstallBtn[hidden]{display:none}
+#pwaUpdateBtn{position:fixed;inset-inline-end:14px;bottom:80px;z-index:2147482000;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:999px;padding:10px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.30);cursor:pointer}
+#pwaUpdateBtn:disabled{opacity:.6}
+img.school{width:74px!important;height:74px!important;object-fit:contain;background:#fff;border-radius:12px}
+img.vision{width:104px!important;height:56px!important;object-fit:contain;background:#fff;border-radius:12px}
 #pwaModal{position:fixed;inset:0;z-index:2147483000;background:rgba(4,32,52,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 #pwaModal[hidden]{display:none}
 #pwaCard{background:#fff;color:#123;border-radius:18px;max-width:520px;width:100%;padding:22px;font-family:system-ui,sans-serif;line-height:1.9;max-height:92vh;overflow:auto}
@@ -15757,8 +16130,9 @@ console.log("%cحضور بلا ورق — الملكية الفكرية والت
 #pwaCard ol{margin:6px 0;padding-inline-start:22px}
 #pwaCard .pwaGo{background:#0e7c86;color:#fff;border:0;border-radius:12px;padding:12px 22px;font:700 17px system-ui;cursor:pointer;width:100%;margin-top:10px}
 #pwaCard .pwaClose{background:#eef3f7;color:#0b3b5e;border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui;cursor:pointer;width:100%;margin-top:8px}
-@media print{#pwaInstallBtn,#pwaModal{display:none!important}}
+@media print{#pwaUpdateBtn,#pwaInstallBtn,#pwaModal{display:none!important}}
 </style>
+<button id="pwaUpdateBtn" type="button" title="جلب أحدث نسخة وإصلاح الصور والشعارات">🔄 تحديث التطبيق</button>
 <button id="pwaInstallBtn" type="button">⬇ تثبيت التطبيق على الجهاز</button>
 <div id="pwaModal" hidden role="dialog" aria-modal="true" aria-label="تثبيت تطبيق حضور بلا ورق">
  <div id="pwaCard">
@@ -15778,14 +16152,33 @@ console.log("%cحضور بلا ورق — الملكية الفكرية والت
   var go=document.getElementById("pwaGo");
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
   if(standalone) btn.hidden=true;
+  var swReg=null, reloading=false;
   if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(reloading) return; reloading=true; location.reload();
+    });
     window.addEventListener("load",function(){
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
-        reg.update();
+        swReg=reg; reg.update();
         document.addEventListener("visibilitychange",function(){ if(!document.hidden) reg.update(); });
       }).catch(function(){});
     });
   }
+  var upd=document.getElementById("pwaUpdateBtn");
+  if(upd) upd.addEventListener("click",function(){
+    upd.disabled=true; upd.textContent="جارٍ التحديث…";
+    var done=function(){ location.replace(location.pathname+"?v="+Date.now()); };
+    var steps=[];
+    if("serviceWorker" in navigator) steps.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); }));
+    }).catch(function(){}));
+    if(window.caches) steps.push(caches.keys().then(function(ks){
+      return Promise.all(ks.map(function(k){ return caches.delete(k); }));
+    }).catch(function(){}));
+    /* جلب النسخة الجديدة من الشبكة مباشرة متجاوزاً أي كاش قديم؛ بيانات الجهاز المحلية لا تُمس */
+    steps.push(fetch("index.html?v="+Date.now(),{cache:"no-store"}).catch(function(){}));
+    Promise.all(steps).then(done,done);
+  });
   window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; if(!standalone) btn.hidden=false; });
   window.addEventListener("appinstalled",function(){ deferred=null; btn.hidden=true; modal.hidden=true; });
   function platform(){
