@@ -11385,6 +11385,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <button class="btn secondary" id="addHolBtn">إضافة العطلة</button>
         <button class="btn accent" id="archiveTermBtn">أرشفة الفصل وبدء فصل جديد</button>
       </div>
+      <h3 style="margin:18px 0 8px">الفصل الأول والفصل الثاني — نقل ومقارنة وتقارير</h3>
+      <p class="hint">الفصل الحالي محفوظ تلقائياً. انقل بيانات الطلاب والمعلمين والمجموعات الاختيارية من الفصل الأول إلى الثاني من داخل المنصة ثم عدّل الموجود أو استورد بيانات جديدة من تبويب «الاستيراد» بنفس تنسيقات الكشوف المحفوظة مرجعياً. سجلات غياب كل فصل تبقى منفصلة للمقارنة والتقارير.</p>
+      <div class="btnrow">
+        <button class="btn" id="semTransferBtn">نقل بيانات الفصل الأول إلى الفصل الثاني</button>
+        <button class="btn secondary" id="semSwitchBtn">التبديل بين الفصلين</button>
+        <button class="btn secondary" id="semCompareBtn">مقارنة الفصل الأول والثاني</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" id="semRep1Btn">تقرير الفصل الأول فقط</button>
+        <button class="btn secondary" id="semRep2Btn">تقرير الفصل الثاني فقط</button>
+        <button class="btn accent" id="semRepYearBtn">تقرير السنة كاملة</button>
+      </div>
+      <div id="semOut" style="margin-top:10px"></div>
       <div id="holList" style="margin-top:10px"></div>
       <h3 style="margin:16px 0 8px">تقويم الشهر <span class="small">(الأخضر: يوم مسجَّل، الأصفر: عطلة)</span></h3>
       <div class="field"><input type="month" id="calMonth" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;font-family:inherit;background:var(--surface);color:var(--ink)"></div>
@@ -11616,6 +11629,7 @@ var state = {
   reserveEnabled: true, /* مفتاح المدير: تفعيل/تعطيل تسجيل الاحتياط للمعلمين */
   auditLog: [],         /* سجل تدقيق محلي: {at,by,action,details,before,after,reason} — بلا رموز PIN أبداً */
   socialNotes: {},      /* studentId -> [{date,text}] */
+  semesters: {"الفصل الأول":null,"الفصل الثاني":null}, /* لقطات الفصلين للمقارنة والتقارير */
   confirmations: {}     /* "date|session|scope" -> {at,by,absent:[ids],late:[ids]} اعتماد المعلم بعد مراجعة خريطة المقاعد */
 };
 var unlockedRoles={};
@@ -11648,7 +11662,7 @@ function persistedState(){
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
     studentPins:state.studentPins, setupDone:state.setupDone, ownerPinHash:state.ownerPinHash||"", timetable:state.timetable,
-    reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations};
+    reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
 function saveState(){
@@ -11729,6 +11743,7 @@ function applyPersisted(data){
   var al=objArray(data.auditLog); if(al) state.auditLog=al;
   if(isPlainObj(data.socialNotes)) state.socialNotes=data.socialNotes;
   state.confirmations=isPlainObj(data.confirmations)?data.confirmations:{};
+  state.semesters=isPlainObj(data.semesters)?data.semesters:{"الفصل الأول":null,"الفصل الثاني":null};
   /* جلسة الدخول الحالية لا تُحفظ ولا تُستعاد: عند كل فتح يدخل كل مستخدم برمزه من جديد */
   state.currentRole="teacher"; state.currentTeacherId=null; state.currentStudentId=null;
 }
@@ -14064,7 +14079,7 @@ $("groupList").addEventListener("click",function(e){
 
 /* ----- السنة والفصل والعطل والأرشفة ----- */
 $("yearInput").addEventListener("input",function(){ state.year=this.value; });
-$("termSelect").addEventListener("change",function(){ state.term=this.value; toast("الفصل الحالي: "+state.term); });
+$("termSelect").addEventListener("change",function(){ semSwitchTo(this.value); });
 $("addHolBtn").addEventListener("click",function(){
   var d=$("holDate").value,label=$("holLabel").value.trim()||"عطلة";
   if(!d){ toast("اختر تاريخ العطلة أولاً."); return; }
@@ -16358,6 +16373,26 @@ document.addEventListener("visibilitychange",function(){ if(document.visibilityS
 render();
 if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(false);
 console.log("%cحضور بلا ورق — الملكية الفكرية والتصميم والمحتوى: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)، محافظة مسندم. جميع الحقوق محفوظة.","font-weight:bold");
+/* ===== الفصلان: لقطات ونقل ومقارنة وتقارير ===== */
+function semClone(x){return JSON.parse(JSON.stringify(x==null?null:x));}
+function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
+function semSaveCurrent(){ if(!state.semesters)state.semesters={"الفصل الأول":null,"الفصل الثاني":null}; state.semesters[state.term]=semSnapshot(); }
+function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year;} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
+function semSwitchTo(term){ if(term===state.term)return; semSaveCurrent(); var snap=state.semesters[term]; if(snap){semLoad(term,snap);}else{/* فصل جديد: نفس الكشوف قابلة للتعديل، سجل غياب نظيف */ var keep={students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses)}; state.records={};state.confirmations={};state.exams=[];state.examRecords={};state.term=term; semSaveCurrent();} render(); toast("الفصل الحالي: "+term+" — بيانات الفصل الآخر محفوظة منفصلة."); }
+function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0,sessions:0,byClass:{}}; if(!snap)return st; st.students=(snap.students||[]).length; st.teachers=(snap.teachers||[]).filter(function(t){return t.name;}).length; var cls={}; (snap.students||[]).forEach(function(x){cls[x.id]=x.cls;}); Object.keys(snap.records||{}).forEach(function(k){st.sessions++; Object.keys(snap.records[k]).forEach(function(id){var v=snap.records[k][id]; if(v.status==="absent")st.absent++; else if(v.status==="late")st.late++; else if(v.status==="present")st.present++; var c=cls[id]||"غير معروف"; if(!st.byClass[c])st.byClass[c]={absent:0,late:0}; if(v.status==="absent")st.byClass[c].absent++; if(v.status==="late")st.byClass[c].late++;});}); return st; }
+function semBoth(){ semSaveCurrent(); return {"الفصل الأول":state.semesters["الفصل الأول"],"الفصل الثاني":state.semesters["الفصل الثاني"]}; }
+function semTable(title,rows){ return '<div class="card" style="margin:10px 0"><h3>'+esc(title)+'</h3><table style="width:100%;border-collapse:collapse"><tr><th>البند</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>السنة</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td></tr>';}).join("")+'</table></div>'; }
+function semCompare(){ var b=semBoth(),a=semStats(b["الفصل الأول"]),c=semStats(b["الفصل الثاني"]); $("semOut").innerHTML=semTable("مقارنة الفصل الأول والفصل الثاني",[["الطلاب",a.students,c.students,c.students],["المعلمون المرتبطون",a.teachers,c.teachers,c.teachers],["تسجيلات الحصص",a.sessions,c.sessions,a.sessions+c.sessions],["حالات الغياب",a.absent,c.absent,a.absent+c.absent],["حالات التأخر",a.late,c.late,a.late+c.late],["فرق الغياب (الثاني − الأول)","—","—",c.absent-a.absent]]); }
+function semReport(scope){ var b=semBoth(),a=semStats(b["الفصل الأول"]),c=semStats(b["الفصل الثاني"]); var title=scope==="year"?"تقرير السنة كاملة — فصل أول + فصل ثانٍ":scope==="1"?"تقرير الفصل الأول فقط":"تقرير الفصل الثاني فقط"; var rows=scope==="year"?[["تسجيلات الحصص",a.sessions,c.sessions,a.sessions+c.sessions],["حالات الغياب",a.absent,c.absent,a.absent+c.absent],["حالات التأخر",a.late,c.late,a.late+c.late]]:[["الطلاب",scope==="1"?a.students:"—",scope==="2"?c.students:"—",scope==="1"?a.students:c.students],["تسجيلات الحصص",scope==="1"?a.sessions:"—",scope==="2"?c.sessions:"—",scope==="1"?a.sessions:c.sessions],["حالات الغياب",scope==="1"?a.absent:"—",scope==="2"?c.absent:"—",scope==="1"?a.absent:c.absent],["حالات التأخر",scope==="1"?a.late:"—",scope==="2"?c.late:"—",scope==="1"?a.late:c.late]];
+ var by={}; [a,c].forEach(function(st){Object.keys(st.byClass).forEach(function(k){if(!by[k])by[k]={a:0,c:0};});}); Object.keys(a.byClass).forEach(function(k){by[k].a=a.byClass[k].absent;}); Object.keys(c.byClass).forEach(function(k){by[k].c=c.byClass[k].absent;});
+ Object.keys(by).sort().forEach(function(k){rows.push(["غياب صف "+k,scope==="2"?"—":by[k].a,scope==="1"?"—":by[k].c,scope==="year"?by[k].a+by[k].c:(scope==="1"?by[k].a:by[k].c)]);});
+ $("semOut").innerHTML=semTable(title,rows)+'<button class="btn secondary" onclick="window.print()">طباعة / حفظ PDF</button>'; }
+document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(id==="semTransferBtn"){ semSaveCurrent(); var src=state.semesters["الفصل الأول"]; if(!src){toast("لا بيانات فصل أول بعد.");return;} var dst=semClone(src); dst.records={};dst.confirmations={};dst.exams=[];dst.examRecords={}; state.semesters["الفصل الثاني"]=dst; semLoad("الفصل الثاني",semClone(dst)); render(); toast("نُقلت بيانات الطلاب والمعلمين والمجموعات إلى الفصل الثاني — عدّل الموجود أو استورد جديداً من تبويب الاستيراد."); }
+ else if(id==="semSwitchBtn"){ semSwitchTo(state.term==="الفصل الأول"?"الفصل الثاني":"الفصل الأول"); }
+ else if(id==="semCompareBtn") semCompare();
+ else if(id==="semRep1Btn") semReport("1");
+ else if(id==="semRep2Btn") semReport("2");
+ else if(id==="semRepYearBtn") semReport("year"); });
 })();
 </script>
 
@@ -16472,6 +16507,7 @@ img.vision{width:104px!important;height:56px!important;object-fit:contain;backgr
     history.replaceState(null,"",location.pathname);
   }
 })();
+
 </script>
 </body>
 </html>

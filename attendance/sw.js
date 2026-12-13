@@ -1,7 +1,7 @@
-/* حضور بلا ورق — Service Worker v8: يعمل التطبيق كاملاً دون إنترنت بعد أول فتح متصل.
+/* حضور بلا ورق — Service Worker v9: يعمل التطبيق كاملاً دون إنترنت بعد أول فتح متصل.
    الشعارات مضمّنة داخل index.html نفسه، فلا يعتمد التثبيت على أي ملف صور خارجي.
    الملكية الفكرية: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12). */
-const CACHE = "attendance-pwa-v8";
+const CACHE = "attendance-pwa-v9";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", (e) => {
   /* حفظ كل ملف على حدة: فشل أي ملف لا يُفشل تثبيت التحديث كله أبداً */
