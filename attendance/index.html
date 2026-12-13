@@ -11262,10 +11262,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="sync-status" id="syncStatusBox" role="status">جارٍ فحص حالة المزامنة…</div>
       <form id="syncForm">
         <div class="field"><label for="syncEndpoint">نقطة نهاية المزامنة (Endpoint) — يضبطها المدير فقط</label>
-          <input type="url" id="syncEndpoint" placeholder="https://school-server.example/attendance" autocomplete="off" spellcheck="false"></div>
+          <input type="url" id="syncEndpoint" placeholder="https://hamza-attendance-sync.remosh137.workers.dev" autocomplete="off" spellcheck="false"></div>
         <div class="grid2">
-          <div class="field"><label for="syncToken">مفتاح/رمز الخادم إن وُجد (يُحفظ محلياً ويُرسل لنقطة النهاية فقط)</label>
-            <input type="password" id="syncToken" autocomplete="new-password" placeholder="اتركه فارغاً إن لم يطلبه الخادم — فارغ عند الحفظ = بلا تغيير"></div>
+          <div class="field"><label for="syncToken">كود مزامنة المدير (يختاره المدير هنا — يُحفظ على هذا الجهاز فقط)</label>
+            <input type="password" id="syncToken" autocomplete="new-password" placeholder="٨ أحرف على الأقل، له معنى عند المدير — فارغ عند الحفظ = بلا تغيير"></div>
           <div class="field"><label>الإرسال التلقائي عند التأكيد</label>
             <label class="checkline"><input type="checkbox" id="syncAuto" checked> مفعَّل — إرسال فوري + إعادة تلقائية عند عودة النت</label></div>
         </div>
@@ -11274,6 +11274,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <button class="btn secondary" type="button" id="syncClearBtn">إلغاء نقطة النهاية</button>
         </div>
       </form>
+      <div class="field" style="margin-top:12px">
+        <b>ضبط أكواد المزامنة على خادم Cloudflare — من داخل التطبيق</b>
+        <p class="hint" style="margin:4px 0">اختر كود مزامنة المدير في الخانة أعلاه ثم اضغط الزر: يرسل التطبيق <b>بصمات الأكواد فقط</b> (كود المدير + أكواد المعلمين الكاملة ذات اللاحقة السرية) إلى قاعدة D1 — لا كود صريح يغادر هذا الجهاز عند الضبط، ولا أسرار تُضبط في Cloudflare. المعلم بعدها يُزامن تلقائياً بكود دخوله نفسه بلا أي إدخال إضافي. إعادة الضبط بعد التدوير بالزر نفسه وبكود المدير الحالي.</p>
+        <button class="btn accent" type="button" id="syncSetupCodesBtn">ضبط/تحديث أكواد المزامنة على الخادم (بصمات فقط)</button>
+      </div>
       <div class="feedback" id="syncFeedback" role="status"></div>
       <div class="btnrow" style="margin-top:10px">
         <button class="btn accent" type="button" id="syncFlushBtn">إرسال طابور الانتظار الآن</button>
@@ -11664,7 +11669,7 @@ var state = {
   teachers: defaultTeachers(), /* ٣٥ حساباً بأكواد T01..T35: {id,code,name(ربط محلي عند المدير),subject,pin اختياري,enabled} — بلا أسماء حقيقية في البرنامج وبلا ارتباط بجدول */
   teachersSeeded: true, /* بُذرت الأكواد الافتراضية؛ حذف المدير حسابات لاحقاً لا يعيدها تلقائياً */
   teachers35Seeded: true, /* اكتملت الأكواد الافتراضية T01..T35؛ حذف المدير أياً منها لاحقاً لا يعيده تلقائياً */
-  sync: {endpoint:"",token:"",auto:true,lastOkAt:"",lastError:""}, /* نقطة نهاية يضبطها المدير — فارغة = لا نقل فوري */
+  sync: {endpoint:"https://hamza-attendance-sync.remosh137.workers.dev",token:"",auto:true,lastOkAt:"",lastError:"",endpointCleared:false}, /* خادم Cloudflare الخاص بمصطفى — الأكواد يضبطها المدير داخل التطبيق وبصماتها فقط في D1 */
   syncQueue: [],        /* طابور إعادة الإرسال: أكواد وأرقام داخلية فقط بلا أسماء */
   appliedSyncIds: [],   /* معرّفات أحداث مزامنة دُمجت في جهاز المدير — منع التكرار */
   undoStack: [],        /* لقطات تراجع المدير عن آخر تأكيد/حذف/تصحيح */
@@ -11778,8 +11783,9 @@ function applyPersisted(data){
       tc.enabled=false; tc.pendingActivation=true;
     }
   });
-  if(isPlainObj(data.sync)) state.sync={endpoint:String(data.sync.endpoint||""),token:String(data.sync.token||""),
-    auto:data.sync.auto!==false,lastOkAt:String(data.sync.lastOkAt||""),lastError:String(data.sync.lastError||"")};
+  if(isPlainObj(data.sync)) state.sync={endpoint:String(data.sync.endpoint||(data.sync.endpointCleared?"":"https://hamza-attendance-sync.remosh137.workers.dev")),token:String(data.sync.token||""),
+    auto:data.sync.auto!==false,lastOkAt:String(data.sync.lastOkAt||""),lastError:String(data.sync.lastError||""),
+    endpointCleared:data.sync.endpointCleared===true};
   var sq=objArray(data.syncQueue); state.syncQueue=sq||[];
   state.appliedSyncIds=Array.isArray(data.appliedSyncIds)?data.appliedSyncIds.map(String).slice(-500):[];
   var us=objArray(data.undoStack); state.undoStack=(us||[]).slice(-20);
@@ -12036,7 +12042,7 @@ function syncPayloadForConfirmation(){
     date:$("dateInput").value,session:sessionLabel(),scope:seatScopeKey(),
     className:activeGroup()?"":$("classSelect").value,groupId:activeGroup()?activeGroup().id:"",
     subject:currentSubject()||"",reserve:!!rsv,
-    teacherCode:me?me.code:(isManager()?"MANAGER":""),
+    teacherCode:me?me.code.replace(/-\d+$/,""):(isManager()?"MANAGER":""), /* الأساس فقط — الكود الكامل للمصادقة في الترويسة لا في الحدث */
     absent:ex.absent.slice(),late:ex.late.slice(),presentCount:st.present,total:st.total};
 }
 function enqueueSync(payload){
@@ -12074,7 +12080,7 @@ function renderSyncUI(){
   if(ep&&document.activeElement!==ep) ep.value=state.sync?state.sync.endpoint||"":"";
   if(au&&document.activeElement!==au) au.checked=!state.sync||state.sync.auto!==false;
   var mgr=isManager();
-  ["syncEndpoint","syncToken","syncAuto","syncSaveBtn","syncClearBtn","syncPullBtn"].forEach(function(id){
+  ["syncEndpoint","syncToken","syncAuto","syncSaveBtn","syncClearBtn","syncPullBtn","syncSetupCodesBtn"].forEach(function(id){
     var el=$(id); if(el) el.disabled=!mgr;
   });
   var list=$("syncQueueList");
@@ -12091,6 +12097,57 @@ function renderSyncUI(){
     }).join(""):'<div class="empty">طابور الإرسال فارغ على هذا الجهاز.</div>';
   }
 }
+function syncAuthToken(){
+  var me=currentTeacher();
+  if(me) return me.code; /* المعلم يصادق بكود دخوله الكامل تلقائياً */
+  return state.sync?state.sync.token||"":""; /* المدير بكود المزامنة الذي اختاره */
+}
+function syncHashHex(text){
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");
+  });
+}
+function syncCodeHash(code){
+  var saltBytes=new Uint8Array(16); crypto.getRandomValues(saltBytes);
+  var salt=Array.prototype.map.call(saltBytes,function(b){return b.toString(16).padStart(2,"0");}).join("");
+  return syncHashHex(salt+":"+code).then(function(hash){ return {salt:salt,hash:hash}; });
+}
+function setupSyncCodes(){
+  if(!isManager()){ feedback($("syncFeedback"),"err","ضبط أكواد المزامنة للمدير وحده — ادخل لوحة المدير أولاً."); return Promise.resolve(); }
+  if(!syncConfigured()){ feedback($("syncFeedback"),"err","نقطة نهاية المزامنة فارغة — احفظها أولاً."); return Promise.resolve(); }
+  var adminCode=($("syncToken").value||"").trim()||state.sync.token||"";
+  if(adminCode.length<8){ feedback($("syncFeedback"),"err","اختر كود مزامنة للمدير من ٨ أحرف على الأقل له معنى عندك، واكتبه في خانة كود مزامنة المدير."); return Promise.resolve(); }
+  ensureTeacherCodes();
+  var teachers=(state.teachers||[]).filter(function(t){ return /^T\d{2}-\d{4,6}$/.test(t.code||""); });
+  var skipped=(state.teachers||[]).length-teachers.length;
+  feedback($("syncFeedback"),"warn","جارٍ حساب بصمات الأكواد على هذا الجهاز وإرسال البصمات فقط إلى الخادم…");
+  return syncCodeHash(adminCode).then(function(adminHash){
+    return Promise.all(teachers.map(function(t){
+      return syncCodeHash(t.code.toUpperCase()).then(function(h){ return {base:t.code.slice(0,3),salt:h.salt,hash:h.hash}; });
+    })).then(function(teacherHashes){
+      var base=state.sync.endpoint.replace(/\/+$/,"");
+      return fetch(base+"/health").then(function(r){ return r.json(); }).then(function(health){
+        var first=!health.configured;
+        return fetch(base+(first?"/api/setup":"/api/codes"),{
+          method:"POST",
+          headers:Object.assign({"Content-Type":"application/json"},first?{}:{"Authorization":"Bearer "+adminCode}),
+          body:JSON.stringify({admin:adminHash,teachers:teacherHashes})
+        }).then(function(res){
+          return res.json().catch(function(){return {};}).then(function(data){
+            if(!res.ok) throw new Error(data.error||("رد الخادم "+res.status));
+            state.sync.token=adminCode; $("syncToken").value="";
+            audit("ضبط أكواد مزامنة Cloudflare","أُرسلت بصمات فقط إلى D1: كود المدير + "+teacherHashes.length+" كود معلم — لا أكواد صريحة في سجل التدقيق ولا على الخادم","","بصمات محفوظة في D1","");
+            saveState(); renderSyncUI();
+            feedback($("syncFeedback"),"ok","✓ ضُبطت أكواد المزامنة على الخادم (بصمات فقط): المدير + "+teacherHashes.length+" معلماً."+(skipped?" تنبيه: "+skipped+" حساباً بلا لاحقة سرية لم يُضبط — ولّد اللاحقات السرية من إدارة المعلمين ثم أعد الضبط.":"")+" المعلمون يزامنون الآن تلقائياً بأكواد دخولهم.");
+            if(state.sync.auto) flushSync(true);
+          });
+        });
+      });
+    });
+  }).catch(function(err){
+    feedback($("syncFeedback"),"err","تعذّر ضبط الأكواد: "+String(err&&err.message?err.message:err)+" — تأكد أن الخادم منشور والنت متصل، ثم أعد المحاولة. لم يُحفظ شيء صريح في أي مكان.");
+  });
+}
 var syncFlushing=false;
 function flushSync(manual){
   if(syncFlushing) return Promise.resolve({busy:true});
@@ -12103,7 +12160,7 @@ function flushSync(manual){
     var item=(state.syncQueue||[]).filter(function(q){ return manual||!q.nextAt||q.nextAt<=Date.now(); })[0];
     if(!item){ syncFlushing=false; saveState(); renderSyncUI(); return Promise.resolve({sent:sent,failed:failed,queued:(state.syncQueue||[]).length}); }
     var headers={"Content-Type":"application/json"};
-    if(state.sync.token) headers["Authorization"]="Bearer "+state.sync.token;
+    var authTok=syncAuthToken(); if(authTok) headers["Authorization"]="Bearer "+authTok;
     var ctrl=("AbortController" in window)?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
     return fetch(state.sync.endpoint,{method:"POST",headers:headers,body:JSON.stringify(item.payload),
@@ -12162,7 +12219,7 @@ function pullSync(){
   if(!isManager()){ feedback($("syncFeedback"),"err","جلب التسجيلات لجهاز المدير من لوحة المدير فقط."); return Promise.resolve(); }
   if(!syncConfigured()){ feedback($("syncFeedback"),"warn","لا نقطة نهاية مضبوطة — اضبطها أولاً، أو استورد رمز QR/ملف نقل. لا جلب فوري بلا خادم."); renderSyncUI(); return Promise.resolve(); }
   var headers={};
-  if(state.sync.token) headers["Authorization"]="Bearer "+state.sync.token;
+  if(state.sync.token) headers["Authorization"]="Bearer "+state.sync.token; /* جلب المدير بكود مزامنته */
   feedback($("syncFeedback"),"warn","جارٍ جلب أحدث التسجيلات من نقطة نهاية المدير…");
   return fetch(state.sync.endpoint,{method:"GET",headers:headers})
     .then(function(res){ if(!res.ok) throw new Error("رد الخادم "+res.status); return res.json(); })
@@ -15636,7 +15693,7 @@ document.addEventListener("submit",function(e){
   if(ep&&!/^https?:\/\/[^\s]+$/i.test(ep)){
     feedback($("syncFeedback"),"err","نقطة النهاية يجب أن تكون عنواناً كاملاً يبدأ بـ https:// (أو http:// لخادم محلي)."); return; }
   var before=state.sync.endpoint||"بلا نقطة نهاية";
-  state.sync.endpoint=ep;
+  state.sync.endpoint=ep; state.sync.endpointCleared=!ep;
   if(tk) state.sync.token=tk;
   state.sync.auto=$("syncAuto").checked;
   $("syncToken").value="";
@@ -15651,11 +15708,12 @@ document.addEventListener("submit",function(e){
 document.addEventListener("click",function(e){
   if(e.target.id==="syncClearBtn"){
     if(!isManager()) return;
-    state.sync.endpoint=""; state.sync.token="";
+    state.sync.endpoint=""; state.sync.token=""; state.sync.endpointCleared=true;
     audit("إلغاء نقطة نهاية المزامنة","","مضبوطة","بلا نقطة نهاية — لا نقل فوري","");
     saveState(); renderSyncUI();
     feedback($("syncFeedback"),"warn","أُلغيت نقطة النهاية والمفتاح — لا نقل فوري الآن؛ التسجيلات تبقى في الطابور أو تُنقل برمز QR/ملف.");
   }
+  if(e.target.id==="syncSetupCodesBtn") setupSyncCodes();
   if(e.target.id==="syncFlushBtn"){
     flushSync(true).then(function(r){
       if(r&&r.configured===false) toast("لا نقطة نهاية مضبوطة — لا إرسال فوري؛ يضبطها المدير أولاً أو انقل برمز QR/ملف.");
