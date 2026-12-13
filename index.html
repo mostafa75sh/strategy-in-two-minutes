@@ -8285,5 +8285,61 @@ body.role-student #panel-student,body.role-parent #panel-parent{display:block!im
  if(document.body)enforce();
 })();
 </script>
+
+<style>
+.pr-rich{max-width:1020px;margin:14px auto;padding:0 14px}.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.pr-card{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;line-height:1.9}.pr-card h3{margin:0 0 8px;color:#075985}
+.pr-big{font-size:19px;font-weight:800}.pr-btn{background:#0369a1;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.pr-check{display:block;padding:8px 0;border-top:1px solid #e2e8f0}.pr-src{font-size:13px;color:#64748b}
+</style>
+<script>
+(function(){
+var TIPS=[
+ {t:'اسأل ولا تُلِقِّن',b:'بدل شرح الدرس من جديد، اطلب من ابنك أن يعلّمك إياه في دقيقتين. الشرح بصوته يكشف ما فهمه فعلاً، وسؤال واحد منك يكفي لسد الثغرة.',s:'التعلم بالتعليم — مارتن 1985'},
+ {t:'الاسترجاع أقوى من إعادة القراءة',b:'اطلب منه إغلاق الكتاب وكتابة ما يتذكره، ثم المقارنة. محاولة التذكّر نفسها تثبّت المعلومة أكثر من النظر المتكرر.',s:'التعلم بالاسترجاع — روديغر وكاربيكي 2006'},
+ {t:'راجع على دفعات متباعدة',b:'مراجعة قصيرة اليوم، ثم بعد أيام، ثم بعد أسبوع، أفضل من حشو ليلة واحدة. تابع في لوحته المراجعات المستحقة لا عدد الساعات فقط.',s:'التكرار المتباعد — إبنغهاوس 1885'},
+ {t:'امدح الجهد والطريقة',b:'قل: أعجبني أنك جرّبت طريقة أخرى، بدل: أنت ذكي فقط. هكذا يربط النجاح بما يستطيع تكراره عند الصعوبة.',s:'عقلية النمو — دويك 2006'},
+ {t:'النوم جزء من المذاكرة',b:'النوم الكافي يساعد تثبيت ما تعلّمه. أوقف الشاشات قبل النوم بوقت، واجعل آخر مراجعة خفيفة لا اختباراً مرهقاً.',s:'إرشاد تربوي عام'},
+ {t:'الهاتف خارج جلسة التركيز',b:'اتفقا على مكان للهاتف خارج غرفة المذاكرة أثناء الجلسة القصيرة، ثم استراحة واضحة بعده. الاتفاق المسبق أهدأ من المنع المفاجئ.',s:'التنظيم الذاتي — زيمرمان 1989'},
+ {t:'قسّم المهمة الكبيرة',b:'إذا قال الدرس طويل، اسأله: ما أول خطوة صغيرة؟ خمس عشرة دقيقة لجزء واحد بداية حقيقية، ثم راحة قصيرة.',s:'السقالات التعليمية — وود وبرونر وروس 1976'}];
+var QS=['علّمني أهم فكرة تعلمتها اليوم كأنني طالب عندك.','ما السؤال الذي ما زال يحيّرك؟ وكيف ستتحقق من إجابته؟','اذكر مثالاً من حياتنا ينطبق عليه درس اليوم.','ما أصعب خطوة واجهتك؟ وما الطريقة التي جرّبتها؟','لو وضعت سؤال اختبار من درس اليوم، ماذا تسأل؟','ما الشيء الذي فهمته اليوم ولم تكن تفهمه أمس؟','اشرح لي الدرس في ثلاث جمل دون فتح الكتاب.'];
+function dayIdx(n){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%n}
+function html(){
+ var tip=TIPS[dayIdx(TIPS.length)],q=QS[dayIdx(QS.length)],today=new Date().toISOString().slice(0,10);
+ var done={};try{done=JSON.parse(localStorage.getItem('basata_parent_checklist')||'{}')}catch(e){}
+ var items=[['سألت ابني سؤال اليوم واستمعت دون مقاطعة','q'],['راجعت خطة اليوم والمتأخرات في بطاقته','plan'],['شجعته على جهد محدد قام به','praise'],['اتفقنا على جلسة قصيرة ووقت راحة','session'],['الهاتف خارج مكان المذاكرة أثناء الجلسة','phone']];
+ return '<section class="pr-rich" data-parent-rich><h2>🌱 دليلك العملي والتثقيفي لمتابعة ابنك</h2>'+
+ '<div class="pr-grid">'+
+ '<div class="pr-card"><h3>💬 سؤال اليوم لابنك</h3><p class="pr-big">'+q+'</p><button class="pr-btn" data-pr-copy="'+q+'">نسخ السؤال</button><p>استمع لإجابته كاملة؛ هدفك فتح الحوار لا تصحيح كل كلمة.</p></div>'+
+ '<div class="pr-card"><h3>📖 نصيحة تربوية تتجدد</h3><p class="pr-big">'+tip.t+'</p><p>'+tip.b+'</p><p class="pr-src">المصدر: '+tip.s+'</p></div>'+
+ '<div class="pr-card"><h3>✅ قائمة متابعة اليوم</h3>'+items.map(function(x){return '<label class="pr-check"><input type="checkbox" data-pr-check="'+x[1]+'" '+(done[today+'-'+x[1]]?'checked':'')+'> '+x[0]+'</label>'}).join('')+'<p class="pr-src">تُحفظ على جهازك فقط وتتجدد غداً.</p></div>'+
+ '<div class="pr-card"><h3>🔎 كيف تقرأ أرقام ابنك؟</h3><p><b>دروس متقنة:</b> ثبتت بقياسين ناجحين بالاسترجاع والشرح، لا بمجرد الضغط.</p><p><b>متأخرات:</b> مهام فات موعدها؛ عالج الأقرب لاختبار قادم أولاً.</p><p><b>يحتاج دعماً:</b> درس قيس بأقل من ٨٠٪؛ اسأله أن يشرحه بمثال بدل إعادة المذاكرة كاملة.</p><p><b>دقائق الأسبوع:</b> مؤشر استمرار، لا حكم وحده على الفهم.</p></div>'+
+ '<div class="pr-card"><h3>🗓️ قبل الاختبار</h3><p>قبل أسبوع: راجع الدروس الضعيفة أولاً. قبل ثلاثة أيام: أسئلة واسترجاع بلا كتاب. ليلة الاختبار: مراجعة خفيفة ونوم مبكر، لا دروس جديدة ولا حشو.</p></div>'+
+ '<div class="pr-card"><h3>🛡️ أمان ابنك الرقمي</h3><p>لقب قصير فقط في المنصة، وكود الدخول سر بينك وبينه. لا يشاركه مع زملائه، وإذا شككت بتسربه غيّره فوراً من بطاقته أو أوقفها مؤقتاً.</p></div>'+
+ '<div class="pr-card"><h3>🗣️ إذا رفض المذاكرة</h3><p>لا تبدأ باللوم. قل: نختار معاً أصغر خطوة لعشر دقائق، ثم تقرر. وإذا تكرر الرفض، ابحث عن السبب: صعوبة، تعب، خوف من الخطأ، أو مهمة غير واضحة.</p></div>'+
+ '<div class="pr-card"><h3>🏠 روتين عشر دقائق</h3><p>دقيقتان: ماذا ستذاكر؟ ست دقائق: استرجاع أو حل. دقيقتان: علّمني ما فهمته. روتين قصير ثابت خير من جلسة طويلة متقطعة.</p></div>'+
+ '</div></section>';
+}
+function mount(){
+ var panel=document.getElementById('panel-parent');if(!panel||panel.querySelector('[data-parent-rich]'))return;
+ var host=panel.querySelector('.panel-in')||panel,div=document.createElement('div');div.innerHTML=html();
+ var card=host.querySelector('[data-fl="parent"]');
+ if(card&&card.parentNode===host)host.insertBefore(div.firstChild,card.nextSibling);else host.appendChild(div.firstChild);
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-pr-copy]');if(!b)return;
+ if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.prCopy);b.textContent='تم النسخ ✓';
+});
+document.addEventListener('change',function(e){
+ var c=e.target.closest&&e.target.closest('[data-pr-check]');if(!c)return;
+ var today=new Date().toISOString().slice(0,10),done={};
+ try{done=JSON.parse(localStorage.getItem('basata_parent_checklist')||'{}')}catch(x){}
+ done[today+'-'+c.dataset.prCheck]=c.checked;localStorage.setItem('basata_parent_checklist',JSON.stringify(done));
+});
+function start(){mount();if(window.MutationObserver){var el=document.getElementById('panel-parent');
+ if(el)new MutationObserver(function(){mount()}).observe(el,{childList:true,subtree:false})}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
