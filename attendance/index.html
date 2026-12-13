@@ -855,6 +855,35 @@
     <div class="card" id="sec-import">
       <h2>الاستيراد — كشوف الطلاب والمعلمين</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
+      <div class="card" style="margin:14px 0;border:2px solid var(--brand)">
+        <h3 style="margin:4px 0">لصق مباشرة من Word أو Excel — مجموعة أسماء مرة واحدة</h3>
+        <p class="hint">حدّد مجموعة الأسماء في <b>Word</b> أو <b>Excel</b> وانسخها، ثم الصقها هنا مرة واحدة — بجدولها أو بلا جدول، وبعناوين أعمدة أو بدونها. اللصق يُقرأ <b>محلياً على هذا الجهاز فقط</b> ولا يخرج أي اسم لأي خادم أو ذكاء اصطناعي، وتظهر <b>معاينة قابلة للتصحيح قبل الاعتماد</b>. اختر نوع الأسماء أولاً:</p>
+        <div class="btnrow" role="group" aria-label="نوع الأسماء الملصقة">
+          <button class="btn" type="button" data-paste-mode="students" aria-pressed="true" style="flex:1 1 140px">أسماء الطلاب</button>
+          <button class="btn secondary" type="button" data-paste-mode="teachers" aria-pressed="false" style="flex:1 1 140px">أسماء المعلمين</button>
+          <button class="btn secondary" type="button" data-paste-mode="elective" aria-pressed="false" style="flex:1 1 180px">طلاب المواد الاختيارية وموادهم</button>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field" id="pasteStudentField"><label for="pasteStudentClass">الصف الافتراضي إن لصقت الأسماء وحدها بلا عمود صف</label>
+            <input type="text" id="pasteStudentClass" placeholder="مثال: 7 / 1"></div>
+          <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية إن لصقت أسماء المعلمين وحدها</label>
+            <input type="text" id="pasteTeacherSubject" placeholder="مثال: الرياضيات"></div>
+          <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">صف المواد الاختيارية</label>
+            <select id="pasteElecGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select></div>
+          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة إن كانت الأسماء لمادة واحدة بلا مواد بجانبها</label>
+            <input type="text" id="pasteElecSubject" placeholder="مثال: الفيزياء"></div>
+        </div>
+        <div class="field" style="margin-top:10px"><label for="pasteNames" id="pasteNamesLabel">الصق أسماء الطلاب هنا</label>
+          <textarea id="pasteNames" class="rtl" rows="8" style="width:100%"></textarea>
+        </div>
+        <p class="hint" id="pasteNamesHint"></p>
+        <div class="btnrow">
+          <button class="btn accent" type="button" id="pastePreviewBtn" style="flex:2 1 220px">معاينة الملصق قبل الاعتماد</button>
+          <button class="btn secondary" type="button" id="pasteExampleBtn" style="flex:1 1 170px">مثال وهمي للتجربة</button>
+          <button class="btn secondary" type="button" id="pasteClearBtn" style="flex:1 1 110px">مسح اللصق</button>
+        </div>
+        <div id="pastePreview"></div>
+      </div>
       <p class="hint"><b>قوائم الطلاب PDF الرسمية:</b> اختر ملف PDF بنفس شكل قوائم المدرسة (صفحة لكل صف) — يقرأ البرنامج <b>الاسم والصف فقط</b> ويتجاهل الرقم المدني والمدرسي وتاريخ الميلاد وكل الأعمدة الأخرى. القراءة تتم <b>محلياً على هذا الجهاز فقط</b>، فلا يُرفع الملف ولا تخرج الأسماء لأي خادم أو ذكاء اصطناعي. ستظهر معاينة بعدد الطلاب في كل صف قبل الاعتماد.</p>
       <div class="btnrow">
         <button type="button" class="btn file-pick" style="flex:1 1 200px" data-file-target="pdfInput">اختيار قوائم الطلاب PDF</button>
@@ -3140,9 +3169,9 @@ function impRenderPreview(elId,title){
   el.querySelectorAll("[data-imp-approve]").forEach(function(b){ b.addEventListener("click",function(){ impApply(el,b.getAttribute("data-imp-approve")==="replace"); }); });
   el.querySelector("[data-imp-cancel]").addEventListener("click",function(){ impPending={students:[],teachers:[],unknown:[]}; el.innerHTML=""; feedback($("importFeedback"),"ok","أُلغي الاستيراد — لم يتغير شيء."); });
 }
-function impApply(replaceStudents){
+function impApply(previewEl,replaceStudents){
   if(!isManager()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
-  var rows=document.querySelectorAll("#teacherPdfPreview tbody tr, #wordPreview tbody tr");
+  var rows=previewEl?previewEl.querySelectorAll("tbody tr"):document.querySelectorAll("#teacherPdfPreview tbody tr, #wordPreview tbody tr, #pastePreview tbody tr");
   var students=[],teachers=[];
   rows.forEach(function(tr){
     var type=tr.querySelector("[data-imp-type]").value;
@@ -3191,10 +3220,143 @@ function impApply(replaceStudents){
   });
   audit("استيراد كشف محلي (معلمون/Word)","رُبط "+addedT+" معلماً بحسابات وأكواد فريدة"+(skippedT?"، و"+skippedT+" موجوداً أصلاً":"")+"، واستُورد "+addedS+" طالباً — محلياً على الجهاز، بلا أسماء في سجل التدقيق");
   impPending={students:[],teachers:[],unknown:[]};
-  $("teacherPdfPreview").innerHTML=""; $("wordPreview").innerHTML="";
+  $("teacherPdfPreview").innerHTML=""; $("wordPreview").innerHTML=""; if($("pastePreview")) $("pastePreview").innerHTML=""; if($("pasteNames")) $("pasteNames").value="";
   render();
   feedback($("importFeedback"),"ok","✓ اعتُمد الاستيراد محلياً: "+addedS+" طالباً مرتبين بالصف، و"+addedT+" معلماً رُبط كلٌّ منهم بحساب وكود فريد"+(skippedT?" ("+skippedT+" كان موجوداً)":"")+". اطبع بطاقات المعلمين وسلّم كل كود لصاحبه بيده، ويُنصح بتوليد لاحقة سرية عشوائية للأكواد من حسابات المعلمين.");
 }
+
+/* ---------- لصق مجموعة أسماء مباشرة من Word/Excel مرة واحدة (محلياً) ---------- */
+var pasteMode="students";
+var pasteHints={
+  students:"كل سطر طالب. يقبل: الاسم وحده (مع الصف الافتراضي أعلاه)، أو جدول Excel/Word فيه الاسم والصف بأي ترتيب، أو «الاسم — 7 / 1». عناوين الأعمدة والأرقام التسلسلية تُتجاهل، ويأخذ كل طالب كوده الداخلي عند الاعتماد.",
+  teachers:"كل سطر معلم. يقبل: الاسم وحده (مع المادة الافتراضية أعلاه)، أو جدول Excel/Word فيه الاسم والمادة بأي ترتيب، أو «الاسم — الرياضيات». عند الاعتماد يُربط كل معلم بحساب من الـ35 وبكود فريد يظهر في المعاينة.",
+  elective:"كل سطر طالب ومواده التي اختارها: «الاسم: الفيزياء، الكيمياء»، أو جدول Excel ترويسته أسماء المواد وعلامة X أو ✓ في خانة المادة المختارة، أو أسماء مادة واحدة فقط (اكتب المادة أعلاه). تُطابَق الأسماء مع كشف الصف المستورد، وملف الحادي عشر وحده والثاني عشر وحده."
+};
+var pasteExamples={
+  students:"اسم الطالب\tالصف\nطالب تجريبي أول\t7 / 1\nطالب تجريبي ثانٍ\t7 / 1\nطالب تجريبي ثالث\t8 / 1",
+  teachers:"اسم المعلم\tالمادة\nمعلم تجريبي أول\tالرياضيات\nمعلم تجريبي ثانٍ\tاللغة العربية\nمعلم تجريبي ثالث\tالعلوم",
+  elective:"اسم الطالب\tالفيزياء\tالكيمياء\tالأحياء\nطالب تجريبي أول\tX\t\tX\nطالب تجريبي ثانٍ\t\tX\t"
+};
+function pasteSetMode(mode){
+  pasteMode=mode;
+  document.querySelectorAll("[data-paste-mode]").forEach(function(b){
+    var on=b.getAttribute("data-paste-mode")===mode;
+    b.classList.toggle("secondary",!on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  $("pasteStudentField").style.display=mode==="students"?"":"none";
+  $("pasteTeacherField").style.display=mode==="teachers"?"":"none";
+  $("pasteElecGradeField").style.display=mode==="elective"?"":"none";
+  $("pasteElecSubjectField").style.display=mode==="elective"?"":"none";
+  $("pasteNamesLabel").textContent=mode==="students"?"الصق أسماء الطلاب هنا — من Word أو Excel مرة واحدة"
+    :mode==="teachers"?"الصق أسماء المعلمين هنا — من Word أو Excel مرة واحدة"
+    :"الصق أسماء طلاب المواد الاختيارية وموادهم هنا — من Word أو Excel مرة واحدة";
+  $("pasteNames").placeholder=pasteExamples[mode];
+  $("pasteNamesHint").textContent=pasteHints[mode];
+}
+document.querySelectorAll("[data-paste-mode]").forEach(function(b){
+  b.addEventListener("click",function(){ pasteSetMode(b.getAttribute("data-paste-mode")); $("pasteNames").focus(); });
+});
+$("pasteExampleBtn").addEventListener("click",function(){ $("pasteNames").value=pasteExamples[pasteMode]; $("pasteNames").focus(); });
+$("pasteClearBtn").addEventListener("click",function(){ $("pasteNames").value=""; $("pastePreview").innerHTML=""; $("pasteNames").focus(); });
+function pasteRows(text){
+  return String(text||"").split(/\r?\n/).map(function(line){
+    if(!line.trim()) return null;
+    var cells=line.indexOf("\t")>-1?line.split("\t"):line.split(/\s*[|;]\s*/);
+    if(cells.length===1&&/[,،]/.test(line)&&impClassOf(line)) cells=line.split(/\s*[,،]\s*/);
+    return cells.map(impNorm);
+  }).filter(Boolean);
+}
+function pasteNameOf(cells,exclude){
+  var cands=cells.filter(function(c){
+    return impIsName(c)&&impSubjects.indexOf(impNorm(c))<0&&!impClassOf(c)&&(!exclude||exclude.indexOf(impNorm(c))<0);
+  }).sort(function(a,b){return b.length-a.length;});
+  if(cands.length) return cands[0];
+  if(cells.length===1){
+    var t=cells[0].replace(/(?:الصف\s*)?([5-9]|1[0-2])\s*[\/\-]\s*\d{1,2}/g," ");
+    impSubjects.forEach(function(sb){ t=t.split(sb).join(" "); });
+    var parts=t.split(/[\t|\-–—:،,]/).filter(impIsName).sort(function(a,b){return b.length-a.length;});
+    return parts[0]||"";
+  }
+  return "";
+}
+function pasteParseStudents(text){
+  impPending={students:[],teachers:[],unknown:[]};
+  var defCls=impClassOf($("pasteStudentClass").value)||impNorm($("pasteStudentClass").value);
+  var ctxCls="";
+  pasteRows(text).forEach(function(cells){
+    var line=cells.join(" | ");
+    if(/اسم/.test(line)&&/صف|شعبة/.test(line)) return; /* ترويسة أعمدة */
+    var cls=impClassOf(line);
+    if(cls&&cells.length<=2&&!pasteNameOf(cells)){ ctxCls=cls; return; } /* عنوان صف يسبق أسماءه */
+    var name=pasteNameOf(cells);
+    if(!impIsName(name)) return;
+    impAdd({name:name,cls:cls||ctxCls||defCls,type:"student"});
+  });
+  impSortAll(); return impPending.students.length;
+}
+function pasteParseTeachers(text){
+  impPending={students:[],teachers:[],unknown:[]};
+  var defSub=impNorm($("pasteTeacherSubject").value);
+  pasteRows(text).forEach(function(cells){
+    var line=cells.join(" | ");
+    if(/اسم/.test(line)&&/مادة|تخصص/.test(line)) return; /* ترويسة أعمدة */
+    var subject=impSubjectOf(line)||defSub;
+    var name=pasteNameOf(cells,subject?[subject]:null);
+    if(!impIsName(name)) return;
+    impAdd({name:name,subject:subject,type:"teacher"});
+  });
+  impSortAll(); return impPending.teachers.length;
+}
+/* جدول Excel للمواد الاختيارية: ترويسة مواد وعلامات X/✓ في الخانات */
+function pasteParseElectiveGrid(text,grade){
+  var rows=String(text||"").split(/\r?\n/).filter(function(l){return l.trim();})
+    .map(function(l){ return (l.indexOf("\t")>-1?l.split("\t"):l.split(/\s*[|;]\s*/)).map(impNorm); });
+  if(rows.length<2) return null;
+  var hdr=rows[0],colSubj={};
+  hdr.forEach(function(c,i){ var f=elecSubjectsIn(c); if(f.length===1&&impNorm(c).length<=f[0].length+8) colSubj[i]=f[0]; });
+  if(Object.keys(colSubj).length<2) return null;
+  var cols=[],out=[],seen={};
+  Object.keys(colSubj).forEach(function(i){ if(cols.indexOf(colSubj[i])<0) cols.push(colSubj[i]); });
+  rows.slice(1).forEach(function(cells){
+    var name="";
+    cells.forEach(function(c,i){ if(!name&&colSubj[i]==null&&impIsName(c)) name=c; });
+    if(!name) name=pasteNameOf(cells.filter(function(c,i){return colSubj[i]==null;}));
+    if(!impIsName(name)&&!elecMatchStudent(name,grade)) return;
+    var chosen=[];
+    cells.forEach(function(c,i){ if(colSubj[i]&&elecIsMark(c)&&chosen.indexOf(colSubj[i])<0) chosen.push(colSubj[i]); });
+    var key=normSearch(name);
+    if(seen[key]){ chosen.forEach(function(x){ if(seen[key].subjects.indexOf(x)<0) seen[key].subjects.push(x); }); return; }
+    var row=elecRowFrom(name,chosen,grade); seen[key]=row; out.push(row);
+  });
+  return out.length?{rows:out,cols:cols}:null;
+}
+$("pastePreviewBtn").addEventListener("click",function(){
+  var text=$("pasteNames").value;
+  if(!text.trim()){ feedback($("importFeedback"),"err","الصق الأسماء أولاً: حدّدها في Word أو Excel وانسخها ثم الصقها في الخانة."); return; }
+  if(pasteMode==="elective"){
+    $("elecGrade").value=$("pasteElecGrade").value;
+    $("elecSubject").value=$("pasteElecSubject").value;
+    var grade=$("pasteElecGrade").value;
+    var p=pasteParseElectiveGrid(text,grade)||elecParseMarkedText(text,grade);
+    if(!p.rows.length){ feedback($("importFeedback"),"err","لم أجد أسماء صالحة في الملصق — كل سطر طالب ومواده، أو جدول ترويسته المواد وعلامة X في خانة المادة المختارة."); return; }
+    elecFileName=""; elecScanBlob=null; if(elecScanUrl){URL.revokeObjectURL(elecScanUrl);elecScanUrl="";}
+    elecMarkedPreview(p.rows,p.cols,grade,text);
+    $("elecPreview").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var n=pasteMode==="students"?pasteParseStudents(text):pasteParseTeachers(text);
+  if(!n){
+    feedback($("importFeedback"),"err",pasteMode==="students"
+      ?"لم أجد أسماء طلاب صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والصف."
+      :"لم أجد أسماء معلمين صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والمادة.");
+    return;
+  }
+  impRenderPreview("pastePreview",pasteMode==="students"?"أسماء الطلاب الملصقة من Word/Excel":"أسماء المعلمين الملصقة من Word/Excel");
+  feedback($("importFeedback"),"ok","قُرئ الملصق محلياً: "+n+(pasteMode==="students"?" طالباً":" معلماً")+". راجع المعاينة وصحّح ثم اعتمد — لم يُحفظ شيء بعد.");
+  $("pastePreview").scrollIntoView({behavior:"smooth",block:"start"});
+});
+pasteSetMode("students");
+
 /* --- فك ضغط docx محلياً --- */
 async function impUnzipEntry(buffer,want){
   var b=new Uint8Array(buffer),dv=new DataView(buffer),eocd=-1,i;
