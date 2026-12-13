@@ -7899,61 +7899,124 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>(function(){var b=document.getElementById('windowsOfflineBtn'),h=document.getElementById('windowsOfflineHint');if(/Windows/i.test(navigator.userAgent)&&h)h.textContent='أنت تفتح المنصة الآن من Windows: هذا هو زر التحميل الكامل دون إنترنت.';if(b)b.addEventListener('click',function(){var o=document.getElementById('offlineBtn');if(h)h.textContent='جارٍ تجهيز النسخة الكاملة على جهازك… انتظر حتى يظهر حفظ الملف، ولا تغلق الصفحة.';if(o)o.click();});})();</script>
 <style>
-.prac{max-width:980px;margin:auto;padding:14px}.prac h2{margin:4px 0}.prac .sub{color:#475569}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pcard{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001}.pcard h3{margin:0 0 8px}.pnum{font-size:30px;font-weight:800;color:#075985}.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.prac input,.prac select{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:0}.pbtn{background:#0369a1;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.pbtn.alt{background:#e0f2fe;color:#075985}.pbtn.warn{background:#b45309}.ptask{border-top:1px solid #e2e8f0;padding:10px 0}.over{color:#b91c1c;font-weight:800}.ok{color:#15803d;font-weight:800}.privacy{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin:10px 0}.prac canvas{width:150px;height:150px}
+.prac{max-width:1020px;margin:auto;padding:14px}.prac h2{margin:4px 0}.prac .sub{color:#475569;line-height:1.8}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pcard{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001;margin:10px 0}.pcard h3{margin:0 0 8px}.pnum{font-size:30px;font-weight:800;color:#075985}.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.prac input,.prac select,.prac textarea{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:0;font-family:inherit}.prac textarea{width:100%;box-sizing:border-box;min-height:64px}.pbtn{background:#0369a1;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.pbtn.alt{background:#e0f2fe;color:#075985}.ptask{border-top:1px solid #e2e8f0;padding:10px 0}.over{color:#b91c1c;font-weight:800}.ok{color:#15803d;font-weight:800}.privacy{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin:10px 0;line-height:1.8}.pbar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:#059669}.prac canvas{width:150px;height:150px}.small{font-size:13px;color:#64748b}
 </style>
 <script>
 (function(){
-var KEY='basataPracticalV3';
-function $(id){return document.getElementById(id)} function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function today(){var d=new Date();return d.toISOString().slice(0,10)} function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+var KEY='basataMasteryV4';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function addDays(n,from){var d=from?new Date(from+'T00:00:00'):new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function daysTo(date){return Math.round((new Date(date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
-var S; try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){}
-if(!S||!S.children)S={children:[],active:null,tasks:[],sessions:[]};
+var SUBJECTS=['اللغة العربية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','اللغة الإنجليزية','الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','المهارات الحياتية'];
+var S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){}
+if(!S||!S.children)S={children:[],active:null,lessons:[],tasks:[],sessions:[],checks:[]};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function child(){return S.children.filter(function(c){return c.id===S.active})[0]||S.children[0]}
+function lessons(c){return S.lessons.filter(function(l){return l.childId===c.id})}
 function tasks(c){return S.tasks.filter(function(t){return t.childId===c.id})}
-function privacy(){return '<div class="privacy"><b>خصوصية:</b> استخدم لقباً قصيراً فقط. لا تكتب الاسم الحقيقي أو الثلاثي أو اسم الأب أو أي رقم تعريفي. كل البيانات محفوظة على هذا الجهاز فقط ولا تُرفع.</div>'}
-function childBar(){if(!S.children.length)return '';return '<div class="prow"><label>الابن:</label><select id="pChild">'+S.children.map(function(c){return '<option value="'+c.id+'"'+(child()&&c.id===child().id?' selected':'')+'>'+esc(c.nick)+(c.grade?' — '+esc(c.grade):'')+'</option>'}).join('')+'</select></div>'}
-function addChildForm(){return '<div class="pcard"><h3>إضافة ابن بلقب فقط</h3><div class="prow"><input id="pNick" maxlength="24" placeholder="لقب قصير، مثال: بطل الرياضيات"><input id="pGrade" placeholder="الصف"><button class="pbtn" id="pAddChild">إضافة</button></div><p id="pMsg"></p></div>'}
-function bindChild(){var a=$('pAddChild');if(a)a.onclick=function(){var n=$('pNick').value.trim();if(!n||n.split(/\s+/).length>2||/\d{5,}/.test(n)){$('pMsg').textContent='اكتب لقباً من كلمة أو كلمتين فقط، بلا اسم حقيقي أو أرقام تعريفية.';return}var c={id:'c'+Date.now(),nick:n,grade:$('pGrade').value.trim()};S.children.push(c);S.active=c.id;save();render()};var s=$('pChild');if(s)s.onchange=function(){S.active=s.value;save();render()}}
-function strategyOptions(){var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[];return list.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>'}).join('')}
-function taskLine(t){var d=daysTo(t.due),label=t.type==='exam'?(d===0?'الاختبار اليوم':d>0?'باقي '+d+' يوم':'انتهى موعده'):d<0?'متأخر '+Math.abs(d)+' يوم':d===0?'اليوم':'بعد '+d+' يوم';
-return '<div class="ptask"><b>'+esc(t.title)+'</b> — '+esc(t.subject)+' · '+t.mins+' دقيقة · <span class="'+(d<0?'over':'')+'">'+label+'</span>'+(t.done?' <span class="ok">أُنجز</span>':'<div class="prow" style="margin-top:6px"><span>أنهيته؟ قيّم فهمك:</span>'+[1,2,3,4,5].map(function(n){return '<button class="pbtn alt" data-done="'+t.id+'" data-conf="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div>'}
-function weakness(c){var m={};tasks(c).filter(function(t){return t.done&&t.conf}).forEach(function(t){m[t.subject]=m[t.subject]||[];m[t.subject].push(t.conf)});tasks(c).filter(function(t){return !t.done&&daysTo(t.due)<0}).forEach(function(t){m[t.subject]=m[t.subject]||[];m[t.subject].push(1)});
-var rows=Object.keys(m).map(function(k){var a=m[k];return[k,a.reduce(function(x,y){return x+y},0)/a.length]}).sort(function(a,b){return a[1]-b[1]});
-return rows.length?rows.map(function(r){return '<div>'+esc(r[0])+': <b>'+r[1].toFixed(1)+'/5</b>'+(r[1]<3?' — يحتاج تركيزاً':'')+'</div>'}).join(''):'ستظهر هنا بعد إنجاز مهام وتقييم فهمك.'}
-function renderStudent(){var el=$('panel-student');if(!el)return;var c=child();
-if(!c){el.innerHTML='<div class="prac"><h2>أدوات مذاكرة الطالب</h2>'+privacy()+addChildForm()+'</div>';bindChild();return}
-var ts=tasks(c),open=ts.filter(function(t){return !t.done}),plan=open.filter(function(t){return daysTo(t.due)<=0||(t.type==='exam'&&daysTo(t.due)<=7)}).sort(function(a,b){return a.due<b.due?-1:1});
-var mins=plan.reduce(function(a,t){return a+ +t.mins},0),exams=open.filter(function(t){return t.type==='exam'}).sort(function(a,b){return a.due<b.due?-1:1});
-el.innerHTML='<div class="prac"><h2>خطة اليوم — '+esc(c.nick)+'</h2><p class="sub">افتح، نفّذ، قيّم فهمك، واخرج. لا حشو.</p>'+privacy()+childBar()+
-'<div class="pgrid"><div class="pcard"><div class="pnum">'+mins+' دقيقة</div>خطة اليوم الفعلية ('+plan.length+' مهمة)</div><div class="pcard"><div class="pnum">'+open.filter(function(t){return daysTo(t.due)<0}).length+'</div>متأخر يجب إنهاؤه أولاً</div><div class="pcard"><div class="pnum">'+(exams.length?Math.max(0,daysTo(exams[0].due))+' يوم':'—')+'</div>'+(exams.length?'حتى اختبار '+esc(exams[0].subject):'لا اختبار قادم مسجل')+'</div></div>'+
-'<div class="pcard"><h3>نفّذ الآن بالترتيب</h3>'+(plan.length?plan.map(taskLine).join(''):'لا مهام مستحقة اليوم. أضف واجباً أو اختباراً بالأسفل.')+'</div>'+
-'<div class="pgrid"><div class="pcard"><h3>إضافة واجب / اختبار / مراجعة</h3><div class="prow"><select id="tType"><option value="homework">واجب</option><option value="exam">اختبار</option><option value="review">مراجعة</option></select><input id="tSubject" placeholder="المادة"><input id="tTitle" placeholder="ماذا بالضبط؟"><input id="tDue" type="date" value="'+today()+'"><input id="tMins" type="number" value="20" min="5" max="180" style="width:80px"><button class="pbtn" id="tAdd">أضف</button></div></div>'+
-'<div class="pcard"><h3>نقاط الضعف حسب المادة</h3>'+weakness(c)+'</div></div>'+
-'<div class="pcard"><h3>اختر استراتيجية وطبّقها على درسك</h3><div class="prow"><select id="pStrategy" style="flex:1">'+strategyOptions()+'</select><button class="pbtn" id="pUseStrategy">اعرض طريقة المذاكرة</button></div><div id="pStrategyOut" style="margin-top:10px"></div></div>'+
-'<div class="pcard"><h3>سجّل جلسة مذاكرة منجزة</h3><div class="prow"><input id="sSubject" placeholder="المادة"><input id="sMins" type="number" value="25" min="5" max="300" style="width:80px"><button class="pbtn" id="sAdd">سجّل</button></div></div>'+addChildForm()+'</div>';
-bindChild();
-$('tAdd').onclick=function(){if(!$('tSubject').value.trim()||!$('tTitle').value.trim())return;S.tasks.push({id:'t'+Date.now(),childId:c.id,type:$('tType').value,subject:$('tSubject').value.trim(),title:$('tTitle').value.trim(),due:$('tDue').value||today(),mins:+$('tMins').value||20,done:false});save();render()};
-$('sAdd').onclick=function(){S.sessions.push({childId:c.id,date:today(),subject:$('sSubject').value.trim()||'عام',mins:+$('sMins').value||25});save();render()};
-el.querySelectorAll('[data-done]').forEach(function(b){b.onclick=function(){var t=S.tasks.filter(function(x){return x.id===b.dataset.done})[0];if(!t)return;t.done=true;t.doneAt=today();t.conf=+b.dataset.conf;S.sessions.push({childId:c.id,date:today(),subject:t.subject,mins:+t.mins});
-if(t.type!=='review')[1,3,7,14].forEach(function(n){S.tasks.push({id:'r'+Date.now()+n,childId:c.id,type:'review',subject:t.subject,title:'مراجعة متباعدة: '+t.title,due:addDays(n),mins:Math.max(5,Math.round(t.mins/2)),done:false})});save();render()}});
-$('pUseStrategy').onclick=function(){var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[],x=list.filter(function(y){return y.id===$('pStrategy').value})[0];if(x)$('pStrategyOut').innerHTML='<b>'+esc(x.title)+'</b><p>'+esc(x.study||x.challenge||x.idea)+'</p><p><b>طبّق الآن:</b> '+esc(x.challenge||'')+'</p>'};
+function privacy(){return '<div class="privacy"><b>خصوصية وأمن سيبراني:</b> لقب قصير فقط. لا الاسم الحقيقي ولا الثلاثي ولا اسم الأب ولا أي رقم تعريفي. البيانات على هذا الجهاز فقط ولا تُرفع؛ لذلك المتابعة على الجهاز نفسه.</div>'}
+function childBar(){if(!S.children.length)return '';return '<div class="prow"><label>الابن:</label><select id="pChild">'+S.children.map(function(c){return '<option value="'+c.id+'"'+(child()&&c.id===child().id?' selected':'')+'>'+esc(c.nick)+' — الصف '+esc(c.grade)+'</option>'}).join('')+'</select></div>'}
+function addChildForm(){return '<div class="pcard"><h3>إضافة ابن بلقب فقط</h3><div class="prow"><input id="pNick" maxlength="24" placeholder="لقب قصير: بطل الرياضيات"><select id="pGrade">'+[5,6,7,8,9,10,11,12].map(function(g){return '<option>'+g+'</option>'}).join('')+'</select><label>دقائق مذاكرة متاحة يومياً</label><input id="pDaily" type="number" value="60" min="20" max="300" style="width:80px"><button class="pbtn" id="pAddChild">إضافة</button></div><p id="pMsg"></p></div>'}
+function bindChild(){var a=$('pAddChild');if(a)a.onclick=function(){var n=$('pNick').value.trim();if(!n||n.split(/\s+/).length>2||/\d{5,}/.test(n)){$('pMsg').textContent='لقب من كلمة أو كلمتين فقط، بلا اسم حقيقي أو أرقام تعريفية.';return}var c={id:'c'+Date.now(),nick:n,grade:$('pGrade').value,daily:+$('pDaily').value||60};S.children.push(c);S.active=c.id;save();render()};
+var s=$('pChild');if(s)s.onchange=function(){S.active=s.value;save();render()}}
+/* اختيار استراتيجية مناسبة للمادة ونوع الدرس من مكتبة المنصة نفسها */
+function pickStrategies(subject,lesson){
+ var list=(typeof STRATEGIES!=='undefined')?STRATEGIES:[];
+ var rules=[[/رياضيات|فيزياء|كيمياء/,['retrieval-practice','productive-failure','think-aloud','spaced-repetition','one-minute-paper']],
+ [/عربية|إنجليزية/,['reciprocal-teaching','question-formulation','sketchnoting','mind-maps','retrieval-practice']],
+ [/علوم|أحياء/,['predict-observe-explain','inquiry-learning','concept-maps','retrieval-practice','fishbone-diagram']],
+ [/اجتماعية|إسلامية/,['lateral-reading','concept-maps','question-formulation','spaced-repetition']],
+ [/تقنية/,['computational-thinking','discovery-learning','ai-output-auditing','retrieval-practice']]];
+ var ids=['retrieval-practice','spaced-repetition','think-aloud'];
+ rules.forEach(function(r){if(r[0].test(subject))ids=r[1]});
+ if(/مسألة|حل|معادلة|حساب/.test(lesson))ids=['think-aloud','productive-failure','retrieval-practice'];
+ if(/نص|قراءة|قصيدة|قصة/.test(lesson))ids=['reciprocal-teaching','question-formulation','sketchnoting'];
+ return ids.map(function(id){return list.filter(function(x){return x.id===id})[0]}).filter(Boolean).slice(0,3);
 }
-function parentCard(c){var ts=tasks(c),doneToday=ts.filter(function(t){return t.doneAt===today()}),sess=S.sessions.filter(function(s){return s.childId===c.id&&s.date===today()}),mins=sess.reduce(function(a,s){return a+ +s.mins},0);
-var overdue=ts.filter(function(t){return !t.done&&daysTo(t.due)<0}),exams=ts.filter(function(t){return !t.done&&t.type==='exam'}).sort(function(a,b){return a.due<b.due?-1:1});
-var last=S.sessions.filter(function(s){return s.childId===c.id}).sort(function(a,b){return a.date<b.date?1:-1})[0];
-var alert=(overdue.length>=2||!last||daysTo(last.date)<-2)?'<p class="over">تنبيه: '+(overdue.length>=2?overdue.length+' مهام متأخرة':'لم تُسجل مذاكرة منذ أكثر من يومين')+'</p>':'';
-var q=overdue.length?'ما الذي أخّر «'+overdue[0].title+'»؟ وما أول خطوة صغيرة لإنهائه الآن؟':exams.length?'ما أصعب جزء في '+exams[0].subject+' قبل الاختبار؟ اشرحه لي بصوتك.':'ما أهم شيء تعلمته اليوم؟ علّمني إياه في دقيقة.';
-return '<div class="pcard"><h3>'+esc(c.nick)+(c.grade?' — '+esc(c.grade):'')+'</h3><p><b>هل ذاكر اليوم؟</b> '+(mins?'نعم، '+mins+' دقيقة':'لا يوجد تسجيل بعد')+'</p><p><b>ماذا أنجز؟</b> '+(doneToday.length?doneToday.map(function(t){return esc(t.subject+': '+t.title)}).join('؛ '):'لا شيء مسجل اليوم')+'</p><p><b>ما المتأخر؟</b> '+(overdue.length?overdue.map(function(t){return esc(t.subject+': '+t.title)}).join('؛ '):'لا متأخرات')+'</p><p><b>أقرب اختبار:</b> '+(exams.length?esc(exams[0].subject)+' بعد '+Math.max(0,daysTo(exams[0].due))+' يوم':'لا اختبار مسجل')+'</p><p><b>اسأله سؤالاً واحداً:</b> '+esc(q)+'</p>'+alert+'</div>'}
+function mastery(c){var ls=lessons(c),m=ls.filter(function(l){return l.mastered});return{total:ls.length,mastered:m.length,pct:ls.length?Math.round(m.length/ls.length*100):0}}
+function subjectMastery(c){var m={};lessons(c).forEach(function(l){m[l.subject]=m[l.subject]||{t:0,m:0};m[l.subject].t++;if(l.mastered)m[l.subject].m++});
+ return Object.keys(m).map(function(k){var p=Math.round(m[k].m/m[k].t*100);return '<div>'+esc(k)+': أتقن '+m[k].m+' من '+m[k].t+' درساً ('+p+'٪)<div class="pbar"><i style="width:'+p+'%"></i></div></div>'}).join('')||'أضف درساً فعلياً من كتابك ليبدأ قياس الإتقان.'}
+function taskLine(t){var d=daysTo(t.due),lab=d<0?'متأخر '+Math.abs(d)+' يوم':d===0?'اليوم':'بعد '+d+' يوم';
+ return '<div class="ptask"><b>'+esc(t.title)+'</b><br><span class="small">'+esc(t.subject)+' · '+esc(t.lesson||'')+' · '+t.mins+' دقيقة · <span class="'+(d<0?'over':'')+'">'+lab+'</span>'+(t.strategy?' · استراتيجية: '+esc(t.strategy):'')+'</span>'+(t.done?' <span class="ok">أُنجز</span>':' <button class="pbtn alt" data-taskdone="'+t.id+'">أنهيتها</button>')+'</div>'}
+function lessonCard(l){
+ var qs=['اشرح فكرة «'+l.lesson+'» بكلماتك دون النظر للكتاب.','اذكر مثالاً أو تطبيقاً واحداً من الدرس وحلّه/اشرحه.','ما أصعب نقطة في الدرس؟ وكيف تتأكد أن إجابتك صحيحة؟'];
+ return '<div class="pcard"><h3>'+esc(l.subject)+' — '+esc(l.unit)+' / '+esc(l.lesson)+'</h3>'+
+ '<p>الحالة: '+(l.mastered?'<span class="ok">متقن ✓</span>':'قيد الإتقان')+' · آخر قياس: '+(l.score==null?'لم يُقَس بعد':l.score+'٪')+' · مراجعات ناجحة: '+(l.reviews||0)+'</p>'+
+ '<p><b>استراتيجيات مقترحة لهذا الدرس:</b> '+pickStrategies(l.subject,l.lesson).map(function(x){return esc(x.title)}).join('، ')+'</p>'+
+ '<details><summary><b>قياس فهم حقيقي الآن (استرجاع وشرح)</b></summary>'+qs.map(function(q,i){return '<p>'+(i+1)+'. '+esc(q)+'</p><textarea id="ans-'+l.id+'-'+i+'" placeholder="اكتب إجابتك من ذاكرتك"></textarea>'}).join('')+
+ '<p>صحّح بنفسك من الكتاب وعلّم ما تحقق فعلاً في إجاباتك:</p>'+
+ ['ذكرت الفكرة الأساسية صحيحة','ذكرت مثالاً/تطبيقاً صحيحاً','شرحت الخطوات أو السبب','لم أقع في خطأ جوهري'].map(function(r,i){return '<label style="display:block"><input type="checkbox" id="rub-'+l.id+'-'+i+'"> '+r+'</label>'}).join('')+
+ '<div class="prow"><label>ثقتي ١-٥</label><input id="conf-'+l.id+'" type="number" min="1" max="5" value="3" style="width:70px"><button class="pbtn" data-check="'+l.id+'">احسب إتقاني</button></div><p class="small">الإتقان لا يُمنح بالضغط: يحتاج درجة ٨٠٪ فأكثر في هذا القياس ثم نجاح مراجعة متباعدة لاحقة.</p></details></div>'}
+function renderStudent(){var el=$('panel-student');if(!el)return;var c=child();
+ if(!c){el.innerHTML='<div class="prac"><h2>منصة الطالب للمذاكرة الحقيقية</h2>'+privacy()+addChildForm()+'</div>';bindChild();return}
+ var ts=tasks(c),open=ts.filter(function(t){return !t.done});
+ /* خطة اليوم ضمن الدقائق المتاحة فعلاً */
+ var due=open.filter(function(t){return daysTo(t.due)<=0}).sort(function(a,b){return a.due<b.due?-1:1});
+ var plan=[],used=0;due.forEach(function(t){if(used+ +t.mins<=c.daily||!plan.length){plan.push(t);used+=+t.mins}});
+ var exams=open.filter(function(t){return t.type==='exam'}).sort(function(a,b){return a.due<b.due?-1:1});
+ var m=mastery(c);
+ el.innerHTML='<div class="prac"><h2>خطة '+esc(c.nick)+' — الصف '+esc(c.grade)+'</h2><p class="sub">لا واجبات مخترعة: أضف درسك الفعلي من الكتاب وموعد اختبارك الحقيقي، والمنصة تبني الخطة والمراجعة وتقيس إتقانك.</p>'+privacy()+childBar()+
+ '<div class="pgrid"><div class="pcard"><div class="pnum">'+used+'/'+c.daily+' دقيقة</div>خطة اليوم ضمن وقتك المتاح</div>'+
+ '<div class="pcard"><div class="pnum">'+m.mastered+'/'+m.total+'</div>دروس متقنة فعلاً ('+m.pct+'٪)</div>'+
+ '<div class="pcard"><div class="pnum">'+(exams.length?Math.max(0,daysTo(exams[0].due))+' يوم':'—')+'</div>'+(exams.length?'حتى اختبار '+esc(exams[0].subject)+' ('+esc(exams[0].due)+')':'لا اختبار مسجل')+'</div></div>'+
+ '<div class="pcard"><h3>نفّذ اليوم بالترتيب (جلسات قصيرة وبينها راحة ٥ دقائق)</h3>'+(plan.length?plan.map(taskLine).join(''):'لا مستحق اليوم. أضف درساً أو اختباراً بالأسفل.')+(due.length>plan.length?'<p class="over">بقي '+(due.length-plan.length)+' مهمة فوق طاقة اليوم؛ رُحّلت للغد حتى لا تكون الخطة وهمية.</p>':'')+'</div>'+
+ '<div class="pcard"><h3>➕ أضف درساً فعلياً من كتابك</h3><div class="prow"><select id="lSubject">'+SUBJECTS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select><input id="lUnit" placeholder="الوحدة"><input id="lLesson" placeholder="اسم الدرس كما في الكتاب" style="flex:1"><button class="pbtn" id="lAdd">أضف الدرس</button></div><p class="small">ستُقترح استراتيجيات مناسبة للمادة والدرس، ويُقاس إتقانه بالاسترجاع والشرح لا بالضغط.</p></div>'+
+ '<div class="pcard"><h3>🗓️ اختبار فعلي؟ ابنِ خطة مذاكرة عكسية</h3><div class="prow"><select id="eSubject">'+SUBJECTS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select><input id="eScope" placeholder="دروس الاختبار: الوحدة/الدروس" style="flex:1"><label>تاريخ الاختبار</label><input id="eDate" type="date"><button class="pbtn" id="eAdd">ولّد الخطة</button></div><p class="small">توزَّع الجلسات على الأيام الباقية ضمن دقائقك اليومية، وآخر يوم مراجعة خفيفة واسترجاع فقط.</p></div>'+
+ '<div class="pcard"><h3>📚 دروسي وإتقاني الحقيقي</h3>'+subjectMastery(c)+'</div>'+
+ lessons(c).map(lessonCard).join('')+
+ '<div class="pcard"><h3>كل المهام القادمة</h3>'+(open.length?open.sort(function(a,b){return a.due<b.due?-1:1}).slice(0,20).map(taskLine).join(''):'لا مهام قادمة.')+'</div>'+addChildForm()+'</div>';
+ bindChild();
+ $('lAdd').onclick=function(){var lesson=$('lLesson').value.trim();if(!lesson)return alert('اكتب اسم الدرس كما في الكتاب');
+  var l={id:'l'+Date.now(),childId:c.id,subject:$('lSubject').value,unit:$('lUnit').value.trim()||'وحدة',lesson:lesson,score:null,reviews:0,mastered:false};
+  S.lessons.push(l);var st=pickStrategies(l.subject,lesson)[0];
+  S.tasks.push({id:'t'+Date.now(),childId:c.id,lessonId:l.id,type:'study',subject:l.subject,lesson:lesson,title:'ذاكر درس «'+lesson+'» ثم قِس فهمك',due:today(),mins:25,done:false,strategy:st?st.title:''});
+  save();render()};
+ $('eAdd').onclick=function(){var date=$('eDate').value,scope=$('eScope').value.trim();if(!date||!scope)return alert('اختر تاريخ الاختبار الفعلي واكتب دروسه');
+  var left=daysTo(date);if(left<0)return alert('التاريخ مضى');
+  var subj=$('eSubject').value,st=pickStrategies(subj,scope);
+  S.tasks.push({id:'x'+Date.now(),childId:c.id,type:'exam',subject:subj,lesson:scope,title:'اختبار '+subj+': '+scope,due:date,mins:0,done:false});
+  var days=Math.max(1,left),perDay=Math.min(c.daily,Math.max(20,Math.round(c.daily*0.7)));
+  for(var i=0;i<days;i++){var last=i===days-1;
+   S.tasks.push({id:'p'+Date.now()+i,childId:c.id,type:'study',subject:subj,lesson:scope,title:(last?'مراجعة أخيرة واسترجاع بلا كتاب: ':'جلسة مذاكرة '+(i+1)+' لاختبار ')+subj+' — '+scope,due:addDays(i),mins:last?Math.min(30,perDay):perDay,done:false,strategy:st[i%st.length]?st[i%st.length].title:''});}
+  save();render();alert('وُلّدت خطة على '+days+' يوماً ضمن وقتك اليومي')};
+ el.querySelectorAll('[data-taskdone]').forEach(function(b){b.onclick=function(){var t=S.tasks.filter(function(x){return x.id===b.dataset.taskdone})[0];if(!t)return;t.done=true;t.doneAt=today();
+  S.sessions.push({childId:c.id,date:today(),subject:t.subject,mins:+t.mins||0});save();render()}});
+ el.querySelectorAll('[data-check]').forEach(function(b){b.onclick=function(){var l=S.lessons.filter(function(x){return x.id===b.dataset.check})[0];if(!l)return;
+  var written=[0,1,2].filter(function(i){return ($('ans-'+l.id+'-'+i).value||'').trim().length>=15}).length;
+  if(written<2)return alert('اكتب إجابات حقيقية من ذاكرتك في سؤالين على الأقل قبل القياس');
+  var rub=[0,1,2,3].filter(function(i){return $('rub-'+l.id+'-'+i).checked}).length;
+  var score=Math.round((written/3*40)+(rub/4*60));l.score=score;l.lastCheck=today();
+  S.checks.push({childId:c.id,lessonId:l.id,date:today(),score:score,conf:+$('conf-'+l.id).value||3});
+  if(score>=80){l.reviews=(l.reviews||0)+1;
+   if(l.reviews>=2)l.mastered=true;
+   [1,3,7,14].forEach(function(n){S.tasks.push({id:'r'+Date.now()+n,childId:c.id,lessonId:l.id,type:'review',subject:l.subject,lesson:l.lesson,title:'مراجعة متباعدة لدرس «'+l.lesson+'» ثم أعد قياس فهمك',due:addDays(n),mins:15,done:false})});
+   alert('درجتك '+score+'٪. '+(l.mastered?'أتقنت الدرس فعلاً بعد قياسين ناجحين ✓':'قياس ناجح أول؛ يثبت الإتقان بعد نجاح مراجعة متباعدة لاحقة.'));
+  }else alert('درجتك '+score+'٪ — لم يثبت الإتقان بعد. راجع النقاط الناقصة ثم أعد القياس غداً.');
+  save();render()}});
+}
+function parentCard(c){var ts=tasks(c),m=mastery(c),over=ts.filter(function(t){return !t.done&&daysTo(t.due)<0});
+ var exams=ts.filter(function(t){return !t.done&&t.type==='exam'}).sort(function(a,b){return a.due<b.due?-1:1});
+ var todayPlan=ts.filter(function(t){return !t.done&&daysTo(t.due)<=0});
+ var sess=S.sessions.filter(function(s){return s.childId===c.id&&s.date===today()}),mins=sess.reduce(function(a,s){return a+(+s.mins||0)},0);
+ var weak=lessons(c).filter(function(l){return !l.mastered&&l.score!=null&&l.score<80});
+ var q=weak.length?'اشرح لي «'+weak[0].lesson+'» بمثال، وما النقطة التي ما زالت صعبة؟':exams.length?'ما أصعب درس قبل اختبار '+exams[0].subject+'؟ اشرحه لي بصوتك.':'علّمني أهم فكرة ذاكرتها اليوم في دقيقة.';
+ return '<div class="pcard"><h3>'+esc(c.nick)+' — الصف '+esc(c.grade)+'</h3>'+
+ '<p><b>الإتقان الحقيقي:</b> '+m.mastered+' من '+m.total+' درساً ('+m.pct+'٪)</p>'+subjectMastery(c)+
+ '<p><b>خطة اليوم:</b> '+todayPlan.length+' مهمة · ذاكر اليوم فعلياً: '+mins+' دقيقة</p>'+
+ '<p><b>المتأخر:</b> '+(over.length?over.map(function(t){return esc(t.subject+': '+t.title)}).join('؛ '):'لا متأخرات')+'</p>'+
+ '<p><b>أقرب اختبار:</b> '+(exams.length?esc(exams[0].subject)+' — '+esc(exams[0].lesson)+' بعد '+Math.max(0,daysTo(exams[0].due))+' يوم':'لا اختبار مسجل')+'</p>'+
+ '<p><b>يحتاج دعماً في:</b> '+(weak.length?weak.map(function(l){return esc(l.subject+'/'+l.lesson+' ('+l.score+'٪)')}).join('؛ '):'لا دروس ضعيفة مقاسة')+'</p>'+
+ '<p><b>سؤال واحد اليوم:</b> '+esc(q)+'</p></div>'}
 function qr(id,url){var e=$(id);if(!e)return;try{if(typeof QRCode!=='undefined'){e.innerHTML='';new QRCode(e,{text:url,width:150,height:150})}else e.innerHTML='<a href="'+url+'">'+url+'</a>'}catch(x){e.innerHTML='<a href="'+url+'">'+url+'</a>'}}
 function renderParent(){var el=$('panel-parent');if(!el)return;var base=location.href.split('?')[0];
-el.innerHTML='<div class="prac"><h2>متابعة ولي الأمر في دقيقة</h2><p class="sub">هل ذاكر؟ ماذا أنجز؟ ما المتأخر؟ وسؤال واحد مفيد. تنبيه عند التراجع فقط.</p>'+privacy()+
-(S.children.length?'<div class="pgrid">'+S.children.map(parentCard).join('')+'</div>':'<div class="pcard">أضف ابنك بلقب قصير لتبدأ المتابعة.</div>')+addChildForm()+
-'<div class="pgrid"><div class="pcard"><h3>QR نافذة الطالب</h3><div id="qrStudent"></div><p><a href="'+base+'?view=student">'+base+'?view=student</a></p></div><div class="pcard"><h3>QR نافذة ولي الأمر</h3><div id="qrParent"></div><p><a href="'+base+'?view=parent">'+base+'?view=parent</a></p></div></div></div>';
-bindChild();qr('qrStudent',base+'?view=student');qr('qrParent',base+'?view=parent')}
+ el.innerHTML='<div class="prac"><h2>متابعة ولي الأمر لتعلم ابنه</h2><p class="sub">إتقان مقاس بالاسترجاع والشرح، خطة اليوم، المتأخر، والاختبار القادم — بلا أرقام وهمية.</p>'+privacy()+
+ (S.children.length?S.children.map(parentCard).join(''):'<div class="pcard">أضف ابنك بلقب قصير لتبدأ المتابعة.</div>')+addChildForm()+
+ '<div class="pgrid"><div class="pcard"><h3>QR نافذة الطالب</h3><div id="qrStudent"></div><p><a href="'+base+'?view=student">'+base+'?view=student</a></p></div><div class="pcard"><h3>QR نافذة ولي الأمر</h3><div id="qrParent"></div><p><a href="'+base+'?view=parent">'+base+'?view=parent</a></p></div></div></div>';
+ bindChild();qr('qrStudent',base+'?view=student');qr('qrParent',base+'?view=parent')}
 function render(){renderStudent();renderParent()}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(render,50)});else setTimeout(render,50);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(render,60)});else setTimeout(render,60);
 })();
 </script>
 </body>
