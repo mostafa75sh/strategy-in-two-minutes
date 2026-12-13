@@ -16972,6 +16972,11 @@ img.vision{width:104px!important;height:56px!important;object-fit:contain;backgr
     show();
     history.replaceState(null,"",location.pathname);
   }
+  var roleParam=new URLSearchParams(location.search).get("role");
+  if(roleParam==="teacher"||roleParam==="manager"){
+    var rb=document.querySelector('#roleBar button[data-role="'+roleParam+'"]');
+    if(rb) rb.click();
+  }
 })();
 
 </script>
