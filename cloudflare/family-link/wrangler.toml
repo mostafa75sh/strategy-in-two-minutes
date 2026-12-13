@@ -1,0 +1,9 @@
+name = "basata-family-link"
+main = "src/index.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "basata-family-link"
+database_id = "fa88a648-2b68-457d-b5b0-dbdc703426fd"

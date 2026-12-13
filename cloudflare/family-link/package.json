@@ -1,0 +1,1 @@
+{"devDependencies":{"wrangler":"^4.0.0"},"name":"basata-family-link","private":true,"scripts":{"db:create":"wrangler d1 create basata-family-link","db:schema":"wrangler d1 execute basata-family-link --remote --file=schema.sql","deploy":"wrangler deploy","dev":"wrangler dev","test":"node --test"},"type":"module"}
