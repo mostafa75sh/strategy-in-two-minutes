@@ -2,7 +2,7 @@
 <!-- منصة استراتيجية في دقيقتين — الملكية الفكرية: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، مسندم، عُمان -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-2220-rolesfix"><title>استراتيجية في دقيقتين — بَساطة التعلّم</title>
+<meta name="app-build" content="20261213-2245-entrypro"><title>استراتيجية في دقيقتين — بَساطة التعلّم</title>
 <script>(function(){var q=new URLSearchParams(location.search),v=q.get('view');
 if(v==='teacher'){location.replace('teacher.html?view=teacher');return}
 var saved=null;try{saved=localStorage.getItem('basata_role')}catch(e){}
@@ -15,6 +15,8 @@ var m=document.createElement('link');m.rel='manifest';m.href='assets/manifest-'+
 })();</script>
 <link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0a4d7c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:linear-gradient(160deg,#eaf6fb,#fff7e8);color:#12303f}
 #chooser{display:none}html.role-family #chooser{display:block;min-height:100dvh;padding:14px}
@@ -78,6 +80,46 @@ html.role-student #simple-family-app,html.role-parent #simple-family-app{display
 .sf details{margin-top:14px}.sf summary{cursor:pointer;font-weight:900;color:#0a4d7c;font-size:18px;padding:8px 0}
 @media(max-width:560px){.sf-row{grid-template-columns:1fr}.sf-card{padding:18px 15px}.sf-step{gap:10px}.sf-num{flex-basis:40px;width:40px;height:40px}}
 
+
+/* ===== شاشة دخول احترافية: تأثيرات مغناطيسية وظلال ===== */
+body{font-family:'Tajawal',system-ui,'Segoe UI',sans-serif}
+html.role-family #chooser{position:relative;overflow:hidden;background:linear-gradient(155deg,#e8f5fc 0%,#f4fbff 45%,#fff6e3 100%)}
+html.role-family #chooser::before,html.role-family #chooser::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:blobFloat 14s ease-in-out infinite alternate}
+html.role-family #chooser::before{width:420px;height:420px;background:#7dd3fc;top:-160px;inset-inline-start:-120px}
+html.role-family #chooser::after{width:380px;height:380px;background:#fcd34d;bottom:-170px;inset-inline-end:-110px;animation-delay:-6s}
+@keyframes blobFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,34px) scale(1.12)}}
+#chooser .top,#chooser .hero{position:relative;z-index:1}
+#chooser .top img{background:#ffffffcc;border-radius:18px;padding:8px 12px;box-shadow:0 18px 40px -18px rgba(10,77,124,.45),0 4px 14px rgba(10,77,124,.12);backdrop-filter:blur(6px)}
+.hero h1{font-family:'Cairo',sans-serif;font-weight:900;background:linear-gradient(92deg,#083b5e,#0a6ea8 55%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 10px 22px rgba(10,110,168,.28))}
+.hero p{font-weight:500}
+.hero p b{font-family:'Cairo',sans-serif;font-weight:800;color:#0a4d7c}
+.grid{perspective:1200px}
+.card{--c:#0a6ea8;--c2:#083b5e;position:relative;text-align:center;background:linear-gradient(180deg,#ffffff,#f7fcff);border:1px solid #ffffff;border-radius:28px;transform-style:preserve-3d;will-change:transform;
+ box-shadow:0 2px 4px rgba(8,59,94,.08),0 14px 28px -10px rgba(8,59,94,.22),0 34px 60px -24px rgba(8,59,94,.38),inset 0 1px 0 #fff;
+ transition:box-shadow .45s cubic-bezier(.22,1,.36,1);animation:cardIn .8s cubic-bezier(.22,1,.36,1) both}
+.card:nth-child(2){--c:#059669;--c2:#065f46;animation-delay:.12s}
+.card:nth-child(3){--c:#d97706;--c2:#92400e;animation-delay:.24s}
+@keyframes cardIn{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card::before{content:"";position:absolute;inset:0;border-radius:28px;padding:2px;background:linear-gradient(160deg,var(--c),transparent 42%,transparent 62%,var(--c));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:28px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c) 16%,transparent),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card:hover{box-shadow:0 4px 8px rgba(8,59,94,.10),0 24px 44px -12px rgba(8,59,94,.30),0 54px 90px -28px rgba(8,59,94,.48),inset 0 1px 0 #fff}
+.card:hover::after{opacity:1}
+.card .ico{display:grid;place-items:center;width:96px;height:96px;margin:2px auto 4px;font-size:52px;border-radius:30px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,#fff),#fff);box-shadow:0 18px 34px -14px var(--c),inset 0 2px 0 #fff,inset 0 -10px 20px color-mix(in srgb,var(--c) 16%,transparent);transform:translateZ(38px);animation:icoFloat 4.5s ease-in-out infinite}
+.card:nth-child(2) .ico{animation-delay:-1.5s}.card:nth-child(3) .ico{animation-delay:-3s}
+@keyframes icoFloat{0%,100%{transform:translateZ(38px) translateY(0)}50%{transform:translateZ(38px) translateY(-7px)}}
+.card b{font-family:'Cairo',sans-serif;font-weight:900;font-size:34px;color:var(--c2);transform:translateZ(26px)}
+.card span{transform:translateZ(18px)}
+.card a,.card button{position:relative;overflow:hidden;border-radius:16px;font-family:'Cairo',sans-serif;font-weight:800;letter-spacing:.2px;will-change:transform;transition:box-shadow .35s,filter .35s}
+.card a{background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:0 14px 28px -10px var(--c),0 4px 10px rgba(8,59,94,.22),inset 0 1px 0 rgba(255,255,255,.45)}
+.card a::after{content:"";position:absolute;top:0;bottom:0;width:55%;inset-inline-start:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);transition:inset-inline-start .65s ease}
+.card a:hover{filter:brightness(1.08);box-shadow:0 22px 40px -12px var(--c),0 8px 16px rgba(8,59,94,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.card a:hover::after{inset-inline-start:120%}
+.card button{background:#fff;color:var(--c2);border:2px solid color-mix(in srgb,var(--c) 55%,#fff);box-shadow:0 10px 22px -12px rgba(8,59,94,.4),inset 0 1px 0 #fff}
+.card button:hover{border-color:var(--c);box-shadow:0 18px 34px -14px var(--c),inset 0 1px 0 #fff}
+.card a:focus-visible,.card button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.foot{font-weight:700}
+@media(hover:none){.card{animation:none}}
+@media(prefers-reduced-motion:reduce){.card,.card .ico,#chooser::before,#chooser::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <section id="chooser">
 <div class="top"><img class="school" src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين"><img class="vision" src="assets/oman-vision-2040.jpg" alt="رؤية عُمان 2040"></div>
@@ -279,7 +321,7 @@ function renderStudent(){
    +'<label class="sf-label">كود الدخول</label><input class="sf-input" id="sfCode" dir="ltr" placeholder="XXXX-XXXX" autocomplete="off">'
    +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: النجم">'
    +'<button class="sf-btn green wide" id="sfEnter">دخول</button><p class="sf-msg" id="sfMsg"></p>'
-   +'<p class="sf-small"><a href="?view=family">لست طالباً؟ غيّر الدور</a></p></div>';
+   +'</div>';
   document.getElementById('sfEnter').onclick=async function(){
    var msg=document.getElementById('sfMsg');msg.textContent='جارٍ الدخول…';
    try{
@@ -317,7 +359,7 @@ function renderStudent(){
   +'<button class="sf-btn light wide" id="sfAddScore">حفظ الدرجة</button></details>'
   +'</div>'
   +'<div class="sf-card"><h2>📊 لوحتي — أين أنا الآن؟</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
-  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  bindStudent();bindReviews();loadStudentMessage();
 }
 function bindReviews(){document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(){data.reviews=data.reviews||[];data.reviews.push({entryId:+b.dataset.review,date:b.dataset.due});persist();refreshStudentDash()}})}
@@ -398,7 +440,7 @@ function renderParent(){
      :'<p>هنا ترى <b>لوحة ابنك نفسها</b>: ماذا ذاكر اليوم، وكم دقيقة، وأين يحتاج مساعدة — وتتحدث تلقائياً. ولإنشاء بطاقة ابنك وكوده اضغط <b>⚙️ الإعدادات</b> أعلاه.</p>')
    +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: أبو النجم">'
    +'<button class="sf-btn green wide" id="sfEnter">'+(wantSettings?'ابدأ وافتح الإعدادات ⚙️':'ابدأ')+'</button><p class="sf-msg" id="sfMsg"></p>'
-   +'<p class="sf-small"><a href="?view=family">لست ولي أمر؟ غيّر الدور</a></p></div>';
+   +'</div>';
   document.getElementById('sfNavHome').onclick=function(){parentView='home';renderParent()};
   document.getElementById('sfNavSettings').onclick=function(){parentView='settings';renderParent()};
   document.getElementById('sfEnter').onclick=async function(){
@@ -418,7 +460,7 @@ function renderParent(){
   +'<p class="sf-small">إنشاء بطاقات الأبناء وأكوادهم والتحكم بها كلها في <b>⚙️ الإعدادات</b>، حتى تبقى هذه الشاشة للمتابعة فقط.</p></div>'
   +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
   +'<div class="sf-card"><h2>🌱 نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
-  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  document.getElementById('sfNavSettings').onclick=function(){parentView='settings';childrenHash='';renderParent()};
  document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);parentView='home';renderParent()};
  loadChildren();
@@ -436,7 +478,7 @@ function renderParentSettings(a){
   +'<div id="sfNewCode"></div><p class="sf-msg" id="sfMsg"></p></div>'
   +'<div id="sfSettingsChildren"><div class="sf-card"><p>جارٍ جلب بطاقات أبنائك…</p></div></div>'
   +'<div class="sf-card"><h2>حسابي</h2><p>لقبك: <b>'+esc(a.alias)+'</b> · لا يُطلب اسمك الحقيقي ولا اسم ابنك الحقيقي أبداً.</p>'
-  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  document.getElementById('sfNavHome').onclick=function(){parentView='home';childrenHash='';renderParent()};
  document.getElementById('sfAddChild').onclick=async function(){
   var grade=document.getElementById('sfGrade').value,msg=document.getElementById('sfMsg');
@@ -547,6 +589,32 @@ setInterval(function(){
  if(role==='student'){if(dirty)syncNow();loadStudentMessage()}
  if(role==='parent')loadChildren();
 },10000);
+})();
+</script>
+
+<script>
+(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.querySelectorAll('#chooser .card').forEach(function(card){
+ var raf=null;
+ card.addEventListener('pointermove',function(e){
+  var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  card.style.setProperty('--mx',(x*100)+'%');card.style.setProperty('--my',(y*100)+'%');
+  if(raf)return;raf=requestAnimationFrame(function(){raf=null;
+   card.style.transform='rotateY('+((x-.5)*10)+'deg) rotateX('+((.5-y)*10)+'deg) translateY(-6px)';});
+ });
+ card.addEventListener('pointerleave',function(){card.style.transition='transform .6s cubic-bezier(.22,1,.36,1),box-shadow .45s';card.style.transform='';
+  setTimeout(function(){card.style.transition=''},620);});
+});
+document.querySelectorAll('#chooser .card a,#chooser .card button').forEach(function(el){
+ el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  el.style.transition='transform .18s ease-out';
+  el.style.transform='translate('+(dx*.22)+'px,'+(dy*.34)+'px) scale(1.04)';});
+ el.addEventListener('pointerleave',function(){
+  el.style.transition='transform .55s cubic-bezier(.34,1.8,.4,1)';
+  el.style.transform='';setTimeout(function(){el.style.transition=''},560);});
+});
 })();
 </script>
 </body></html>
