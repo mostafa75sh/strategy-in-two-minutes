@@ -1,0 +1,13 @@
+# الأسرار لا تُكتب هنا أبداً؛ تُضبط في Cloudflare كـ Secrets.
+name = "hamza-attendance-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hamza-attendance-sync"
+database_id = "1b763a8e-8ea2-491b-be33-849c28b45a73"
+
+[vars]
+ATTENDANCE_ALLOWED_ORIGINS = "https://mostafa75sh.github.io,https://strategy-in-two-minutes.pages.dev,http://localhost:8787,http://127.0.0.1:8787"

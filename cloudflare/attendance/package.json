@@ -1,0 +1,19 @@
+{
+  "description": "مزامنة حضور بلا ورق — Cloudflare Worker + D1 (أرقام داخلية وأكواد فقط)",
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "name": "hamza-attendance-sync",
+  "private": true,
+  "scripts": {
+    "db:create": "wrangler d1 create hamza-attendance-sync",
+    "db:schema": "wrangler d1 execute hamza-attendance-sync --remote --file=schema.sql",
+    "db:schema:local": "wrangler d1 execute hamza-attendance-sync --local --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "secret:admin": "wrangler secret put ATTENDANCE_ADMIN_SECRET",
+    "secret:teachers": "wrangler secret put ATTENDANCE_TEACHER_CODES",
+    "test": "node --test"
+  },
+  "type": "module"
+}
