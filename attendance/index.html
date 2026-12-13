@@ -10985,23 +10985,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
       <p class="hint"><b>قوائم الطلاب PDF الرسمية:</b> اختر ملف PDF بنفس شكل قوائم المدرسة (صفحة لكل صف) — يقرأ البرنامج <b>الاسم والصف فقط</b> ويتجاهل الرقم المدني والمدرسي وتاريخ الميلاد وكل الأعمدة الأخرى. القراءة تتم <b>محلياً على هذا الجهاز فقط</b>، فلا يُرفع الملف ولا تخرج الأسماء لأي خادم أو ذكاء اصطناعي. ستظهر معاينة بعدد الطلاب في كل صف قبل الاعتماد.</p>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 200px">اختيار قوائم الطلاب PDF
-          <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
-        </label>
+        <button type="button" class="btn file-pick" style="flex:1 1 200px" data-file-target="pdfInput">اختيار قوائم الطلاب PDF</button>
+        <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
       </div>
       <div id="pdfPreview"></div>
       <p class="hint"><b>كشف المعلمين الممسوح ضوئياً (PDF أو صورة):</b> اختر ملف الكشف بنفس شكله الممسوح — تظهر صورته مكبّرة على هذا الجهاز فقط، وتُقرأ الأسماء محلياً إن دعم الجهاز التعرف على النص أو بتحميل محرك قراءة ضوئية مرة واحدة عند توفر الإنترنت (الصورة والأسماء لا تُرفع لأي خادم أو ذكاء اصطناعي). ثم تراجع معاينة قابلة للتصحيح، فيُربط كل معلم بحساب من الحسابات الـ35 وبكود فريد قبل الاعتماد.</p>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 220px">اختيار كشف المعلمين الممسوح PDF
-          <input type="file" id="teacherPdfInput" accept=".pdf,application/pdf,image/*" hidden>
-        </label>
+        <button type="button" class="btn file-pick" style="flex:1 1 220px" data-file-target="teacherPdfInput">اختيار كشف المعلمين الممسوح PDF</button>
+        <input type="file" id="teacherPdfInput" accept=".pdf,application/pdf,image/*" hidden>
       </div>
       <div id="teacherPdfPreview"></div>
       <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 220px">اختيار ملف Word — طلاب / معلمون
-          <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
-        </label>
+        <button type="button" class="btn file-pick" style="flex:1 1 220px" data-file-target="wordInput">اختيار ملف Word — طلاب / معلمون</button>
+        <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
       </div>
       <div id="wordPreview"></div>
       <h3 style="margin:18px 0 6px">كشوف المواد الاختيارية كاملة — الحادي عشر والثاني عشر</h3>
@@ -11014,9 +11011,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         </div>
       </div>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 240px">اختيار كشف المادة الاختيارية (PDF ممسوح أو نصي / صورة / Word / CSV)
-          <input type="file" id="elecInput" accept=".pdf,.docx,.doc,.csv,.txt,application/pdf,image/*" hidden>
-        </label>
+        <button type="button" class="btn file-pick" style="flex:1 1 240px" data-file-target="elecInput">اختيار كشف المادة الاختيارية (PDF ممسوح أو نصي / صورة / Word / CSV)</button>
+        <input type="file" id="elecInput" accept=".pdf,.docx,.doc,.csv,.txt,application/pdf,image/*" hidden>
       </div>
       <div class="field" style="margin-top:10px"><label for="elecPaste">أو الصق أسماء طلاب المادة هنا — اسم في كل سطر</label>
         <textarea id="elecPaste" rows="5" style="width:100%" placeholder="اسم الطالب&#10;اسم الطالب"></textarea>
@@ -11025,9 +11021,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div id="elecPreview"></div>
       <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
       <div class="btnrow">
-        <label class="btn secondary" style="flex:1 1 170px">اختيار ملف الكشف CSV
-          <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
-        </label>
+        <button type="button" class="btn secondary file-pick" style="flex:1 1 170px" data-file-target="csvInput">اختيار ملف الكشف CSV</button>
+        <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
         <button class="btn secondary" id="templateBtn">تنزيل نموذج فارغ</button>
       </div>
       <div class="feedback" id="importFeedback" role="status"></div>
@@ -11057,9 +11052,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <span data-step="3">٣ — اعتمد فيُنشئ كل شيء</span>
       </div>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 180px">اختيار ملف الجدول (Excel / CSV)
-          <input type="file" id="smartFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-        </label>
+        <button type="button" class="btn file-pick" style="flex:1 1 180px" data-file-target="smartFileInput">اختيار ملف الجدول (Excel / CSV)</button>
+        <input type="file" id="smartFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
         <button class="btn secondary" type="button" id="smartTemplateCsvBtn">تنزيل نموذج جاهز بسيط CSV</button>
         <button class="btn secondary" type="button" id="smartTemplateXlsxBtn">تنزيل النموذج Excel</button>
       </div>
@@ -11132,9 +11126,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="btnrow">
         <button class="btn" id="exportCsvBtn">تصدير تقرير اليوم CSV</button>
         <button class="btn secondary" id="backupBtn">تنزيل نسخة احتياطية كاملة</button>
-        <label class="btn secondary">استعادة النسخة الكاملة
-          <input type="file" id="backupInput" accept=".json,application/json" hidden>
-        </label>
+        <button type="button" class="btn secondary file-pick" data-file-target="backupInput">استعادة النسخة الكاملة</button>
+        <input type="file" id="backupInput" accept=".json,application/json" hidden>
       </div>
     </div>
 
@@ -11311,9 +11304,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="cambox" id="tCamBox"><video id="tCamVideo" playsinline muted></video><div class="camframe"></div></div>
       <div class="btnrow no-print" style="margin-bottom:10px">
         <button class="btn" id="tCamBtn">مسح رمز النقل بالكاميرا</button>
-        <label class="btn secondary">استيراد ملف تقرير CSV
-          <input type="file" id="reportCsvInput" accept=".csv,text/csv" hidden>
-        </label>
+        <button type="button" class="btn secondary file-pick" data-file-target="reportCsvInput">استيراد ملف تقرير CSV</button>
+        <input type="file" id="reportCsvInput" accept=".csv,text/csv" hidden>
       </div>
       <div class="field no-print">
         <label for="importTransferText">أو الصق نص رمز النقل هنا</label>
@@ -12821,8 +12813,18 @@ function parseCSV(text){
   row.push(cell); if(row.join("").trim())rows.push(row);
   return rows;
 }
+/* أزرار اختيار الملفات: زر حقيقي يفتح منتقي ملفات Windows/الهاتف فعلياً عند الضغط */
+document.querySelectorAll("[data-file-target]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var inp=$(btn.getAttribute("data-file-target"));
+    if(!inp) return;
+    inp.disabled=false;
+    inp.click();
+  });
+});
 $("csvInput").addEventListener("change",function(){
-  var f=this.files[0]; if(!f) return;
+  var f=this.files[0]; this.value=""; if(!f) return;
+  if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً ثم اختر الملف من جديد."); return; }
   var reader=new FileReader();
   reader.onload=function(){
     try{
@@ -14763,7 +14765,7 @@ function applyEditGates(){
   document.querySelectorAll('[data-lock="permissions"]').forEach(function(el){ el.classList.toggle("show",!isManager()); });
   function gate(secId,allowed){
     var sec=$(secId); if(!sec) return;
-    sec.querySelectorAll("input,select,textarea,button").forEach(function(el){ el.disabled=!allowed; });
+    sec.querySelectorAll("input,select,textarea,button").forEach(function(el){ if(el.type==="file"||el.classList.contains("file-pick")){ el.disabled=false; return; } el.disabled=!allowed; });
   }
   gate("sec-import",canEditData());
   gate("sec-smart-import",canEditData());
