@@ -1,0 +1,31 @@
+{
+ "lang": "ar",
+ "dir": "rtl",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#f2f7fa",
+ "theme_color": "#0a4d7c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "name": "استراتيجية في دقيقتين — ولي الأمر",
+ "short_name": "ولي الأمر",
+ "start_url": "../?view=parent"
+}
