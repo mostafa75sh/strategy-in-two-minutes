@@ -1,7 +1,7 @@
 -- مخطط D1 لمزامنة «حضور بلا ورق»
 -- خصوصية: أرقام طلاب داخلية وأكواد معلمين T01..T35 فقط.
 -- لا أسماء، لا أرقام مدنية، لا هواتف، لا نص حر (subject اسم مادة فقط).
--- التطبيق: wrangler d1 execute paperless-attendance --remote --file=schema.sql
+-- التطبيق: wrangler d1 execute hamza-attendance-sync --remote --file=schema.sql
 
 CREATE TABLE IF NOT EXISTS events (
   ns            TEXT NOT NULL,             -- prod | test (عزل الاختبار)
@@ -55,3 +55,25 @@ CREATE INDEX IF NOT EXISTS idx_audit_ns_date
   ON audit (ns, date, id);
 CREATE INDEX IF NOT EXISTS idx_audit_ns_event
   ON audit (ns, event_id, action, payload_hash);
+
+-- بصمات أكواد المزامنة فقط: يضبط مصطفى/المدير الأكواد داخل التطبيق،
+-- فيحسب التطبيق SHA-256(salt + ":" + code) ويرسل البصمة وحدها.
+-- لا كود صريح هنا إطلاقاً، ولا أسرار في بيئة Cloudflare.
+CREATE TABLE IF NOT EXISTS auth_codes (
+  ns         TEXT NOT NULL,               -- prod | test
+  principal  TEXT NOT NULL,               -- admin | T01..T35
+  salt       TEXT NOT NULL,               -- سداسي عشوائي من جهاز المدير
+  hash       TEXT NOT NULL,               -- SHA-256 سداسي، لا الكود نفسه
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (ns, principal)
+);
+
+-- قفل محاولات المصادقة الخاطئة (hash للـIP فقط، لا العنوان نفسه)
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  ns           TEXT NOT NULL,
+  principal    TEXT NOT NULL,
+  ip_hash      TEXT NOT NULL,
+  failures     INTEGER NOT NULL DEFAULT 0,
+  window_start TEXT NOT NULL,
+  PRIMARY KEY (ns, principal, ip_hash)
+);
