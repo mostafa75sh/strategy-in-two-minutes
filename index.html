@@ -10,12 +10,12 @@
 <html lang="ar" dir="rtl" data-owner="منصة استراتيجية في دقيقتين — الملكية الفكرية لكود المنصة وتصميمها: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، محافظة مسندم، سلطنة عُمان — جميع الحقوق محفوظة">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213-2106-autoupdate">
+<meta name="app-build" content="20261213-2155-teacher-separate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <script id="family-role-early">(function(){var q=new URLSearchParams(location.search),v=q.get('view'),h=(location.hash||'').slice(1),r=null;
-if(v==='family')r='family';else if(v==='student'||v==='parent')r=v;else if(q.get('install')&&(h==='student'||h==='parent'))r=h;
-try{if(r==='family')sessionStorage.removeItem('basata_role_lock');else if(r)sessionStorage.setItem('basata_role_lock',r);}catch(e){}
+if(v==='family')r='family';else if(v==='student'||v==='parent'||v==='teacher')r=v;else if(q.get('install')&&(h==='student'||h==='parent'))r=h;
+try{if(r==='family'||r==='teacher')sessionStorage.removeItem('basata_role_lock');else if(r)sessionStorage.setItem('basata_role_lock',r);}catch(e){}
 if(r){document.documentElement.classList.add('role-'+r);document.documentElement.dataset.familyRole=r;}})();</script>
 <style id="family-role-css">
 html.role-family body>*:not(main),html.role-student body>*:not(main),html.role-parent body>*:not(main){display:none!important}
@@ -35,6 +35,7 @@ html.role-family #family-chooser{display:block;min-height:100dvh;padding:28px 18
 .family-how{background:#0a4d7c;color:#fff;border-radius:20px;padding:18px 20px;font-size:18px;line-height:2}
 .family-privacy{font-size:15px!important;color:#557083!important}
 html.role-student [data-goto]:not([data-goto="panel-student"]),html.role-parent [data-goto]:not([data-goto="panel-parent"]){display:none!important}
+html.role-teacher #tab-student,html.role-teacher #tab-parent{display:none!important}
 </style>
 
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -340,15 +341,15 @@ body::after{content:"";flex:none;height:102px}
 <section id="family-chooser" aria-labelledby="familyTitle"><div class="family-box">
 <img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
 <h1 id="familyTitle">استراتيجية في دقيقتين</h1>
-<p><b>شاشة واحدة لاختيار الدور:</b> المعلم يذهب لشاشته الخاصة تماماً في «حضور بلا ورق»، والطالب لشاشة مذاكرته، وولي الأمر لشاشة متابعة ابنه وإعداداته — كل دور يرى صفحته فقط.</p>
+<p><b>شاشة واحدة لاختيار الدور في مبادرة «استراتيجية في دقيقتين»:</b> المعلم يذهب لشاشة المعلم في الاستراتيجيات، والطالب لشاشة مذاكرته، وولي الأمر لشاشة متابعة ابنه وإعداداته — كل دور يرى صفحته فقط.</p>
 <p><b>من أنت؟</b> اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
 <div class="family-grid">
-<a class="family-choice" href="attendance/?role=teacher"><b>🧑‍🏫 معلم</b><span>شاشة المعلم الخاصة تماماً: ادخل بكودك وسجّل غياب حصتك من خريطة المقاعد، ويصل تقريرك للمدير مباشرة</span></a>
+<a class="family-choice" href="?view=teacher#teacher"><b>🧑‍🏫 معلم</b><span>شاشة المعلم في «استراتيجية في دقيقتين»: مكتبة الاستراتيجيات السبعين، دقيقة اليوم، تحدي المعلم، الكتيّب والمكتبة الصوتية</span></a>
 <a class="family-choice" href="?view=student"><b>🎓 طالب</b><span>ادخل بكود ولي أمرك وذاكر درس اليوم في ٣ خطوات، وخذ خطة مراجعة وخطة للغد</span></a>
 <a class="family-choice" href="?view=parent"><b>👨‍👦 ولي أمر</b><span>شاهد لوحة ابنك: ماذا ذاكر وأين يحتاج مساعدة وكيف تساعده الليلة — وزر ⚙️ الإعدادات ظاهر من أول شاشة لإنشاء بطاقته وكوده</span></a>
 </div>
 <div class="family-benefits">
-<div class="family-benefit"><b>🧑‍🏫 فائدة المعلم</b><span>يدخل بكوده ويسجّل غياب حصته من خريطة المقاعد بلمس الغائب فقط، ويصل تقريره للمدير مباشرة دون ورق.</span></div>
+<div class="family-benefit"><b>🧑‍🏫 فائدة المعلم</b><span>يختار استراتيجية تعلم نشط لحصته في دقيقتين، مع خطواتها ومفتاح إدارتها الصفية وفيديوها وصوتها وصفحاتها في الكتيّب.</span></div>
 <div class="family-benefit"><b>🎓 فائدة الطالب</b><span>بعد كل درس: يعرف ما فهمه وما يحتاج مراجعته، ومتى يراجعه قبل أن ينساه، وما درس الغد الأهم — دون تضييع وقت.</span></div>
 <div class="family-benefit"><b>👨‍👦 فائدة ولي الأمر</b><span>يرى ماذا ذاكر ابنه اليوم، وأين يحتاج مساعدة، وأعلى وأقل درجة، وأقرب اختبار، وسؤالاً واحداً يسأله الليلة مبنياً على درسه الفعلي.</span></div>
 <div class="family-benefit"><b>🧠 أساس علمي</b><span>الاسترجاع من الذاكرة والتكرار المتباعد ومدح الجهد، بمصادر مكتوبة داخل المنصة.</span></div>
@@ -407,6 +408,20 @@ html.role-student #simple-family-app,html.role-parent #simple-family-app{display
 <section id="simple-family-app" class="sf" aria-live="polite"><div class="sf-wrap" id="sfRoot"></div></section>
 
   <!-- الرئيسية -->
+  <section class="panel" id="panel-teacher" role="tabpanel" aria-label="شاشة المعلم">
+    <div class="panel-in">
+      <div class="sec-head"><div><h2>🧑‍🏫 شاشة المعلم — استراتيجية في دقيقتين</h2>
+      <p>هذه شاشتك في مبادرة «استراتيجية في دقيقتين» فقط: اختر استراتيجية تعلم نشط لحصتك، وطبّقها بخطواتها ومفتاح إدارتها الصفية.</p></div></div>
+      <div class="family-grid">
+        <a class="family-choice" href="#library" data-goto="panel-library"><b>📚 مكتبة الاستراتيجيات</b><span>٧٠ استراتيجية بالفيديو القصير والطويل، ومتى تُستخدم ومستوى أهدافها ومصدرها</span></a>
+        <a class="family-choice" href="#home" onclick="showPanel('panel-home',{anchor:'#dailyCard'});return false"><b>⏱️ دقيقة اليوم للمعلم</b><span>استراتيجية اليوم وسؤالك الافتتاحي لحصتك هذا الصباح</span></a>
+        <a class="family-choice" href="#home" onclick="showPanel('panel-home',{anchor:'#teacherChallenge'});return false"><b>🏆 تحدي المعلم</b><span>أسئلة واقعية بتصحيح فوري وشرح، ونجوم وتقدم محفوظ على جهازك</span></a>
+        <a class="family-choice" href="#book" data-goto="panel-book"><b>📖 كتيّب الاستراتيجيات</b><span>كتاب مصوّر لكل خطوة، تصفّحه ككتاب تفاعلي أو حمّله كاملاً</span></a>
+        <a class="family-choice" href="#audio" data-goto="panel-audio"><b>🎧 المكتبة الصوتية</b><span>صوت كل استراتيجية مسمّى باسمها، للاستماع والتحميل</span></a>
+        <a class="family-choice" href="?view=family"><b>🔄 تغيير الدور</b><span>ارجع لشاشة اختيار الدور: معلم أو طالب أو ولي أمر</span></a>
+      </div>
+    </div>
+  </section>
   <section class="panel active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
     <div class="panel-in">
       <div class="hero">
