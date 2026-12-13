@@ -339,18 +339,20 @@ body::after{content:"";flex:none;height:102px}
 <section id="family-chooser" aria-labelledby="familyTitle"><div class="family-box">
 <img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
 <h1 id="familyTitle">استراتيجية في دقيقتين</h1>
-<p><b>منصة الأسرة للمذاكرة الحقيقية:</b> الطالب يذاكر درساً واحداً من كتابه كل يوم في دقائق، والمنصة تحوّل مذاكرته إلى خطة مراجعة وخطة للغد، وولي الأمر يرى لوحة ابنه نفسها ويعرف بالضبط كيف يساعده الليلة.</p>
+<p><b>شاشة واحدة لاختيار الدور:</b> المعلم يذهب لشاشته الخاصة تماماً في «حضور بلا ورق»، والطالب لشاشة مذاكرته، وولي الأمر لشاشة متابعة ابنه وإعداداته — كل دور يرى صفحته فقط.</p>
+<p><b>من أنت؟</b> اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
+<div class="family-grid">
+<a class="family-choice" href="attendance/?role=teacher"><b>🧑‍🏫 معلم</b><span>شاشة المعلم الخاصة تماماً: ادخل بكودك وسجّل غياب حصتك من خريطة المقاعد، ويصل تقريرك للمدير مباشرة</span></a>
+<a class="family-choice" href="?view=student"><b>🎓 طالب</b><span>ادخل بكود ولي أمرك وذاكر درس اليوم في ٣ خطوات، وخذ خطة مراجعة وخطة للغد</span></a>
+<a class="family-choice" href="?view=parent"><b>👨‍👦 ولي أمر</b><span>شاهد لوحة ابنك: ماذا ذاكر وأين يحتاج مساعدة وكيف تساعده الليلة — وزر ⚙️ الإعدادات ظاهر من أول شاشة لإنشاء بطاقته وكوده</span></a>
+</div>
 <div class="family-benefits">
+<div class="family-benefit"><b>🧑‍🏫 فائدة المعلم</b><span>يدخل بكوده ويسجّل غياب حصته من خريطة المقاعد بلمس الغائب فقط، ويصل تقريره للمدير مباشرة دون ورق.</span></div>
 <div class="family-benefit"><b>🎓 فائدة الطالب</b><span>بعد كل درس: يعرف ما فهمه وما يحتاج مراجعته، ومتى يراجعه قبل أن ينساه، وما درس الغد الأهم — دون تضييع وقت.</span></div>
 <div class="family-benefit"><b>👨‍👦 فائدة ولي الأمر</b><span>يرى ماذا ذاكر ابنه اليوم، وأين يحتاج مساعدة، وأعلى وأقل درجة، وأقرب اختبار، وسؤالاً واحداً يسأله الليلة مبنياً على درسه الفعلي.</span></div>
 <div class="family-benefit"><b>🧠 أساس علمي</b><span>الاسترجاع من الذاكرة والتكرار المتباعد ومدح الجهد، بمصادر مكتوبة داخل المنصة.</span></div>
 </div>
 <div class="family-how">كيف تعمل؟ ١) ولي الأمر ينشئ بطاقة ابنه وكوده &nbsp;·&nbsp; ٢) الابن يدخل بالكود ويذاكر درس اليوم &nbsp;·&nbsp; ٣) تصل لوحته لولي أمره تلقائياً</div>
-<p><b>من أنت؟</b> اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
-<div class="family-grid">
-<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>أنشئ بطاقة ابنك وشاهد لوحته: ماذا ذاكر، وأين يحتاج مساعدة، وكيف تساعده الليلة</span></a>
-<a class="family-choice" href="?view=student"><b>طالب</b><span>ادخل بكود ولي أمرك وذاكر درس اليوم في ٣ خطوات، وخذ خطة مراجعة وخطة للغد</span></a>
-</div>
 <p class="family-privacy">🔒 الخصوصية: لقب قصير فقط، لا اسم حقيقي ولا اسم ثلاثي، ولا تُرفع بيانات الابن.</p>
 <p class="family-privacy">مبادرة الأستاذ مصطفى شعبان — مدرسة حمزة بن عبد المطلب للبنين، محافظة مسندم</p>
 </div></section>
@@ -8949,11 +8951,18 @@ var childrenHash='',parentView='home',childrenCache=[];
 function renderParent(){
  var a=auth();
  if(!a.token){
-  root.innerHTML=top('ولي أمر')+'<div class="sf-card"><h1>أهلاً بك 👋</h1>'
-   +'<p>هنا ترى <b>لوحة ابنك نفسها</b>: ماذا ذاكر اليوم، وكم دقيقة، وأين يحتاج مساعدة — وتتحدث تلقائياً.</p>'
+  var wantSettings=parentView==='settings';
+  root.innerHTML=top('ولي أمر')
+   +'<div class="sf-nav"><button class="sf-btn light'+(wantSettings?'':' on')+'" id="sfNavHome">🏠 لوحة ابني</button><button class="sf-btn light'+(wantSettings?' on':'')+'" id="sfNavSettings">⚙️ الإعدادات</button></div>'
+   +'<div class="sf-card"><h1>أهلاً بك 👋</h1>'
+   +(wantSettings
+     ?'<p class="sf-settings-note"><b>⚙️ الإعدادات:</b> هنا تنشئ بطاقة ابنك وكوده وتتحكم بها. اكتب لقبك القصير واضغط «ابدأ» وستفتح الإعدادات مباشرة.</p>'
+     :'<p>هنا ترى <b>لوحة ابنك نفسها</b>: ماذا ذاكر اليوم، وكم دقيقة، وأين يحتاج مساعدة — وتتحدث تلقائياً. ولإنشاء بطاقة ابنك وكوده اضغط <b>⚙️ الإعدادات</b> أعلاه.</p>')
    +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: أبو النجم">'
-   +'<button class="sf-btn green wide" id="sfEnter">ابدأ</button><p class="sf-msg" id="sfMsg"></p>'
+   +'<button class="sf-btn green wide" id="sfEnter">'+(wantSettings?'ابدأ وافتح الإعدادات ⚙️':'ابدأ')+'</button><p class="sf-msg" id="sfMsg"></p>'
    +'<p class="sf-small"><a href="?view=family">لست ولي أمر؟ غيّر الدور</a></p></div>';
+  document.getElementById('sfNavHome').onclick=function(){parentView='home';renderParent()};
+  document.getElementById('sfNavSettings').onclick=function(){parentView='settings';renderParent()};
   document.getElementById('sfEnter').onclick=async function(){
    var msg=document.getElementById('sfMsg');msg.textContent='جارٍ إنشاء حسابك…';
    try{var d=await api('/api/register',{method:'POST',body:{role:'parent',alias:document.getElementById('sfNick').value.trim()}});
