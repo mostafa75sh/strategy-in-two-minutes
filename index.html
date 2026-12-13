@@ -334,9 +334,57 @@ body::after{content:"";flex:none;height:102px}
 <img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
 <h1 id="familyTitle">من أنت؟</h1><p>اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
 <div class="family-grid">
-<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>إنشاء بطاقات أبنائي ومتابعة تقدمهم</span></a>
-<a class="family-choice" href="?view=student"><b>طالب</b><span>الدخول بكود ولي الأمر ومتابعة مذاكرتي</span></a>
+<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>شاهد لوحة ابنك: ماذا ذاكر اليوم وأين يحتاج مساعدة</span></a>
+<a class="family-choice" href="?view=student"><b>طالب</b><span>ذاكر درساً واحداً اليوم في ٣ خطوات بسيطة</span></a>
 </div></div></section>
+<style id="simple-family-css">
+#simple-family-app{display:none}
+html.role-student main>*:not(#simple-family-app),html.role-parent main>*:not(#simple-family-app){display:none!important}
+html.role-student #simple-family-app,html.role-parent #simple-family-app{display:block;min-height:100dvh;background:linear-gradient(160deg,#eaf6fb,#fff7e8);padding:18px 14px 48px;color:#12303f}
+.sf-wrap{max-width:760px;margin:0 auto}
+.sf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sf-top img{width:min(300px,62vw);height:auto;background:#fff;border-radius:14px;padding:6px}
+.sf-role{font-weight:900;color:#0a4d7c;background:#fff;border:2px solid #cfe3ee;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.sf-card{background:#fff;border:2px solid #dcebf3;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 12px 30px #0a4d7c14}
+.sf-card h1{font-size:clamp(28px,6vw,40px);color:#0a4d7c;margin:0 0 8px;line-height:1.35}
+.sf-card h2{font-size:25px;color:#0a4d7c;margin:0 0 12px}
+.sf-card h3{font-size:21px;color:#0a4d7c;margin:0 0 8px}
+.sf-card p{font-size:18px;line-height:1.9;margin:8px 0}
+.sf-small{font-size:15px!important;color:#557083}
+.sf-step{display:flex;gap:14px;padding:18px 0;border-top:2px dashed #dcebf3}
+.sf-step:first-of-type{border-top:0}
+.sf-num{flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:#0a4d7c;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900}
+.sf-step>div{flex:1;min-width:0}.sf-step>.sf-num{flex:0 0 46px}
+.sf-label{display:block;font-weight:900;font-size:18px;margin:8px 0 6px}
+.sf-input,.sf-select{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:13px 14px;border:2px solid #b9d4e4;border-radius:14px;background:#fff;color:#12303f}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf-btn{display:inline-block;border:0;border-radius:16px;padding:14px 20px;font:inherit;font-size:19px;font-weight:900;background:#0a4d7c;color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.sf-btn.green{background:#059669}.sf-btn.sun{background:#f59e0b;color:#3a2700}.sf-btn.light{background:#eaf6fb;color:#0a4d7c;border:2px solid #b9d4e4}.sf-btn.red{background:#dc2626}
+.sf-btn:disabled{opacity:.45;cursor:not-allowed}
+.sf-btn.wide{width:100%;margin-top:12px}
+.sf-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sf-chip{border:2px solid #b9d4e4;background:#fff;color:#0a4d7c;border-radius:999px;padding:10px 16px;font:inherit;font-weight:900;cursor:pointer}
+.sf-chip.on{background:#0a4d7c;color:#fff}
+.sf-timer{font-size:52px;font-weight:900;color:#0a4d7c;text-align:center;direction:ltr;line-height:1.2}
+.sf-status{font-weight:900;color:#047857;background:#ecfdf5;border-radius:14px;padding:12px 14px;line-height:1.8}
+.sf-status.wait{color:#92400e;background:#fffbeb}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.sf-stat{background:#f2f9fc;border-radius:18px;padding:16px;text-align:center}
+.sf-stat b{display:block;font-size:30px;color:#0a4d7c;line-height:1.3}
+.sf-stat span{font-weight:800;color:#557083}
+.sf-entry{border-top:1px solid #dcebf3;padding:12px 0;line-height:1.8;font-size:17px}
+.sf-entry:first-child{border-top:0}
+.sf-badge{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:900;font-size:14px}
+.sf-badge.ok{background:#d1fae5;color:#065f46}.sf-badge.mid{background:#fef3c7;color:#92400e}.sf-badge.no{background:#fee2e2;color:#991b1b}
+.sf-code{font-size:34px;font-weight:900;letter-spacing:2px;background:#eff6ff;border-radius:16px;padding:14px;text-align:center;direction:ltr}
+.sf-msg{min-height:28px;font-weight:900;color:#b45309;line-height:1.8}
+.sf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sf-actions .sf-btn{font-size:16px;padding:11px 15px}
+.sf details{margin-top:14px}.sf summary{cursor:pointer;font-weight:900;color:#0a4d7c;font-size:18px;padding:8px 0}
+@media(max-width:560px){.sf-row{grid-template-columns:1fr}.sf-card{padding:18px 15px}.sf-step{gap:10px}.sf-num{flex-basis:40px;width:40px;height:40px}}
+</style>
+<section id="simple-family-app" class="sf" aria-live="polite"><div class="sf-wrap" id="sfRoot"></div></section>
+
   <!-- الرئيسية -->
   <section class="panel active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
     <div class="panel-in">
@@ -8093,6 +8141,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>
 (function(){
 'use strict';
+if(document.documentElement.dataset.familyRole)return;
 window.BASATA_FAMILY_API='https://basata-family-link.remosh137.workers.dev';
 var API=(window.BASATA_FAMILY_API||localStorage.getItem('basata_family_api')||'https://basata-family-link.remosh137.workers.dev').replace(/\/$/,'');
 // Student and parent accounts live in SEPARATE keys, so creating/logging out of
@@ -8321,6 +8370,7 @@ body.role-student #panel-student,body.role-parent #panel-parent{display:block!im
 </style>
 <script>
 (function(){
+if(document.documentElement.dataset.familyRole)return;
 var TIPS=[
  {t:'اسأل ولا تُلِقِّن',b:'بدل شرح الدرس من جديد، اطلب من ابنك أن يعلّمك إياه في دقيقتين. الشرح بصوته يكشف ما فهمه فعلاً، وسؤال واحد منك يكفي لسد الثغرة.',s:'التعلم بالتعليم — مارتن 1985'},
  {t:'الاسترجاع أقوى من إعادة القراءة',b:'اطلب منه إغلاق الكتاب وكتابة ما يتذكره، ثم المقارنة. محاولة التذكّر نفسها تثبّت المعلومة أكثر من النظر المتكرر.',s:'التعلم بالاسترجاع — روديغر وكاربيكي 2006'},
@@ -8374,6 +8424,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>
 (function(){
 'use strict';
+if(document.documentElement.dataset.familyRole)return;
 var API='https://basata-family-link.remosh137.workers.dev';
 var SUBJECTS=['اللغة العربية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','اللغة الإنجليزية','الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','المهارات الحياتية'];
 var ACT=[
@@ -8591,5 +8642,338 @@ function start(){mount();remindCheck();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<script id="simple-family-js">
+(function(){
+'use strict';
+var role=document.documentElement.dataset.familyRole;
+if(role!=='student'&&role!=='parent')return;
+var API='https://basata-family-link.remosh137.workers.dev';
+var KEYS={student:'basata_family_link_student_v1',parent:'basata_family_link_parent_v1'};
+var SUBJECTS=['اللغة العربية','الرياضيات','العلوم','اللغة الإنجليزية','الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','الفيزياء','الكيمياء','الأحياء','أخرى'];
+var root=document.getElementById('sfRoot');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function auth(){return load(KEYS[role],{})}
+function setAuth(v){save(KEYS[role],v)}
+async function api(path,opt){
+ opt=opt||{};var a=auth(),h={'content-type':'application/json'};
+ if(a.token)h.authorization='Bearer '+a.token;
+ var r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ var d=await r.json().catch(function(){return{}});
+ if(!r.ok)throw new Error(d.error||'تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.');
+ return d;
+}
+function top(label){
+ return '<div class="sf-top"><img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين"><span class="sf-role">'+label+'</span></div>';
+}
+function subjectOptions(sel){return SUBJECTS.map(function(s){return '<option '+(s===sel?'selected':'')+'>'+s+'</option>'}).join('')}
+function fmtDate(d){return d||'—'}
+function daysTo(d){return Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5)}
+function understandingBadge(u){
+ if(u===2)return '<span class="sf-badge ok">فهمت ✓</span>';
+ if(u===1)return '<span class="sf-badge mid">فهمت نصفاً</span>';
+ return '<span class="sf-badge no">أحتاج مساعدة</span>';
+}
+function dashboardHtml(p,who){
+ p=p||{};var entries=(p.entries||[]).slice().sort(function(a,b){return String(b.at||b.date).localeCompare(String(a.at||a.date))});
+ var last=entries[0];
+ var weekAgo=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+ var weekMinutes=entries.filter(function(e){return e.date>=weekAgo}).reduce(function(a,e){return a+(+e.minutes||0)},0);
+ if(!entries.length&&p.weekMinutes)weekMinutes=p.weekMinutes;
+ var need=[];entries.forEach(function(e){if(e.understanding<2&&need.indexOf(e.subject)<0)need.push(e.subject)});
+ var scores=(p.scores||[]).map(function(x){return{subject:x.subject,pct:Math.round(x.score/x.total*100),label:x.score+'/'+x.total}});
+ scores.sort(function(a,b){return b.pct-a.pct});
+ var exams=(p.exams||[]).filter(function(e){return daysTo(e.date)>=0}).sort(function(a,b){return a.date<b.date?-1:1});
+ var doneToday=entries.some(function(e){return e.date===today()});
+ return '<div class="sf-grid">'
+  +'<div class="sf-stat"><b>'+(doneToday?'✓':'—')+'</b><span>'+(who==='parent'?'ذاكر اليوم؟':'ذاكرت اليوم؟')+'</span></div>'
+  +'<div class="sf-stat"><b>'+weekMinutes+'</b><span>دقيقة هذا الأسبوع</span></div>'
+  +'<div class="sf-stat"><b>'+entries.length+'</b><span>درس أنجزته</span></div>'
+  +'<div class="sf-stat"><b>'+(exams[0]?Math.max(0,daysTo(exams[0].date)):'—')+'</b><span>'+(exams[0]?'يوم لاختبار '+esc(exams[0].subject):'لا اختبار قادم')+'</span></div></div>'
+  +'<p><b>آخر درس:</b> '+(last?esc(last.subject)+' — '+esc(last.lesson)+' '+understandingBadge(last.understanding):'لم يُسجَّل درس بعد.')+'</p>'
+  +'<p><b>يحتاج مساعدة في:</b> '+(need.length?esc(need.join('، ')):'لا شيء حتى الآن ✓')+'</p>'
+  +'<p><b>أعلى درجة:</b> '+(scores[0]?esc(scores[0].subject)+' '+scores[0].label+' ('+scores[0].pct+'٪)':'—')
+  +' &nbsp; <b>أقل درجة:</b> '+(scores.length?esc(scores[scores.length-1].subject)+' '+scores[scores.length-1].label+' ('+scores[scores.length-1].pct+'٪)':'—')+'</p>'
+  +(entries.length?'<h3>آخر ما '+(who==='parent'?'ذاكره ابنك':'ذاكرته')+'</h3>'+entries.slice(0,5).map(function(e){
+     return '<div class="sf-entry"><b>'+esc(e.subject)+' — '+esc(e.lesson)+'</b> '+understandingBadge(e.understanding)
+      +'<br><span class="sf-small">'+fmtDate(e.date)+' · '+e.minutes+' دقيقة'+(e.summary?' · «'+esc(e.summary)+'»':'')+'</span></div>'}).join(''):'');
+}
+
+/* ---------------- الطالب ---------------- */
+var dataKey='',data=null,timer=null,secondsLeft=15*60,planned=15,elapsed=0,understanding=2,syncTimer=null,dirty=false,lastSync='';
+function studentData(){
+ var a=auth();dataKey='basata_simple_v2_'+(a.id||'guest');
+ data=load(dataKey,{entries:[],exams:[],scores:[]});
+ if(!data.entries)data.entries=[];if(!data.exams)data.exams=[];if(!data.scores)data.scores=[];
+ return data;
+}
+function persist(){save(dataKey,data);dirty=true;scheduleSync()}
+function payload(){
+ var by={};data.entries.forEach(function(e){by[e.subject]=by[e.subject]||{subject:e.subject,mastered:0,total:0,weak:''};
+  by[e.subject].total++;if(e.understanding===2)by[e.subject].mastered++;else by[e.subject].weak=e.lesson});
+ var weekAgo=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+ return {entries:data.entries.slice(-30),exams:data.exams.slice(-30),scores:data.scores.slice(-30),
+  subjects:Object.keys(by).map(function(k){return by[k]}),
+  recent:data.entries.slice(-10).map(function(e){return{date:e.date,text:e.subject+' — '+e.lesson,minutes:e.minutes}}),
+  weekMinutes:data.entries.filter(function(e){return e.date>=weekAgo}).reduce(function(a,e){return a+(+e.minutes||0)},0),
+  todayActivities:data.entries.filter(function(e){return e.date===today()}).length,
+  totalLessons:data.entries.length,
+  masteredLessons:data.entries.filter(function(e){return e.understanding===2}).length,
+  nextExam:(data.exams.filter(function(e){return daysTo(e.date)>=0}).sort(function(a,b){return a.date<b.date?-1:1})[0]||{}).subject||'',
+  nextExamDate:(data.exams.filter(function(e){return daysTo(e.date)>=0}).sort(function(a,b){return a.date<b.date?-1:1})[0]||{}).date||'',
+  updatedAt:Date.now()};
+}
+function setSyncStatus(text,wait){
+ var el=document.getElementById('sfSync');if(!el)return;
+ el.textContent=text;el.className='sf-status'+(wait?' wait':'');
+}
+async function syncNow(){
+ if(role!=='student'||!auth().token)return;
+ setSyncStatus('جارٍ إرسال تقدمك لولي أمرك…',true);
+ try{
+  await api('/api/student/progress',{method:'PUT',body:{progress:payload()}});
+  dirty=false;lastSync=new Date().toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});
+  setSyncStatus('✓ يصل تقدمك لولي أمرك تلقائياً — آخر إرسال '+lastSync);
+ }catch(e){dirty=true;setSyncStatus('لم يصل بعد — سيُرسل تلقائياً عند عودة الإنترنت.',true)}
+}
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,700)}
+function renderStudent(){
+ var a=auth();
+ if(!a.token){
+  root.innerHTML=top('طالب')+'<div class="sf-card"><h1>أهلاً بك 👋</h1>'
+   +'<p>أدخل الكود الذي أعطاك إياه ولي أمرك، واختر لقباً قصيراً.</p>'
+   +'<label class="sf-label">كود الدخول</label><input class="sf-input" id="sfCode" dir="ltr" placeholder="XXXX-XXXX" autocomplete="off">'
+   +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: النجم">'
+   +'<button class="sf-btn green wide" id="sfEnter">دخول</button><p class="sf-msg" id="sfMsg"></p>'
+   +'<p class="sf-small"><a href="?view=family">لست طالباً؟ غيّر الدور</a></p></div>';
+  document.getElementById('sfEnter').onclick=async function(){
+   var msg=document.getElementById('sfMsg');msg.textContent='جارٍ الدخول…';
+   try{
+    var d=await api('/api/student/enter',{method:'POST',body:{code:document.getElementById('sfCode').value.trim().toUpperCase(),alias:document.getElementById('sfNick').value.trim()}});
+    setAuth({role:'student',id:d.id,alias:d.alias,grade:d.grade,token:d.token});
+    studentData();renderStudent();syncNow();loadStudentMessage();
+   }catch(e){msg.textContent=e.message}
+  };
+  return;
+ }
+ studentData();
+ root.innerHTML=top('طالب')
+  +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+' 👋</h1>'
+  +'<p><b>مهمة اليوم بسيطة:</b> درس واحد فقط، في ٣ خطوات.</p>'
+  +'<div class="sf-status" id="sfSync">✓ يصل تقدمك لولي أمرك تلقائياً، دون أن تضغط شيئاً.</div>'
+  +'<div id="sfParentMsg"></div>'
+  +'<div class="sf-step"><div class="sf-num">١</div><div><h3>اختر درس اليوم</h3>'
+  +'<div class="sf-row"><div><label class="sf-label">المادة</label><select class="sf-select" id="sfSubject">'+subjectOptions()+'</select></div>'
+  +'<div><label class="sf-label">اسم الدرس من كتابك</label><input class="sf-input" id="sfLesson" placeholder="مثال: الكسور"></div></div></div></div>'
+  +'<div class="sf-step"><div class="sf-num">٢</div><div><h3>ذاكر بالمؤقّت</h3>'
+  +'<div class="sf-chips" id="sfMins">'+[10,15,25].map(function(m){return '<button type="button" class="sf-chip'+(m===planned?' on':'')+'" data-min="'+m+'">'+m+' دقيقة</button>'}).join('')+'</div>'
+  +'<div class="sf-timer" id="sfTimer">'+String(planned).padStart(2,'0')+':00</div>'
+  +'<div class="sf-actions"><button class="sf-btn green" id="sfStart">ابدأ المذاكرة ▶</button><button class="sf-btn light" id="sfFinish">أنهيت الدرس ✓</button></div>'
+  +'<p class="sf-small">أغلق الكتاب بعد المذاكرة وحاول تذكّر الدرس من ذاكرتك؛ هذا أقوى طرق التثبيت (Roediger &amp; Karpicke, 2006).</p></div></div>'
+  +'<div class="sf-step"><div class="sf-num">٣</div><div><h3>هل فهمت؟</h3>'
+  +'<div class="sf-chips" id="sfUnder">'+[[2,'فهمت ✓'],[1,'فهمت نصفاً'],[0,'أحتاج مساعدة']].map(function(x){return '<button type="button" class="sf-chip'+(x[0]===understanding?' on':'')+'" data-u="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
+  +'<label class="sf-label">اكتب أهم فكرة فهمتها في جملة واحدة</label><input class="sf-input" id="sfSummary" placeholder="مثال: الكسر جزء من كل">'
+  +'<button class="sf-btn sun wide" id="sfSave">حفظ درس اليوم ✓</button><p class="sf-msg" id="sfMsg"></p></div></div>'
+  +'<details><summary>عندي اختبار قادم أو درجة جديدة</summary>'
+  +'<div class="sf-row"><div><label class="sf-label">مادة الاختبار</label><select class="sf-select" id="sfExamSubject">'+subjectOptions()+'</select></div>'
+  +'<div><label class="sf-label">تاريخ الاختبار</label><input class="sf-input" type="date" id="sfExamDate"></div></div>'
+  +'<button class="sf-btn light wide" id="sfAddExam">إضافة الاختبار</button>'
+  +'<div class="sf-row" style="margin-top:14px"><div><label class="sf-label">مادة الدرجة</label><select class="sf-select" id="sfScoreSubject">'+subjectOptions()+'</select></div>'
+  +'<div><label class="sf-label">درجتي (مثال 18/20)</label><input class="sf-input" id="sfScore" dir="ltr" placeholder="18/20"></div></div>'
+  +'<button class="sf-btn light wide" id="sfAddScore">حفظ الدرجة</button></details>'
+  +'</div>'
+  +'<div class="sf-card"><h2>📊 لوحتي</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
+  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+ bindStudent();loadStudentMessage();
+}
+function refreshStudentDash(){var el=document.getElementById('sfDash');if(el)el.innerHTML=dashboardHtml(payload(),'student')}
+function bindStudent(){
+ document.querySelectorAll('#sfMins .sf-chip').forEach(function(b){b.onclick=function(){
+  planned=+b.dataset.min;secondsLeft=planned*60;elapsed=0;
+  document.querySelectorAll('#sfMins .sf-chip').forEach(function(x){x.classList.toggle('on',x===b)});showTimer();}});
+ document.querySelectorAll('#sfUnder .sf-chip').forEach(function(b){b.onclick=function(){
+  understanding=+b.dataset.u;
+  document.querySelectorAll('#sfUnder .sf-chip').forEach(function(x){x.classList.toggle('on',x===b)});}});
+ var start=document.getElementById('sfStart');
+ start.onclick=function(){
+  if(timer){clearInterval(timer);timer=null;start.textContent='تابع المذاكرة ▶';return}
+  start.textContent='إيقاف مؤقت ⏸';
+  timer=setInterval(function(){secondsLeft--;elapsed++;showTimer();
+   if(secondsLeft<=0){clearInterval(timer);timer=null;start.textContent='انتهى الوقت ✓';document.getElementById('sfSummary').focus()}},1000);
+ };
+ document.getElementById('sfFinish').onclick=function(){
+  if(timer){clearInterval(timer);timer=null;start.textContent='ابدأ المذاكرة ▶'}
+  document.getElementById('sfSummary').focus();
+ };
+ document.getElementById('sfSave').onclick=function(){
+  var lesson=document.getElementById('sfLesson').value.trim(),msg=document.getElementById('sfMsg');
+  if(!lesson){msg.textContent='اكتب اسم الدرس أولاً.';document.getElementById('sfLesson').focus();return}
+  var minutes=Math.max(1,Math.round(elapsed/60))||planned;
+  if(!elapsed)minutes=planned;
+  data.entries.push({id:Date.now(),date:today(),at:new Date().toISOString(),subject:document.getElementById('sfSubject').value,
+   lesson:lesson,minutes:minutes,understanding:understanding,summary:document.getElementById('sfSummary').value.trim()});
+  persist();refreshStudentDash();
+  document.getElementById('sfLesson').value='';document.getElementById('sfSummary').value='';
+  elapsed=0;secondsLeft=planned*60;showTimer();
+  msg.style.color='#047857';msg.textContent='أحسنت ✓ وصل درسك لولي أمرك تلقائياً.';
+ };
+ document.getElementById('sfAddExam').onclick=function(){
+  var d=document.getElementById('sfExamDate').value,msg=document.getElementById('sfMsg');
+  if(!d){msg.textContent='اختر تاريخ الاختبار.';return}
+  data.exams.push({subject:document.getElementById('sfExamSubject').value,date:d,scope:''});
+  persist();refreshStudentDash();msg.style.color='#047857';msg.textContent='حُفظ الاختبار ووصل لولي أمرك ✓';
+ };
+ document.getElementById('sfAddScore').onclick=function(){
+  var v=document.getElementById('sfScore').value.trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/),msg=document.getElementById('sfMsg');
+  if(!v||+v[1]>+v[2]){msg.textContent='اكتب الدرجة هكذا: 18/20';return}
+  data.scores.push({subject:document.getElementById('sfScoreSubject').value,score:+v[1],total:+v[2],date:today()});
+  persist();refreshStudentDash();document.getElementById('sfScore').value='';
+  msg.style.color='#047857';msg.textContent='حُفظت الدرجة ووصلت لولي أمرك ✓';
+ };
+ document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.student);renderStudent()};
+}
+function showTimer(){var el=document.getElementById('sfTimer');if(el)el.textContent=String(Math.floor(secondsLeft/60)).padStart(2,'0')+':'+String(secondsLeft%60).padStart(2,'0')}
+async function loadStudentMessage(){
+ if(role!=='student'||!auth().token)return;
+ try{var d=await api('/api/student/notifications');var n=(d.notifications||[])[0];var el=document.getElementById('sfParentMsg');
+  if(el&&n)el.innerHTML='<p class="sf-status">💌 من ولي أمرك: '+esc(n.message)+'</p>';
+ }catch(e){}
+}
+
+/* ---------------- ولي الأمر ---------------- */
+var ACTIVITIES=[
+ {t:'اسأل ابنك: «علّمني أهم فكرة ذاكرتها اليوم» ودعه يشرحها لك.',s:'الاسترجاع والشرح يثبّتان التعلم — Roediger & Karpicke (2006)'},
+ {t:'امدح جهده وطريقته، لا ذكاءه: «أعجبني أنك واصلت حتى فهمت».',s:'مدح الجهد يبني المثابرة — Mueller & Dweck (1998)'},
+ {t:'راجعا معاً درساً قديماً خمس دقائق فقط اليوم.',s:'التكرار المتباعد يقوّي الذاكرة — Cepeda et al. (2006)'},
+ {t:'اتفقا على وقت نوم ثابت الليلة، وأبعدا الهاتف قبل النوم.',s:'النوم الكافي يدعم الذاكرة والانتباه — الدليل الإرشادي لصحة النوم لدى المراهقين'},
+ {t:'اسأله: «ما أصعب نقطة اليوم؟ وكيف ستتغلب عليها غداً؟»',s:'التغذية الراجعة الفعالة — Hattie & Timperley (2007)'},
+ {t:'قسّما مهمة كبيرة إلى خطوة صغيرة واحدة وابدآ بها فوراً.',s:'تحديد هدف قريب قابل للتحقيق — Locke & Latham (2002)'},
+ {t:'اطلب منه أن يختبر نفسه بأسئلة من ذاكرته قبل فتح الكتاب.',s:'ممارسة الاسترجاع — Dunlosky et al. (2013)'}
+];
+var childrenHash='';
+function renderParent(){
+ var a=auth();
+ if(!a.token){
+  root.innerHTML=top('ولي أمر')+'<div class="sf-card"><h1>أهلاً بك 👋</h1>'
+   +'<p>هنا ترى <b>لوحة ابنك نفسها</b>: ماذا ذاكر اليوم، وكم دقيقة، وأين يحتاج مساعدة — وتتحدث تلقائياً.</p>'
+   +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: أبو النجم">'
+   +'<button class="sf-btn green wide" id="sfEnter">ابدأ</button><p class="sf-msg" id="sfMsg"></p>'
+   +'<p class="sf-small"><a href="?view=family">لست ولي أمر؟ غيّر الدور</a></p></div>';
+  document.getElementById('sfEnter').onclick=async function(){
+   var msg=document.getElementById('sfMsg');msg.textContent='جارٍ إنشاء حسابك…';
+   try{var d=await api('/api/register',{method:'POST',body:{role:'parent',alias:document.getElementById('sfNick').value.trim()}});
+    setAuth({role:'parent',id:d.id,alias:d.alias,token:d.token});renderParent();
+   }catch(e){msg.textContent=e.message}
+  };
+  return;
+ }
+ var act=ACTIVITIES[Math.floor(Date.now()/864e5)%ACTIVITIES.length];
+ root.innerHTML=top('ولي أمر')
+  +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+' 👋</h1>'
+  +'<p>لوحة ابنك تظهر هنا وتتحدث <b>تلقائياً</b> كلما ذاكر، دون أي زر مزامنة.</p>'
+  +'<h3>➕ أضف ابنك (حتى ٥ أبناء)</h3>'
+  +'<div class="sf-row"><div><label class="sf-label">صف ابنك</label><select class="sf-select" id="sfGrade"><option value="">اختر الصف…</option>'
+  +[1,2,3,4,5,6,7,8,9,10,11,12].map(function(g){return '<option value="'+g+'">الصف '+g+'</option>'}).join('')+'</select></div>'
+  +'<div><label class="sf-label">&nbsp;</label><button class="sf-btn green" id="sfAddChild" style="width:100%">إنشاء بطاقة ابني وكوده</button></div></div>'
+  +'<div id="sfNewCode"></div><p class="sf-msg" id="sfMsg"></p></div>'
+  +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
+  +'<div class="sf-card"><h2>🌱 نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
+  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+ document.getElementById('sfAddChild').onclick=async function(){
+  var grade=document.getElementById('sfGrade').value,msg=document.getElementById('sfMsg');
+  if(!grade){msg.textContent='اختر صف ابنك أولاً.';return}
+  msg.textContent='جارٍ إنشاء البطاقة…';
+  try{var d=await api('/api/parent/children',{method:'POST',body:{grade:+grade}});
+   document.getElementById('sfNewCode').innerHTML='<p><b>كود دخول ابنك:</b></p><div class="sf-code">'+esc(d.entryCode)+'</div>'
+    +'<button class="sf-btn sun wide" id="sfCopy">📋 نسخ الرابط والكود لإرساله لابني</button>';
+   document.getElementById('sfCopy').onclick=function(){copyInvite(d.entryCode,this)};
+   msg.textContent='';childrenHash='';loadChildren();
+  }catch(e){msg.textContent=e.message}
+ };
+ document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);renderParent()};
+ loadChildren();
+}
+function inviteText(code){
+ return 'افتح هذا الرابط واختر «طالب»:\nhttps://mostafa75sh.github.io/strategy-in-two-minutes/?view=family\nكود دخولك: '+code+'\nاختر لقباً قصيراً فقط، لا تكتب اسمك الحقيقي.';
+}
+async function copyInvite(code,btn){
+ try{await navigator.clipboard.writeText(inviteText(code));btn.textContent='نُسخ ✓ أرسله لابنك الآن'}
+ catch(e){prompt('انسخ هذا النص وأرسله لابنك:',inviteText(code))}
+}
+async function loadChildren(){
+ if(role!=='parent'||!auth().token)return;
+ try{
+  var d=await api('/api/parent/children');
+  var hash=JSON.stringify(d.children||[]);
+  if(hash===childrenHash)return;childrenHash=hash;
+  var box=document.getElementById('sfChildren');if(!box)return;
+  var drafts={};box.querySelectorAll('[data-draft]').forEach(function(el){drafts[el.dataset.draft]=el.value});
+  if(!(d.children||[]).length){
+   box.innerHTML='<div class="sf-card"><h2>📊 لوحة ابنك</h2><p>لا ابن مرتبطاً بعد. أنشئ بطاقته أعلاه وأرسل له الرابط والكود، وستظهر لوحته هنا فور مذاكرته.</p></div>';
+   return;
+  }
+  box.innerHTML=d.children.map(function(c){
+   var p=c.progress||{};
+   return '<div class="sf-card"><h2>📊 لوحة '+esc(c.alias)+' — الصف '+esc(c.grade)+'</h2>'
+    +(c.claimed?'':'<p class="sf-status wait">لم يدخل ابنك بالكود بعد. أرسل له الرابط والكود أدناه.</p>')
+    +dashboardHtml(p,'parent')
+    +'<p class="sf-small">آخر تحديث: '+(c.updatedAt?new Date(c.updatedAt).toLocaleString('ar'):'—')+' · تتحدث هذه اللوحة تلقائياً.</p>'
+    +'<label class="sf-label">رسالة تشجيع لابنك</label><div class="sf-row"><input class="sf-input" data-draft="'+c.id+'" placeholder="مثال: فخور بجهدك اليوم">'
+    +'<button class="sf-btn green" data-send="'+c.id+'">إرسال 💌</button></div>'
+    +(c.owner?'<details><summary>كود ابني والتحكم في بطاقته</summary>'
+      +'<div class="sf-code">'+esc(c.entryCode||'')+'</div>'
+      +'<div class="sf-actions"><button class="sf-btn sun" data-copy="'+esc(c.entryCode||'')+'">📋 نسخ الرابط والكود</button>'
+      +'<button class="sf-btn light" data-act="'+(c.disabled?'enable':'disable')+'" data-id="'+c.id+'">'+(c.disabled?'تشغيل البطاقة':'إيقاف البطاقة مؤقتاً')+'</button>'
+      +'<button class="sf-btn light" data-act="rotate-code" data-id="'+c.id+'">تغيير الكود</button>'
+      +'<button class="sf-btn red" data-del="'+c.id+'">حذف البطاقة</button></div></details>':'')
+    +'</div>';
+  }).join('');
+  box.querySelectorAll('[data-draft]').forEach(function(el){if(drafts[el.dataset.draft])el.value=drafts[el.dataset.draft]});
+  bindChildren(box);
+ }catch(e){
+  var box2=document.getElementById('sfChildren');
+  if(box2&&!childrenHash)box2.innerHTML='<div class="sf-card"><p class="sf-msg">'+esc(e.message)+'</p></div>';
+ }
+}
+function bindChildren(box){
+ box.querySelectorAll('[data-send]').forEach(function(b){b.onclick=async function(){
+  var input=box.querySelector('[data-draft="'+b.dataset.send+'"]');
+  if(!input.value.trim()){input.focus();return}
+  b.disabled=true;
+  try{await api('/api/parent/children/'+b.dataset.send+'/notify',{method:'POST',body:{kind:'message',title:'رسالة من ولي الأمر',message:input.value.trim()}});
+   input.value='';b.textContent='وصلت ✓';setTimeout(function(){b.textContent='إرسال 💌';b.disabled=false},2000);
+  }catch(e){alert(e.message);b.disabled=false}
+ }});
+ box.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){copyInvite(b.dataset.copy,b)}});
+ box.querySelectorAll('[data-act]').forEach(function(b){b.onclick=async function(){
+  if(b.dataset.act==='rotate-code'&&!confirm('سيتغير كود ابنك، وسيحتاج الكود الجديد. متابعة؟'))return;
+  try{await api('/api/parent/children/'+b.dataset.id+'/'+b.dataset.act,{method:'POST',body:{}});childrenHash='';loadChildren()}
+  catch(e){alert(e.message)}
+ }});
+ box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('حذف بطاقة ابنك وبياناتها نهائياً؟'))return;
+  try{await api('/api/parent/children/'+b.dataset.del,{method:'DELETE'});childrenHash='';loadChildren()}
+  catch(e){alert(e.message)}
+ }});
+}
+
+/* تشغيل ومزامنة مباشرة */
+if(role==='student'){renderStudent();if(auth().token){studentData();syncNow()}}
+else renderParent();
+window.addEventListener('online',function(){if(role==='student'&&dirty)syncNow();if(role==='parent')loadChildren()});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)return;
+ if(role==='student'){if(dirty)syncNow();loadStudentMessage()}
+ if(role==='parent')loadChildren();
+});
+setInterval(function(){
+ if(role==='student'){if(dirty)syncNow();loadStudentMessage()}
+ if(role==='parent')loadChildren();
+},10000);
+})();
+</script>
+
 </body>
 </html>
