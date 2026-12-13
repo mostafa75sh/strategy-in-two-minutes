@@ -42,7 +42,7 @@ function sanitizeProgress(p){
     subject:cleanText(s?.subject,60),mastered:Math.max(0,Math.min(1000,+s?.mastered||0)),
     total:Math.max(0,Math.min(1000,+s?.total||0)),weak:cleanText(s?.weak,120)})).filter(s=>s.subject);
   if(Array.isArray(p.entries))out.entries=p.entries.slice(-30).map(e=>({
-    date:/^\d{4}-\d{2}-\d{2}$/.test(e?.date||'')?e.date:'',at:cleanText(e?.at,40),
+    id:Math.max(0,Math.min(9999999999999,+e?.id||0)),date:/^\d{4}-\d{2}-\d{2}$/.test(e?.date||'')?e.date:'',at:cleanText(e?.at,40),
     subject:cleanText(e?.subject,60),lesson:cleanText(e?.lesson,120),
     minutes:Math.max(0,Math.min(600,+e?.minutes||0)),
     understanding:[0,1,2].includes(+e?.understanding)?+e.understanding:1,
@@ -56,6 +56,7 @@ function sanitizeProgress(p){
   if(Array.isArray(p.exams))out.exams=p.exams.slice(-30).map(x=>({
     subject:cleanText(x?.subject,60),date:/^\d{4}-\d{2}-\d{2}$/.test(x?.date||'')?x.date:'',
     scope:cleanText(x?.scope,160)})).filter(x=>x.subject&&x.date);
+  if(Array.isArray(p.reviews))out.reviews=p.reviews.slice(-60).map(r=>({entryId:Math.max(0,Math.min(9999999999999,+r?.entryId||0)),date:/^\d{4}-\d{2}-\d{2}$/.test(r?.date||'')?r.date:''})).filter(r=>r.entryId&&r.date);
   return out;
 }
 async function body(req){try{return await req.json()}catch{return{}}}
