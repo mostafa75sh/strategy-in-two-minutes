@@ -27,6 +27,12 @@ html.role-family #family-chooser{display:block;min-height:100dvh;padding:28px 18
 .family-box p{font-size:20px;line-height:1.9;color:#35566b}.family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
 .family-choice{display:block;text-decoration:none;background:#fff;border:2px solid #cfe3ee;border-radius:24px;padding:30px 20px;color:#12303f;box-shadow:0 14px 34px #0a4d7c1f}
 .family-choice b{display:block;font-family:Almarai,sans-serif;font-size:30px;color:#0a4d7c;margin-bottom:8px}.family-choice span{font-size:18px;line-height:1.8}
+.family-benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0;text-align:right}
+.family-benefit{background:#ffffffd9;border:2px solid #dcebf3;border-radius:20px;padding:18px}
+.family-benefit b{display:block;color:#0a4d7c;font-size:20px;margin-bottom:6px}
+.family-benefit span{font-size:16px;line-height:1.8;color:#35566b}
+.family-how{background:#0a4d7c;color:#fff;border-radius:20px;padding:18px 20px;font-size:18px;line-height:2}
+.family-privacy{font-size:15px!important;color:#557083!important}
 html.role-student [data-goto]:not([data-goto="panel-student"]),html.role-parent [data-goto]:not([data-goto="panel-parent"]){display:none!important}
 </style>
 
@@ -332,11 +338,22 @@ body::after{content:"";flex:none;height:102px}
 <main>
 <section id="family-chooser" aria-labelledby="familyTitle"><div class="family-box">
 <img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
-<h1 id="familyTitle">من أنت؟</h1><p>اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
+<h1 id="familyTitle">استراتيجية في دقيقتين</h1>
+<p><b>منصة الأسرة للمذاكرة الحقيقية:</b> الطالب يذاكر درساً واحداً من كتابه كل يوم في دقائق، والمنصة تحوّل مذاكرته إلى خطة مراجعة وخطة للغد، وولي الأمر يرى لوحة ابنه نفسها ويعرف بالضبط كيف يساعده الليلة.</p>
+<div class="family-benefits">
+<div class="family-benefit"><b>🎓 فائدة الطالب</b><span>بعد كل درس: يعرف ما فهمه وما يحتاج مراجعته، ومتى يراجعه قبل أن ينساه، وما درس الغد الأهم — دون تضييع وقت.</span></div>
+<div class="family-benefit"><b>👨‍👦 فائدة ولي الأمر</b><span>يرى ماذا ذاكر ابنه اليوم، وأين يحتاج مساعدة، وأعلى وأقل درجة، وأقرب اختبار، وسؤالاً واحداً يسأله الليلة مبنياً على درسه الفعلي.</span></div>
+<div class="family-benefit"><b>🧠 أساس علمي</b><span>الاسترجاع من الذاكرة والتكرار المتباعد ومدح الجهد، بمصادر مكتوبة داخل المنصة.</span></div>
+</div>
+<div class="family-how">كيف تعمل؟ ١) ولي الأمر ينشئ بطاقة ابنه وكوده &nbsp;·&nbsp; ٢) الابن يدخل بالكود ويذاكر درس اليوم &nbsp;·&nbsp; ٣) تصل لوحته لولي أمره تلقائياً</div>
+<p><b>من أنت؟</b> اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
 <div class="family-grid">
-<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>شاهد لوحة ابنك: ماذا ذاكر اليوم وأين يحتاج مساعدة</span></a>
-<a class="family-choice" href="?view=student"><b>طالب</b><span>ذاكر درساً واحداً اليوم في ٣ خطوات بسيطة</span></a>
-</div></div></section>
+<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>أنشئ بطاقة ابنك وشاهد لوحته: ماذا ذاكر، وأين يحتاج مساعدة، وكيف تساعده الليلة</span></a>
+<a class="family-choice" href="?view=student"><b>طالب</b><span>ادخل بكود ولي أمرك وذاكر درس اليوم في ٣ خطوات، وخذ خطة مراجعة وخطة للغد</span></a>
+</div>
+<p class="family-privacy">🔒 الخصوصية: لقب قصير فقط، لا اسم حقيقي ولا اسم ثلاثي، ولا تُرفع بيانات الابن.</p>
+<p class="family-privacy">مبادرة الأستاذ مصطفى شعبان — مدرسة حمزة بن عبد المطلب للبنين، محافظة مسندم</p>
+</div></section>
 <style id="simple-family-css">
 #simple-family-app{display:none}
 html.role-student main>*:not(#simple-family-app),html.role-parent main>*:not(#simple-family-app){display:none!important}
@@ -8687,6 +8704,79 @@ function dashboardHtml(p,who){
  scores.sort(function(a,b){return b.pct-a.pct});
  var exams=(p.exams||[]).filter(function(e){return daysTo(e.date)>=0}).sort(function(a,b){return a.date<b.date?-1:1});
  var doneToday=entries.some(function(e){return e.date===today()});
+ /* ===== بوصلة الغد: محرك الفائدة ===== */
+ function addDays(d,n){var x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+ var reviews=p.reviews||[];
+ var reviewedIds={};reviews.forEach(function(r){reviewedIds[r.entryId+'_'+r.date]=1});
+ var missions=[];
+ entries.forEach(function(e){
+  [1,3,7,14].forEach(function(n){
+   var due=addDays(e.date,n);
+   if(due<=addDays(today(),7)&&!reviewedIds[(e.id||0)+'_'+due])
+    missions.push({entry:e,due:due,stage:n,overdue:daysTo(due)<0});
+  });
+ });
+ missions.sort(function(a,b){return a.due<b.due?-1:1});
+ var dueNow=missions.filter(function(m){return daysTo(m.due)<=0});
+ var dueNext=missions.filter(function(m){return daysTo(m.due)>0}).slice(0,3);
+ var subjMap={};
+ entries.forEach(function(e){var m=subjMap[e.subject]=subjMap[e.subject]||{subject:e.subject,n:0,under:0,weak:0,scorePct:null};
+  m.n++;m.under+=+e.understanding;if(e.understanding<2)m.weak++});
+ scores.forEach(function(x){var m=subjMap[x.subject]=subjMap[x.subject]||{subject:x.subject,n:0,under:0,weak:0,scorePct:null};
+  m.scorePct=m.scorePct==null?x.pct:Math.round((m.scorePct+x.pct)/2)});
+ var subjRank=Object.keys(subjMap).map(function(k){var m=subjMap[k];
+  m.strength=Math.round(((m.n?m.under/(2*m.n):0)*60)+((m.scorePct==null?70:m.scorePct)*0.4));
+  return m}).sort(function(a,b){return a.strength-b.strength});
+ var weakest=subjRank[0];
+ var weakLesson=entries.filter(function(e){return e.understanding<2})
+   .sort(function(a,b){return a.understanding-b.understanding||String(b.date).localeCompare(String(a.date))})[0]
+   ||entries.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))})[0];
+ var exam=exams[0],examPlan='';
+ if(exam){
+  var dl=Math.max(0,daysTo(exam.date));
+  var examLessons=entries.filter(function(e){return e.subject===exam.subject})
+   .sort(function(a,b){return a.understanding-b.understanding});
+  var perDay=dl>0?Math.max(1,Math.ceil(Math.max(examLessons.length,1)/Math.max(dl,1))):examLessons.length;
+  examPlan='<div class="sf-entry"><b>🗓️ خطة اختبار '+esc(exam.subject)+' — بعد '+dl+' يوم ('+esc(exam.date)+')</b><br>'
+   +(dl===0?'اليوم يوم الاختبار: مراجعة خفيفة من الذاكرة فقط، بلا دروس جديدة.'
+     :dl===1?'غداً الاختبار: الليلة استرجاع سريع لأضعف الدروس ونوم مبكر.'
+     :'كل يوم: '+perDay+' درس من '+esc(exam.subject)+' تبدأ بالأضعف، وآخر يوم استرجاع فقط.')
+   +(examLessons.length?'<br>ترتيب المراجعة: '+examLessons.slice(0,6).map(function(e){return esc(e.lesson)}).join(' ← '):'<br>سجّل دروس '+esc(exam.subject)+' لتُبنى الخطة على دروسك الفعلية.')
+   +'</div>';
+ }
+ var tonight='';
+ if(weakLesson){
+  tonight='<div class="sf-entry"><b>'+(who==='parent'?'🎯 سؤال الليلة لابنك — من أضعف درس عنده':'🎯 مهمة تثبيت أضعف درس')+'</b><br>'
+   +'في '+esc(weakLesson.subject)+' — «'+esc(weakLesson.lesson)+'»: '
+   +(weakLesson.summary?'اسأله دون فتح الكتاب: «اشرح لي: '+esc(weakLesson.summary)+'، وأعطني مثالاً جديداً عليها»'
+                         :'اسأله دون فتح الكتاب: «ما أهم فكرة في '+esc(weakLesson.lesson)+'؟ وأعطني مثالاً عليها»')
+   +'<br><span class="sf-small">الإجابة الجيدة: يشرح بكلماته ويعطي مثالاً لم يكن في الكتاب. إن تعثر، يراجع الدرس ١٠ دقائق فقط ثم يعيد الشرح.</span></div>';
+ }
+ var tomorrow='';
+ if(dueNow.length)tomorrow='راجع «'+dueNow[0].entry.lesson+'» ('+dueNow[0].entry.subject+') — حان موعد تثبيتها قبل نسيانها';
+ else if(exam&&daysTo(exam.date)<=7)tomorrow='درس من '+exam.subject+' استعداداً لاختبار '+exam.date;
+ else if(weakest&&weakest.strength<80)tomorrow='درس جديد من '+weakest.subject+' لأنها أضعف موادك الآن ('+weakest.strength+'٪)';
+ else if(entries.length)tomorrow='درس جديد من مادة لم تذاكرها هذا الأسبوع لتوازن موادك';
+ var benefitHtml='';
+ if(entries.length){
+  benefitHtml='<h3>🧭 بوصلة الغد — ماذا تفعل الآن؟</h3>'
+   +(tomorrow?'<p class="sf-status">الخطوة الأهم التالية: '+esc(tomorrow)+'.</p>':'')
+   +(dueNow.length?'<p><b>⏰ مراجعات حان وقتها ('+dueNow.length+'):</b></p>'+dueNow.slice(0,4).map(function(m){
+      return '<div class="sf-entry"><b>'+esc(m.entry.subject)+' — '+esc(m.entry.lesson)+'</b> '
+       +'<span class="sf-badge '+(m.overdue?'no':'mid')+'">'+(m.overdue?'متأخرة منذ '+(-daysTo(m.due))+' يوم':'اليوم')+'</span>'
+       +'<br><span class="sf-small">مهمة دقيقتين: أغلق الكتاب، اكتب أو قل أهم فكرة ومثالاً، ثم افتح وتحقق.</span>'
+       +(who==='student'?' <button type="button" class="sf-chip" data-review="'+(m.entry.id||0)+'" data-due="'+m.due+'">راجعتها ✓</button>':'')
+       +'</div>'}).join('')
+     :'<p><b>⏰ مراجعات اليوم:</b> لا شيء مستحقاً — أحسنت، ذاكرتك في موعدها ✓</p>')
+   +(dueNext.length?'<p class="sf-small"><b>مراجعات قادمة:</b> '+dueNext.map(function(m){return esc(m.entry.lesson)+' ('+m.due+')'}).join(' · ')+'</p>':'')
+   +(subjRank.length?'<p><b>📉 أضعف المواد الآن:</b> '+subjRank.slice(0,3).map(function(m){return esc(m.subject)+' '+m.strength+'٪'}).join(' · ')
+     +'<br><span class="sf-small">تُحسب من فهم الدروس والدرجات معاً، لا من انطباع.</span></p>':'')
+   +examPlan+tonight
+   +'<p class="sf-small">الأساس العلمي: الاسترجاع من الذاكرة (Roediger &amp; Karpicke, 2006)، التكرار المتباعد بعد ١ و٣ و٧ و١٤ يوماً (Cepeda et al., 2006)، وتغذية راجعة محددة (Hattie &amp; Timperley, 2007).</p>';
+ }else{
+  benefitHtml='<h3>🧭 بوصلة الغد</h3><p>بعد أول درس '+(who==='parent'?'يذاكره ابنك':'تذاكره')+' ستحسب المنصة تلقائياً: مواعيد مراجعته قبل نسيانه، وأضعف المواد، وخطة الاختبار، وسؤال الليلة من أضعف درس.</p>';
+ }
+
  return '<div class="sf-grid">'
   +'<div class="sf-stat"><b>'+(doneToday?'✓':'—')+'</b><span>'+(who==='parent'?'ذاكر اليوم؟':'ذاكرت اليوم؟')+'</span></div>'
   +'<div class="sf-stat"><b>'+weekMinutes+'</b><span>دقيقة هذا الأسبوع</span></div>'
@@ -8698,15 +8788,16 @@ function dashboardHtml(p,who){
   +' &nbsp; <b>أقل درجة:</b> '+(scores.length?esc(scores[scores.length-1].subject)+' '+scores[scores.length-1].label+' ('+scores[scores.length-1].pct+'٪)':'—')+'</p>'
   +(entries.length?'<h3>آخر ما '+(who==='parent'?'ذاكره ابنك':'ذاكرته')+'</h3>'+entries.slice(0,5).map(function(e){
      return '<div class="sf-entry"><b>'+esc(e.subject)+' — '+esc(e.lesson)+'</b> '+understandingBadge(e.understanding)
-      +'<br><span class="sf-small">'+fmtDate(e.date)+' · '+e.minutes+' دقيقة'+(e.summary?' · «'+esc(e.summary)+'»':'')+'</span></div>'}).join(''):'');
+      +'<br><span class="sf-small">'+fmtDate(e.date)+' · '+e.minutes+' دقيقة'+(e.summary?' · «'+esc(e.summary)+'»':'')+'</span></div>'}).join(''):'')
+  +benefitHtml;
 }
 
 /* ---------------- الطالب ---------------- */
 var dataKey='',data=null,timer=null,secondsLeft=15*60,planned=15,elapsed=0,understanding=2,syncTimer=null,dirty=false,lastSync='';
 function studentData(){
  var a=auth();dataKey='basata_simple_v2_'+(a.id||'guest');
- data=load(dataKey,{entries:[],exams:[],scores:[]});
- if(!data.entries)data.entries=[];if(!data.exams)data.exams=[];if(!data.scores)data.scores=[];
+ data=load(dataKey,{entries:[],exams:[],scores:[],reviews:[]});
+ if(!data.entries)data.entries=[];if(!data.exams)data.exams=[];if(!data.scores)data.scores=[];if(!data.reviews)data.reviews=[];
  return data;
 }
 function persist(){save(dataKey,data);dirty=true;scheduleSync()}
@@ -8714,7 +8805,7 @@ function payload(){
  var by={};data.entries.forEach(function(e){by[e.subject]=by[e.subject]||{subject:e.subject,mastered:0,total:0,weak:''};
   by[e.subject].total++;if(e.understanding===2)by[e.subject].mastered++;else by[e.subject].weak=e.lesson});
  var weekAgo=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
- return {entries:data.entries.slice(-30),exams:data.exams.slice(-30),scores:data.scores.slice(-30),
+ return {entries:data.entries.slice(-30),exams:data.exams.slice(-30),scores:data.scores.slice(-30),reviews:(data.reviews||[]).slice(-60),
   subjects:Object.keys(by).map(function(k){return by[k]}),
   recent:data.entries.slice(-10).map(function(e){return{date:e.date,text:e.subject+' — '+e.lesson,minutes:e.minutes}}),
   weekMinutes:data.entries.filter(function(e){return e.date>=weekAgo}).reduce(function(a,e){return a+(+e.minutes||0)},0),
@@ -8786,9 +8877,10 @@ function renderStudent(){
   +'</div>'
   +'<div class="sf-card"><h2>📊 لوحتي</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
   +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
- bindStudent();loadStudentMessage();
+ bindStudent();bindReviews();loadStudentMessage();
 }
-function refreshStudentDash(){var el=document.getElementById('sfDash');if(el)el.innerHTML=dashboardHtml(payload(),'student')}
+function bindReviews(){document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(){data.reviews=data.reviews||[];data.reviews.push({entryId:+b.dataset.review,date:b.dataset.due});persist();refreshStudentDash()}})}
+function refreshStudentDash(){var el=document.getElementById('sfDash');if(el){el.innerHTML=dashboardHtml(payload(),'student');bindReviews()}}
 function bindStudent(){
  document.querySelectorAll('#sfMins .sf-chip').forEach(function(b){b.onclick=function(){
   planned=+b.dataset.min;secondsLeft=planned*60;elapsed=0;
