@@ -43,6 +43,13 @@ function sanitizeProgress(p){
     total:Math.max(0,Math.min(1000,+s?.total||0)),weak:cleanText(s?.weak,120)})).filter(s=>s.subject);
   if(Array.isArray(p.recent))out.recent=p.recent.slice(0,20).map(r=>({
     date:cleanText(r?.date,30),text:cleanText(r?.text,180),minutes:Math.max(0,Math.min(600,+r?.minutes||0))})).filter(r=>r.text);
+  if(Array.isArray(p.scores))out.scores=p.scores.slice(-30).map(x=>({
+    subject:cleanText(x?.subject,60),score:Math.max(0,Math.min(1000,+x?.score||0)),
+    total:Math.max(1,Math.min(1000,+x?.total||1)),date:/^\d{4}-\d{2}-\d{2}$/.test(x?.date||'')?x.date:''}))
+    .filter(x=>x.subject&&x.score<=x.total);
+  if(Array.isArray(p.exams))out.exams=p.exams.slice(-30).map(x=>({
+    subject:cleanText(x?.subject,60),date:/^\d{4}-\d{2}-\d{2}$/.test(x?.date||'')?x.date:'',
+    scope:cleanText(x?.scope,160)})).filter(x=>x.subject&&x.date);
   return out;
 }
 async function body(req){try{return await req.json()}catch{return{}}}
