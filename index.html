@@ -2,7 +2,7 @@
 <!-- منصة استراتيجية في دقيقتين — الملكية الفكرية: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين، مسندم، عُمان -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-2210-homefast"><title>استراتيجية في دقيقتين — بَساطة التعلّم</title>
+<meta name="app-build" content="20261213-2220-rolesfix"><title>استراتيجية في دقيقتين — بَساطة التعلّم</title>
 <script>(function(){var q=new URLSearchParams(location.search),v=q.get('view');
 if(v==='teacher'){location.replace('teacher.html?view=teacher');return}
 var saved=null;try{saved=localStorage.getItem('basata_role')}catch(e){}
@@ -98,7 +98,7 @@ var deferred=null;addEventListener('beforeinstallprompt',function(e){e.preventDe
 document.querySelectorAll('[data-install]').forEach(function(b){b.onclick=function(){var r=b.dataset.install;try{localStorage.setItem('basata_role',r)}catch(e){}
 var link=document.querySelector('link[rel=manifest]');link.href='assets/manifest-'+r+'.json';
 setTimeout(function(){if(deferred){deferred.prompt()}else{location.href=(r==='teacher'?'teacher.html?view=teacher&install=1':'?view='+r+'&install=1')}},350)}});
-if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){})});
+if('serviceWorker' in navigator){var hadController=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!reloaded){reloaded=true;location.reload()}});addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update()}).catch(function(){})})}
 </script>
 <script>
 (function(){
