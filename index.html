@@ -286,6 +286,9 @@ body::after{content:"";flex:none;height:102px}
     <button class="tab tab-guide" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="false" data-panel="panel-guide">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.6 6.4-5.8 2 2.6-6.4z"/></svg>
       <span class="tl">دليلك</span><span class="ts">دليلك</span></button>
+    <button class="tab" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" data-panel="panel-qr">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+      <span class="tl">رموز QR والروابط</span><span class="ts">QR</span></button>
   </div>
 </nav>
 
@@ -4362,6 +4365,9 @@ body::after{content:"";flex:none;height:102px}
       </div>
     </div>
   </section>
+<section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr"><div class="panel-in">
+<div class="guide-head"><h2>رموز <span class="hl">QR</span> والروابط الدائمة</h2><p>رابطان دائمان فقط للمنصة: الأساسي والاحتياطي، يعملان دون إيقاف. امسح أي رمز أو اضغط رابطه.</p></div>
+<div class="qr-grid"><div class="qr-card"><h3>الرابط الأساسي الدائم</h3><p>افتح المنصة وشاركها من هنا</p><div class="qr-box" id="qrMain" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/"></div><a class="qr-link" href="https://mostafa75sh.github.io/strategy-in-two-minutes/" target="_blank" rel="noopener" dir="ltr">https://mostafa75sh.github.io/strategy-in-two-minutes/</a><div class="qr-btns"><button type="button" class="qr-dl" data-qr="qrMain" data-name="الرابط الأساسي الدائم">تحميل QR</button><button type="button" class="qr-copy" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/">نسخ الرابط</button></div></div><div class="qr-card"><h3>الرابط الاحتياطي الدائم</h3><p>استخدمه فقط إن تعذر الأساسي</p><div class="qr-box" id="qrBackup" data-url="https://strategy-in-two-minutes.pages.dev/"></div><a class="qr-link" href="https://strategy-in-two-minutes.pages.dev/" target="_blank" rel="noopener" dir="ltr">https://strategy-in-two-minutes.pages.dev/</a><div class="qr-btns"><button type="button" class="qr-dl" data-qr="qrBackup" data-name="الرابط الاحتياطي الدائم">تحميل QR</button><button type="button" class="qr-copy" data-url="https://strategy-in-two-minutes.pages.dev/">نسخ الرابط</button></div></div><div class="qr-card"><h3>ركن الطالب</h3><p>امسح لفتح منصة الطالب للمذاكرة الحقيقية</p><div class="qr-box" id="qrStudent" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=student"></div><a class="qr-link" href="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=student" target="_blank" rel="noopener" dir="ltr">https://mostafa75sh.github.io/strategy-in-two-minutes/?view=student</a><div class="qr-btns"><button type="button" class="qr-dl" data-qr="qrStudent" data-name="ركن الطالب">تحميل QR</button><button type="button" class="qr-copy" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=student">نسخ الرابط</button></div></div><div class="qr-card"><h3>ركن ولي الأمر</h3><p>امسح لفتح متابعة ولي الأمر لتعلم ابنه</p><div class="qr-box" id="qrParent" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=parent"></div><a class="qr-link" href="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=parent" target="_blank" rel="noopener" dir="ltr">https://mostafa75sh.github.io/strategy-in-two-minutes/?view=parent</a><div class="qr-btns"><button type="button" class="qr-dl" data-qr="qrParent" data-name="ركن ولي الأمر">تحميل QR</button><button type="button" class="qr-copy" data-url="https://mostafa75sh.github.io/strategy-in-two-minutes/?view=parent">نسخ الرابط</button></div></div></div></div></section>
 </main>
 
 
@@ -7899,7 +7905,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>(function(){var b=document.getElementById('windowsOfflineBtn'),h=document.getElementById('windowsOfflineHint');if(/Windows/i.test(navigator.userAgent)&&h)h.textContent='أنت تفتح المنصة الآن من Windows: هذا هو زر التحميل الكامل دون إنترنت.';if(b)b.addEventListener('click',function(){var o=document.getElementById('offlineBtn');if(h)h.textContent='جارٍ تجهيز النسخة الكاملة على جهازك… انتظر حتى يظهر حفظ الملف، ولا تغلق الصفحة.';if(o)o.click();});})();</script>
 <style>
-.prac{max-width:1020px;margin:auto;padding:14px}.prac h2{margin:4px 0}.prac .sub{color:#475569;line-height:1.8}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pcard{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001;margin:10px 0}.pcard h3{margin:0 0 8px}.pnum{font-size:30px;font-weight:800;color:#075985}.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.prac input,.prac select,.prac textarea{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:0;font-family:inherit}.prac textarea{width:100%;box-sizing:border-box;min-height:64px}.pbtn{background:#0369a1;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.pbtn.alt{background:#e0f2fe;color:#075985}.ptask{border-top:1px solid #e2e8f0;padding:10px 0}.over{color:#b91c1c;font-weight:800}.ok{color:#15803d;font-weight:800}.privacy{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin:10px 0;line-height:1.8}.pbar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:#059669}.prac canvas{width:150px;height:150px}.small{font-size:13px;color:#64748b}
+.prac{max-width:1020px;margin:auto;padding:14px}.prac h2{margin:4px 0}.prac .sub{color:#475569;line-height:1.8}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.pcard{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001;margin:10px 0}.pcard h3{margin:0 0 8px}.pnum{font-size:30px;font-weight:800;color:#075985}.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.prac input,.prac select,.prac textarea{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:0;font-family:inherit}.prac textarea{width:100%;box-sizing:border-box;min-height:64px}.pbtn{background:#0369a1;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.pbtn.alt{background:#e0f2fe;color:#075985}.ptask{border-top:1px solid #e2e8f0;padding:10px 0}.over{color:#b91c1c;font-weight:800}.ok{color:#15803d;font-weight:800}.privacy{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin:10px 0;line-height:1.8}.pbar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:#059669}.prac canvas{width:150px;height:150px}.small{font-size:13px;color:#64748b}
 </style>
 <script>
 (function(){
@@ -8018,6 +8024,20 @@ function renderParent(){var el=$('panel-parent');if(!el)return;var base=location
 function render(){renderStudent();renderParent()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(render,60)});else setTimeout(render,60);
 })();
+</script>
+<style>.qr-grid{display:grid;box-sizing:border-box;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;max-width:1050px;margin:auto}
+.qr-card{background:var(--surface,#fff);border:2px solid #d7e6ec;border-radius:20px;padding:20px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.qr-card h3{font-size:22px;color:var(--navy-deep,#0b3b57);margin:0 0 6px}.qr-card p{margin:0 0 14px;line-height:1.8}
+.qr-box{display:flex;justify-content:center;background:#fff;padding:10px;border-radius:14px}.qr-box img,.qr-box canvas{width:200px;height:200px}
+.qr-link{display:block;margin:12px 0;word-break:break-all;font-size:14px}
+.qr-btns{display:flex;gap:10px;justify-content:center}.qr-btns button{border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;background:#0b5fa5;color:#fff;font-family:inherit}
+.qr-btns .qr-copy{background:#e8f2f6;color:#0b3b57}@media(max-width:640px){.qr-grid{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){function init(){document.querySelectorAll('.qr-box').forEach(function(el){if(el.dataset.done||typeof QRCode==='undefined')return;el.dataset.done=1;new QRCode(el,{text:el.dataset.url,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});});
+document.querySelectorAll('.qr-dl').forEach(function(b){b.onclick=function(){var box=document.getElementById(b.dataset.qr),img=box.querySelector('img'),cv=box.querySelector('canvas'),src=img&&img.src?img.src:(cv?cv.toDataURL('image/png'):'');if(!src)return;var a=document.createElement('a');a.href=src;a.download='QR-'+b.dataset.name+'.png';a.click();};});
+document.querySelectorAll('.qr-copy').forEach(function(b){b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.url);b.textContent='تم النسخ ✓';setTimeout(function(){b.textContent='نسخ الرابط'},1800);};});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
 </body>
 </html>
