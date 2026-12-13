@@ -1,6 +1,6 @@
 // Basata Family Link — Cloudflare Worker + D1 (free tier)
-// Privacy: nickname/alias only. No real names, no civil numbers, no father name.
-// Identity is a random token; family linking is a unique one-time-ish link code.
+// Privacy: nickname/alias only. Parent creates child card + entry code and controls it;
+// student only enters that code and chooses a nickname. Max 5 children per parent.
 const ORIGINS = new Set([
   'https://mostafa75sh.github.io',
   'https://strategy-in-two-minutes.pages.dev',
@@ -17,11 +17,16 @@ function cors(req){const o=req.headers.get('Origin')||'';return new Response(nul
   'access-control-allow-methods':'GET,POST,PUT,DELETE,OPTIONS',
   'access-control-allow-headers':'content-type,authorization','access-control-max-age':'86400','vary':'Origin'}})}
 const MAX_PARENTS_PER_STUDENT=3;
+const MAX_CHILDREN_PER_PARENT=5;
 const enc=new TextEncoder();
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',enc.encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function rand(n=24){const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function linkCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const a=new Uint8Array(8);crypto.getRandomValues(a);const s=[...a].map(x=>chars[x%chars.length]).join('');return s.slice(0,4)+'-'+s.slice(4)}
 const now=()=>new Date().toISOString();
+async function uniqueCode(env){for(let i=0;i<12;i++){const c=linkCode();
+  const x=await env.DB.prepare('SELECT student_id FROM child_cards WHERE entry_code=? OR invite_code=?').bind(c,c).first();
+  const y=await env.DB.prepare('SELECT id FROM accounts WHERE link_code=?').bind(c).first();
+  if(!x&&!y)return c;}throw new Error('code');}
 function aliasOK(v){if(typeof v!=='string')return false;const s=v.trim();const w=s.split(/\s+/).filter(Boolean);
   return s.length>=2&&s.length<=24&&w.length<=2&&!/\d{5,}/.test(s)&&!/https?:|@/.test(s)}
 function cleanText(v,max=500){return String(v??'').replace(/<[^>]*>/g,'').trim().slice(0,max)}
@@ -45,7 +50,14 @@ async function auth(req,env,role){
   const h=req.headers.get('Authorization')||'';const token=h.startsWith('Bearer ')?h.slice(7):'';
   if(!token)return null;const hash=await sha(token);
   const row=await env.DB.prepare('SELECT id,role,alias,grade,link_code,created_at FROM accounts WHERE token_hash=? AND role=?').bind(hash,role).first();
-  return row||null;
+  if(row)return row;
+  if(role==='student'){
+    const sess=await env.DB.prepare(`SELECT a.id,a.role,a.alias,a.grade,a.link_code,a.created_at FROM student_sessions ss
+      JOIN accounts a ON a.id=ss.student_id LEFT JOIN child_cards c ON c.student_id=a.id
+      WHERE ss.token_hash=? AND a.role='student' AND COALESCE(c.disabled,0)=0`).bind(hash).first();
+    return sess||null;
+  }
+  return null;
 }
 let lastRateCleanupBucket=0;
 async function rate(env,key,limit=60){
@@ -69,21 +81,33 @@ export default{async fetch(req,env){
     if(path==='/health'&&req.method==='GET')return json({ok:true,service:'basata-family-link',privacy:'alias-only'},200,origin);
     if(!(await rate(env,ip,120)))return err('محاولات كثيرة، انتظر دقيقة',429,origin);
 
-    // Create student or parent account (alias only). Student receives unique link code.
+    // Parent registers; student NEVER creates a card/account.
     if(path==='/api/register'&&req.method==='POST'){
-      const b=await body(req);const role=b.role;
-      if(!['student','parent'].includes(role))return err('نوع الحساب غير صحيح',400,origin);
+      const b=await body(req);
+      if(b.role==='student')return err('الطالب لا ينشئ بطاقة؛ ولي الأمر ينشئ بطاقة ابنه ويعطيه كود الدخول',403,origin);
+      if(b.role!=='parent')return err('نوع الحساب غير صحيح',400,origin);
       if(!aliasOK(b.alias))return err('استخدم لقباً قصيراً من كلمة أو كلمتين فقط، دون اسم حقيقي أو ثلاثي أو أرقام تعريفية',400,origin);
-      const grade=role==='student'?Math.max(5,Math.min(12,parseInt(b.grade)||0)):null;
-      if(role==='student'&&!grade)return err('اختر الصف من ٥ إلى ١٢',400,origin);
       const id=rand(16),token=rand(32),hash=await sha(token);
-      let code=null;
-      if(role==='student'){for(let i=0;i<8&&!code;i++){const c=linkCode();
-        const exists=await env.DB.prepare('SELECT id FROM accounts WHERE link_code=?').bind(c).first();if(!exists)code=c;}}
       await env.DB.prepare('INSERT INTO accounts(id,role,alias,grade,token_hash,link_code,created_at) VALUES(?,?,?,?,?,?,?)')
-        .bind(id,role,b.alias.trim(),grade,hash,code,now()).run();
-      if(role==='student')await env.DB.prepare('INSERT INTO progress(student_id,data_json,updated_at) VALUES(?,?,?)').bind(id,'{}',now()).run();
-      return json({ok:true,id,role,alias:b.alias.trim(),grade,token,linkCode:code},201,origin);
+        .bind(id,'parent',b.alias.trim(),null,hash,null,now()).run();
+      return json({ok:true,id,role:'parent',alias:b.alias.trim(),token,maxChildren:MAX_CHILDREN_PER_PARENT},201,origin);
+    }
+    // Student enters with parent-issued code and chooses nickname only.
+    if(path==='/api/student/enter'&&req.method==='POST'){
+      const b=await body(req),code=String(b.code||b.linkCode||'').trim().toUpperCase();
+      if(!/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return err('كود الدخول غير صحيح',400,origin);
+      if(!aliasOK(b.alias))return err('اختر لقباً قصيراً فقط، دون اسم حقيقي أو ثلاثي',400,origin);
+      if(!(await rate(env,'enter:'+ip,20)))return err('محاولات كثيرة، انتظر دقيقة',429,origin);
+      const card=await env.DB.prepare(`SELECT c.student_id,c.disabled,c.claimed_at,a.grade FROM child_cards c
+        JOIN accounts a ON a.id=c.student_id WHERE c.entry_code=?`).bind(code).first();
+      if(!card)return err('لم يُعثر على بطاقة بهذا الكود؛ اطلب الكود من ولي أمرك',404,origin);
+      if(card.disabled)return err('أوقف ولي الأمر هذه البطاقة مؤقتاً',403,origin);
+      const token=rand(32),hash=await sha(token);
+      await env.DB.batch([
+        env.DB.prepare('UPDATE accounts SET alias=? WHERE id=?').bind(b.alias.trim(),card.student_id),
+        env.DB.prepare('UPDATE child_cards SET claimed_at=COALESCE(claimed_at,?) WHERE student_id=?').bind(now(),card.student_id),
+        env.DB.prepare('INSERT INTO student_sessions(token_hash,student_id,created_at) VALUES(?,?,?)').bind(hash,card.student_id,now())]);
+      return json({ok:true,id:card.student_id,role:'student',alias:b.alias.trim(),grade:card.grade,token},200,origin);
     }
 
     // Student: profile + rotate link code + sync progress + notifications
@@ -91,21 +115,10 @@ export default{async fetch(req,env){
       const me=await auth(req,env,'student');if(!me)return err('غير مصرح',401,origin);
       if(path==='/api/student/me'&&req.method==='GET'){
         const parents=await env.DB.prepare(`SELECT a.id,a.alias,l.created_at FROM links l JOIN accounts a ON a.id=l.parent_id WHERE l.student_id=? ORDER BY l.created_at`).bind(me.id).all();
-        return json({ok:true,alias:me.alias,grade:me.grade,linkCode:me.link_code,parents:parents.results||[]},200,origin);
+        return json({ok:true,alias:me.alias,grade:me.grade,parents:parents.results||[]},200,origin);
       }
-      const unlinkParent=path.match(/^\/api\/student\/parents\/([a-f0-9]+)$/);
-      if(unlinkParent&&req.method==='DELETE'){
-        const linked=await env.DB.prepare('SELECT 1 AS x FROM links WHERE student_id=? AND parent_id=?').bind(me.id,unlinkParent[1]).first();
-        if(!linked)return err('هذا الولي غير مرتبط بحسابك',404,origin);
-        await env.DB.prepare('DELETE FROM links WHERE student_id=? AND parent_id=?').bind(me.id,unlinkParent[1]).run();
-        return json({ok:true,unlinked:true},200,origin);
-      }
-      if(path==='/api/student/link-code/rotate'&&req.method==='POST'){
-        let code=null;for(let i=0;i<8&&!code;i++){const c=linkCode();
-          const exists=await env.DB.prepare('SELECT id FROM accounts WHERE link_code=?').bind(c).first();if(!exists)code=c;}
-        await env.DB.prepare('UPDATE accounts SET link_code=? WHERE id=?').bind(code,me.id).run();
-        return json({ok:true,linkCode:code},200,origin);
-      }
+      if((path.startsWith('/api/student/parents/')&&req.method==='DELETE')||path==='/api/student/link-code/rotate')
+        return err('ولي الأمر وحده يتحكم في البطاقة والكود والربط',403,origin);
       if(path==='/api/student/progress'&&req.method==='PUT'){
         const b=await body(req);const data=sanitizeProgress(b.progress);const dataJson=JSON.stringify(data);
         // Skip the D1 write when nothing changed (a read is far cheaper than a write).
@@ -125,14 +138,8 @@ export default{async fetch(req,env){
         await env.DB.prepare('UPDATE notifications SET read_at=? WHERE id=? AND student_id=?').bind(now(),ack[1],me.id).run();
         return json({ok:true},200,origin);
       }
-      if(path==='/api/student/account'&&req.method==='DELETE'){
-        await env.DB.batch([
-          env.DB.prepare('DELETE FROM notifications WHERE student_id=?').bind(me.id),
-          env.DB.prepare('DELETE FROM links WHERE student_id=?').bind(me.id),
-          env.DB.prepare('DELETE FROM progress WHERE student_id=?').bind(me.id),
-          env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(me.id)]);
-        return json({ok:true,deleted:true},200,origin);
-      }
+      if(path==='/api/student/account'&&req.method==='DELETE')
+        return err('حذف البطاقة بيد ولي الأمر وحده',403,origin);
     }
 
     // Parent: link by unique code, view children, notify/control, unlink/delete
@@ -142,24 +149,58 @@ export default{async fetch(req,env){
         const b=await body(req);const code=String(b.linkCode||'').trim().toUpperCase();
         if(!/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return err('كود الربط غير صحيح',400,origin);
         if(!(await rate(env,'link:'+me.id,10)))return err('محاولات ربط كثيرة، انتظر دقيقة',429,origin);
-        const st=await env.DB.prepare("SELECT id,alias,grade FROM accounts WHERE link_code=? AND role='student'").bind(code).first();
-        if(!st)return err('لم يُعثر على طالب بهذا الكود',404,origin);
+        const st=await env.DB.prepare(`SELECT a.id,a.alias,a.grade FROM child_cards c JOIN accounts a ON a.id=c.student_id WHERE c.invite_code=?`).bind(code).first();
+        if(!st)return err('كود دعوة ولي الأمر غير صحيح؛ كود دخول الطالب لا يربط ولي أمر آخر',404,origin);
         await env.DB.prepare(`INSERT OR IGNORE INTO links(parent_id,student_id,created_at)
           SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM links WHERE parent_id=? AND student_id=?)
              OR (SELECT COUNT(*) FROM links WHERE student_id=?)<?`)
           .bind(me.id,st.id,now(),me.id,st.id,st.id,MAX_PARENTS_PER_STUDENT).run();
         const linked=await env.DB.prepare('SELECT 1 AS x FROM links WHERE parent_id=? AND student_id=?').bind(me.id,st.id).first();
-        if(!linked)return err('وصل هذا الطالب إلى الحد الأقصى لأولياء الأمر المرتبطين ('+MAX_PARENTS_PER_STUDENT+')؛ يفك الطالب رابطاً قديماً أولاً من جهازه',409,origin);
+        if(!linked)return err('وصل هذا الطالب إلى الحد الأقصى لأولياء الأمر المرتبطين ('+MAX_PARENTS_PER_STUDENT+')؛ يفك ولي الأمر المالك رابطاً قديماً أولاً',409,origin);
         return json({ok:true,student:{id:st.id,alias:st.alias,grade:st.grade}},200,origin);
+      }
+      if(path==='/api/parent/children'&&req.method==='POST'){
+        const b=await body(req),grade=Math.max(5,Math.min(12,parseInt(b.grade)||0));
+        if(!grade)return err('اختر صف ابنك من ٥ إلى ١٢',400,origin);
+        const cnt=await env.DB.prepare('SELECT COUNT(*) AS n FROM child_cards WHERE owner_parent_id=?').bind(me.id).first();
+        if((cnt?.n||0)>=MAX_CHILDREN_PER_PARENT)return err('الحد الأقصى خمسة أبناء لكل ولي أمر',409,origin);
+        const id=rand(16),code=await uniqueCode(env),dummy=await sha(rand(32));
+        await env.DB.batch([
+          env.DB.prepare('INSERT INTO accounts(id,role,alias,grade,token_hash,link_code,created_at) VALUES(?,?,?,?,?,?,?)')
+            .bind(id,'student','طالب جديد',grade,dummy,null,now()),
+          env.DB.prepare('INSERT INTO child_cards(student_id,owner_parent_id,entry_code,created_at) VALUES(?,?,?,?)')
+            .bind(id,me.id,code,now()),
+          env.DB.prepare('INSERT INTO links(parent_id,student_id,created_at) VALUES(?,?,?)').bind(me.id,id,now()),
+          env.DB.prepare('INSERT INTO progress(student_id,data_json,updated_at) VALUES(?,?,?)').bind(id,'{}',now())]);
+        return json({ok:true,student:{id,alias:'طالب جديد',grade},entryCode:code,maxChildren:MAX_CHILDREN_PER_PARENT},201,origin);
+      }
+      const control=path.match(/^\/api\/parent\/children\/([a-f0-9]+)\/(rotate-code|invite-code|disable|enable|revoke-sessions)$/);
+      if(control&&req.method==='POST'){
+        const card=await env.DB.prepare('SELECT * FROM child_cards WHERE student_id=? AND owner_parent_id=?').bind(control[1],me.id).first();
+        if(!card)return err('هذه البطاقة ليست من بطاقاتك',403,origin);
+        if(control[2]==='rotate-code'){const code=await uniqueCode(env);
+          await env.DB.prepare('UPDATE child_cards SET entry_code=? WHERE student_id=?').bind(code,control[1]).run();
+          return json({ok:true,entryCode:code},200,origin);}
+        if(control[2]==='invite-code'){const code=await uniqueCode(env);
+          await env.DB.prepare('UPDATE child_cards SET invite_code=? WHERE student_id=?').bind(code,control[1]).run();
+          return json({ok:true,inviteCode:code},200,origin);}
+        if(control[2]==='disable'||control[2]==='enable'){
+          await env.DB.prepare('UPDATE child_cards SET disabled=? WHERE student_id=?').bind(control[2]==='disable'?1:0,control[1]).run();
+          return json({ok:true,disabled:control[2]==='disable'},200,origin);}
+        await env.DB.prepare('DELETE FROM student_sessions WHERE student_id=?').bind(control[1]).run();
+        return json({ok:true,revoked:true},200,origin);
       }
       if(path==='/api/parent/children'&&req.method==='GET'){
         const rows=await env.DB.prepare(`SELECT a.id,a.alias,a.grade,p.data_json,p.updated_at,
+          c.owner_parent_id,c.entry_code,c.invite_code,c.disabled,c.claimed_at,
           (SELECT COUNT(*) FROM notifications n WHERE n.student_id=a.id AND n.parent_id=? AND n.read_at IS NULL) AS unread
-          FROM links l JOIN accounts a ON a.id=l.student_id LEFT JOIN progress p ON p.student_id=a.id
+          FROM links l JOIN accounts a ON a.id=l.student_id LEFT JOIN progress p ON p.student_id=a.id LEFT JOIN child_cards c ON c.student_id=a.id
           WHERE l.parent_id=? ORDER BY a.alias`).bind(me.id,me.id).all();
         const children=(rows.results||[]).map(r=>({id:r.id,alias:r.alias,grade:r.grade,unread:r.unread,
+          owner:r.owner_parent_id===me.id,entryCode:r.owner_parent_id===me.id?r.entry_code:null,
+          inviteCode:r.owner_parent_id===me.id?r.invite_code:null,disabled:!!r.disabled,claimed:!!r.claimed_at,
           progress:(()=>{try{return JSON.parse(r.data_json||'{}')}catch{return{}}})(),updatedAt:r.updated_at}));
-        return json({ok:true,alias:me.alias,children},200,origin);
+        return json({ok:true,alias:me.alias,children,maxChildren:MAX_CHILDREN_PER_PARENT},200,origin);
       }
       const notify=path.match(/^\/api\/parent\/children\/([a-f0-9]+)\/notify$/);
       if(notify&&req.method==='POST'){
@@ -176,14 +217,35 @@ export default{async fetch(req,env){
       }
       const unlink=path.match(/^\/api\/parent\/children\/([a-f0-9]+)$/);
       if(unlink&&req.method==='DELETE'){
+        const card=await env.DB.prepare('SELECT owner_parent_id FROM child_cards WHERE student_id=?').bind(unlink[1]).first();
+        if(card&&card.owner_parent_id===me.id){
+          await env.DB.batch([
+            env.DB.prepare('DELETE FROM notifications WHERE student_id=?').bind(unlink[1]),
+            env.DB.prepare('DELETE FROM student_sessions WHERE student_id=?').bind(unlink[1]),
+            env.DB.prepare('DELETE FROM links WHERE student_id=?').bind(unlink[1]),
+            env.DB.prepare('DELETE FROM progress WHERE student_id=?').bind(unlink[1]),
+            env.DB.prepare('DELETE FROM child_cards WHERE student_id=?').bind(unlink[1]),
+            env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(unlink[1])]);
+          return json({ok:true,deletedCard:true},200,origin);
+        }
         await env.DB.prepare('DELETE FROM links WHERE parent_id=? AND student_id=?').bind(me.id,unlink[1]).run();
         return json({ok:true,unlinked:true},200,origin);
       }
       if(path==='/api/parent/account'&&req.method==='DELETE'){
-        await env.DB.batch([
-          env.DB.prepare('DELETE FROM notifications WHERE parent_id=?').bind(me.id),
+        const owned=await env.DB.prepare('SELECT student_id FROM child_cards WHERE owner_parent_id=?').bind(me.id).all();
+        const stmts=[];
+        for(const r of owned.results||[]){
+          stmts.push(env.DB.prepare('DELETE FROM notifications WHERE student_id=?').bind(r.student_id),
+            env.DB.prepare('DELETE FROM student_sessions WHERE student_id=?').bind(r.student_id),
+            env.DB.prepare('DELETE FROM links WHERE student_id=?').bind(r.student_id),
+            env.DB.prepare('DELETE FROM progress WHERE student_id=?').bind(r.student_id),
+            env.DB.prepare('DELETE FROM child_cards WHERE student_id=?').bind(r.student_id),
+            env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(r.student_id));
+        }
+        stmts.push(env.DB.prepare('DELETE FROM notifications WHERE parent_id=?').bind(me.id),
           env.DB.prepare('DELETE FROM links WHERE parent_id=?').bind(me.id),
-          env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(me.id)]);
+          env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(me.id));
+        await env.DB.batch(stmts);
         return json({ok:true,deleted:true},200,origin);
       }
     }
