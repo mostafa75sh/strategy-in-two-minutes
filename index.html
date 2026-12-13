@@ -12,6 +12,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<script id="family-role-early">(function(){var q=new URLSearchParams(location.search),v=q.get('view'),h=(location.hash||'').slice(1),r=null;
+if(v==='family')r='family';else if(v==='student'||v==='parent')r=v;else if(q.get('install')&&(h==='student'||h==='parent'))r=h;
+try{if(r==='family')sessionStorage.removeItem('basata_role_lock');else if(r)sessionStorage.setItem('basata_role_lock',r);}catch(e){}
+if(r){document.documentElement.classList.add('role-'+r);document.documentElement.dataset.familyRole=r;}})();</script>
+<style id="family-role-css">
+html.role-family body>*:not(main),html.role-student body>*:not(main),html.role-parent body>*:not(main){display:none!important}
+html.role-family main>.panel,html.role-student main>.panel:not(#panel-student),html.role-parent main>.panel:not(#panel-parent){display:none!important}
+html.role-student #panel-student,html.role-parent #panel-parent{display:block!important}
+#family-chooser{display:none}
+html.role-family #family-chooser{display:block;min-height:100dvh;padding:28px 18px;background:linear-gradient(160deg,#eaf6fb,#fff7e8)}
+.family-box{max-width:760px;margin:6vh auto;text-align:center}.family-box img{width:min(430px,92%);height:auto}
+.family-box h1{font-family:Almarai,sans-serif;color:#0a4d7c;font-size:clamp(30px,7vw,48px);margin:22px 0 8px}
+.family-box p{font-size:20px;line-height:1.9;color:#35566b}.family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.family-choice{display:block;text-decoration:none;background:#fff;border:2px solid #cfe3ee;border-radius:24px;padding:30px 20px;color:#12303f;box-shadow:0 14px 34px #0a4d7c1f}
+.family-choice b{display:block;font-family:Almarai,sans-serif;font-size:30px;color:#0a4d7c;margin-bottom:8px}.family-choice span{font-size:18px;line-height:1.8}
+html.role-student [data-goto]:not([data-goto="panel-student"]),html.role-parent [data-goto]:not([data-goto="panel-parent"]){display:none!important}
+</style>
+
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="assets/manifest.json">
@@ -312,6 +330,13 @@ body::after{content:"";flex:none;height:102px}
 </nav>
 
 <main>
+<section id="family-chooser" aria-labelledby="familyTitle"><div class="family-box">
+<img src="assets/school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">
+<h1 id="familyTitle">من أنت؟</h1><p>اختر دورك، وستظهر صفحتك الخاصة فقط.</p>
+<div class="family-grid">
+<a class="family-choice" href="?view=parent"><b>ولي أمر</b><span>إنشاء بطاقات أبنائي ومتابعة تقدمهم</span></a>
+<a class="family-choice" href="?view=student"><b>طالب</b><span>الدخول بكود ولي الأمر ومتابعة مذاكرتي</span></a>
+</div></div></section>
   <!-- الرئيسية -->
   <section class="panel active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
     <div class="panel-in">
@@ -8260,7 +8285,7 @@ body.role-student #panel-student,body.role-parent #panel-parent{display:block!im
  var allowed='panel-'+role;
  document.documentElement.classList.add('role-'+role);
  function apply(){
-   document.body.classList.add('role-'+role);
+   document.body.classList.add('role-'+role);document.documentElement.classList.add('role-'+role);
    document.querySelectorAll('.panel').forEach(function(p){
      var on=p.id===allowed;
      p.classList.toggle('active',on);
