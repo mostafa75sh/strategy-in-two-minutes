@@ -1,9 +1,9 @@
 /* استراتيجية في دقيقتين — مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين */
 /* إصلاح وصول النسخة الجديدة: الصفحات من الشبكة أولاً، والوسائط المحفوظة تبقى كما هي */
-var SW_VERSION='20261213-2245-entrypro';
-var SHELL_CACHE='strategy-shell-20261213-2245';
+var SW_VERSION='20261213-2300-vision2040';
+var SHELL_CACHE='strategy-shell-20261213-2300';
 var MEDIA_CACHE='strategy-2min-v71';
-var V='?v=20261213-2245';
+var V='?v=20261213-2300';
 var SHELL=['index.html'+V,'teacher.html'+V,'assets/school-logo.jpg','assets/oman-vision-2040.jpg','assets/icon-192.png','assets/manifest-family.json','assets/manifest-teacher.json','assets/manifest-student.json','assets/manifest-parent.json'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(SHELL_CACHE).then(function(c){
