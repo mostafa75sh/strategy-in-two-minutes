@@ -8110,19 +8110,22 @@ async function sync(force){var s=state('student');if(!s.token||!API)return{skipp
  localStorage.setItem(HASH_KEY,hash);return d}
 function card(role){
  var s=state(role),mine=!!s.token,other=role==='student'?'parent':'student';
- return '<div class="fl-card" data-fl="'+role+'"><h3>'+(role==='student'?'🔗 ربط جهازي بولي الأمر':'🔗 ربط جهازي بابني')+'</h3>'+
- '<div class="fl-note">لقب قصير فقط — لا اسم حقيقي ولا ثلاثي ولا اسم الأب. التفرقة بين الألقاب المتشابهة تكون بكود ربط فريد، لا باللقب. '+
- 'حسابا الطالب وولي الأمر منفصلان على هذا الجهاز، وإنشاء أحدهما أو الخروج منه لا يمسح الآخر. '+
- 'تنبيه: رمز الدخول محفوظ على هذا الجهاز فقط؛ مسح بيانات المتصفح أو تسجيل الخروج يعني فقدانه بلا استرجاع، وستحتاج حساباً وكوداً جديدين وإعادة ربط.</div>'+
- (!API?'<p class="fl-msg">الخادم المجاني جاهز للنشر، وسيظهر الربط هنا فور ضبط رابطه.</p>':'')+
+ return '<div class="fl-card" data-fl="'+role+'"><h3>'+(role==='student'?'🎓 دخول الطالب بكود ولي الأمر':'👨‍👦 بطاقات أبنائي — أنا أنشئها وأتحكم فيها')+'</h3>'+
+ '<div class="fl-note">'+(role==='student'
+   ?'أنت لا تنشئ بطاقة. ولي أمرك ينشئ بطاقتك ويعطيك كود الدخول؛ أدخل الكود وسمِّ نفسك بلقب قصير فقط — لا اسم حقيقي ولا ثلاثي ولا اسم الأب.'
+   :'أنت تنشئ بطاقة كل ابن (بحد أقصى خمسة أبناء) وتعطيه كود الدخول وتتحكم فيه: تغيير الكود، الإيقاف، حذف البطاقة. الطالب يدخل بالكود ويسمّي نفسه بلقب فقط.')+
+ ' حسابا الطالب وولي الأمر منفصلان على هذا الجهاز.</div>'+
  (state(other).token?'<p>يوجد حساب '+(other==='student'?'طالب':'ولي أمر')+' على هذا الجهاز أيضاً، ولن يتأثر بما تفعله هنا.</p>':'')+
- (mine?'<p>مرتبط كلقب: <b>'+esc(s.alias)+'</b></p>'+
- (role==='student'?'<p>كود الربط الذي يدخله ولي الأمر (بحد أقصى ٣ أولياء أمر مرتبطين؛ غيّر الكود بعد ربط ولي أمرك حتى لا يستخدمه غيره):</p><div class="fl-code">'+esc(s.linkCode||'')+'</div>'+
-  '<div class="fl-row"><button class="fl-btn sun" data-fl-act="rotate">تغيير الكود</button><button class="fl-btn green" data-fl-act="sync">مزامنة تقدمي الآن</button><button class="fl-btn" data-fl-act="parents">أولياء الأمور المرتبطون</button><button class="fl-btn" data-fl-act="inbox">إشعارات ولي الأمر</button></div>':'')+
- (role==='parent'?'<div class="fl-row"><input class="fl-input" data-fl-code placeholder="كود الربط مثال ABCD-2345"><button class="fl-btn green" data-fl-act="link">ربط ابني</button><button class="fl-btn" data-fl-act="children">متابعة أبنائي</button></div>':'')+
- '<div class="fl-row"><button class="fl-btn red" data-fl-act="logout">تسجيل الخروج من هذا الحساب فقط</button><button class="fl-btn red" data-fl-act="delete">حذف حسابي وبياناتي نهائياً</button></div>'
- :'<div class="fl-row"><input class="fl-input" data-fl-alias placeholder="لقب قصير فقط">'+(role==='student'?'<input class="fl-input" data-fl-grade type="number" min="5" max="12" placeholder="الصف ٥–١٢">':'')+
- '<button class="fl-btn" data-fl-act="register">إنشاء حساب '+(role==='student'?'طالب':'ولي أمر')+'</button></div>')+
+ (mine?'<p>مرتبط كلقب: <b>'+esc(s.alias)+'</b>'+(role==='student'&&s.grade?' — الصف '+esc(s.grade):'')+'</p>'+
+ (role==='student'
+   ?'<div class="fl-row"><button class="fl-btn green" data-fl-act="sync">مزامنة تقدمي الآن</button><button class="fl-btn" data-fl-act="parents">ولي أمري المرتبط</button><button class="fl-btn" data-fl-act="inbox">إشعارات ولي الأمر</button></div>'
+   :'<div class="fl-row"><input class="fl-input" data-fl-grade type="number" min="5" max="12" placeholder="صف ابني ٥–١٢"><button class="fl-btn green" data-fl-act="create-child">إنشاء بطاقة ابن وكود دخوله</button><button class="fl-btn" data-fl-act="children">بطاقات أبنائي ومتابعتهم</button></div>'+
+    '<div class="fl-row"><input class="fl-input" data-fl-code placeholder="كود دعوة من ولي الأمر المالك"><button class="fl-btn sun" data-fl-act="link">ربط كبطاقة مشتركة</button></div>')+
+ '<div class="fl-row"><button class="fl-btn red" data-fl-act="logout">تسجيل الخروج من هذا الجهاز فقط</button>'+
+ (role==='parent'?'<button class="fl-btn red" data-fl-act="delete">حذف حسابي وبطاقات أبنائي نهائياً</button>':'')+'</div>'
+ : role==='student'
+   ?'<div class="fl-row"><input class="fl-input" data-fl-entry placeholder="كود الدخول من ولي أمرك مثال ABCD-2345"><input class="fl-input" data-fl-alias placeholder="لقبي القصير فقط"><button class="fl-btn green" data-fl-act="enter">دخول</button></div>'
+   :'<div class="fl-row"><input class="fl-input" data-fl-alias placeholder="لقب قصير فقط"><button class="fl-btn" data-fl-act="register">إنشاء حساب ولي أمر</button></div>')+
  '<div class="fl-msg" data-fl-msg></div><div data-fl-out></div></div>';
 }
 function mount(){
@@ -8136,52 +8139,61 @@ document.addEventListener('click',async function(e){
  var t=e.target,box=t.closest&&t.closest('[data-fl]');if(!box)return;
  var role=box.dataset.fl,msg=box.querySelector('[data-fl-msg]'),out=box.querySelector('[data-fl-out]');
  var send=t.closest('[data-fl-send]'),read=t.closest('[data-fl-read]'),
-     unlinkParent=t.closest('[data-fl-unlink-parent]'),unlinkChild=t.closest('[data-fl-unlink-child]'),
+     unlinkChild=t.closest('[data-fl-unlink-child]'),
      b=t.closest('[data-fl-act]');
  try{
   if(send){var input=box.querySelector('[data-fl-note="'+send.dataset.flSend+'"]');
    await api('parent','/api/parent/children/'+send.dataset.flSend+'/notify',{method:'POST',body:{kind:'reminder',title:'رسالة من ولي الأمر',message:input.value}});
    msg.textContent='وصل الإشعار إلى حساب ابنك وسيظهر في جهازه عند فتح المنصة.';return}
   if(read){await api('student','/api/student/notifications/'+read.dataset.flRead+'/read',{method:'POST'});read.parentElement.remove();return}
-  if(unlinkParent){if(!confirm('فك ربط هذا الولي؟ لن يرى تقدمك ولن يرسل لك إشعارات بعد الآن.'))return;
-   await api('student','/api/student/parents/'+unlinkParent.dataset.flUnlinkParent,{method:'DELETE'});
-   unlinkParent.parentElement.remove();msg.textContent='تم فك الرابط.';return}
+  var ctl=t.closest('[data-fl-ctl]');
+  if(ctl){var parts=ctl.dataset.flCtl.split(':');
+   if(parts[1]==='delete'&&!confirm('حذف بطاقة هذا الابن وكوده وتقدمه نهائياً؟'))return;
+   if(parts[1]==='delete'){await api('parent','/api/parent/children/'+parts[0],{method:'DELETE'});msg.textContent='حُذفت البطاقة.'}
+   else{var cd=await api('parent','/api/parent/children/'+parts[0]+'/'+parts[1],{method:'POST'});
+    msg.textContent=cd.entryCode?'كود دخول ابنك الجديد: '+cd.entryCode:cd.inviteCode?'كود دعوة ولي أمر آخر: '+cd.inviteCode:'تم تنفيذ التحكم في البطاقة.'}
+   box.querySelector('[data-fl-act="children"]').click();return}
   if(unlinkChild){if(!confirm('فك ربط هذا الابن من حسابك؟'))return;
    await api('parent','/api/parent/children/'+unlinkChild.dataset.flUnlinkChild,{method:'DELETE'});
    unlinkChild.closest('[data-fl-child]').remove();msg.textContent='تم فك الرابط.';return}
   if(!b)return;
   if(b.dataset.flAct==='register'){
-   var alias=box.querySelector('[data-fl-alias]').value,gradeEl=box.querySelector('[data-fl-grade]');
-   var d=await api(role,'/api/register',{method:'POST',body:{role:role,alias:alias,grade:gradeEl?gradeEl.value:undefined}});
-   save(role,{role:role,alias:d.alias,token:d.token,linkCode:d.linkCode});replaceCard(box,role);
-   if(role==='student')sync().catch(function(){});
-  }else if(b.dataset.flAct==='rotate'){var d=await api('student','/api/student/link-code/rotate',{method:'POST'});
-   var s=state('student');s.linkCode=d.linkCode;save('student',s);replaceCard(box,role)}
+   var alias=box.querySelector('[data-fl-alias]').value;
+   var d=await api('parent','/api/register',{method:'POST',body:{role:'parent',alias:alias}});
+   save('parent',{role:'parent',alias:d.alias,token:d.token});replaceCard(box,role);
+  }else if(b.dataset.flAct==='enter'){
+   var d=await api('student','/api/student/enter',{method:'POST',body:{code:box.querySelector('[data-fl-entry]').value,alias:box.querySelector('[data-fl-alias]').value}});
+   save('student',{role:'student',alias:d.alias,grade:d.grade,token:d.token});replaceCard(box,role);sync(true).catch(function(){});
+  }else if(b.dataset.flAct==='create-child'){
+   var d=await api('parent','/api/parent/children',{method:'POST',body:{grade:box.querySelector('[data-fl-grade]').value}});
+   out.innerHTML='<p>أُنشئت بطاقة ابنك — الصف '+d.student.grade+'. أعطه كود الدخول هذا، وأنت المتحكم فيه:</p><div class="fl-code">'+esc(d.entryCode)+'</div>';
+  }
   else if(b.dataset.flAct==='sync'){await sync(true);msg.textContent='تمت مزامنة تقدمك، وسيظهر عند ولي الأمر.'}
   else if(b.dataset.flAct==='parents'){var d=await api('student','/api/student/me');
-   if(d.linkCode&&d.linkCode!==state('student').linkCode){var s2=state('student');s2.linkCode=d.linkCode;save('student',s2)}
    out.innerHTML=(d.parents||[]).map(function(p){return '<p><b>'+esc(p.alias)+'</b> — مرتبط منذ '+esc(String(p.created_at||'').slice(0,10))+
-    ' <button class="fl-btn red" data-fl-unlink-parent="'+p.id+'">فك الرابط</button></p>'}).join('')||'<p>لا أولياء أمر مرتبطين بعد.</p>'}
+    '</p>'}).join('')||'<p>لا ولي أمر مرتبط بعد.</p>'}
   else if(b.dataset.flAct==='inbox'){var d=await api('student','/api/student/notifications');
    out.innerHTML=(d.notifications||[]).map(function(n){return '<p><b>'+esc(n.title)+'</b> — '+esc(n.message)+' <button class="fl-btn green" data-fl-read="'+n.id+'">قرأتها</button></p>'}).join('')||'<p>لا إشعارات بعد.</p>'}
   else if(b.dataset.flAct==='link'){var code=box.querySelector('[data-fl-code]').value;
    var d=await api('parent','/api/parent/link',{method:'POST',body:{linkCode:code}});
-   msg.textContent='تم الربط بابنك: '+d.student.alias+' — الصف '+d.student.grade}
+   msg.textContent='تم ربط البطاقة المشتركة: '+d.student.alias+' — الصف '+d.student.grade}
   else if(b.dataset.flAct==='children'){var d=await api('parent','/api/parent/children');
    out.innerHTML=(d.children||[]).map(function(c){var p=c.progress||{};
     var subs=(p.subjects||[]).map(function(x){return esc(x.subject)+': أتقن '+(x.mastered||0)+' من '+(x.total||0)+(x.weak?' — يحتاج دعماً: '+esc(x.weak):'')}).join('<br>');
-    return '<div class="fl-note" data-fl-child><b>'+esc(c.alias)+'</b> — الصف '+c.grade+(c.unread?' — إشعارات غير مقروءة: '+c.unread:'')+
+    return '<div class="fl-note" data-fl-child><b>'+esc(c.alias)+'</b> — الصف '+c.grade+(c.claimed?'':' — لم يدخل ابنك بالكود بعد')+(c.disabled?' — البطاقة موقوفة':'')+(c.unread?' — إشعارات غير مقروءة: '+c.unread:'')+
+    (c.owner?'<br>كود دخول ابنك (أنت المتحكم فيه): <b dir="ltr">'+esc(c.entryCode||'')+'</b>'+(c.inviteCode?'<br>كود دعوة ولي أمر آخر: <b dir="ltr">'+esc(c.inviteCode)+'</b>':''):'')+
     '<br>دروس متقنة: '+(p.masteredLessons||0)+' من '+(p.totalLessons||0)+' | نشاط الأسبوع: '+(p.weekActivities||0)+' | دقائق الأسبوع: '+(p.weekMinutes||0)+
     ' | متأخرات: '+(p.overdue||0)+' | سلسلة أيام: '+(p.streak||0)+
     (p.nextExam?'<br>أقرب اختبار: '+esc(p.nextExam)+(p.nextExamDate?' — '+esc(p.nextExamDate):''):'')+
     (subs?'<br>'+subs:'')+
     '<div class="fl-row"><input class="fl-input" placeholder="رسالة أو تذكير لابنك" data-fl-note="'+c.id+'"><button class="fl-btn sun" data-fl-send="'+c.id+'">إرسال إشعار</button>'+
-    '<button class="fl-btn red" data-fl-unlink-child="'+c.id+'">فك الرابط</button></div></div>'}).join('')||'<p>لا أبناء مرتبطين بعد.</p>'}
+    (c.owner?'<button class="fl-btn sun" data-fl-ctl="'+c.id+':rotate-code">تغيير كود الدخول</button><button class="fl-btn" data-fl-ctl="'+c.id+':invite-code">دعوة ولي أمر آخر</button><button class="fl-btn" data-fl-ctl="'+c.id+':'+(c.disabled?'enable':'disable')+'">'+(c.disabled?'تشغيل البطاقة':'إيقاف البطاقة')+'</button><button class="fl-btn" data-fl-ctl="'+c.id+':revoke-sessions">إخراج كل أجهزته</button><button class="fl-btn red" data-fl-ctl="'+c.id+':delete">حذف البطاقة</button>'
+             :'<button class="fl-btn red" data-fl-unlink-child="'+c.id+'">فك ارتباطي</button>')+'</div></div>'}).join('')||'<p>لا بطاقات أبناء بعد — أنشئ بطاقة ابنك أولاً (بحد أقصى خمسة).</p>'}
   else if(b.dataset.flAct==='logout'){
-   if(!confirm('تسجيل الخروج يمسح رمز هذا الحساب من الجهاز ولا يمكن استرجاعه؛ ستحتاج حساباً جديداً وإعادة ربط. الحساب الآخر على الجهاز لن يتأثر. متابعة؟'))return;
+   if(!confirm(role==='student'?'تسجيل الخروج من هذا الجهاز فقط؛ تستطيع الدخول مجدداً بكود ولي أمرك.':'تسجيل الخروج يمسح رمز حسابك من هذا الجهاز ولا يمكن استرجاعه.'))return;
    localStorage.removeItem(KEYS[role]);if(role==='student')localStorage.removeItem(HASH_KEY);replaceCard(box,role)}
   else if(b.dataset.flAct==='delete'){
-   if(!confirm('حذف حسابك وروابطك وبياناتك من الخادم نهائياً؟ لا يمكن التراجع. الحساب الآخر على الجهاز لن يتأثر.'))return;
+   if(!confirm('حذف حسابك وبطاقات أبنائك وبياناتهم من الخادم نهائياً؟ لا يمكن التراجع.'))return;
    await api(role,'/api/'+role+'/account',{method:'DELETE'});
    localStorage.removeItem(KEYS[role]);if(role==='student')localStorage.removeItem(HASH_KEY);replaceCard(box,role)}
  }catch(err){msg.textContent=err.message}
