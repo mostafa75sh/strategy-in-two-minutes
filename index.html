@@ -8118,6 +8118,8 @@ function localProgress(){
    recent:sessions.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,10)
      .map(function(x){return{date:x.date,text:'جلسة مذاكرة '+x.subject,minutes:+x.mins||0}})};
   if(exams.length){out.nextExam=exams[0].subject;out.nextExamDate=exams[0].due}
+  try{out.scores=(JSON.parse(localStorage.getItem('basata_scores_v1'))||[]).filter(function(x){return x.childId===c.id}).slice(-30);
+  out.exams=(JSON.parse(localStorage.getItem('basata_exams_v1'))||[]).filter(function(x){return x.childId===c.id}).slice(-30);}catch(e){}
   return out}catch(e){return{}}
 }
 // Sync only when the progress actually changed since the last successful sync,
@@ -8338,6 +8340,229 @@ document.addEventListener('change',function(e){
 });
 function start(){mount();if(window.MutationObserver){var el=document.getElementById('panel-parent');
  if(el)new MutationObserver(function(){mount()}).observe(el,{childList:true,subtree:false})}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<style>
+.db-wrap{max-width:1020px;margin:14px auto;padding:0 14px}.db-card{background:#fff;border:2px solid #bae6fd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 18px #0b5fa514}.db-card h3{margin:0 0 10px;color:#075985}.db-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}.db-kpi{background:#f0f9ff;border-radius:14px;padding:12px}.db-num{font-size:28px;font-weight:900;color:#0369a1}.db-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.db-wrap input,.db-wrap select{padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;min-width:0}.db-btn{background:#0369a1;color:#fff;border:0;border-radius:11px;padding:10px 14px;font-weight:800;cursor:pointer}.db-btn.alt{background:#e0f2fe;color:#075985}.db-src{font-size:13px;color:#475569;line-height:1.8}.db-warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;line-height:1.8}.db-table{width:100%;border-collapse:collapse}.db-table td,.db-table th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:right}
+</style>
+<script>
+(function(){
+'use strict';
+var API='https://basata-family-link.remosh137.workers.dev';
+var SUBJECTS=['اللغة العربية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','اللغة الإنجليزية','الدراسات الاجتماعية','التربية الإسلامية','تقنية المعلومات','المهارات الحياتية'];
+var ACT=[
+ {t:'استرجاع بلا كتاب',a:'يغلق الابن الكتاب ويكتب أهم ثلاث أفكار من درس اليوم، ثم يفتح الكتاب ويصحح الناقص.',s:'Roediger & Karpicke (2006), Test-Enhanced Learning, Psychological Science.'},
+ {t:'علّم وليّك',a:'يشرح الابن درساً في دقيقتين كأنه المعلم، ويسأله ولي الأمر سؤال «لماذا؟» واحداً.',s:'Chi et al. (1994), Eliciting Self-Explanations, Cognitive Science.'},
+ {t:'مراجعة متباعدة',a:'يراجع درساً قديماً ١٠ دقائق اليوم بدل إعادة قراءة درس اليوم فقط.',s:'Cepeda et al. (2006), Distributed Practice, Review of Educational Research.'},
+ {t:'مدح الجهد والاستراتيجية',a:'علّق على الطريقة لا الذكاء: «أعجبني أنك جرّبت طريقة ثانية عندما تعثرت».',s:'Mueller & Dweck (1998), Praise for Intelligence Can Undermine Motivation, JPSP.'},
+ {t:'هدف صغير قابل للقياس',a:'يتفقان على هدف واحد اليوم: ١٥ دقيقة أو ٥ أسئلة، ثم يعلّمان إنجازه.',s:'Locke & Latham (2002), Goal-Setting Theory, American Psychologist.'},
+ {t:'نوم قبل الاختبار',a:'يوقف المذاكرة قبل النوم بوقت كافٍ وينام مدة مناسبة لعمره؛ النوم جزء من التثبيت.',s:'Paruthi et al. (2016), AASM Consensus Statement on Sleep, JCSM.'},
+ {t:'تغذية راجعة محددة',a:'بدل «جيد»، قل ما نجح وما الخطوة التالية بالضبط في إجابة واحدة.',s:'Hattie & Timperley (2007), The Power of Feedback, RER.'}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function daysTo(d){return Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5)}
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function mastery(){return load('basataMasteryV4',{children:[],lessons:[],tasks:[],sessions:[],checks:[]})}
+function activeChild(){var S=mastery();return (S.children||[]).filter(function(c){return c.id===S.active})[0]||(S.children||[])[0]}
+function localData(){var c=activeChild(),S=mastery();if(!c)return null;
+ var lessons=(S.lessons||[]).filter(function(l){return l.childId===c.id});
+ var sessions=(S.sessions||[]).filter(function(x){return x.childId===c.id});
+ var checks=(S.checks||[]).filter(function(x){return x.childId===c.id});
+ var scores=load('basata_scores_v1',[]).filter(function(x){return x.childId===c.id});
+ var exams=load('basata_exams_v1',[]).filter(function(x){return x.childId===c.id});
+ var by={};lessons.forEach(function(l){by[l.subject]=by[l.subject]||{subject:l.subject,mastered:0,total:0,scores:[]};by[l.subject].total++;if(l.mastered)by[l.subject].mastered++;if(l.score!=null)by[l.subject].scores.push(l.score)});
+ scores.forEach(function(x){by[x.subject]=by[x.subject]||{subject:x.subject,mastered:0,total:0,scores:[]};by[x.subject].scores.push(Math.round(x.score/x.total*100))});
+ var subjects=Object.keys(by).map(function(k){var b=by[k];b.pct=b.total?Math.round(b.mastered/b.total*100):null;b.avg=b.scores.length?Math.round(b.scores.reduce(function(a,n){return a+n},0)/b.scores.length):null;return b});
+ return {child:c,lessons:lessons,sessions:sessions,checks:checks,scores:scores,exams:exams,subjects:subjects,
+  recent:sessions.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,10).map(function(x){return{date:x.date,text:'جلسة مذاكرة '+x.subject,minutes:x.mins}})}}
+function stats(d){
+ var vals=(d.scores||[]).map(function(x){return{subject:x.subject,pct:Math.round(x.score/x.total*100),label:x.score+'/'+x.total}});
+ (d.subjects||[]).forEach(function(s){if(s.avg!=null&&!vals.some(function(v){return v.subject===s.subject}))vals.push({subject:s.subject,pct:s.avg,label:s.avg+'٪'})});
+ vals.sort(function(a,b){return b.pct-a.pct});
+ var improve=(d.subjects||[]).filter(function(s){return (s.avg!=null&&s.avg<70)||(s.pct!=null&&s.total&&s.pct<60)}).map(function(s){return s.subject});
+ return {high:vals[0]||null,low:vals[vals.length-1]||null,improve:improve};
+}
+function activity(){var n=Math.floor(Date.now()/864e5)%ACT.length;return ACT[n]}
+function examHtml(exams){
+ exams=(exams||[]).filter(function(e){return daysTo(e.date)>=-1}).sort(function(a,b){return a.date<b.date?-1:1});
+ if(!exams.length)return '<p>لا جدول اختبارات مسجل بعد. أضفه يدوياً أو صوّره بالأسفل، وراجع كل سطر قبل الحفظ.</p>';
+ return '<table class="db-table"><tr><th>المادة</th><th>التاريخ</th><th>المتبقي</th><th>الدروس</th></tr>'+exams.map(function(e){var d=daysTo(e.date);return '<tr><td>'+esc(e.subject)+'</td><td>'+esc(e.date)+'</td><td>'+(d===0?'اليوم':d===1?'غداً':'بعد '+d+' يوم')+'</td><td>'+esc(e.scope||'')+'</td></tr>'}).join('')+'</table>';
+}
+function kpis(d){
+ var st=stats(d),mins=(d.sessions||[]).filter(function(x){return x.date===today()}).reduce(function(a,x){return a+(+x.mins||0)},0);
+ var mastered=(d.lessons||[]).filter(function(l){return l.mastered}).length;
+ if(d.masteredLessons!=null)mastered=d.masteredLessons;
+ var total=d.totalLessons!=null?d.totalLessons:(d.lessons||[]).length;
+ return '<div class="db-grid">'+
+ '<div class="db-kpi"><div class="db-num">'+mastered+'/'+total+'</div>دروس متقنة بقياسين ناجحين</div>'+
+ '<div class="db-kpi"><div class="db-num">'+mins+' دقيقة</div>مذاكرة اليوم المسجلة</div>'+
+ '<div class="db-kpi"><div class="db-num">'+(st.high?esc(st.high.subject)+' '+st.high.pct+'٪':'—')+'</div>أعلى درجة/متوسط مادة</div>'+
+ '<div class="db-kpi"><div class="db-num">'+(st.low?esc(st.low.subject)+' '+st.low.pct+'٪':'—')+'</div>أقل درجة/متوسط مادة</div></div>'+
+ '<p><b>مواد تحتاج تحسيناً:</b> '+(st.improve.length?esc(st.improve.join('، ')):'لا مادة دون الحد حالياً، أو لم تُسجل درجات كافية بعد.')+'</p>'+
+ '<p class="db-src">الحد الإرشادي هنا: متوسط أقل من ٧٠٪ أو إتقان أقل من ٦٠٪، وهو تنبيه للمتابعة لا حكم على الابن. أساس قياس الإتقان بالاسترجاع: Roediger &amp; Karpicke (2006).</p>';
+}
+function recentHtml(d){
+ var r=d.recent||[];if(!r.length)return '<p>لا نشاط مسجل بعد؛ يظهر هنا ما ينجزه الابن فعلاً في جلساته وقياساته.</p>';
+ return r.map(function(x){return '<p>• '+esc(x.date)+' — '+esc(x.text)+(x.minutes?' ('+x.minutes+' دقيقة)':'')+'</p>'}).join('');
+}
+function examForm(prefix){
+ return '<div class="db-card"><h3>🗓️ جدول الاختبارات — يدوياً أو بالتصوير</h3>'+
+ '<p>يدوياً: اختر المادة والتاريخ واكتب الدروس، ثم أضف. بالتصوير: صوّر الجدول، وستظهر أسطر قابلة للتصحيح، ولن يُحفظ شيء إلا بعد مراجعتك وضغط «حفظ الجدول المراجع».</p>'+
+ '<div class="db-row"><select id="'+prefix+'Subject">'+SUBJECTS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+
+ '<input type="date" id="'+prefix+'Date"><input id="'+prefix+'Scope" placeholder="دروس الاختبار" style="flex:1"><button class="db-btn" id="'+prefix+'AddExam">إضافة للجدول</button></div>'+
+ '<div class="db-row" style="margin-top:10px"><label class="db-btn alt">📷 تصوير/اختيار صورة الجدول<input type="file" accept="image/*" capture="environment" id="'+prefix+'Photo" hidden></label>'+
+ '<span id="'+prefix+'OcrMsg" class="db-src">القراءة تتم على جهازك عند توفر الإنترنت لتحميل محرك القراءة؛ الصورة لا تُرفع لخادم المنصة.</span></div>'+
+ '<div id="'+prefix+'Preview"></div></div>';
+}
+function reminderHtml(prefix){
+ var t=localStorage.getItem('basata_reminder_time')||'19:00';
+ return '<div class="db-card"><h3>⏰ تذكير يومي</h3><div class="db-row"><label>وقت التذكير</label><input type="time" id="'+prefix+'RemTime" value="'+t+'">'+
+ '<button class="db-btn" id="'+prefix+'RemBtn">تفعيل تذكير هذا الجهاز</button></div>'+
+ '<p class="db-src">يظهر التذكير داخل المنصة، وإشعاراً من المتصفح إن سمحت به وكانت المنصة/المتصفح يعمل. لا نعد بإشعار والجهاز مغلق تماماً.</p><p id="'+prefix+'RemMsg"></p></div>';
+}
+function dailyHtml(role){
+ var a=activity(),key='basata_daily_'+role+'_'+today(),done=localStorage.getItem(key)==='1';
+ return '<div class="db-card"><h3>🌱 نشاط اليوم للمتابعة: '+esc(a.t)+'</h3><p>'+esc(a.a)+'</p>'+
+ '<label><input type="checkbox" data-db-daily="'+role+'" '+(done?'checked':'')+'> أنجزناه اليوم</label>'+
+ '<p class="db-src">المصدر: '+esc(a.s)+'</p></div>';
+}
+function sourcesHtml(){
+ return '<div class="db-card"><h3>📚 الأساس العلمي لهذه اللوحة</h3>'+
+ '<p>الاسترجاع بدل إعادة القراءة، التكرار المتباعد، التغذية الراجعة المحددة، ومدح الجهد والاستراتيجية. كل نشاط يومي مكتوب مصدره بجانبه.</p>'+
+ '<p class="db-src">Dunlosky et al. (2013), Improving Students’ Learning With Effective Learning Techniques, Psychological Science in the Public Interest؛ Cepeda et al. (2006)؛ Hattie &amp; Timperley (2007)؛ Mueller &amp; Dweck (1998).</p></div>';
+}
+function studentHtml(){
+ var d=localData();
+ if(!d)return '<div class="db-wrap"><div class="db-card"><h3>📊 لوحة الابن</h3><p>ادخل بكود ولي أمرك واختر لقبك، ثم أضف درسك الحقيقي من كتابك لتظهر مؤشراتك هنا.</p></div>'+dailyHtml('student')+sourcesHtml()+'</div>';
+ return '<div class="db-wrap"><div class="db-card"><h3>📊 لوحة '+esc(d.child.nick)+' — ماذا أنجزت؟</h3>'+kpis(d)+
+ '<h4>آخر نشاطي</h4>'+recentHtml(d)+'</div>'+
+ '<div class="db-card"><h3>🏆 درجاتي الحقيقية</h3><div class="db-row"><select id="dbScoreSubject">'+SUBJECTS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+
+ '<input id="dbScore" type="number" min="0" placeholder="الدرجة" style="width:90px"><span>من</span><input id="dbScoreTotal" type="number" min="1" value="20" style="width:90px">'+
+ '<button class="db-btn" id="dbAddScore">حفظ الدرجة</button></div><p class="db-src">سجّل درجة اختبار حقيقي فقط؛ منها تظهر أعلى وأقل مادة ومواد التحسين لولي أمرك.</p></div>'+
+ '<div class="db-card"><h3>🗓️ اختباراتي القادمة</h3>'+examHtml(d.exams)+'</div>'+
+ examForm('dbS')+dailyHtml('student')+reminderHtml('dbS')+sourcesHtml()+'</div>';
+}
+function parentLocalHtml(){
+ var d=localData();
+ return '<div class="db-wrap"><div class="db-card"><h3>📊 لوحة ولي الأمر — ماذا فعل ابني؟</h3>'+
+ (d?kpis(d)+'<h4>آخر نشاط ابني على هذا الجهاز</h4>'+recentHtml(d)+'<h4>اختباراته القادمة</h4>'+examHtml(d.exams):'<p>بعد إنشاء بطاقة ابنك ودخوله بالكود ومزامنة تقدمه، تظهر هنا دروسه المتقنة ونشاطه ودرجاته واختباراته. إن كان يذاكر على الجهاز نفسه ستظهر بياناته المحلية أيضاً.</p>')+
+ '<div id="dbRemoteChildren"><p class="db-src">جارٍ جلب نشاط أبنائك المرتبطين من الخادم…</p></div></div>'+
+ examForm('dbP')+dailyHtml('parent')+reminderHtml('dbP')+sourcesHtml()+'</div>';
+}
+function addExam(subject,date,scope){
+ var c=activeChild();if(!c){alert('أنشئ/اختر بطاقة الابن أولاً');return false}
+ if(!subject||!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('اختر المادة وتاريخاً صحيحاً');return false}
+ var exams=load('basata_exams_v1',[]);
+ if(exams.some(function(e){return e.childId===c.id&&e.subject===subject&&e.date===date})){alert('هذا الاختبار مسجل من قبل');return false}
+ exams.push({childId:c.id,subject:subject,date:date,scope:scope||''});save('basata_exams_v1',exams);return true;
+}
+function parseOcr(text){
+ var rows=[];
+ text.split(/\n+/).forEach(function(line){
+  var m=line.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})|(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);if(!m)return;
+  var date=m[1]?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):m[6]+'-'+('0'+m[5]).slice(-2)+'-'+('0'+m[4]).slice(-2);
+  var subject=SUBJECTS.filter(function(s){return line.indexOf(s.replace('اللغة ',''))>=0||line.indexOf(s)>=0})[0]||'';
+  rows.push({subject:subject,date:date,scope:line.replace(m[0],'').trim().slice(0,80)});
+ });
+ return rows;
+}
+function previewRows(prefix,rows){
+ var box=$(prefix+'Preview');if(!box)return;
+ if(!rows.length){box.innerHTML='<div class="db-warn">لم أتعرف على تواريخ واضحة في الصورة. جرّب صورة أوضح أو أدخل الجدول يدوياً؛ لم يُحفظ شيء.</div>';return}
+ box.innerHTML='<h4>راجع وصحّح قبل الحفظ</h4>'+rows.map(function(r,i){
+  return '<div class="db-row" data-db-row><select data-f="subject"><option value="">اختر المادة</option>'+SUBJECTS.map(function(s){return '<option '+(s===r.subject?'selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
+  '<input type="date" data-f="date" value="'+esc(r.date)+'"><input data-f="scope" value="'+esc(r.scope)+'" style="flex:1"><button class="db-btn alt" data-db-del>حذف</button></div>'}).join('')+
+  '<p><button class="db-btn" id="'+prefix+'SavePreview">حفظ الجدول المراجع</button></p>';
+ box.querySelectorAll('[data-db-del]').forEach(function(b){b.onclick=function(){b.closest('[data-db-row]').remove()}});
+ $(prefix+'SavePreview').onclick=function(){
+  var ok=0,bad=0;
+  box.querySelectorAll('[data-db-row]').forEach(function(row){
+   var s=row.querySelector('[data-f=subject]').value,d=row.querySelector('[data-f=date]').value,sc=row.querySelector('[data-f=scope]').value;
+   if(s&&d&&addExam(s,d,sc))ok++;else bad++;
+  });
+  alert('حُفظ '+ok+' اختباراً'+(bad?'، وبقي '+bad+' سطر يحتاج تصحيحاً':''));
+  if(ok&&!bad)location.reload();
+ };
+}
+async function ocr(prefix,file){
+ var msg=$(prefix+'OcrMsg');msg.textContent='جارٍ قراءة الصورة على جهازك…';
+ try{
+  if(!window.Tesseract){
+   await new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  }
+  var out=await window.Tesseract.recognize(file,'ara+eng');
+  previewRows(prefix,parseOcr(out.data.text||''));
+  msg.textContent='انتهت القراءة. راجع كل سطر قبل الحفظ.';
+ }catch(e){msg.textContent='تعذرت القراءة الضوئية؛ أدخل الجدول يدوياً. لم يُحفظ شيء.'}
+}
+function bind(prefix){
+ var add=$(prefix+'AddExam');if(add)add.onclick=function(){if(addExam($(prefix+'Subject').value,$(prefix+'Date').value,$(prefix+'Scope').value.trim()))location.reload()};
+ var photo=$(prefix+'Photo');if(photo)photo.onchange=function(){if(photo.files[0])ocr(prefix,photo.files[0])};
+ var rem=$(prefix+'RemBtn');if(rem)rem.onclick=function(){
+  localStorage.setItem('basata_reminder_time',$(prefix+'RemTime').value||'19:00');
+  if('Notification' in window)Notification.requestPermission().then(function(p){$(prefix+'RemMsg').textContent=p==='granted'?'فُعّل التذكير على هذا الجهاز ✓':'سيظهر التذكير داخل المنصة فقط.'});
+  else $(prefix+'RemMsg').textContent='سيظهر التذكير داخل المنصة فقط.';
+ };
+}
+function bindStudent(){
+ bind('dbS');
+ var b=$('dbAddScore');if(b)b.onclick=function(){
+  var c=activeChild(),score=+$('dbScore').value,total=+$('dbScoreTotal').value;
+  if(!c||!(total>0)||score<0||score>total)return alert('اكتب درجة صحيحة لا تتجاوز الدرجة الكاملة');
+  var scores=load('basata_scores_v1',[]);scores.push({childId:c.id,subject:$('dbScoreSubject').value,score:score,total:total,date:today()});
+  save('basata_scores_v1',scores);location.reload();
+ };
+}
+async function loadRemote(){
+ var box=$('dbRemoteChildren');if(!box)return;
+ var s=load('basata_family_link_parent_v1',{});
+ if(!s.token){box.innerHTML='<p class="db-src">سجّل دخولك كولي أمر في بطاقة الربط بالأعلى لعرض نشاط أبنائك من أجهزتهم.</p>';return}
+ try{
+  var r=await fetch(API+'/api/parent/children',{headers:{authorization:'Bearer '+s.token}});
+  var d=await r.json();if(!r.ok)throw new Error(d.error||'');
+  if(!d.children.length){box.innerHTML='<p>لا أبناء مرتبطون بعد.</p>';return}
+  box.innerHTML=d.children.map(function(c){
+   var p=c.progress||{};p.scores=p.scores||[];p.subjects=p.subjects||[];p.recent=p.recent||[];p.sessions=[];
+   return '<div class="db-kpi" style="margin:10px 0"><h4>'+esc(c.alias)+' — الصف '+esc(c.grade)+'</h4>'+kpis(p)+
+   '<h4>آخر نشاطه</h4>'+recentHtml(p)+'<h4>اختباراته القادمة</h4>'+examHtml(p.exams||[])+
+   '<p class="db-src">آخر مزامنة: '+esc(c.updatedAt||'لم يزامن بعد')+'</p></div>';
+  }).join('');
+ }catch(e){box.innerHTML='<p class="db-src">تعذر جلب النشاط الآن؛ تحقق من الإنترنت ثم أعد فتح الصفحة.</p>'}
+}
+function mount(){
+ [['panel-student',studentHtml,bindStudent],['panel-parent',parentLocalHtml,function(){bind('dbP');loadRemote()}]].forEach(function(x){
+  var panel=$(x[0]);if(!panel||panel.querySelector('[data-db-dash]'))return;
+  var host=panel.querySelector('.panel-in')||panel,div=document.createElement('div');
+  div.setAttribute('data-db-dash',x[0]);div.innerHTML=x[1]();
+  var card=host.querySelector('[data-fl]');
+  if(card&&card.parentNode===host)host.insertBefore(div,card.nextSibling);else host.insertBefore(div,host.firstChild);
+  x[2]();
+ });
+}
+document.addEventListener('change',function(e){
+ var c=e.target.closest&&e.target.closest('[data-db-daily]');if(!c)return;
+ localStorage.setItem('basata_daily_'+c.dataset.dbDaily+'_'+today(),c.checked?'1':'0');
+});
+function remindCheck(){
+ var t=localStorage.getItem('basata_reminder_time');if(!t)return;
+ var now=new Date(),hm=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+ if(hm===t&&localStorage.getItem('basata_reminded_'+today())!=='1'){
+  localStorage.setItem('basata_reminded_'+today(),'1');
+  var a=activity(),msg='تذكير اليوم: '+a.t+' — '+a.a;
+  if('Notification' in window&&Notification.permission==='granted')new Notification('استراتيجية في دقيقتين',{body:msg});
+  var bar=document.createElement('div');bar.className='db-warn';bar.style.cssText='position:fixed;inset:auto 12px 12px 12px;z-index:99999;background:#fff7ed';
+  bar.innerHTML='<b>⏰ '+esc(msg)+'</b> <button class="db-btn alt" onclick="this.parentNode.remove()">قرأتها</button>';
+  document.body.appendChild(bar);
+ }
+}
+setInterval(remindCheck,30000);
+function start(){mount();remindCheck();
+ ['panel-student','panel-parent'].forEach(function(id){var el=$(id);if(el&&window.MutationObserver)new MutationObserver(function(){mount()}).observe(el,{childList:true,subtree:false})});
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
