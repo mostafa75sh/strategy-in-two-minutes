@@ -358,9 +358,9 @@ body::after{content:"";flex:none;height:102px}
 #simple-family-app{display:none}
 html.role-student main>*:not(#simple-family-app),html.role-parent main>*:not(#simple-family-app){display:none!important}
 html.role-student #simple-family-app,html.role-parent #simple-family-app{display:block;min-height:100dvh;background:linear-gradient(160deg,#eaf6fb,#fff7e8);padding:18px 14px 48px;color:#12303f}
-.sf-wrap{max-width:760px;margin:0 auto}
+.sf-wrap{max-width:760px;margin:0 auto;overflow:hidden}.sf-card{overflow-wrap:anywhere}
 .sf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.sf-top img{width:min(300px,62vw);height:auto;background:#fff;border-radius:14px;padding:6px}
+.sf-top img{width:min(300px,58vw);max-width:100%;height:auto;background:#fff;border-radius:14px;padding:6px}
 .sf-role{font-weight:900;color:#0a4d7c;background:#fff;border:2px solid #cfe3ee;border-radius:999px;padding:8px 14px;white-space:nowrap}
 .sf-card{background:#fff;border:2px solid #dcebf3;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 12px 30px #0a4d7c14}
 .sf-card h1{font-size:clamp(28px,6vw,40px);color:#0a4d7c;margin:0 0 8px;line-height:1.35}
@@ -397,6 +397,7 @@ html.role-student #simple-family-app,html.role-parent #simple-family-app{display
 .sf-msg{min-height:28px;font-weight:900;color:#b45309;line-height:1.8}
 .sf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sf-actions .sf-btn{font-size:16px;padding:11px 15px}
+.sf-nav{display:flex;gap:10px;margin:0 0 14px}.sf-nav button{flex:1}.sf-nav .on{background:#0a4d7c!important;color:#fff!important;border-color:#0a4d7c}.sf-benefit{background:#ecfdf5;border:2px solid #a7f3d0;border-radius:16px;padding:12px 14px}.sf-settings-note{background:#fff7e8;border:2px solid #fde68a;border-radius:16px;padding:12px 14px}
 .sf details{margin-top:14px}.sf summary{cursor:pointer;font-weight:900;color:#0a4d7c;font-size:18px;padding:8px 0}
 @media(max-width:560px){.sf-row{grid-template-columns:1fr}.sf-card{padding:18px 15px}.sf-step{gap:10px}.sf-num{flex-basis:40px;width:40px;height:40px}}
 </style>
@@ -8852,7 +8853,7 @@ function renderStudent(){
  studentData();
  root.innerHTML=top('طالب')
   +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+' 👋</h1>'
-  +'<p><b>مهمة اليوم بسيطة:</b> درس واحد فقط، في ٣ خطوات.</p>'
+  +'<p class="sf-benefit"><b>فائدتك:</b> درس واحد في ٣ خطوات، والمنصة تحسب مراجعاتك قبل نسيانها، وتكشف أضعف موادك، وتبني خطة اختبارك — ويصل تقدمك لولي أمرك تلقائياً.</p>'
   +'<div class="sf-status" id="sfSync">✓ يصل تقدمك لولي أمرك تلقائياً، دون أن تضغط شيئاً.</div>'
   +'<div id="sfParentMsg"></div>'
   +'<div class="sf-step"><div class="sf-num">١</div><div><h3>اختر درس اليوم</h3>'
@@ -8867,7 +8868,7 @@ function renderStudent(){
   +'<div class="sf-chips" id="sfUnder">'+[[2,'فهمت ✓'],[1,'فهمت نصفاً'],[0,'أحتاج مساعدة']].map(function(x){return '<button type="button" class="sf-chip'+(x[0]===understanding?' on':'')+'" data-u="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
   +'<label class="sf-label">اكتب أهم فكرة فهمتها في جملة واحدة</label><input class="sf-input" id="sfSummary" placeholder="مثال: الكسر جزء من كل">'
   +'<button class="sf-btn sun wide" id="sfSave">حفظ درس اليوم ✓</button><p class="sf-msg" id="sfMsg"></p></div></div>'
-  +'<details><summary>عندي اختبار قادم أو درجة جديدة</summary>'
+  +'<details><summary>➕ عندي اختبار قادم أو درجة جديدة (اختياري)</summary>'
   +'<div class="sf-row"><div><label class="sf-label">مادة الاختبار</label><select class="sf-select" id="sfExamSubject">'+subjectOptions()+'</select></div>'
   +'<div><label class="sf-label">تاريخ الاختبار</label><input class="sf-input" type="date" id="sfExamDate"></div></div>'
   +'<button class="sf-btn light wide" id="sfAddExam">إضافة الاختبار</button>'
@@ -8875,7 +8876,7 @@ function renderStudent(){
   +'<div><label class="sf-label">درجتي (مثال 18/20)</label><input class="sf-input" id="sfScore" dir="ltr" placeholder="18/20"></div></div>'
   +'<button class="sf-btn light wide" id="sfAddScore">حفظ الدرجة</button></details>'
   +'</div>'
-  +'<div class="sf-card"><h2>📊 لوحتي</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
+  +'<div class="sf-card"><h2>📊 لوحتي — أين أنا الآن؟</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
   +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
  bindStudent();bindReviews();loadStudentMessage();
 }
@@ -8944,7 +8945,7 @@ var ACTIVITIES=[
  {t:'قسّما مهمة كبيرة إلى خطوة صغيرة واحدة وابدآ بها فوراً.',s:'تحديد هدف قريب قابل للتحقيق — Locke & Latham (2002)'},
  {t:'اطلب منه أن يختبر نفسه بأسئلة من ذاكرته قبل فتح الكتاب.',s:'ممارسة الاسترجاع — Dunlosky et al. (2013)'}
 ];
-var childrenHash='';
+var childrenHash='',parentView='home',childrenCache=[];
 function renderParent(){
  var a=auth();
  if(!a.token){
@@ -8962,29 +8963,46 @@ function renderParent(){
   return;
  }
  var act=ACTIVITIES[Math.floor(Date.now()/864e5)%ACTIVITIES.length];
+ if(parentView==='settings'){renderParentSettings(a);return}
  root.innerHTML=top('ولي أمر')
+  +'<div class="sf-nav"><button class="sf-btn light on" id="sfNavHome">🏠 لوحة ابني</button><button class="sf-btn light" id="sfNavSettings">⚙️ الإعدادات</button></div>'
   +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+' 👋</h1>'
-  +'<p>لوحة ابنك تظهر هنا وتتحدث <b>تلقائياً</b> كلما ذاكر، دون أي زر مزامنة.</p>'
-  +'<h3>➕ أضف ابنك (حتى ٥ أبناء)</h3>'
+  +'<p class="sf-benefit"><b>فائدتك هنا:</b> ترى لوحة ابنك نفسها وتتحدث <b>تلقائياً</b> كلما ذاكر — ماذا ذاكر، مراجعاته المستحقة، أضعف مواده، أعلى وأقل درجة، خطة اختباره، وسؤال الليلة من أضعف درس فعلي عنده.</p>'
+  +'<p class="sf-small">إنشاء بطاقات الأبناء وأكوادهم والتحكم بها كلها في <b>⚙️ الإعدادات</b>، حتى تبقى هذه الشاشة للمتابعة فقط.</p></div>'
+  +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
+  +'<div class="sf-card"><h2>🌱 نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
+  +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+ document.getElementById('sfNavSettings').onclick=function(){parentView='settings';childrenHash='';renderParent()};
+ document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);parentView='home';renderParent()};
+ loadChildren();
+}
+function renderParentSettings(a){
+ root.innerHTML=top('الإعدادات')
+  +'<div class="sf-nav"><button class="sf-btn light" id="sfNavHome">🏠 لوحة ابني</button><button class="sf-btn light on" id="sfNavSettings">⚙️ الإعدادات</button></div>'
+  +'<div class="sf-card"><h1>⚙️ إعداداتي</h1>'
+  +'<p class="sf-settings-note">هنا فقط كل ما يخص <b>بطاقات أبنائك والتحكم بها</b>: إنشاء بطاقة وكود، نسخ الرابط والكود، إيقاف البطاقة مؤقتاً أو تشغيلها، تغيير الكود، وحذف البطاقة.</p>'
+  +'<h3>➕ إنشاء بطاقة ابن جديد (حتى ٥ أبناء)</h3>'
+  +'<p class="sf-small">لا تكتب اسم ابنك الحقيقي؛ هو سيختار لقبه القصير بنفسه عند الدخول. اختر فقط صفه من الأول إلى الثاني عشر.</p>'
   +'<div class="sf-row"><div><label class="sf-label">صف ابنك</label><select class="sf-select" id="sfGrade"><option value="">اختر الصف…</option>'
   +[1,2,3,4,5,6,7,8,9,10,11,12].map(function(g){return '<option value="'+g+'">الصف '+g+'</option>'}).join('')+'</select></div>'
   +'<div><label class="sf-label">&nbsp;</label><button class="sf-btn green" id="sfAddChild" style="width:100%">إنشاء بطاقة ابني وكوده</button></div></div>'
   +'<div id="sfNewCode"></div><p class="sf-msg" id="sfMsg"></p></div>'
-  +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
-  +'<div class="sf-card"><h2>🌱 نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
+  +'<div id="sfSettingsChildren"><div class="sf-card"><p>جارٍ جلب بطاقات أبنائك…</p></div></div>'
+  +'<div class="sf-card"><h2>حسابي</h2><p>لقبك: <b>'+esc(a.alias)+'</b> · لا يُطلب اسمك الحقيقي ولا اسم ابنك الحقيقي أبداً.</p>'
   +'<p class="sf-small"><a href="?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+ document.getElementById('sfNavHome').onclick=function(){parentView='home';childrenHash='';renderParent()};
  document.getElementById('sfAddChild').onclick=async function(){
   var grade=document.getElementById('sfGrade').value,msg=document.getElementById('sfMsg');
   if(!grade){msg.textContent='اختر صف ابنك أولاً.';return}
   msg.textContent='جارٍ إنشاء البطاقة…';
   try{var d=await api('/api/parent/children',{method:'POST',body:{grade:+grade}});
    document.getElementById('sfNewCode').innerHTML='<p><b>كود دخول ابنك:</b></p><div class="sf-code">'+esc(d.entryCode)+'</div>'
-    +'<button class="sf-btn sun wide" id="sfCopy">📋 نسخ الرابط والكود لإرساله لابني</button>';
+    +'<button class="sf-btn sun wide" id="sfCopy">📋 نسخ رابط دخول ابني وكود الدخول معاً لإرساله</button>';
    document.getElementById('sfCopy').onclick=function(){copyInvite(d.entryCode,this)};
    msg.textContent='';childrenHash='';loadChildren();
   }catch(e){msg.textContent=e.message}
  };
- document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);renderParent()};
+ document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);parentView='home';renderParent()};
  loadChildren();
 }
 function inviteText(code){
@@ -8998,18 +9016,19 @@ async function loadChildren(){
  if(role!=='parent'||!auth().token)return;
  try{
   var d=await api('/api/parent/children');
-  var hash=JSON.stringify(d.children||[]);
+  childrenCache=d.children||[];
+  var hash=JSON.stringify(childrenCache)+parentView;
   if(hash===childrenHash)return;childrenHash=hash;
-  var box=document.getElementById('sfChildren');if(!box)return;
+  var box=document.getElementById('sfChildren');if(!box){renderSettingsChildren();return}
   var drafts={};box.querySelectorAll('[data-draft]').forEach(function(el){drafts[el.dataset.draft]=el.value});
   if(!(d.children||[]).length){
-   box.innerHTML='<div class="sf-card"><h2>📊 لوحة ابنك</h2><p>لا ابن مرتبطاً بعد. أنشئ بطاقته أعلاه وأرسل له الرابط والكود، وستظهر لوحته هنا فور مذاكرته.</p></div>';
+   box.innerHTML='<div class="sf-card"><h2>📊 لوحة ابنك</h2><p>لا ابن مرتبطاً بعد.</p><button class="sf-btn green wide" id="sfGoSettings">⚙️ اذهب إلى الإعدادات لإنشاء بطاقة ابنك وكوده</button></div>';var gs=document.getElementById('sfGoSettings');if(gs)gs.onclick=function(){parentView='settings';childrenHash='';renderParent()};
    return;
   }
   box.innerHTML=d.children.map(function(c){
    var p=c.progress||{};
    return '<div class="sf-card"><h2>📊 لوحة '+esc(c.alias)+' — الصف '+esc(c.grade)+'</h2>'
-    +(c.claimed?'':'<p class="sf-status wait">لم يدخل ابنك بالكود بعد. أرسل له الرابط والكود أدناه.</p>')
+    +(c.claimed?'':'<p class="sf-status wait">لم يدخل ابنك بالكود بعد. انسخ له الرابط والكود من ⚙️ الإعدادات.</p>')
     +dashboardHtml(p,'parent')
     +'<p class="sf-small">آخر تحديث: '+(c.updatedAt?new Date(c.updatedAt).toLocaleString('ar'):'—')+' · تتحدث هذه اللوحة تلقائياً.</p>'
     +'<label class="sf-label">رسالة تشجيع لابنك</label><div class="sf-row"><input class="sf-input" data-draft="'+c.id+'" placeholder="مثال: فخور بجهدك اليوم">'
@@ -9023,11 +9042,28 @@ async function loadChildren(){
     +'</div>';
   }).join('');
   box.querySelectorAll('[data-draft]').forEach(function(el){if(drafts[el.dataset.draft])el.value=drafts[el.dataset.draft]});
-  bindChildren(box);
+  bindChildren(box);renderSettingsChildren();
  }catch(e){
   var box2=document.getElementById('sfChildren');
   if(box2&&!childrenHash)box2.innerHTML='<div class="sf-card"><p class="sf-msg">'+esc(e.message)+'</p></div>';
  }
+}
+
+function renderSettingsChildren(){
+ var box=document.getElementById('sfSettingsChildren');if(!box)return;
+ if(!childrenCache.length){box.innerHTML='<div class="sf-card"><h2>بطاقات أبنائي</h2><p>لا بطاقات بعد. أنشئ أول بطاقة أعلاه.</p></div>';return}
+ box.innerHTML='<div class="sf-card"><h2>بطاقات أبنائي والتحكم بها</h2>'+childrenCache.map(function(c){
+  return '<div class="sf-entry"><b>'+esc(c.alias)+' — الصف '+esc(c.grade)+'</b> '
+   +(c.disabled?'<span class="sf-badge no">موقوفة مؤقتاً</span>':c.claimed?'<span class="sf-badge ok">مفعّلة</span>':'<span class="sf-badge mid">بانتظار دخول ابنك</span>')
+   +(c.owner?'<div class="sf-code">'+esc(c.entryCode||'')+'</div>'
+     +'<div class="sf-actions"><button class="sf-btn sun" data-copy="'+esc(c.entryCode||'')+'">📋 نسخ الرابط والكود معاً</button>'
+     +'<button class="sf-btn light" data-act="'+(c.disabled?'enable':'disable')+'" data-id="'+c.id+'">'+(c.disabled?'تشغيل البطاقة':'إيقاف البطاقة مؤقتاً')+'</button>'
+     +'<button class="sf-btn light" data-act="rotate-code" data-id="'+c.id+'">تغيير الكود</button>'
+     +'<button class="sf-btn red" data-del="'+c.id+'">حذف البطاقة</button></div>'
+     :'<p class="sf-small">بطاقة مشتركة معك؛ التحكم بالكود عند ولي الأمر المنشئ.</p>')
+   +'</div>';
+ }).join('')+'</div>';
+ bindChildren(box);
 }
 function bindChildren(box){
  box.querySelectorAll('[data-send]').forEach(function(b){b.onclick=async function(){
