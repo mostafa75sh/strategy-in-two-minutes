@@ -770,6 +770,7 @@
   <section class="panel" id="panel-class">
     <div class="card" id="sec-seatmap">
       <h2>خريطة مقاعد الصف — المس الغائب فقط</h2>
+      <p class="hint"><b>مهلة تعديل المعلم:</b> يعدّل المعلم تقريره وغياب أي طالب زيادةً وحذفاً في <b>نفس اليوم حتى الساعة ٢ ظهراً</b>، وبعدها التعديل <b>للمدير فقط</b>.</p>
       <p class="hint"><b>لا بطاقة للطالب أصلاً، ولا شيء يرفعه أو قد يضيعه.</b> كل طالب حاضر تلقائياً؛ انظر إلى الصف والمس مقعد الغائب فقط، ثم راجع الأسماء الاستثنائية وأكّد. ينتهي التسجيل في ثوانٍ بلا مناداة وبلا ورقة.</p>
       <div class="seat-steps" aria-label="خطوات التسجيل">
         <div><b>١ — اختر</b>اليوم والحصة والصف من أعلى الصفحة</div>
@@ -1259,9 +1260,9 @@
     </div>
 
     <div class="card" id="sec-correct">
-      <h2>تصحيح سجل حضور أي يوم — للمسؤول</h2>
+      <h2>تصحيح سجل الحضور — المعلم حتى ٢ ظهراً ثم المدير فقط</h2>
       <p class="hint">اختر التسجيل (اليوم ووقت التسجيل/الحصة والنطاق) والطالب، وسترى حالته الحالية، ثم اختر الحالة الصحيحة واكتب <b>سبب التصحيح</b> واحفظ. ينعكس التصحيح فوراً على اللوحات وكل التقارير، ويُدوَّن في سجل التدقيق: من صحّح ومتى والحالة قبل وبعد والسبب.</p>
-      <div class="lock-note" data-lock="correct">تصحيح السجلات للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تصحيح سجلات الحضور».</div>
+      <div class="lock-note" data-lock="correct">المعلم يصحّح تقريره في نفس اليوم حتى الساعة ٢ ظهراً، وبعدها أو لأي يوم آخر التصحيح للمدير فقط.</div>
       <form id="correctForm">
         <div class="grid2">
           <div class="field"><label for="corrRecord">التسجيل المراد تصحيحه</label><select id="corrRecord"></select></div>
@@ -1860,7 +1861,7 @@ function statusLabel(st){ return st==="absent"?"غائب":st==="late"?"متأخ�
 function roleCfg(){ return state.roles[state.currentRole]||{}; }
 function isManager(){ return state.currentRole==="manager"; }
 function canEditData(){ return isManager()||!!roleCfg().canEditData; }
-function canCorrectRecords(){ return isManager()||!!roleCfg().canCorrect; }
+function canCorrectRecords(){ return isManager()||!!currentTeacher(); }
 function nowStamp(){ return todayStr()+" "+nowTime(); }
 function audit(action,details,before,after,reason){
   if(!state.auditLog) state.auditLog=[];
@@ -2362,10 +2363,8 @@ function setStatus(id,status,method){
   render();
 }
 function registerPresent(rawId,method,fbEl){
-  if(typeof canEditAttendance==="function"&&!canEditAttendance()){
-    feedback(fbEl,"err","دورك الحالي لا يملك صلاحية تعديل سجلات الحضور — التسجيل للمعلم والمدير.");
-    return false;
-  }
+  var blockP=attendanceEditBlockReason();
+  if(blockP){ feedback(fbEl,"err",blockP); return false; }
   var m=String(rawId||"").match(/\d+/);
   var id=m?m[0]:"";
   var s=id?byId(id):null;
@@ -2437,7 +2436,7 @@ $("modeBar").addEventListener("click",function(e){
 });
 $("studentGrid").addEventListener("click",function(e){
   var b=e.target.closest(".stu"); if(!b) return;
-  if(typeof canEditAttendance==="function"&&!canEditAttendance()){ toast("لا صلاحية لتعديل سجلات الحضور بهذا الدور."); return; }
+  var blockR=attendanceEditBlockReason(); if(blockR){ toast(blockR); return; }
   var s=byId(b.dataset.id); if(!s) return;
   var cur=statusOf(s);
   if(state.mode==="present") applyTap(s,"present","خريطة المقاعد","✓ "+s.name+" حاضر");
@@ -2446,7 +2445,7 @@ $("studentGrid").addEventListener("click",function(e){
 });
 $("exceptionBox").addEventListener("click",function(e){
   var b=e.target.closest("button[data-fix-id]"); if(!b) return;
-  if(typeof canEditAttendance==="function"&&!canEditAttendance()){ toast("لا صلاحية لتعديل سجلات الحضور بهذا الدور."); return; }
+  var blockR=attendanceEditBlockReason(); if(blockR){ toast(blockR); return; }
   var s=byId(b.dataset.fixId); if(!s) return;
   applyTap(s,"present","تصحيح","✓ صُحّح — "+s.name+" حاضر");
 });
@@ -2455,14 +2454,14 @@ $("clearSearchBtn").addEventListener("click",function(){
 });
 $("undoTapBtn").addEventListener("click",function(){
   if(!lastTap||lastTap.key!==curKey()){ toast("لا لمس أخير للتراجع عنه في هذا التسجيل."); return; }
-  if(typeof canEditAttendance==="function"&&!canEditAttendance()){ toast("لا صلاحية لتعديل سجلات الحضور بهذا الدور."); return; }
+  var blockR=attendanceEditBlockReason(); if(blockR){ toast(blockR); return; }
   var rec=curRec(), name=lastTap.name;
   if(lastTap.prev) rec[lastTap.id]=lastTap.prev; else delete rec[lastTap.id];
   audit("تراجع عن آخر لمس في خريطة المقاعد",name+" — "+$("dateInput").value+" | "+sessionLabel(),"","أُلغي آخر لمس","");
   lastTap=null; render(); toast("تُراجع عن آخر لمس — "+name);
 });
 $("confirmAttendanceBtn").addEventListener("click",function(){
-  if(typeof canEditAttendance==="function"&&!canEditAttendance()){ toast("التأكيد للمعلم والمدير فقط — دورك الحالي للاطلاع."); return; }
+  var blockC=attendanceEditBlockReason(); if(blockC){ toast(blockC); return; }
   var pool=seatPool();
   if(!pool.length){ toast("لا طلاب في هذا الصف أو المجموعة — اختر صفاً فيه طلاب أولاً."); return; }
   var ex=exceptionIds(pool), st=statsFor(pool), before=confirmationState().state;
@@ -4843,7 +4842,29 @@ $("pinForm").addEventListener("submit",function(e){
   if($("pinInput").value===state.roles[pendingRole].pin){ showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
   else { beep(false); feedback($("pinFeedback"),"err","رمز الدخول غير صحيح."); }
 });
-function canEditAttendance(){ return state.currentRole==="manager"||!!currentTeacher(); }
+/* مهلة تعديل المعلم: تقريره وغياب الطالب زيادةً وحذفاً في نفس اليوم حتى ٢ ظهراً، وبعدها المدير فقط */
+function teacherEditDeadlinePassed(){ return new Date().getHours()>=14; }
+function editBlockReason(dateStr){
+  if(isManager()) return "";
+  var me=currentTeacher();
+  if(!me) return "التعديل للمعلم صاحب الكود أو المدير فقط.";
+  if(dateStr!==todayStr()) return "تعديل تقرير يوم آخر للمدير فقط — المعلم يعدّل تقرير اليوم نفسه حتى الساعة ٢ ظهراً.";
+  if(teacherEditDeadlinePassed()) return "انتهت مهلة تعديل المعلم (الساعة ٢ ظهراً) — التعديل الآن للمدير فقط.";
+  return "";
+}
+function ownReportBlockReason(key){
+  if(isManager()) return "";
+  var me=currentTeacher(); if(!me) return "التعديل للمعلم صاحب الكود أو المدير فقط.";
+  var conf=(state.confirmations||{})[key||confirmKey()];
+  if(conf&&conf.teacherCode&&conf.teacherCode!=="MANAGER"&&conf.teacherCode!==me.code&&conf.teacherCode.replace(/-\d+$/,"")!==me.code.replace(/-\d+$/,""))
+    return "هذا التقرير أكّده معلم آخر بكوده — يعدّله صاحبه حتى ٢ ظهراً، وبعدها المدير فقط.";
+  return "";
+}
+function attendanceEditBlockReason(key){
+  var dateStr=key?String(key).split("|")[0]:($("dateInput")?$("dateInput").value:todayStr());
+  return editBlockReason(dateStr)||ownReportBlockReason(key);
+}
+function canEditAttendance(){ return !attendanceEditBlockReason(); }
 $("scanSession").addEventListener("change",function(){ $("sessionSelect").value=this.value; render(); });
 $("scanClass").addEventListener("change",function(){ $("classSelect").value=this.value; render(); });
 function renderDashboards(){
@@ -5326,7 +5347,8 @@ $("corrStudent").addEventListener("change",updateCorrCurrent);
 $("corrStudentSearch").addEventListener("input",renderCorrection);
 $("correctForm").addEventListener("submit",function(e){
   e.preventDefault();
-  if(!canCorrectRecords()){ feedback($("corrFeedback"),"err","تصحيح السجلات للمدير/المسؤول فقط بحسب الصلاحيات."); return; }
+  var corrBlock=attendanceEditBlockReason(corrKey());
+  if(corrBlock){ feedback($("corrFeedback"),"err",corrBlock); return; }
   var id=$("corrStudent").value, st=byId(id);
   var reason=$("corrReason").value.trim();
   var after=$("corrStatus").value;
@@ -6888,6 +6910,119 @@ document.addEventListener("click",function(e){
 (function(){var loaded=false;function load(){if(loaded)return;loaded=true;['lib-qrcode.js','lib-jsqr.js','lib-xlsx.js'].forEach(function(f){var sc=document.createElement('script');sc.src=f;sc.defer=true;document.body.appendChild(sc);});}
 if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1200);
 document.addEventListener('pointerdown',load,{once:true});})();
+</script>
+<style>
+/* ===== لوحات وخريطة صف احترافية — بيانات حقيقية من السجل فقط ===== */
+.pro-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.pro-chart{background:linear-gradient(160deg,#ffffff,#f2f8f6);border:1.5px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 26px rgba(6,59,77,.10)}
+.pro-chart h3{margin:0 0 10px;font-size:1.02rem;color:var(--brand2)}
+.pro-donut-wrap{display:flex;align-items:center;gap:14px}
+.pro-donut{width:118px;height:118px;flex:0 0 auto;transform:rotate(-90deg)}
+.pro-donut circle{fill:none;stroke-width:15}
+.pro-donut .bg{stroke:#e6efec}.pro-donut .seg-p{stroke:#0ea47a}.pro-donut .seg-a{stroke:#d64545}.pro-donut .seg-l{stroke:#f2a81d}
+.pro-legend{display:grid;gap:7px;font-weight:800;font-size:.93rem}
+.pro-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:7px}
+.pro-rate{font-family:"Cairo",sans-serif;font-size:1.7rem;font-weight:900;color:var(--brand2);line-height:1}
+.pro-bars{display:grid;gap:8px}
+.pro-bar{display:grid;grid-template-columns:minmax(52px,86px) 1fr 34px;gap:8px;align-items:center;font-weight:800;font-size:.9rem}
+.pro-bar .track{height:16px;border-radius:999px;background:#e8f0ed;overflow:hidden}
+.pro-bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#0e9bb5,#0ea47a);transition:width .5s ease}
+.pro-bar .fill.bad{background:linear-gradient(90deg,#f2a81d,#d64545)}
+.pro-trend{display:flex;align-items:flex-end;gap:8px;height:118px;padding-top:8px}
+.pro-trend .col{flex:1;display:grid;justify-items:center;gap:5px;font-size:.78rem;font-weight:800;color:var(--muted)}
+.pro-trend .colbar{width:100%;max-width:38px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#0e9bb5,#063b4d);min-height:5px;transition:height .5s ease}
+.pro-empty{color:var(--muted);font-weight:700;line-height:1.7}
+/* خريطة الصف كقاعة حقيقية */
+#panel-class .seat-front{background:linear-gradient(135deg,#063b4d,#0e9bb5);color:#fff;border:none;box-shadow:0 12px 26px rgba(6,59,77,.28);letter-spacing:.2px}
+#studentGrid{background:linear-gradient(180deg,#f7fbf9,#eef6f3);border:1.5px solid var(--line);border-radius:20px;padding:14px}
+.stu{position:relative;background:linear-gradient(165deg,#ffffff,#f4faf7);border:2px solid #cfe3da;box-shadow:0 7px 16px rgba(6,59,77,.10),inset 0 -8px 0 rgba(14,164,122,.10);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.stu:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(6,59,77,.16)}
+.stu:active{transform:scale(.98)}
+.stu .nm::before{content:attr(data-initial);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;margin-inline-end:8px;background:linear-gradient(135deg,#0e9bb5,#0ea47a);color:#fff;font-family:"Cairo",sans-serif;font-weight:900;vertical-align:middle}
+.stu.st-absent{background:linear-gradient(165deg,#fff5f5,#ffe9e9);border-color:#d64545;box-shadow:0 10px 22px rgba(214,69,69,.22)}
+.stu.st-absent .nm::before{background:linear-gradient(135deg,#d64545,#a52a2a)}
+.stu.st-late{background:linear-gradient(165deg,#fffaf0,#fff0d6);border-color:#f2a81d;box-shadow:0 10px 22px rgba(242,168,29,.25)}
+.stu.st-late .nm::before{background:linear-gradient(135deg,#f2a81d,#d97c06)}
+.dash-kpis .stat,.stats .stat{border-radius:16px;box-shadow:0 8px 20px rgba(6,59,77,.09)}
+@media(max-width:560px){.pro-donut{width:96px;height:96px}#studentGrid{padding:9px}}
+@media print{.pro-charts{break-inside:avoid}}
+</style>
+<script>
+/* رسوم بيانية من السجل الفعلي فقط — لا أرقام مخترعة */
+(function(){
+function esc2(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var state={students:[],records:{},confirmations:{}};
+function loadState(){try{var d=JSON.parse(localStorage.getItem("hudur-bila-waraq-state-v1")||"{}");state.students=d.students||[];state.records=d.records||{};state.confirmations=d.confirmations||{}}catch(e){}}
+function byId(id){return state.students.filter(function(x){return x.id===id})[0]}
+function classSort(a,b){return String(a).localeCompare(String(b),"ar",{numeric:true})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayCounts(){loadState();
+ var today=todayStr(),absent={},late={},perCls={},codes={};
+ Object.keys(state.records||{}).forEach(function(k){if(k.split("|")[0]!==today)return;
+  Object.keys(state.records[k]).forEach(function(id){var r=state.records[k][id];if(r.teacherCode)codes[r.teacherCode]=1;
+   if(r.status==="absent"){absent[id]=1;var s=byId(id);if(s)perCls[s.cls]=(perCls[s.cls]||0)+1}
+   else if(r.status==="late")late[id]=1;});});
+ var conf=Object.keys(state.confirmations||{}).filter(function(k){return k.split("|")[0]===today}).length;
+ return {absent:Object.keys(absent).length,late:Object.keys(late).length,perCls:perCls,conf:conf,codes:Object.keys(codes).length,total:(state.students||[]).length};
+}
+function trend7(){
+ var out=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+  var ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var ids={};Object.keys(state.records||{}).forEach(function(k){if(k.split("|")[0]!==ds)return;
+   Object.keys(state.records[k]).forEach(function(id){if(state.records[k][id].status==="absent")ids[id]=1})});
+  out.push({ds:ds,n:Object.keys(ids).length,label:ds.slice(8)+"/"+ds.slice(5,7)});}
+ return out;
+}
+function donut(p,a,l){
+ var total=Math.max(1,p+a+l),C=2*Math.PI*44;
+ function seg(n,off,cls){return '<circle class="'+cls+'" cx="59" cy="59" r="44" stroke-dasharray="'+(n/total*C)+' '+C+'" stroke-dashoffset="'+(-off/total*C)+'"/>'}
+ return '<svg class="pro-donut" viewBox="0 0 118 118" role="img" aria-label="حاضر '+p+' غائب '+a+' متأخر '+l+'"><circle class="bg" cx="59" cy="59" r="44"/>'+seg(p,0,"seg-p")+seg(a,p,"seg-a")+seg(l,p+a,"seg-l")+'</svg>';
+}
+function chartsHtml(kind){
+ var c=todayCounts();
+ var present=Math.max(0,c.total-c.absent);
+ var rate=c.total?Math.round(present/c.total*100):0;
+ var clsKeys=Object.keys(c.perCls).sort(classSort);
+ var maxCls=Math.max.apply(null,[1].concat(clsKeys.map(function(k){return c.perCls[k]})));
+ var trend=trend7(),maxT=Math.max.apply(null,[1].concat(trend.map(function(x){return x.n})));
+ var sig=kind+"|"+c.total+"|"+c.absent+"|"+c.late+"|"+c.conf+"|"+trend.map(function(x){return x.n}).join(",");
+ var html='<div class="pro-charts" data-pro-sig="'+sig+'">'
+  +'<div class="pro-chart"><h3>'+(kind==="manager"?"حضور المدرسة اليوم":"حضور اليوم")+'</h3>'
+  +(c.total?'<div class="pro-donut-wrap">'+donut(present,c.absent,c.late)
+    +'<div class="pro-legend"><div class="pro-rate">'+rate+'٪</div><div>نسبة الحضور من '+c.total+' طالباً</div>'
+    +'<div><i style="background:#0ea47a"></i>حاضر '+present+'</div><div><i style="background:#d64545"></i>غائب '+c.absent+'</div><div><i style="background:#f2a81d"></i>متأخر '+c.late+'</div></div></div>'
+    :'<p class="pro-empty">لا طلاب مستوردين بعد — استورد الكشف من تبويب «الاستيراد» فتظهر الرسوم من السجل الفعلي.</p>')
+  +'</div>'
+  +'<div class="pro-chart"><h3>غياب اليوم بحسب الصف</h3>'
+  +(clsKeys.length?'<div class="pro-bars">'+clsKeys.map(function(k){return '<div class="pro-bar"><span>صف '+esc2(k)+'</span><span class="track"><span class="fill bad" style="display:block;width:'+Math.round(c.perCls[k]/maxCls*100)+'%"></span></span><span>'+c.perCls[k]+'</span></div>'}).join("")+'</div>'
+    :'<p class="pro-empty">لا غياب مسجلاً اليوم حتى الآن.</p>')
+  +'<p class="small" style="margin:10px 0 0">تأكيدات اليوم: <b>'+c.conf+'</b> · أكواد سجّلت: <b>'+c.codes+'</b></p></div>'
+  +'<div class="pro-chart"><h3>الغائبون — آخر ٧ أيام</h3><div class="pro-trend">'
+  +trend.map(function(x){return '<div class="col"><b>'+x.n+'</b><div class="colbar" style="height:'+Math.max(5,Math.round(x.n/maxT*72))+'px"></div><span>'+x.label+'</span></div>'}).join("")
+  +'</div></div></div>';
+ return {html:html,sig:sig};
+}
+function inject(el,kind){
+ if(!el||!el.innerHTML.trim())return;
+ var built=chartsHtml(kind);
+ var old=el.querySelector(":scope > .pro-charts");
+ if(old&&old.dataset.proSig===built.sig)return;
+ if(old)old.remove();
+ var tmp=document.createElement("div");tmp.innerHTML=built.html;
+ el.insertBefore(tmp.firstChild,el.firstChild);
+}
+function initials(){
+ document.querySelectorAll("#studentGrid .stu .nm").forEach(function(n){
+  if(!n.dataset.initial)n.dataset.initial=(n.textContent.trim()[0]||"ط");});
+}
+var busy=false;
+function refresh(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;
+ try{inject(document.getElementById("dash-teacher"),"teacher");inject(document.getElementById("mgrOut"),"manager");initials();}catch(e){}
+});}
+var obs=new MutationObserver(function(m){for(var i=0;i<m.length;i++){if(m[i].target.closest&&m[i].target.closest(".pro-charts"))continue;refresh();break;}});
+obs.observe(document.body,{childList:true,subtree:true});
+refresh();
+})();
 </script>
 </body>
 </html>
