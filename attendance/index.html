@@ -10252,6 +10252,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   nav.tabs button svg{width:24px;height:24px}
   nav.tabs button.active{color:var(--brand)}
   nav.tabs button.active svg{stroke:var(--brand)}
+  @media(max-width:560px){nav.tabs button{font-size:.74rem;padding:8px 1px 6px}nav.tabs button svg{width:22px;height:22px}}
+
+  /* ---------- أزرار التنقل الثابتة: رجوع / أعلى / أسفل ---------- */
+  .floatnav{
+    position:fixed;inset-inline-start:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .floatnav button{
+    display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 12px;
+    border:2px solid #fff;border-radius:999px;background:var(--brand);color:#fff;
+    font-size:.88rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;
+  }
+  .floatnav button:active{transform:scale(.96)}
+  .floatnav button svg{width:20px;height:20px;flex:0 0 auto}
+  .floatnav button[disabled]{opacity:.45;cursor:default}
 
   main{padding:16px 0 8px}
   section.panel{display:none}
@@ -10529,7 +10544,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     .print-page{background:#fff;border:none;border-radius:0;padding:0;margin:0;gap:8mm;height:274mm;grid-template-rows:repeat(var(--rows,4),1fr);break-after:page;page-break-after:always}
     .print-page:last-child{break-after:auto;page-break-after:auto}
     .qrcard{break-inside:avoid;page-break-inside:avoid}
-    nav.tabs,header.top,.no-print,.toast{display:none !important}
+    nav.tabs,header.top,.no-print,.toast,.floatnav{display:none !important}
     body{padding-bottom:0;background:#fff;color:#122b24}
     section.panel{display:none !important}
     section.panel.active,section.panel.printing{display:block !important}
@@ -10632,7 +10647,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </label>
     </div>
     <div class="sync-bar" id="syncBar" role="status"><span id="syncBarText">حالة النقل للإدارة: …</span><button class="btn accent" type="button" id="syncRetryBtn">إعادة الإرسال الآن</button></div>
-    <div class="demo-banner" id="demoBanner">بيانات تجريبية وهمية للتجربة فقط — استورد كشف صفوفك الحقيقي من تبويب «البيانات والتقرير» وستحل محله فوراً. لا تُدخل بيانات حقيقية هنا قبل أن تجرّب.</div>
+    <div class="demo-banner" id="demoBanner">لا صفوف ولا طلاب بعد — البرنامج يبدأ فارغاً تماماً. من تبويب «الاستيراد» اختر كشف الطلاب (PDF أو Word أو CSV) فيُنشئ الصفوف من الخامس إلى الثاني عشر تلقائياً من الأسماء ويضع كوداً داخلياً لكل طالب مباشرة.</div>
     <div class="reserve-banner" id="reserveBanner" role="status">
       <span id="reserveBannerText"></span>
       <button class="btn accent" type="button" id="reserveEndBtn">إنهاء وضع الاحتياط</button>
@@ -10908,6 +10923,63 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </div>
   </section>
 
+  <!-- ======= الاستيراد: تبويب ظاهر مستقل ======= -->
+  <section class="panel" id="panel-import">
+    <div class="card" id="sec-import">
+      <h2>الاستيراد — كشوف الطلاب والمعلمين</h2>
+      <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
+      <p class="hint"><b>قوائم الطلاب PDF الرسمية:</b> اختر ملف PDF بنفس شكل قوائم المدرسة (صفحة لكل صف) — يقرأ البرنامج <b>الاسم والصف فقط</b> ويتجاهل الرقم المدني والمدرسي وتاريخ الميلاد وكل الأعمدة الأخرى. القراءة تتم <b>محلياً على هذا الجهاز فقط</b>، فلا يُرفع الملف ولا تخرج الأسماء لأي خادم أو ذكاء اصطناعي. ستظهر معاينة بعدد الطلاب في كل صف قبل الاعتماد.</p>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 200px">اختيار قوائم الطلاب PDF
+          <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
+        </label>
+      </div>
+      <div id="pdfPreview"></div>
+      <p class="hint"><b>كشف المعلمين الممسوح ضوئياً (PDF أو صورة):</b> اختر ملف الكشف بنفس شكله الممسوح — تظهر صورته مكبّرة على هذا الجهاز فقط، وتُقرأ الأسماء محلياً إن دعم الجهاز التعرف على النص أو بتحميل محرك قراءة ضوئية مرة واحدة عند توفر الإنترنت (الصورة والأسماء لا تُرفع لأي خادم أو ذكاء اصطناعي). ثم تراجع معاينة قابلة للتصحيح، فيُربط كل معلم بحساب من الحسابات الـ35 وبكود فريد قبل الاعتماد.</p>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 220px">اختيار كشف المعلمين الممسوح PDF
+          <input type="file" id="teacherPdfInput" accept=".pdf,application/pdf,image/*" hidden>
+        </label>
+      </div>
+      <div id="teacherPdfPreview"></div>
+      <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 220px">اختيار ملف Word — طلاب / معلمون
+          <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
+        </label>
+      </div>
+      <div id="wordPreview"></div>
+      <h3 style="margin:18px 0 6px">كشوف المواد الاختيارية كاملة — الحادي عشر والثاني عشر</h3>
+      <p class="hint">أرسل/اختر كشف كل مادة اختيارية كاملاً كما هو (<b>PDF أو Word أو CSV أو نص</b>)، أو الصق الأسماء أسفل. اكتب المادة والصف والمجموعة، فيقرأ البرنامج الأسماء <b>محلياً على هذا الجهاز</b> ويطابقها مع طلاب الصف المستوردين، وتظهر معاينة بالمطابَق وغير المطابَق قبل الاعتماد. عند الاعتماد تُنشأ مجموعة المادة بطلابها فقط — وغياب حصتها لا يُحتسب على بقية طلاب الصف. كرّر لكل مادة اختيارية.</p>
+      <div class="grid2">
+        <div class="field"><label for="elecSubject">المادة الاختيارية</label><input type="text" id="elecSubject" placeholder="مثال: فيزياء"></div>
+        <div class="field"><label for="elecLabel">اسم المجموعة (اختياري)</label><input type="text" id="elecLabel" placeholder="مثال: مجموعة 1"></div>
+        <div class="field"><label for="elecGrade">الصف</label>
+          <select id="elecGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
+        </div>
+      </div>
+      <div class="btnrow">
+        <label class="btn" style="flex:1 1 240px">اختيار كشف المادة الاختيارية (PDF / Word / CSV)
+          <input type="file" id="elecInput" accept=".pdf,.docx,.doc,.csv,.txt,application/pdf" hidden>
+        </label>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="elecPaste">أو الصق أسماء طلاب المادة هنا — اسم في كل سطر</label>
+        <textarea id="elecPaste" rows="5" style="width:100%" placeholder="اسم الطالب&#10;اسم الطالب"></textarea>
+      </div>
+      <div class="btnrow"><button class="btn secondary" type="button" id="elecPasteBtn">معاينة الأسماء الملصقة</button></div>
+      <div id="elecPreview"></div>
+      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
+      <div class="btnrow">
+        <label class="btn secondary" style="flex:1 1 170px">اختيار ملف الكشف CSV
+          <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+        </label>
+        <button class="btn secondary" id="templateBtn">تنزيل نموذج فارغ</button>
+      </div>
+      <div class="feedback" id="importFeedback" role="status"></div>
+    </div>
+
+  </section>
+
   <!-- ======= البيانات والتقرير ======= -->
   <section class="panel" id="panel-data">
     <div class="card">
@@ -10999,40 +11071,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div id="smartResult"></div>
     </div>
 
-    <div class="card" id="sec-import">
-      <h2>استيراد كشف الصفوف (أسماء الطلاب)</h2>
-      <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
-      <p class="hint"><b>قوائم الطلاب PDF الرسمية:</b> اختر ملف PDF بنفس شكل قوائم المدرسة (صفحة لكل صف) — يقرأ البرنامج <b>الاسم والصف فقط</b> ويتجاهل الرقم المدني والمدرسي وتاريخ الميلاد وكل الأعمدة الأخرى. القراءة تتم <b>محلياً على هذا الجهاز فقط</b>، فلا يُرفع الملف ولا تخرج الأسماء لأي خادم أو ذكاء اصطناعي. ستظهر معاينة بعدد الطلاب في كل صف قبل الاعتماد.</p>
-      <div class="btnrow">
-        <label class="btn" style="flex:1 1 200px">اختيار قوائم الطلاب PDF
-          <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
-        </label>
-      </div>
-      <div id="pdfPreview"></div>
-      <p class="hint"><b>كشف المعلمين الممسوح ضوئياً (PDF أو صورة):</b> اختر ملف الكشف بنفس شكله الممسوح — تظهر صورته مكبّرة على هذا الجهاز فقط، وتُقرأ الأسماء محلياً إن دعم الجهاز التعرف على النص أو بتحميل محرك قراءة ضوئية مرة واحدة عند توفر الإنترنت (الصورة والأسماء لا تُرفع لأي خادم أو ذكاء اصطناعي). ثم تراجع معاينة قابلة للتصحيح، فيُربط كل معلم بحساب من الحسابات الـ35 وبكود فريد قبل الاعتماد.</p>
-      <div class="btnrow">
-        <label class="btn" style="flex:1 1 220px">اختيار كشف المعلمين الممسوح PDF
-          <input type="file" id="teacherPdfInput" accept=".pdf,application/pdf,image/*" hidden>
-        </label>
-      </div>
-      <div id="teacherPdfPreview"></div>
-      <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
-      <div class="btnrow">
-        <label class="btn" style="flex:1 1 220px">اختيار ملف Word — طلاب / معلمون
-          <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
-        </label>
-      </div>
-      <div id="wordPreview"></div>
-      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
-      <div class="btnrow">
-        <label class="btn secondary" style="flex:1 1 170px">اختيار ملف الكشف CSV
-          <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
-        </label>
-        <button class="btn secondary" id="templateBtn">تنزيل نموذج فارغ</button>
-      </div>
-      <div class="feedback" id="importFeedback" role="status"></div>
-    </div>
-
     <div class="card">
       <h2>تقرير اليوم</h2>
       <p class="hint">سجل كامل لكل الطلاب بحالتهم في وقت التسجيل المختار، أو <b>نسخة احتياطية كاملة</b> (حسابات المعلمين وأكوادها وربط الأسماء المحلي + الكشوف + كل السجلات والتأكيدات والصلاحيات وإعداد المزامنة وسجل التدقيق وطابور الإرسال) لاستعادتها بعد Format أو على هاتف/كمبيوتر جديد كما كانت تماماً.</p>
@@ -11076,7 +11114,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <a class="hub-btn" href="#sec-sync"><b>المزامنة الفورية للمدير</b><span>نقطة نهاية يضبطها المدير + طابور إعادة + حالة إرسال صادقة</span></a>
         <a class="hub-btn" href="#sec-permissions"><b>حسابات المعلمين بالأكواد</b><span>٣٥ كوداً جاهزاً T01…T35 — اربط كل كود باسمه محلياً عندك وحدك</span></a>
         <a class="hub-btn" href="#sec-admin"><b>بيانات الطلاب</b><span>الرقم والاسم والصف والشعبة والنقل بين الصفوف</span></a>
-        <a class="hub-btn" href="#sec-admin"><b>الصفوف والشعب</b><span>إضافة صف/شعبة وتعديل اسمها وحذف الفارغة</span></a>
+        <a class="hub-btn" href="#sec-admin"><b>الصفوف والشعب</b><span>إضافة صف/شعبة وتعديل اسمها وحذف صف كامل بتأكيد</span></a>
         <a class="hub-btn" href="#sec-electives"><b>المجموعات الاختيارية</b><span>مواد 11 / 12 وأعضاء كل مجموعة</span></a>
         <a class="hub-btn" href="#sec-correct"><b>تصحيح سجل حضور</b><span>أي يوم: حاضر / غائب / متأخر مع سبب التصحيح</span></a>
         <a class="hub-btn" href="#sec-drive-export"><b>الحفظ في Google Drive</b><span>نسخة كاملة أو تقرير حضور — ملف جاهز يرفعه المدير لمجلده الخاص</span></a>
@@ -11234,7 +11272,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <div class="card" id="sec-admin">
       <h2>إدارة الطلاب والصفوف والشعب</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
-      <p class="hint">الصفوف الافتراضية من الخامس حتى الثاني عشر (5، 6، 7، 8، 9، 10، 11، 12) ولكل صف شعبتان جاهزتان، ويمكن إضافة صف أو شعبة جديدة وتعديل اسم أي صف/شعبة وحذفها. وإضافة وتعديل وحذف طالب، تغيير رقمه واسمه، ونقله من صف لآخر — لا أعداد ثابتة. الرقم داخلي للمدرسة فقط، وليس الرقم المدني.</p>
+      <p class="hint">البرنامج يبدأ فارغاً: لا صفوف ولا طلاب. استورد الكشف من تبويب «الاستيراد» فتُنشأ الصفوف (من الخامس إلى الثاني عشر) تلقائياً من الأسماء ويأخذ كل طالب كوده الداخلي مباشرة. بعدها يعدّل المدير/المالك أي شيء: إضافة/تعديل/حذف طالب، تغيير رقمه واسمه، نقله بين الصفوف، تعديل اسم صف، أو حذف صف كامل بطلابه برسالة تأكيد واحدة. الرقم داخلي للمدرسة فقط، وليس الرقم المدني.</p>
       <form id="stuForm">
         <div class="grid2">
           <div class="field"><label for="fId">رقم الطالب الداخلي</label><input type="text" id="fId" inputmode="numeric" required placeholder="مثال: 5001"></div>
@@ -11256,7 +11294,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <div class="field"><label for="adminSearch">بحث سريع بالاسم أو الرقم</label><input type="search" id="adminSearch" placeholder="ابحث…"></div>
       </div>
       <h3 style="margin:16px 0 8px">الصفوف والشعب الحالية</h3>
-      <p class="hint">عدّل اسم الصف/الشعبة فينتقل طلابه وسجلاته معه، واحذف الصف/الشعبة الفارغة فقط (انقل طلابها أولاً إن وُجدوا).</p>
+      <p class="hint">عدّل اسم الصف/الشعبة فينتقل طلابه وسجلاته معه. وحذف الصف يحذفه كاملاً بطلابه دفعة واحدة بعد رسالة تأكيد — لا حذف طالباً طالباً.</p>
       <div class="grid2">
         <div class="field"><label for="manageClass">الصف / الشعبة</label><select id="manageClass"></select></div>
         <div class="field"><label for="renameClass">الاسم الجديد عند التعديل</label><input type="text" id="renameClass" placeholder="مثال: 11 / 3"></div>
@@ -11274,7 +11312,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <div class="card" id="sec-electives">
       <h2>المواد الاختيارية — الحادي عشر والثاني عشر</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
-      <p class="hint">أنشئ مجموعة لكل مادة اختيارية تضم <b>بعض طلاب الصف فقط</b> (من شعبة واحدة أو أكثر)، ويمكن للطالب الواحد أن يكون في أكثر من مجموعة اختيارية. عند اختيار المجموعة في حصة، يقتصر التسجيل بخريطة المقاعد والعدّاد والغائبون وتقرير الحصة على طلاب المجموعة وحدها — ولا يُحتسب بقية طلاب الصف غائبين عن حصة ليست لهم.</p>
+      <p class="hint"><b>الأسرع:</b> استورد كشف كل مادة اختيارية كاملاً من تبويب «الاستيراد» قسم «كشوف المواد الاختيارية كاملة» فيُنشئ المجموعة بطلابها تلقائياً بعد معاينة المطابقة. أو أنشئ مجموعة يدوياً هنا. أنشئ مجموعة لكل مادة اختيارية تضم <b>بعض طلاب الصف فقط</b> (من شعبة واحدة أو أكثر)، ويمكن للطالب الواحد أن يكون في أكثر من مجموعة اختيارية. عند اختيار المجموعة في حصة، يقتصر التسجيل بخريطة المقاعد والعدّاد والغائبون وتقرير الحصة على طلاب المجموعة وحدها — ولا يُحتسب بقية طلاب الصف غائبين عن حصة ليست لهم.</p>
       <form id="groupForm">
         <div class="grid2">
           <div class="field"><label for="gSubject">المادة الاختيارية</label><input type="text" id="gSubject" required placeholder="مثال: فيزياء"></div>
@@ -11438,6 +11476,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     خريطة المقاعد
   </button>
+  <button data-panel="panel-import">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+    الاستيراد
+  </button>
   <button data-panel="panel-data">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
     التقارير والبيانات
@@ -11451,6 +11493,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     بطاقات اختيارية
   </button>
 </nav>
+
+<div class="floatnav no-print" id="floatNav" aria-label="أزرار التنقل">
+  <button type="button" id="backBtn" aria-label="رجوع للخلف">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    رجوع
+  </button>
+  <button type="button" id="topBtn" aria-label="الذهاب إلى أعلى الصفحة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    أعلى الصفحة
+  </button>
+  <button type="button" id="bottomBtn" aria-label="الذهاب إلى أسفل الصفحة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    أسفل الصفحة
+  </button>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -11522,12 +11579,12 @@ function ensureTeacherCodes(){
   return state.teachers;
 }
 var state = {
-  students: demoStudents(),
-  isDemo: true,
+  students: [], /* فارغ في البداية: لا طلاب ولا صفوف — الاستيراد ينشئ الصفوف من الكشف */
+  isDemo: false,
   records: {},          /* "date|session|scope" -> { studentId: {status, time, method} } scope: all | cls:.. | grp:.. */
   mode: "absent",
-  extraClasses: defaultClasses(),
-  groups: demoGroups(), /* مجموعات المواد الاختيارية 11/12: {id,subject,label,grade,members:[ids]} */
+  extraClasses: [], /* لا صفوف افتراضية: تُنشأ فقط من كشف مستورد أو إضافة المدير */
+  groups: [], /* لا مجموعات اختيارية افتراضية — تُستورد كشوفها كاملة أو تُنشأ يدوياً */ /* مجموعات المواد الاختيارية 11/12: {id,subject,label,grade,members:[ids]} */
   year: "", term: "الفصل الأول",
   holidays: [],         /* {date,label} */
   archives: [],         /* {label, records, holidays} */
@@ -11624,6 +11681,9 @@ function applyPersisted(data){
         o.id=String(s.id); o.name=String(s.name); o.cls=String(s.cls); return o; });
   }
   if(typeof data.isDemo==="boolean") state.isDemo=data.isDemo;
+  if(data.isDemo===true){ /* جهاز قديم بالبيانات التجريبية: بداية فارغة كما طلب المالك */
+    state.students=[]; state.extraClasses=[]; state.groups=[]; state.records={}; state.confirmations={}; state.isDemo=false;
+  }
   if(isPlainObj(data.records)) state.records=data.records;
   if(data.mode==="absent"||data.mode==="late"||data.mode==="present") state.mode=data.mode;
   if(Array.isArray(data.extraClasses)) state.extraClasses=data.extraClasses.map(function(c){return String(c);});
@@ -11722,6 +11782,7 @@ function classSort(a,b){
   return String(a)<String(b)?-1:1;
 }
 function classes(){ var seen={},out=[]; state.students.forEach(function(s){ if(!seen[s.cls]){seen[s.cls]=1;out.push(s.cls);} }); (state.extraClasses||[]).forEach(function(c){ if(!seen[c]){seen[c]=1;out.push(c);} }); return out.sort(classSort); }
+function classesOfStudents(list){ var seen={},out=[]; (list||[]).forEach(function(s){ if(s.cls&&!seen[s.cls]){seen[s.cls]=1;out.push(s.cls);} }); return out.sort(classSort); }
 function gradeOf(cls){ var m=String(cls||"").match(/\d+/); return m?m[0]:""; }
 var SESSION_LIST=["قبل الطابور","الطابور","الحصة الأولى","الحصة الثانية","الحصة الثالثة","الحصة الرابعة","الحصة الخامسة","الحصة السادسة","الحصة السابعة","الحصة الثامنة"];
 function teacherById(id){ var ts=state.teachers||[]; for(var i=0;i<ts.length;i++) if(ts[i].id===id) return ts[i]; return null; }
@@ -12089,14 +12150,32 @@ function undoLast(){
   if(state.sync&&state.sync.auto!==false) flushSync(false);
 }
 
-/* ---------- التبويبات ---------- */
+/* ---------- التبويبات + أزرار الرجوع وأعلى وأسفل الصفحة ---------- */
+var panelHistory=["panel-board"], panelBackNav=false;
+function syncBackBtn(){ var bb=$("backBtn"); if(bb) bb.disabled=panelHistory.length<2; }
 $("tabBar").addEventListener("click",function(e){
   var b=e.target.closest("button[data-panel]"); if(!b) return;
   document.querySelectorAll("nav.tabs button").forEach(function(x){x.classList.toggle("active",x===b);});
   document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("active",p.id===b.dataset.panel);});
   document.body.dataset.panel=b.dataset.panel;
+  if(!panelBackNav && panelHistory[panelHistory.length-1]!==b.dataset.panel) panelHistory.push(b.dataset.panel);
+  panelBackNav=false;
+  syncBackBtn();
   window.scrollTo({top:0});
 });
+$("backBtn").addEventListener("click",function(){
+  if(panelHistory.length<2){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+  panelHistory.pop();
+  panelBackNav=true;
+  var prev=panelHistory[panelHistory.length-1];
+  var btn=document.querySelector('button[data-panel="'+prev+'"]');
+  if(btn) btn.click(); else { panelBackNav=false; syncBackBtn(); }
+});
+$("topBtn").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+$("bottomBtn").addEventListener("click",function(){
+  window.scrollTo({top:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight),behavior:"smooth"});
+});
+syncBackBtn();
 
 /* ---------- العرض ---------- */
 function fillClasses(){
@@ -12106,7 +12185,7 @@ function fillClasses(){
   sel.innerHTML=opts.length?opts.map(function(c){
       return '<option value="'+esc(c)+'">صف '+esc(c)+(isReserveOn()&&c===reserveActive.cls?" (احتياط)":"")+"</option>";
     }).join("")
-    :'<option value="">سجّل دخولك كمعلم أولاً</option>';
+    :'<option value="">لا صفوف بعد — استورد الكشف من تبويب الاستيراد</option>';
   if(opts.indexOf(prev)>-1) sel.value=prev;
   if(isReserveOn()&&reserveActive) reserveActive.cls=sel.value;
   var allowed=teacherSessions();
@@ -12151,7 +12230,7 @@ function nameRows(list,emptyMsg){
 }
 function render(){
   fillClasses();
-  $("demoBanner").hidden=!state.isDemo;
+  $("demoBanner").hidden=!(state.isDemo||!state.students.length);
   var all=scopeStudents(), st=statsFor(all), grp=activeGroup();
   $("stTotal").textContent=st.total;
   $("stPresent").textContent=st.present;
@@ -12692,6 +12771,8 @@ $("csvInput").addEventListener("change",function(){
       });
       if(!students.length) throw new Error("none");
       state.students=students; state.isDemo=false; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null;
+      state.extraClasses=classesOfStudents(students);
+      audit("استيراد كشف CSV","استُورد "+students.length+" طالباً وأُنشئت الصفوف من الكشف محلياً","","","");
       render();
       feedback($("importFeedback"),"ok","✓ استُورد "+students.length+" طالباً في "+classes().length+" صفاً — محلياً على هذا الجهاز فقط. أنشئ الآن مجموعات المواد الاختيارية للحادي عشر والثاني عشر من قسم «المواد الاختيارية».");
     }catch(e){
@@ -12906,8 +12987,10 @@ function applyPdfImport(merge){
     });
   }else{
     state.students=incoming; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null;
+    state.extraClasses=classesOfStudents(incoming); /* الصفوف تُنشأ من الكشف وحده ٥–١٢ */
     added=incoming.length;
   }
+  if(merge) state.extraClasses=classesOfStudents(state.students);
   state.isDemo=false;
   audit("استيراد قوائم PDF","استُورد "+added+" طالباً (الاسم والصف فقط)"+(merge?" بالدمج":" باستبدال الكشف")+" — محلياً على الجهاز");
   pdfPending=null; $("pdfPreview").innerHTML="";
@@ -13081,6 +13164,7 @@ function impApply(replaceStudents){
     });
     if(replaceStudents||state.isDemo||!state.students.length){
       state.students=incoming; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null; addedS=incoming.length;
+      state.extraClasses=classesOfStudents(incoming);
     }else{
       var seen={},usedIds={};
       state.students.forEach(function(s){seen[s.name+"|"+s.cls]=1;usedIds[s.id]=1;});
@@ -13090,6 +13174,7 @@ function impApply(replaceStudents){
         usedIds[s.id]=1; state.students.push(s); addedS++;
       });
     }
+    state.extraClasses=classesOfStudents(state.students);
     state.isDemo=false;
   }
   teachers.forEach(function(tc){
@@ -13281,6 +13366,100 @@ $("teacherPdfInput").addEventListener("change",async function(){
   }catch(e){
     $("teacherPdfPreview").innerHTML="";
     feedback($("importFeedback"),"err","تعذّر فتح كشف المعلمين — تأكد أنه PDF ممسوح ضوئياً أو صورة للكشف، واختره من جهاز المدرسة.");
+  }
+});
+
+
+/* ---------- استيراد كشوف المواد الاختيارية كاملة (محلياً، مطابقة ومعاينة) ---------- */
+var elecPending=null;
+function elecNamesFromRows(rows){
+  impParseRows(rows);
+  var names=[];
+  impPending.students.concat(impPending.teachers,impPending.unknown).forEach(function(r){ if(names.indexOf(r.name)<0) names.push(r.name); });
+  /* أسماء مفردة في أسطر لم تُصنّف */
+  (rows||[]).forEach(function(cells){
+    (cells||[]).forEach(function(c){
+      var n=impCleanName(c);
+      if(impIsName(n)&&names.indexOf(n)<0&&impSubjects.indexOf(impNorm(c))<0) names.push(n);
+    });
+  });
+  impPending={students:[],teachers:[],unknown:[]};
+  return names;
+}
+function elecPreview(names,detectedSubject){
+  var subject=($("elecSubject").value||"").trim()||detectedSubject||"";
+  if(subject&&!$("elecSubject").value) $("elecSubject").value=subject;
+  var grade=$("elecGrade").value, label=($("elecLabel").value||"").trim();
+  if(!subject){ feedback($("importFeedback"),"err","اكتب اسم المادة الاختيارية أولاً ثم أعد اختيار الكشف."); return; }
+  if(!state.students.length){ feedback($("importFeedback"),"err","استورد كشف طلاب الصفوف أولاً، ثم كشوف المواد الاختيارية لتُطابَق الأسماء مع طلاب الصف."); return; }
+  var byNorm={};
+  state.students.forEach(function(s){ byNorm[normSearch(s.name)]=s; });
+  var matched=[],unmatched=[],seen={};
+  names.forEach(function(n){
+    var st=byNorm[normSearch(n)];
+    if(st&&!seen[st.id]){ seen[st.id]=1; matched.push(st); }
+    else if(!st) unmatched.push(n);
+  });
+  elecPending={subject:subject,label:label,grade:grade,members:matched.map(function(s){return s.id;})};
+  var wrongGrade=matched.filter(function(s){return gradeOf(s.cls)!==grade;});
+  var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">معاينة كشف «'+esc(subject)+(label?" — "+esc(label):"")+'» (صف '+grade+')</h3>';
+  html+='<p class="hint">في الكشف <b>'+names.length+' اسماً</b>: طُوبق <b>'+matched.length+'</b> مع طلاب مستوردين، وغير المطابَق <b>'+unmatched.length+'</b> لن يدخل المجموعة حتى يُستورد/يُصحَّح اسمه في كشف الصف.'
+    +(wrongGrade.length?' تنبيه: '+wrongGrade.length+' من المطابَقين ليسوا في الصف '+grade+' — راجع الصف المختار.':"")
+    +' لم يُحفظ شيء بعد.</p>';
+  if(matched.length) html+='<div style="max-height:240px;overflow:auto"><table class="tbl"><thead><tr><th>م</th><th>الطالب المطابَق</th><th>الصف</th><th>الكود الداخلي</th></tr></thead><tbody>'
+    +matched.map(function(s,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td><td>'+esc(s.id)+'</td></tr>';}).join("")+'</tbody></table></div>';
+  if(unmatched.length) html+='<p class="hint" style="margin-top:8px"><b>غير مطابَق:</b> '+unmatched.map(esc).join("، ")+'</p>';
+  html+='<div class="btnrow" style="margin-top:10px">'
+    +'<button class="btn" type="button" id="elecApproveBtn" style="flex:2 1 220px"'+(matched.length?"":" disabled")+'>اعتماد — إنشاء/تحديث مجموعة المادة بطلابها</button>'
+    +'<button class="btn secondary" type="button" id="elecCancelBtn" style="flex:1 1 110px">إلغاء</button></div></div>';
+  $("elecPreview").innerHTML=html;
+  $("elecCancelBtn").addEventListener("click",function(){ elecPending=null; $("elecPreview").innerHTML=""; feedback($("importFeedback"),"ok","أُلغي استيراد كشف المادة الاختيارية — لم يتغير شيء."); });
+  var ab=$("elecApproveBtn");
+  if(ab) ab.addEventListener("click",function(){
+    if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
+    if(!elecPending||!elecPending.members.length) return;
+    var ex=(state.groups||[]).filter(function(g){return g.subject===elecPending.subject&&String(g.grade)===elecPending.grade&&(g.label||"")===elecPending.label;})[0];
+    if(ex){ ex.members=elecPending.members.slice(); }
+    else state.groups.push({id:"grp"+Date.now(),subject:elecPending.subject,label:elecPending.label,grade:elecPending.grade,members:elecPending.members.slice()});
+    audit("استيراد كشف مادة اختيارية","طُوبق الأسماء محلياً مع كشف الصف","",elecPending.subject+" (صف "+elecPending.grade+") — "+elecPending.members.length+" طالباً","");
+    var msg="✓ اعتُمد كشف «"+elecPending.subject+"» (صف "+elecPending.grade+"): "+elecPending.members.length+" طالباً في المجموعة. كرّر لبقية المواد الاختيارية، واختر المجموعة في حصة المادة من خريطة المقاعد.";
+    elecPending=null; $("elecPreview").innerHTML=""; $("elecPaste").value="";
+    render();
+    feedback($("importFeedback"),"ok",msg);
+  });
+  feedback($("importFeedback"),"ok","قُرئ كشف المادة محلياً: "+matched.length+" مطابَقاً من "+names.length+". راجع المعاينة ثم اعتمد.");
+}
+$("elecPasteBtn").addEventListener("click",function(){
+  var names=elecNamesFromRows(impOcrLinesToRows($("elecPaste").value));
+  if(!names.length){ feedback($("importFeedback"),"err","الصق أسماء طلاب المادة أولاً — اسم في كل سطر."); return; }
+  elecPreview(names,"");
+});
+$("elecInput").addEventListener("change",async function(){
+  var f=this.files[0]; this.value=""; if(!f) return;
+  feedback($("importFeedback"),"ok","جارٍ قراءة كشف المادة الاختيارية محلياً على الجهاز…");
+  try{
+    var names=[],detected="";
+    if(/\.pdf$/i.test(f.name)){
+      var list=await parseStudentListPdf(await f.arrayBuffer());
+      names=list.map(function(s){return s.name;});
+      if(list.length&&list[0].grade) $("elecGrade").value=String(list[0].grade);
+    }else if(/\.docx$/i.test(f.name)){
+      var parts=await impUnzipEntry(await f.arrayBuffer(),function(n){return /^word\/(document|header\d*|footer\d*)\.xml$/.test(n);});
+      if(!parts.length) throw new Error("no-document");
+      var rows=impWordRows(parts.map(function(x){return x.text;}));
+      detected=impSubjectOf(rows.map(function(r){return r.join(" ");}).join(" "));
+      names=elecNamesFromRows(rows);
+    }else{
+      var text=await f.text();
+      detected=impSubjectOf(text);
+      names=elecNamesFromRows(/\.csv$/i.test(f.name)?parseCSV(text):impOcrLinesToRows(text));
+    }
+    names=names.filter(function(n,i){return names.indexOf(n)===i;});
+    if(!names.length) throw new Error("empty");
+    elecPreview(names,detected);
+  }catch(e){
+    $("elecPreview").innerHTML="";
+    feedback($("importFeedback"),"err","تعذّرت قراءة كشف المادة — تأكد أنه PDF نصي أو Word ‏(.docx) أو CSV فيه أسماء الطلاب، أو الصق الأسماء في الخانة أسفل. القراءة محلية ولا يُرفع الملف لأي مكان.");
   }
 });
 
@@ -13609,7 +13788,7 @@ function renderAdmin(){
     $("classManageList").innerHTML='<div class="tablewrap"><table><thead><tr><th>الصف / الشعبة</th><th>الطلاب</th><th>الحالة</th></tr></thead><tbody>'+
       visibleClasses().map(function(c){
         var n=state.students.filter(function(s){return s.cls===c;}).length;
-        return "<tr><td><b>"+esc(c)+"</b></td><td>"+n+"</td><td>"+(n?"مشغولة":"فارغة — قابلة للحذف")+"</td></tr>";
+        return "<tr><td><b>"+esc(c)+"</b></td><td>"+n+"</td><td>"+(n?"مشغولة":"فارغة")+"</td></tr>";
       }).join("")+"</tbody></table></div>";
   }
   var q=($("adminSearch").value||"").trim();
@@ -13685,21 +13864,31 @@ $("renameClassBtn").addEventListener("click",function(){
   feedback($("classFeedback"),"ok","✓ عُدّل «"+oldC+"» إلى «"+newC+"» وانتقل معه "+moved+" طالباً وسجلاته.");
 });
 $("deleteClassBtn").addEventListener("click",function(){
-  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المسؤول فقط بحسب الصلاحيات."); return; }
+  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
   var c=$("manageClass").value; if(!c) return;
-  var n=state.students.filter(function(s){return s.cls===c;}).length;
-  if(n){ feedback($("classFeedback"),"err","لا يمكن حذف صف "+c+" وفيه "+n+" طالباً — انقل طلابه أولاً من «تعديل / نقل» بجانب كل طالب، أو عدّل اسم الصف."); return; }
-  if(this.dataset.armed){
-    state.extraClasses=(state.extraClasses||[]).filter(function(x){return x!==c;});
-    audit("حذف صف / شعبة فارغة","","صف "+c,"محذوف","");
-    this.dataset.armed=""; this.textContent="حذف الصف / الشعبة";
-    render();
-    feedback($("classFeedback"),"ok","✓ حُذف الصف/الشعبة الفارغة: "+c+". يمكنك إعادة إضافتها في أي وقت.");
-  } else {
-    this.dataset.armed="1"; this.textContent="تأكيد حذف صف "+c+"؟";
-    var btn=this;
-    setTimeout(function(){ if(btn.isConnected){btn.dataset.armed="";btn.textContent="حذف الصف / الشعبة";} },4000);
+  var studs=state.students.filter(function(s){return s.cls===c;});
+  var n=studs.length;
+  /* حذف صف كامل دفعة واحدة برسالة تأكيد واحدة — لا حذف طالباً طالباً */
+  if(!confirm("هل تريد حذف الصف "+c+" كاملاً؟\n\nسيُحذف الصف وطلابه الـ"+n+" كلهم دفعة واحدة، ويُخرجون من المجموعات الاختيارية، وتُحذف سجلات تسجيل هذا الصف.\n\nاضغط «موافق» للحذف النهائي أو «إلغاء» للتراجع.")) {
+    feedback($("classFeedback"),"warn","أُلغي حذف صف "+c+" — لم يتغير شيء.");
+    return;
   }
+  var ids={}; studs.forEach(function(s){ids[s.id]=1; delete state.studentPins[s.id]; if(state.socialNotes) delete state.socialNotes[s.id];});
+  state.students=state.students.filter(function(s){return s.cls!==c;});
+  state.extraClasses=(state.extraClasses||[]).filter(function(x){return x!==c;});
+  (state.groups||[]).forEach(function(g){ g.members=g.members.filter(function(m){return !ids[m];}); });
+  Object.keys(state.records).forEach(function(k){
+    var parts=k.split("|");
+    if(parts[2]==="cls:"+c) delete state.records[k];
+    else if(state.records[k]) Object.keys(state.records[k]).forEach(function(id){ if(ids[id]) delete state.records[k][id]; });
+  });
+  if(state.confirmations) Object.keys(state.confirmations).forEach(function(k){ if(k.split("|")[2]==="cls:"+c) delete state.confirmations[k]; });
+  state.exams=(state.exams||[]).filter(function(ex){return ex.cls!==c;});
+  if(state.currentStudentId&&ids[state.currentStudentId]) state.currentStudentId=null;
+  audit("حذف صف كامل","حُذف الصف بطلابه دفعة واحدة بتأكيد المدير/المالك","صف "+c+" — "+n+" طالباً","محذوف كاملاً","");
+  render();
+  feedback($("classFeedback"),"ok","✓ حُذف صف "+c+" كاملاً بطلابه الـ"+n+" دفعة واحدة، ودُوّن الحذف في سجل التدقيق.");
+  toast("✓ حُذف صف "+c+" كاملاً ("+n+" طالباً).");
 });
 $("adminSearch").addEventListener("input",renderAdmin);
 $("adminList").addEventListener("click",function(e){
@@ -15659,7 +15848,7 @@ function smartRenderPreview(){
     return '<div class="stat"><div class="n">'+s[0]+'</div><div class="t">'+s[1]+"</div></div>";
   }).join("");
   var warnings=a.validation.warnings.slice();
-  if(state.isDemo) warnings.push("تنبيه: كشف الطلاب الحالي ما يزال تجريبياً وهمياً — الاستيراد ينشئ الصفوف والمعلمين، واستورد كشف الطلاب الحقيقي من «استيراد كشف الصفوف» ليحل محله.");
+  if(state.isDemo) warnings.push("تنبيه: لا كشف طلاب مستورد بعد — استورد كشف الطلاب من تبويب «الاستيراد» فتُنشأ الصفوف من الأسماء مباشرة.");
   if(oldTeachers) warnings.push("معلمون موجودون أصلاً ("+oldTeachers+"): لن تُنشأ حسابات مكررة لهم، وستُدمج صفوفهم وحصصهم الجديدة مع الحالية بحسب اختيارك أسفل، وتبقى رموزهم كما هي ما لم تختر توليد رموز جديدة.");
   if(plan.groups.length) warnings.push("المجموعات الاختيارية المقترحة ستُنشأ فارغة الأعضاء لأن الجدول لا يحمل أسماء الطلاب — أضف طلاب كل مجموعة بعد الاعتماد من «المواد الاختيارية — الحادي عشر والثاني عشر».");
   $("smartWarnings").innerHTML=warnings.length
@@ -16117,9 +16306,9 @@ console.log("%cحضور بلا ورق — الملكية الفكرية والت
 
 <!-- تثبيت التطبيق (PWA): Windows وAndroid وiPhone — يعمل دون إنترنت بعد التثبيت -->
 <style>
-#pwaInstallBtn{position:fixed;inset-inline-start:14px;bottom:14px;z-index:2147482000;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 20px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer}
+#pwaInstallBtn{position:fixed;inset-inline-end:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 20px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer}
 #pwaInstallBtn[hidden]{display:none}
-#pwaUpdateBtn{position:fixed;inset-inline-end:14px;bottom:80px;z-index:2147482000;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:999px;padding:10px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.30);cursor:pointer}
+#pwaUpdateBtn{position:fixed;inset-inline-end:14px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:999px;padding:10px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.30);cursor:pointer}
 #pwaUpdateBtn:disabled{opacity:.6}
 img.school{width:74px!important;height:74px!important;object-fit:contain;background:#fff;border-radius:12px}
 img.vision{width:104px!important;height:56px!important;object-fit:contain;background:#fff;border-radius:12px}
@@ -16130,6 +16319,7 @@ img.vision{width:104px!important;height:56px!important;object-fit:contain;backgr
 #pwaCard ol{margin:6px 0;padding-inline-start:22px}
 #pwaCard .pwaGo{background:#0e7c86;color:#fff;border:0;border-radius:12px;padding:12px 22px;font:700 17px system-ui;cursor:pointer;width:100%;margin-top:10px}
 #pwaCard .pwaClose{background:#eef3f7;color:#0b3b5e;border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui;cursor:pointer;width:100%;margin-top:8px}
+@media(max-width:560px){#pwaInstallBtn{font-size:13px;padding:9px 13px}#pwaUpdateBtn{font-size:12px;padding:8px 11px;bottom:calc(122px + env(safe-area-inset-bottom,0px))}}
 @media print{#pwaUpdateBtn,#pwaInstallBtn,#pwaModal{display:none!important}}
 </style>
 <button id="pwaUpdateBtn" type="button" title="جلب أحدث نسخة وإصلاح الصور والشعارات">🔄 تحديث التطبيق</button>
