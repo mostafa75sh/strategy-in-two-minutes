@@ -32,15 +32,16 @@
 //     وsession من قائمة حصص معروفة فقط.
 //   - أي حقل ممنوع أو مجهول يُرفض الطلب كاملاً (400) قبل أي كتابة.
 //
-// الأسرار (Cloudflare Secrets — لا تُكتب في الكود ولا في wrangler.toml):
-//   ATTENDANCE_ADMIN_SECRET   سر المدير (12 حرفاً على الأقل)
-//   ATTENDANCE_TEACHER_CODES  "T01=سر-المعلم,T02=سر-آخر" (السر 8+ أحرف)
-// متغير عادي اختياري:
-//   ATTENDANCE_ALLOWED_ORIGINS أصول CORS مفصولة بفواصل (بدونها أي أصل؛
-//                              لا كوكيز هنا والحماية بالرموز في الترويسات)
-//   ATTENDANCE_SUBJECTS       قائمة مواد مسموحة مفصولة بفواصل؛ إن ضُبطت
-//                              لا يُقبل subject خارجها إطلاقاً.
-// إن غاب السرّان أو ربط D1 فالخادم «مغلق» (503) ولا يقبل شيئاً — فشل آمن.
+// المصادقة بلا أسرار في البيئة وبلا قيم مخترعة:
+//   مصطفى/المدير يضبط الأكواد داخل التطبيق نفسه. التطبيق يحسب بصمة
+//   SHA-256 مملّحة لكل كود ويرسل البصمات فقط إلى POST /api/setup
+//   (أول مرة فقط، ثم يُقفل) أو POST /api/codes (بكود المدير، للتحديث/
+//   التدوير). D1 يحفظ salt+hash فقط — لا كود صريح في الخادم إطلاقاً.
+//   المعلم يرسل كود دخوله الكامل (T07-4829) Bearer فيتحقق الخادم من
+//   بصمته؛ والمدير يرسل كود المزامنة الذي اختاره داخل التطبيق.
+//   إعادة الضبط من الصفر بيد مالك حساب Cloudflare وحده (حذف صفوف
+//   auth_codes من D1) — لا باب خلفي ولا سر افتراضي.
+// متغيرات عادية اختيارية فقط (ليست أسراراً):
 
 export const LIMITS = Object.freeze({
   maxBodyBytes: 256_000,
@@ -206,53 +207,141 @@ async function secretEquals(given, expected) {
   return diff === 0;
 }
 
-// ---------- الإعداد من البيئة ----------
-function parseTeacherCodes(env) {
-  const raw = String(env.ATTENDANCE_TEACHER_CODES ?? "").trim();
-  const map = new Map();
-  if (!raw) return map;
-  for (const part of raw.split(",")) {
-    const m = /^\s*(T(?:0[1-9]|[12][0-9]|3[0-5]))\s*[=:]\s*(\S+)\s*$/.exec(part);
-    if (m && m[2].length >= 8) map.set(m[1], m[2]);
-  }
-  return map;
-}
-
-function adminSecret(env) {
-  const s = String(env.ATTENDANCE_ADMIN_SECRET ?? "");
-  return s.length >= 12 ? s : null;
-}
+// ---------- المصادقة: بصمات الأكواد في D1 فقط ----------
+// principal: "admin" أو كود أساس T01..T35. hash = SHA-256(salt + ":" + code)
+const PRINCIPAL_RE = /^(?:admin|T(?:0[1-9]|[12][0-9]|3[0-5]))$/;
+const SALT_RE = /^[a-f0-9]{32,64}$/;
+const HASH_RE = /^[a-f0-9]{64}$/;
+const MAX_AUTH_FAILURES = 8;
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
 
 function bearerToken(req) {
   const m = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "");
   return m ? m[1].trim() : "";
 }
 
-async function isAdmin(req, env) {
-  const expected = adminSecret(env);
-  if (!expected) return false;
-  return (
-    (await secretEquals(bearerToken(req), expected)) ||
-    (await secretEquals(req.headers.get("x-admin-secret") ?? "", expected))
-  );
+async function authRow(env, ns, principal) {
+  return env.DB.prepare(
+    "SELECT salt, hash FROM auth_codes WHERE ns = ? AND principal = ?",
+  ).bind(ns, principal).first();
 }
 
-// يعرّف المعلم من رمز Bearer وحده (أو ترويستي X-Teacher-* توافقاً مع
-// عميل Netlify القديم). يرجع كود الأساس T01..T35 أو null.
-async function identifyTeacher(req, env) {
-  const codes = parseTeacherCodes(env);
-  if (codes.size === 0) return null;
-  const headerId = (req.headers.get("x-teacher-id") ?? "").trim();
-  const headerCode = req.headers.get("x-teacher-code") ?? "";
-  if (headerId && codes.has(headerId)) {
-    if (await secretEquals(headerCode, codes.get(headerId))) return headerId;
+async function adminConfigured(env, ns) {
+  return Boolean(await authRow(env, ns, "admin"));
+}
+
+// حدّ محاولات: قفل مؤقت بعد إخفاقات متكررة لنفس principal من نفس IP.
+// يُحفظ hash للـIP فقط، لا العنوان نفسه.
+async function authLocked(req, env, ns, principal) {
+  const ipHash = await sha256Hex(req.headers.get("cf-connecting-ip") ?? "local");
+  const row = await env.DB.prepare(
+    "SELECT failures, window_start FROM auth_attempts WHERE ns = ? AND principal = ? AND ip_hash = ?",
+  ).bind(ns, principal, ipHash).first();
+  if (!row) return false;
+  return row.failures >= MAX_AUTH_FAILURES &&
+    Date.now() - Date.parse(row.window_start) < AUTH_WINDOW_MS;
+}
+
+async function recordAuthFailure(req, env, ns, principal) {
+  const ipHash = await sha256Hex(req.headers.get("cf-connecting-ip") ?? "local");
+  const now = new Date().toISOString();
+  const row = await env.DB.prepare(
+    "SELECT failures, window_start FROM auth_attempts WHERE ns = ? AND principal = ? AND ip_hash = ?",
+  ).bind(ns, principal, ipHash).first();
+  if (!row || Date.now() - Date.parse(row.window_start) >= AUTH_WINDOW_MS) {
+    await env.DB.prepare(
+      `INSERT INTO auth_attempts (ns, principal, ip_hash, failures, window_start)
+       VALUES (?, ?, ?, 1, ?)
+       ON CONFLICT(ns, principal, ip_hash)
+       DO UPDATE SET failures = 1, window_start = excluded.window_start`,
+    ).bind(ns, principal, ipHash, now).run();
+  } else {
+    await env.DB.prepare(
+      "UPDATE auth_attempts SET failures = failures + 1 WHERE ns = ? AND principal = ? AND ip_hash = ?",
+    ).bind(ns, principal, ipHash).run();
   }
-  const token = bearerToken(req);
-  if (!token) return null;
-  for (const [id, secret] of codes) {
-    if (await secretEquals(token, secret)) return id;
+}
+
+async function verifyCode(req, env, ns, principal, code) {
+  if (!code) return false;
+  if (await authLocked(req, env, ns, principal)) return false;
+  const row = await authRow(env, ns, principal);
+  if (!row) return false;
+  const given = await sha256Hex(row.salt + ":" + code);
+  // مقارنة ثابتة الزمن بين بصمتين سداسيتين
+  let diff = given.length ^ row.hash.length;
+  for (let i = 0; i < Math.min(given.length, row.hash.length); i++) {
+    diff |= given.charCodeAt(i) ^ row.hash.charCodeAt(i);
   }
-  return null;
+  if (diff === 0) return true;
+  await recordAuthFailure(req, env, ns, principal);
+  return false;
+}
+
+async function isAdmin(req, env, ns) {
+  const code = bearerToken(req) || (req.headers.get("x-admin-secret") ?? "");
+  return verifyCode(req, env, ns, "admin", code);
+}
+
+// المعلم بكود دخوله الكامل T07-4829 (أو ترويستي X-Teacher-* توافقاً).
+// يرجع كود الأساس T01..T35 أو null. كود بلا لاحقة سرية لا يُقبل للمزامنة.
+async function identifyTeacher(req, env, ns) {
+  const headerId = (req.headers.get("x-teacher-id") ?? "").trim().toUpperCase();
+  const headerCode = (req.headers.get("x-teacher-code") ?? "").trim().toUpperCase();
+  const code = (headerCode || bearerToken(req)).toUpperCase();
+  const m = /^(T(?:0[1-9]|[12][0-9]|3[0-5]))-[0-9]{4,6}$/.exec(code);
+  if (!m) return null;
+  if (headerId && headerId !== m[1]) return null;
+  return (await verifyCode(req, env, ns, m[1], code)) ? m[1] : null;
+}
+
+// جسم ضبط الأكواد: بصمات فقط، لا أكواد صريحة — أي حقل آخر يُرفض.
+function validateCodeHashes(body) {
+  rejectUnknownFields(body, new Set(["admin", "teachers"]), "ضبط الأكواد");
+  const out = [];
+  const check = (principal, v) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) {
+      throw new ValidationError(400, `بصمة ${principal} مفقودة.`, principal);
+    }
+    rejectUnknownFields(v, new Set(["salt", "hash"]), `بصمة ${principal}`);
+    if (!SALT_RE.test(String(v.salt ?? "")) || !HASH_RE.test(String(v.hash ?? ""))) {
+      throw new ValidationError(400, `بصمة ${principal} غير صالحة: salt وhash سداسيان فقط، لا كود صريح.`, principal);
+    }
+    out.push({ principal, salt: v.salt, hash: v.hash });
+  };
+  if (body.admin !== undefined) check("admin", body.admin);
+  if (body.teachers !== undefined) {
+    if (!Array.isArray(body.teachers) || body.teachers.length > 35) {
+      throw new ValidationError(400, "teachers مصفوفة حتى 35 بصمة معلم.", "teachers");
+    }
+    const seen = new Set();
+    for (const t of body.teachers) {
+      if (!t || typeof t !== "object" || !PRINCIPAL_RE.test(String(t.base ?? "")) || t.base === "admin") {
+        throw new ValidationError(400, "كل بصمة معلم تحتاج base بصيغة T01..T35.", "teachers");
+      }
+      if (seen.has(t.base)) throw new ValidationError(400, `بصمة ${t.base} مكررة.`, "teachers");
+      seen.add(t.base);
+      const { base, ...rest } = t;
+      check(base, rest);
+    }
+  }
+  if (!out.length) throw new ValidationError(400, "لا بصمات في الطلب.", "teachers");
+  return out;
+}
+
+async function storeCodeHashes(env, ns, rows) {
+  const now = new Date().toISOString();
+  await env.DB.batch(rows.map((r) => env.DB.prepare(
+    `INSERT INTO auth_codes (ns, principal, salt, hash, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(ns, principal)
+     DO UPDATE SET salt = excluded.salt, hash = excluded.hash, updated_at = excluded.updated_at`,
+  ).bind(ns, r.principal, r.salt, r.hash, now)));
+  // تدوير كود يرفع أي قفل محاولات سابق عنه
+  await env.DB.batch(rows.map((r) => env.DB.prepare(
+    "DELETE FROM auth_attempts WHERE ns = ? AND principal = ?",
+  ).bind(ns, r.principal)));
+  return now;
 }
 
 // ---------- التواريخ (بتوقيت مسقط) ----------
@@ -631,7 +720,7 @@ function validateEvent(raw, env) {
     groupId,
     subject,
     reserve,
-    teacherCode,
+    teacherCode: teacherBase, // الأساس فقط T07 — الكود الكامل لا يُخزَّن صريحاً في D1
     absent,
     late,
     presentCount,
@@ -699,7 +788,7 @@ async function readJsonBody(req) {
 }
 
 // ---------- المعالج الرئيس ----------
-const ALLOWED_PATHS = new Set(["/", "/api/attendance", "/attendance"]);
+const ALLOWED_PATHS = new Set(["/", "/api/attendance", "/attendance", "/api/setup", "/api/codes"]);
 
 export async function handleRequest(req, env) {
   const url = new URL(req.url);
@@ -709,11 +798,23 @@ export async function handleRequest(req, env) {
     return new Response(null, { status: 204, headers: corsHeaders(req, env) });
   }
   if (path === "/health" && req.method === "GET") {
-    const configured = Boolean(env.DB && adminSecret(env) && parseTeacherCodes(env).size > 0);
+    let configured = false, teachersConfigured = 0;
+    if (env.DB) {
+      try {
+        const ns = parseNamespace(url);
+        configured = await adminConfigured(env, ns);
+        const c = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM auth_codes WHERE ns = ? AND principal != 'admin'",
+        ).bind(ns).first();
+        teachersConfigured = c?.n ?? 0;
+      } catch { /* صحة الخادم لا تسقط بخطأ ns */ }
+    }
     return jsonResponse(req, env, 200, {
       ok: true,
-      service: "paperless-attendance-sync",
+      service: "hamza-attendance-sync",
       configured,
+      teachersConfigured,
+      auth: "code-hashes-in-d1",
     });
   }
   if (!ALLOWED_PATHS.has(path)) {
@@ -729,18 +830,51 @@ export async function handleRequest(req, env) {
     );
   }
 
-  // فشل آمن: بلا D1 أو بلا إعداد أكواد لا يعمل الخادم إطلاقاً.
-  if (!env.DB || !adminSecret(env) || parseTeacherCodes(env).size === 0) {
-    return errorResponse(
-      req,
-      env,
-      503,
-      "خادم الحضور غير مُهيَّأ بعد: اربط قاعدة D1 واضبط ATTENDANCE_ADMIN_SECRET وATTENDANCE_TEACHER_CODES كأسرار في Cloudflare.",
-    );
+  if (!env.DB) {
+    return errorResponse(req, env, 503, "قاعدة D1 غير مربوطة بالخادم بعد.");
   }
 
   try {
     const ns = parseNamespace(url);
+
+    // ===== ضبط الأكواد من داخل التطبيق: بصمات فقط =====
+    if (path === "/api/setup" || path === "/api/codes") {
+      if (req.method !== "POST") {
+        return jsonResponse(req, env, 405,
+          { ok: false, error: "ضبط الأكواد بـPOST فقط." },
+          { Allow: "POST, OPTIONS" });
+      }
+      const body = await readJsonBody(req);
+      const rows = validateCodeHashes(body);
+      const already = await adminConfigured(env, ns);
+      if (path === "/api/setup") {
+        if (already) {
+          return errorResponse(req, env, 409,
+            "الأكواد مضبوطة أصلاً ومقفل الإعداد الأول. حدّثها من داخل التطبيق بكود المدير، أو أعد الضبط من حساب Cloudflare بيد المالك.");
+        }
+        if (!rows.some((r) => r.principal === "admin")) {
+          return errorResponse(req, env, 400, "الإعداد الأول يحتاج بصمة كود المدير.", "admin");
+        }
+      } else {
+        if (!already) {
+          return errorResponse(req, env, 409, "لم تُضبط الأكواد بعد — ابدأ بالإعداد الأول من داخل التطبيق.");
+        }
+        if (!(await isAdmin(req, env, ns))) {
+          return errorResponse(req, env, 401, "تحديث الأكواد يحتاج كود مزامنة المدير الصحيح.");
+        }
+      }
+      await storeCodeHashes(env, ns, rows);
+      return jsonResponse(req, env, path === "/api/setup" ? 201 : 200, {
+        ok: true,
+        configured: true,
+        stored: rows.map((r) => r.principal),
+        note: "حُفظت البصمات فقط في D1 — لا أكواد صريحة على الخادم.",
+      });
+    }
+    if (!(await adminConfigured(env, ns))) {
+      return errorResponse(req, env, 503,
+        "الأكواد لم تُضبط بعد: يفتح مصطفى/المدير التطبيق ويضبط أكواد المزامنة من داخله مرة واحدة.");
+    }
 
     // ===== POST: حدث تأكيد/حذف/تصحيح =====
     if (req.method === "POST") {
@@ -749,16 +883,16 @@ export async function handleRequest(req, env) {
 
       // المصادقة: مدير بسرّه، أو معلم برمزه ولا يقبل إلا أحداث كوده هو.
       let actor = null;
-      if (await isAdmin(req, env)) {
+      if (await isAdmin(req, env, ns)) {
         actor = "admin";
       } else {
-        const teacherId = await identifyTeacher(req, env);
+        const teacherId = await identifyTeacher(req, env, ns);
         if (!teacherId) {
           return errorResponse(
             req,
             env,
             401,
-            "رمز الجهاز غير صحيح: أرسل Authorization: Bearer مع رمز المعلم السري أو سر المدير.",
+            "الكود غير صحيح: المعلم يرسل كود دخوله الكامل، والمدير كود المزامنة الذي ضبطه داخل التطبيق.",
           );
         }
         if (teacherBase === "MANAGER" || teacherId !== teacherBase) {
@@ -883,12 +1017,12 @@ export async function handleRequest(req, env) {
 
     // ===== GET: المدير فقط، ويرد { events:[...] } =====
     if (req.method === "GET") {
-      if (!(await isAdmin(req, env))) {
+      if (!(await isAdmin(req, env, ns))) {
         return errorResponse(
           req,
           env,
           401,
-          "القراءة للمدير فقط: أرسل سر المدير في Authorization: Bearer.",
+          "القراءة للمدير فقط: أرسل كود مزامنة المدير في Authorization: Bearer.",
         );
       }
       const dateParam = url.searchParams.get("date");
@@ -985,14 +1119,14 @@ export async function handleRequest(req, env) {
       throw new ValidationError(400, "id يجب أن يكون معرّف حدث صالحاً.", "id");
     }
     const id = body.id.trim();
-    const admin = await isAdmin(req, env);
-    const teacherId = admin ? null : await identifyTeacher(req, env);
+    const admin = await isAdmin(req, env, ns);
+    const teacherId = admin ? null : await identifyTeacher(req, env, ns);
     if (!admin && !teacherId) {
       return errorResponse(
         req,
         env,
         401,
-        "الحذف يحتاج سر المدير أو رمز المعلم صاحب الحدث في Authorization: Bearer.",
+        "الحذف يحتاج كود المدير أو كود المعلم صاحب الحدث في Authorization: Bearer.",
       );
     }
     const existing = await env.DB.prepare(
