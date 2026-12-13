@@ -8039,5 +8039,166 @@ document.querySelectorAll('.qr-dl').forEach(function(b){b.onclick=function(){var
 document.querySelectorAll('.qr-copy').forEach(function(b){b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.url);b.textContent='تم النسخ ✓';setTimeout(function(){b.textContent='نسخ الرابط'},1800);};});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
+<style>
+.fl-card{background:#fff;border:3px solid #f59e0b;border-radius:20px;padding:18px;margin:14px 0;color:#123;box-shadow:0 8px 24px #0b5fa51a}
+.fl-card h3{margin-top:0;color:#0b5fa5}.fl-row{display:flex;gap:8px;flex-wrap:wrap}.fl-input{flex:1;min-width:180px;padding:12px;border:2px solid #bfdbfe;border-radius:14px;font-size:16px}
+.fl-btn{background:#0b5fa5;color:#fff;border:0;border-radius:14px;padding:11px 16px;font-weight:800;cursor:pointer}.fl-btn.sun{background:#f59e0b}.fl-btn.green{background:#059669}.fl-btn.red{background:#dc2626}
+.fl-code{font-size:30px;font-weight:900;letter-spacing:2px;background:#eff6ff;border-radius:14px;padding:12px;text-align:center;direction:ltr}
+.fl-note{background:#fff7ed;border-radius:14px;padding:12px;line-height:1.9;font-weight:700;color:#7c2d12}.fl-msg{min-height:26px;font-weight:800}
+</style>
+<script>
+(function(){
+'use strict';
+window.BASATA_FAMILY_API='https://basata-family-link.remosh137.workers.dev';
+var API=(window.BASATA_FAMILY_API||localStorage.getItem('basata_family_api')||'https://basata-family-link.remosh137.workers.dev').replace(/\/$/,'');
+// Student and parent accounts live in SEPARATE keys, so creating/logging out of
+// one on a shared device never wipes the other's token.
+var KEYS={student:'basata_family_link_student_v1',parent:'basata_family_link_parent_v1'};
+var OLD_KEY='basata_family_link_v1',HASH_KEY='basata_family_sync_hash_v1';
+(function migrateOldKey(){
+ try{var old=JSON.parse(localStorage.getItem(OLD_KEY));
+  if(old&&old.token&&KEYS[old.role]){
+   var cur=localStorage.getItem(KEYS[old.role]);
+   if(!cur){localStorage.setItem(KEYS[old.role],JSON.stringify(old));localStorage.removeItem(OLD_KEY)}
+   else{try{if(JSON.parse(cur).token===old.token)localStorage.removeItem(OLD_KEY)}catch(e){}}
+  }}catch(e){}
+})();
+function state(role){try{return JSON.parse(localStorage.getItem(KEYS[role]))||{}}catch(e){return{}}}
+function save(role,s){localStorage.setItem(KEYS[role],JSON.stringify(s))}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function api(role,path,opt){opt=opt||{};if(!API)throw new Error('لم يُضبط رابط خادم الربط بعد');
+ var s=state(role),h={'content-type':'application/json'};if(s.token)h.authorization='Bearer '+s.token;
+ var r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ var d=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(d.error||'تعذر الاتصال بالخادم');return d}
+// Progress comes from the CURRENT mastery system (basataMasteryV4:
+// children/lessons/tasks/sessions/checks), not the retired basata_family_v2.
+function localProgress(){
+ try{var S=JSON.parse(localStorage.getItem('basataMasteryV4'))||{};
+  var c=(S.children||[]).filter(function(x){return x.id===S.active})[0]||(S.children||[])[0];
+  if(!c)return{};
+  var lessons=(S.lessons||[]).filter(function(l){return l.childId===c.id});
+  var tasks=(S.tasks||[]).filter(function(t){return t.childId===c.id});
+  var sessions=(S.sessions||[]).filter(function(x){return x.childId===c.id});
+  var checks=(S.checks||[]).filter(function(x){return x.childId===c.id});
+  var today=new Date().toISOString().slice(0,10),week=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+  var open=tasks.filter(function(t){return !t.done});
+  var exams=open.filter(function(t){return t.type==='exam'}).sort(function(a,b){return a.due<b.due?-1:1});
+  var bySubject={};
+  lessons.forEach(function(l){var m=bySubject[l.subject]=bySubject[l.subject]||{subject:l.subject,mastered:0,total:0,weak:''};
+   m.total++;if(l.mastered)m.mastered++;else if(!m.weak&&l.score!=null&&l.score<80)m.weak=l.lesson+' ('+l.score+'٪)'});
+  var days={};sessions.forEach(function(x){days[x.date]=1});
+  var streak=0,d=new Date();if(!days[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);
+  while(days[d.toISOString().slice(0,10)]){streak++;d.setDate(d.getDate()-1)}
+  var conf=checks.length?Math.round(checks.reduce(function(a,x){return a+(+x.conf||0)},0)/checks.length*20):0;
+  var out={masteredLessons:lessons.filter(function(l){return l.mastered}).length,totalLessons:lessons.length,
+   overdue:open.filter(function(t){return t.due<today}).length,goal:+c.daily||0,streak:streak,confidence:conf,
+   todayActivities:sessions.filter(function(x){return x.date===today}).length+tasks.filter(function(t){return t.doneAt===today}).length,
+   weekActivities:sessions.filter(function(x){return x.date>=week}).length+tasks.filter(function(t){return t.doneAt&&t.doneAt>=week}).length,
+   weekMinutes:sessions.filter(function(x){return x.date>=week}).reduce(function(a,x){return a+(+x.mins||0)},0),
+   subjects:Object.keys(bySubject).map(function(k){return bySubject[k]}),
+   recent:sessions.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,10)
+     .map(function(x){return{date:x.date,text:'جلسة مذاكرة '+x.subject,minutes:+x.mins||0}})};
+  if(exams.length){out.nextExam=exams[0].subject;out.nextExamDate=exams[0].due}
+  return out}catch(e){return{}}
+}
+// Sync only when the progress actually changed since the last successful sync,
+// so an idle open platform makes no requests and no server writes.
+async function sync(force){var s=state('student');if(!s.token||!API)return{skipped:true};
+ var progress=localProgress(),hash=JSON.stringify(progress);
+ if(!force&&localStorage.getItem(HASH_KEY)===hash)return{skipped:true};
+ var d=await api('student','/api/student/progress',{method:'PUT',body:{progress:progress}});
+ localStorage.setItem(HASH_KEY,hash);return d}
+function card(role){
+ var s=state(role),mine=!!s.token,other=role==='student'?'parent':'student';
+ return '<div class="fl-card" data-fl="'+role+'"><h3>'+(role==='student'?'🔗 ربط جهازي بولي الأمر':'🔗 ربط جهازي بابني')+'</h3>'+
+ '<div class="fl-note">لقب قصير فقط — لا اسم حقيقي ولا ثلاثي ولا اسم الأب. التفرقة بين الألقاب المتشابهة تكون بكود ربط فريد، لا باللقب. '+
+ 'حسابا الطالب وولي الأمر منفصلان على هذا الجهاز، وإنشاء أحدهما أو الخروج منه لا يمسح الآخر. '+
+ 'تنبيه: رمز الدخول محفوظ على هذا الجهاز فقط؛ مسح بيانات المتصفح أو تسجيل الخروج يعني فقدانه بلا استرجاع، وستحتاج حساباً وكوداً جديدين وإعادة ربط.</div>'+
+ (!API?'<p class="fl-msg">الخادم المجاني جاهز للنشر، وسيظهر الربط هنا فور ضبط رابطه.</p>':'')+
+ (state(other).token?'<p>يوجد حساب '+(other==='student'?'طالب':'ولي أمر')+' على هذا الجهاز أيضاً، ولن يتأثر بما تفعله هنا.</p>':'')+
+ (mine?'<p>مرتبط كلقب: <b>'+esc(s.alias)+'</b></p>'+
+ (role==='student'?'<p>كود الربط الذي يدخله ولي الأمر (بحد أقصى ٣ أولياء أمر مرتبطين؛ غيّر الكود بعد ربط ولي أمرك حتى لا يستخدمه غيره):</p><div class="fl-code">'+esc(s.linkCode||'')+'</div>'+
+  '<div class="fl-row"><button class="fl-btn sun" data-fl-act="rotate">تغيير الكود</button><button class="fl-btn green" data-fl-act="sync">مزامنة تقدمي الآن</button><button class="fl-btn" data-fl-act="parents">أولياء الأمور المرتبطون</button><button class="fl-btn" data-fl-act="inbox">إشعارات ولي الأمر</button></div>':'')+
+ (role==='parent'?'<div class="fl-row"><input class="fl-input" data-fl-code placeholder="كود الربط مثال ABCD-2345"><button class="fl-btn green" data-fl-act="link">ربط ابني</button><button class="fl-btn" data-fl-act="children">متابعة أبنائي</button></div>':'')+
+ '<div class="fl-row"><button class="fl-btn red" data-fl-act="logout">تسجيل الخروج من هذا الحساب فقط</button><button class="fl-btn red" data-fl-act="delete">حذف حسابي وبياناتي نهائياً</button></div>'
+ :'<div class="fl-row"><input class="fl-input" data-fl-alias placeholder="لقب قصير فقط">'+(role==='student'?'<input class="fl-input" data-fl-grade type="number" min="5" max="12" placeholder="الصف ٥–١٢">':'')+
+ '<button class="fl-btn" data-fl-act="register">إنشاء حساب '+(role==='student'?'طالب':'ولي أمر')+'</button></div>')+
+ '<div class="fl-msg" data-fl-msg></div><div data-fl-out></div></div>';
+}
+function mount(){
+ [['panel-student','student'],['panel-parent','parent']].forEach(function(pair){
+  var panel=document.getElementById(pair[0]);if(!panel||panel.querySelector('[data-fl="'+pair[1]+'"]'))return;
+  var host=panel.querySelector('.panel-in')||panel,div=document.createElement('div');div.innerHTML=card(pair[1]);host.appendChild(div.firstChild);
+ });
+}
+function replaceCard(box,role){var div=document.createElement('div');div.innerHTML=card(role);box.replaceWith(div.firstChild)}
+document.addEventListener('click',async function(e){
+ var t=e.target,box=t.closest&&t.closest('[data-fl]');if(!box)return;
+ var role=box.dataset.fl,msg=box.querySelector('[data-fl-msg]'),out=box.querySelector('[data-fl-out]');
+ var send=t.closest('[data-fl-send]'),read=t.closest('[data-fl-read]'),
+     unlinkParent=t.closest('[data-fl-unlink-parent]'),unlinkChild=t.closest('[data-fl-unlink-child]'),
+     b=t.closest('[data-fl-act]');
+ try{
+  if(send){var input=box.querySelector('[data-fl-note="'+send.dataset.flSend+'"]');
+   await api('parent','/api/parent/children/'+send.dataset.flSend+'/notify',{method:'POST',body:{kind:'reminder',title:'رسالة من ولي الأمر',message:input.value}});
+   msg.textContent='وصل الإشعار إلى حساب ابنك وسيظهر في جهازه عند فتح المنصة.';return}
+  if(read){await api('student','/api/student/notifications/'+read.dataset.flRead+'/read',{method:'POST'});read.parentElement.remove();return}
+  if(unlinkParent){if(!confirm('فك ربط هذا الولي؟ لن يرى تقدمك ولن يرسل لك إشعارات بعد الآن.'))return;
+   await api('student','/api/student/parents/'+unlinkParent.dataset.flUnlinkParent,{method:'DELETE'});
+   unlinkParent.parentElement.remove();msg.textContent='تم فك الرابط.';return}
+  if(unlinkChild){if(!confirm('فك ربط هذا الابن من حسابك؟'))return;
+   await api('parent','/api/parent/children/'+unlinkChild.dataset.flUnlinkChild,{method:'DELETE'});
+   unlinkChild.closest('[data-fl-child]').remove();msg.textContent='تم فك الرابط.';return}
+  if(!b)return;
+  if(b.dataset.flAct==='register'){
+   var alias=box.querySelector('[data-fl-alias]').value,gradeEl=box.querySelector('[data-fl-grade]');
+   var d=await api(role,'/api/register',{method:'POST',body:{role:role,alias:alias,grade:gradeEl?gradeEl.value:undefined}});
+   save(role,{role:role,alias:d.alias,token:d.token,linkCode:d.linkCode});replaceCard(box,role);
+   if(role==='student')sync().catch(function(){});
+  }else if(b.dataset.flAct==='rotate'){var d=await api('student','/api/student/link-code/rotate',{method:'POST'});
+   var s=state('student');s.linkCode=d.linkCode;save('student',s);replaceCard(box,role)}
+  else if(b.dataset.flAct==='sync'){await sync(true);msg.textContent='تمت مزامنة تقدمك، وسيظهر عند ولي الأمر.'}
+  else if(b.dataset.flAct==='parents'){var d=await api('student','/api/student/me');
+   if(d.linkCode&&d.linkCode!==state('student').linkCode){var s2=state('student');s2.linkCode=d.linkCode;save('student',s2)}
+   out.innerHTML=(d.parents||[]).map(function(p){return '<p><b>'+esc(p.alias)+'</b> — مرتبط منذ '+esc(String(p.created_at||'').slice(0,10))+
+    ' <button class="fl-btn red" data-fl-unlink-parent="'+p.id+'">فك الرابط</button></p>'}).join('')||'<p>لا أولياء أمر مرتبطين بعد.</p>'}
+  else if(b.dataset.flAct==='inbox'){var d=await api('student','/api/student/notifications');
+   out.innerHTML=(d.notifications||[]).map(function(n){return '<p><b>'+esc(n.title)+'</b> — '+esc(n.message)+' <button class="fl-btn green" data-fl-read="'+n.id+'">قرأتها</button></p>'}).join('')||'<p>لا إشعارات بعد.</p>'}
+  else if(b.dataset.flAct==='link'){var code=box.querySelector('[data-fl-code]').value;
+   var d=await api('parent','/api/parent/link',{method:'POST',body:{linkCode:code}});
+   msg.textContent='تم الربط بابنك: '+d.student.alias+' — الصف '+d.student.grade}
+  else if(b.dataset.flAct==='children'){var d=await api('parent','/api/parent/children');
+   out.innerHTML=(d.children||[]).map(function(c){var p=c.progress||{};
+    var subs=(p.subjects||[]).map(function(x){return esc(x.subject)+': أتقن '+(x.mastered||0)+' من '+(x.total||0)+(x.weak?' — يحتاج دعماً: '+esc(x.weak):'')}).join('<br>');
+    return '<div class="fl-note" data-fl-child><b>'+esc(c.alias)+'</b> — الصف '+c.grade+(c.unread?' — إشعارات غير مقروءة: '+c.unread:'')+
+    '<br>دروس متقنة: '+(p.masteredLessons||0)+' من '+(p.totalLessons||0)+' | نشاط الأسبوع: '+(p.weekActivities||0)+' | دقائق الأسبوع: '+(p.weekMinutes||0)+
+    ' | متأخرات: '+(p.overdue||0)+' | سلسلة أيام: '+(p.streak||0)+
+    (p.nextExam?'<br>أقرب اختبار: '+esc(p.nextExam)+(p.nextExamDate?' — '+esc(p.nextExamDate):''):'')+
+    (subs?'<br>'+subs:'')+
+    '<div class="fl-row"><input class="fl-input" placeholder="رسالة أو تذكير لابنك" data-fl-note="'+c.id+'"><button class="fl-btn sun" data-fl-send="'+c.id+'">إرسال إشعار</button>'+
+    '<button class="fl-btn red" data-fl-unlink-child="'+c.id+'">فك الرابط</button></div></div>'}).join('')||'<p>لا أبناء مرتبطين بعد.</p>'}
+  else if(b.dataset.flAct==='logout'){
+   if(!confirm('تسجيل الخروج يمسح رمز هذا الحساب من الجهاز ولا يمكن استرجاعه؛ ستحتاج حساباً جديداً وإعادة ربط. الحساب الآخر على الجهاز لن يتأثر. متابعة؟'))return;
+   localStorage.removeItem(KEYS[role]);if(role==='student')localStorage.removeItem(HASH_KEY);replaceCard(box,role)}
+  else if(b.dataset.flAct==='delete'){
+   if(!confirm('حذف حسابك وروابطك وبياناتك من الخادم نهائياً؟ لا يمكن التراجع. الحساب الآخر على الجهاز لن يتأثر.'))return;
+   await api(role,'/api/'+role+'/account',{method:'DELETE'});
+   localStorage.removeItem(KEYS[role]);if(role==='student')localStorage.removeItem(HASH_KEY);replaceCard(box,role)}
+ }catch(err){msg.textContent=err.message}
+});
+function start(){mount();
+ // The mastery panels re-render their innerHTML on every change, which would
+ // wipe the card; re-mount whenever it disappears.
+ if(window.MutationObserver){var obs=new MutationObserver(function(){mount()});
+  ['panel-student','panel-parent'].forEach(function(id){var el=document.getElementById(id);
+   if(el)obs.observe(el,{childList:true,subtree:false})})}
+ sync().catch(function(){});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+setInterval(function(){sync().catch(function(){})},5*60000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)sync().catch(function(){})});
+})();
+</script>
+
 </body>
 </html>
