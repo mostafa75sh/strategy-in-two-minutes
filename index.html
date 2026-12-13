@@ -219,7 +219,7 @@ html.role-family #chooser{position:relative;overflow:hidden;min-height:100dvh;pa
   <span class="role-tag">للطلاب</span>
   <h2>طالب</h2>
   <p>ذاكر درس اليوم في ثلاث خطوات بسيطة، ودع المنصة ترتّب مراجعاتك.</p>
-  <ul class="role-feats"><li>مراجعات محسوبة قبل النسيان</li><li>بوصلة الغد وخطة الاختبار</li><li>تقدمك يصل لولي أمرك تلقائياً</li></ul>
+  <ul class="role-feats"><li>ذاكرتك الحية: يعرف ما ستنساه قبل نسيانه</li><li>مهمة ١٠ دقائق محسوبة من أخطائك</li><li>تقدمك يصل لولي أمرك تلقائياً</li></ul>
   <a class="btn-enter" href="?view=student" data-role="student"><span>ادخل كطالب</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
   <button class="btn-install" data-install="student"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg><span>ثبّت واجهة الطالب</span></button>
 </article>
@@ -228,7 +228,7 @@ html.role-family #chooser{position:relative;overflow:hidden;min-height:100dvh;pa
   <span class="role-tag">لأولياء الأمور</span>
   <h2>ولي أمر</h2>
   <p>تابع تعلّم ابنك لحظة بلحظة، واعرف أين تدعمه بالضبط.</p>
-  <ul class="role-feats"><li>لوحة ابنك مباشرة وتتحدث تلقائياً</li><li>أضعف المواد وسؤال الليلة</li><li>إعدادات بطاقة ابنك وكوده</li></ul>
+  <ul class="role-feats"><li>لوحة ابنك مباشرة وتتحدث تلقائياً</li><li>أين يتعثر ابنك بالضبط وكيف تعالجه</li><li>إعدادات بطاقة ابنك وكوده</li></ul>
   <a class="btn-enter" href="?view=parent" data-role="parent"><span>ادخل كولي أمر</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
   <button class="btn-install" data-install="parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg><span>ثبّت واجهة ولي الأمر</span></button>
 </article>
@@ -299,11 +299,16 @@ function dashboardHtml(p,who){
  var reviewedIds={};reviews.forEach(function(r){reviewedIds[r.entryId+'_'+r.date]=1});
  var missions=[];
  entries.forEach(function(e){
+  var myReviews=reviews.filter(function(r){return +r.entryId===+(e.id||0)});
+  var lastGrade=myReviews.length?myReviews[myReviews.length-1].grade:null;
   [1,3,7,14].forEach(function(n){
    var due=addDays(e.date,n);
+   if(lastGrade===2&&n<14&&myReviews.length>=2)return; /* سهلة مرتين: نتخطى مرحلة */
    if(due<=addDays(today(),7)&&!reviewedIds[(e.id||0)+'_'+due])
     missions.push({entry:e,due:due,stage:n,overdue:daysTo(due)<0});
   });
+  if(lastGrade===0){var retry=addDays(myReviews[myReviews.length-1].date,1);
+   if(!reviewedIds[(e.id||0)+'_'+retry])missions.push({entry:e,due:retry,stage:0,overdue:daysTo(retry)<0,retry:true});}
  });
  missions.sort(function(a,b){return a.due<b.due?-1:1});
  var dueNow=missions.filter(function(m){return daysTo(m.due)<=0});
@@ -346,15 +351,61 @@ function dashboardHtml(p,who){
  else if(exam&&daysTo(exam.date)<=7)tomorrow='درس من '+exam.subject+' استعداداً لاختبار '+exam.date;
  else if(weakest&&weakest.strength<80)tomorrow='درس جديد من '+weakest.subject+' لأنها أضعف موادك الآن ('+weakest.strength+'٪)';
  else if(entries.length)tomorrow='درس جديد من مادة لم تذاكرها هذا الأسبوع لتوازن موادك';
+ /* ===== محرك الإتقان: ذاكرة حية + تشخيص تعثر + معايرة ثقة ===== */
+ function retention(e,atDate){
+  var age=Math.max(0,Math.round((new Date((atDate||today())+'T00:00:00')-new Date(e.date+'T00:00:00'))/864e5));
+  var half=2.5+(+e.understanding)*3; /* عمر نصف الذاكرة بالأيام */
+  reviews.filter(function(r){return +r.entryId===+(e.id||0)}).forEach(function(r){
+   half*=r.grade===2?2.4:r.grade===1?1.7:r.grade===0?0.75:2;});
+  return Math.round(100*Math.pow(0.5,age/half));
+ }
+ var retList=entries.map(function(e){return{e:e,now:retention(e),exam:exam&&e.subject===exam.subject?retention(e,exam.date):null}});
+ var memoryHealth=retList.length?Math.round(retList.reduce(function(a,x){return a+x.now},0)/retList.length):null;
+ var atRisk=retList.filter(function(x){return x.now<60}).sort(function(a,b){return a.now-b.now});
+ var obstacles={idea:0,steps:0,memory:0};
+ entries.forEach(function(e){if(obstacles[e.obstacle]!=null)obstacles[e.obstacle]++});
+ var topObstacle=Object.keys(obstacles).sort(function(a,b){return obstacles[b]-obstacles[a]})[0];
+ var obstacleInfo={
+  idea:{name:'فهم الفكرة نفسها',fix:'علّمها لغيرك: اشرح الفكرة بصوتك في دقيقة بمثال من حياتك، فالتعليم يكشف ما لم تفهمه (Fiorella & Mayer, 2013).'},
+  steps:{name:'خطوات الحل',fix:'مثال محلول ناقص: انسخ مثالاً محلولاً ثم أعد حلّه مغطياً خطوة أخيرة كل مرة حتى تحل وحدك (Sweller, 1988).'},
+  memory:{name:'تذكّر المعلومات',fix:'استرجاع قصير متكرر: ٣ محاولات من الذاكرة في أوقات متباعدة، لا إعادة قراءة (Roediger & Karpicke, 2006).'}};
+ var calib=entries.filter(function(e){return e.confidence!=null});
+ var illusion=calib.filter(function(e){return e.confidence===2&&e.understanding<2}).length;
+ var readiness=null;
+ if(exam){var exRet=retList.filter(function(x){return x.exam!=null});
+  if(exRet.length)readiness=Math.round(exRet.reduce(function(a,x){return a+x.exam},0)/exRet.length);}
+ var strongLesson=entries.filter(function(e){return e.understanding===2}).slice(-1)[0];
+ var mission10='';
+ if(entries.length){
+  var a1=dueNow[0]?dueNow[0].entry:(atRisk[0]?atRisk[0].e:weakLesson);
+  mission10='<div class="sf-entry"><b>مهمة الإتقان اليوم — ١٠ دقائق فقط، محسوبة من بياناتك</b><br>'
+   +'٤ دقائق: استرجع «'+esc(a1.lesson)+'» ('+esc(a1.subject)+') من ذاكرتك دون كتاب، فذاكرتها الآن '+retention(a1)+'٪.<br>'
+   +'٣ دقائق: طبّقها على مثال جديد لم تره في الكتاب — النقل لمثال جديد هو دليل الإتقان الحقيقي.<br>'
+   +'٣ دقائق: '+(strongLesson&&strongLesson.id!==a1.id?'امزجها مع «'+esc(strongLesson.lesson)+'» ('+esc(strongLesson.subject)+')؛ المزج بين مادتين يقوّي التمييز بينهما (Rohrer & Taylor, 2007).':'اكتب سؤالاً من عندك عن الدرس وأجب عنه.')
+   +'</div>';
+ }
+ var masteryHtml='';
+ if(entries.length){
+  masteryHtml='<h3>ذاكرة '+(who==='parent'?'ابنك':'ك')+' الحية — ما الذي سيُنسى ومتى؟</h3>'
+   +'<p class="sf-status">صحة الذاكرة اليوم: '+memoryHealth+'٪ من الدروس ما تزال حاضرة. '
+   +(atRisk.length?atRisk.length+' درس مهدد بالنسيان الآن، أوله «'+esc(atRisk[0].e.lesson)+'» ('+atRisk[0].now+'٪).':'لا درس مهدداً بالنسيان الآن ✓')+'</p>'
+   +(readiness!=null?'<p><b>جاهزية اختبار '+esc(exam.subject)+' المتوقعة يوم '+esc(exam.date)+': '+readiness+'٪</b> إن لم تراجع شيئاً بعد اليوم. كل مراجعة في موعدها ترفعها — لهذا توجد المواعيد.</p>':'')
+   +(obstacles[topObstacle]>0?'<p><b>أكثر ما يتعثر فيه '+(who==='parent'?'ابنك':'أنت')+': '+obstacleInfo[topObstacle].name+'</b> ('+obstacles[topObstacle]+' مرة).<br>العلاج المناسب لهذا النوع بالذات: '+obstacleInfo[topObstacle].fix+'</p>':'')
+   +(illusion?'<p><b>تنبيه معايرة:</b> '+illusion+' مرة كان '+(who==='parent'?'ابنك':'ت')+' واثقاً لكن الفهم لم يكتمل — وهم المعرفة. العلاج: اختبار النفس من الذاكرة قبل الحكم على الفهم (Koriat & Bjork, 2005).</p>':'')
+   +mission10
+   +'<p class="sf-small">هذا لا يفعله واتساب ولا وكيل عام: يحتاج سجل كل درس ومراجعة ودرجة عبر الأيام ليحسب منحنى النسيان الخاص بابنك ويكيّف مواعيده وعلاجه.</p>';
+ }
  var benefitHtml='';
  if(entries.length){
-  benefitHtml='<h3>بوصلة الغد — ماذا تفعل الآن؟</h3>'
+  benefitHtml=masteryHtml+'<h3>بوصلة الغد — ماذا تفعل الآن؟</h3>'
    +(tomorrow?'<p class="sf-status">الخطوة الأهم التالية: '+esc(tomorrow)+'.</p>':'')
    +(dueNow.length?'<p><b>مراجعات حان وقتها ('+dueNow.length+'):</b></p>'+dueNow.slice(0,4).map(function(m){
       return '<div class="sf-entry"><b>'+esc(m.entry.subject)+' — '+esc(m.entry.lesson)+'</b> '
        +'<span class="sf-badge '+(m.overdue?'no':'mid')+'">'+(m.overdue?'متأخرة منذ '+(-daysTo(m.due))+' يوم':'اليوم')+'</span>'
        +'<br><span class="sf-small">مهمة دقيقتين: أغلق الكتاب، اكتب أو قل أهم فكرة ومثالاً، ثم افتح وتحقق.</span>'
-       +(who==='student'?' <button type="button" class="sf-chip" data-review="'+(m.entry.id||0)+'" data-due="'+m.due+'">راجعتها ✓</button>':'')
+       +(who==='student'?'<br><span class="sf-small">بعد محاولتك من الذاكرة، قيّم نفسك بصدق — وعلى أساسه تتغير مواعيدك:</span><br>'
+      +[[2,'تذكّرت بسهولة ✓'],[1,'تذكّرت بصعوبة'],[0,'نسيت — أعيدها غداً']].map(function(g){
+        return '<button type="button" class="sf-chip" data-review="'+(m.entry.id||0)+'" data-due="'+m.due+'" data-grade="'+g[0]+'">'+g[1]+'</button>'}).join(' '):'')
        +'</div>'}).join('')
      :'<p><b>مراجعات اليوم:</b> لا شيء مستحقاً — أحسنت، ذاكرتك في موعدها ✓</p>')
    +(dueNext.length?'<p class="sf-small"><b>مراجعات قادمة:</b> '+dueNext.map(function(m){return esc(m.entry.lesson)+' ('+m.due+')'}).join(' · ')+'</p>':'')
@@ -363,7 +414,7 @@ function dashboardHtml(p,who){
    +examPlan+tonight
    +'<p class="sf-small">الأساس العلمي: الاسترجاع من الذاكرة (Roediger &amp; Karpicke, 2006)، التكرار المتباعد بعد ١ و٣ و٧ و١٤ يوماً (Cepeda et al., 2006)، وتغذية راجعة محددة (Hattie &amp; Timperley, 2007).</p>';
  }else{
-  benefitHtml='<h3>بوصلة الغد</h3><p>بعد أول درس '+(who==='parent'?'يذاكره ابنك':'تذاكره')+' ستحسب المنصة تلقائياً: مواعيد مراجعته قبل نسيانه، وأضعف المواد، وخطة الاختبار، وسؤال الليلة من أضعف درس.</p>';
+  benefitHtml='<h3>ذاكرتك الحية تبدأ من أول درس</h3><p>بعد أول درس '+(who==='parent'?'يذاكره ابنك':'تذاكره')+' ستحسب المنصة منحنى نسيانه الخاص، وتشخّص أين يتعثر بالضبط، وتبني مهمة إتقان من ١٠ دقائق من أخطائه هو — لا تذكيراً عاماً.</p>';
  }
 
  return '<div class="sf-grid">'
@@ -382,7 +433,7 @@ function dashboardHtml(p,who){
 }
 
 /* ---------------- الطالب ---------------- */
-var dataKey='',data=null,timer=null,secondsLeft=15*60,planned=15,elapsed=0,understanding=2,syncTimer=null,dirty=false,lastSync='';
+var dataKey='',data=null,timer=null,secondsLeft=15*60,planned=15,elapsed=0,understanding=2,confidence=1,obstacle='none',syncTimer=null,dirty=false,lastSync='';
 function studentData(){
  var a=auth();dataKey='basata_simple_v2_'+(a.id||'guest');
  data=load(dataKey,{entries:[],exams:[],scores:[],reviews:[]});
@@ -441,7 +492,7 @@ function renderStudent(){
  studentData();
  root.innerHTML=top('طالب')
   +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+'</h1>'
-  +'<p class="sf-benefit"><b>فائدتك:</b> درس واحد في ٣ خطوات، والمنصة تحسب مراجعاتك قبل نسيانها، وتكشف أضعف موادك، وتبني خطة اختبارك — ويصل تقدمك لولي أمرك تلقائياً.</p>'
+  +'<p class="sf-benefit"><b>فائدتك:</b> المنصة تعرف ذاكرتك أنت: تحسب ما ستنساه ومتى، وتشخّص أين تتعثر بالضبط، وتعطيك مهمة إتقان ١٠ دقائق من أخطائك — ويصل أثرها لولي أمرك تلقائياً.</p>'
   +'<div class="sf-status" id="sfSync">✓ يصل تقدمك لولي أمرك تلقائياً، دون أن تضغط شيئاً.</div>'
   +'<div id="sfParentMsg"></div>'
   +'<div class="sf-step"><div class="sf-num">١</div><div><h3>اختر درس اليوم</h3>'
@@ -454,6 +505,8 @@ function renderStudent(){
   +'<p class="sf-small">أغلق الكتاب بعد المذاكرة وحاول تذكّر الدرس من ذاكرتك؛ هذا أقوى طرق التثبيت (Roediger &amp; Karpicke, 2006).</p></div></div>'
   +'<div class="sf-step"><div class="sf-num">٣</div><div><h3>هل فهمت؟</h3>'
   +'<div class="sf-chips" id="sfUnder">'+[[2,'فهمت ✓'],[1,'فهمت نصفاً'],[0,'أحتاج مساعدة']].map(function(x){return '<button type="button" class="sf-chip'+(x[0]===understanding?' on':'')+'" data-u="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
+  +'<label class="sf-label">ما مدى ثقتك قبل أن تتحقق؟</label><div class="sf-chips" id="sfConf">'+[[2,'متأكد'],[1,'متوسط'],[0,'غير متأكد']].map(function(x){return '<button type="button" class="sf-chip'+(x[0]===1?' on':'')+'" data-conf="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
+  +'<label class="sf-label">أين تعثرت؟ (اختر واحداً — على أساسه يُبنى علاجك)</label><div class="sf-chips" id="sfObstacle">'+[['none','لا تعثر ✓'],['idea','فهم الفكرة'],['steps','خطوات الحل'],['memory','تذكّر المعلومات']].map(function(x){return '<button type="button" class="sf-chip'+(x[0]==='none'?' on':'')+'" data-obs="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
   +'<label class="sf-label">اكتب أهم فكرة فهمتها في جملة واحدة</label><input class="sf-input" id="sfSummary" placeholder="مثال: الكسر جزء من كل">'
   +'<button class="sf-btn sun wide" id="sfSave">حفظ درس اليوم ✓</button><p class="sf-msg" id="sfMsg"></p></div></div>'
   +'<details><summary>عندي اختبار قادم أو درجة جديدة (اختياري)</summary>'
@@ -468,7 +521,7 @@ function renderStudent(){
   +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  bindStudent();bindReviews();loadStudentMessage();
 }
-function bindReviews(){document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(){data.reviews=data.reviews||[];data.reviews.push({entryId:+b.dataset.review,date:b.dataset.due});persist();refreshStudentDash()}})}
+function bindReviews(){document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(){data.reviews=data.reviews||[];data.reviews.push({entryId:+b.dataset.review,date:b.dataset.due,grade:+(b.dataset.grade||2)});persist();refreshStudentDash()}})}
 function refreshStudentDash(){var el=document.getElementById('sfDash');if(el){el.innerHTML=dashboardHtml(payload(),'student');bindReviews()}}
 function bindStudent(){
  document.querySelectorAll('#sfMins .sf-chip').forEach(function(b){b.onclick=function(){
@@ -477,6 +530,12 @@ function bindStudent(){
  document.querySelectorAll('#sfUnder .sf-chip').forEach(function(b){b.onclick=function(){
   understanding=+b.dataset.u;
   document.querySelectorAll('#sfUnder .sf-chip').forEach(function(x){x.classList.toggle('on',x===b)});}});
+ document.querySelectorAll('#sfConf .sf-chip').forEach(function(b){b.onclick=function(){
+  confidence=+b.dataset.conf;
+  document.querySelectorAll('#sfConf .sf-chip').forEach(function(x){x.classList.toggle('on',x===b)});}});
+ document.querySelectorAll('#sfObstacle .sf-chip').forEach(function(b){b.onclick=function(){
+  obstacle=b.dataset.obs;
+  document.querySelectorAll('#sfObstacle .sf-chip').forEach(function(x){x.classList.toggle('on',x===b)});}});
  var start=document.getElementById('sfStart');
  start.onclick=function(){
   if(timer){clearInterval(timer);timer=null;start.textContent='تابع المذاكرة ▶';return}
@@ -494,7 +553,7 @@ function bindStudent(){
   var minutes=Math.max(1,Math.round(elapsed/60))||planned;
   if(!elapsed)minutes=planned;
   data.entries.push({id:Date.now(),date:today(),at:new Date().toISOString(),subject:document.getElementById('sfSubject').value,
-   lesson:lesson,minutes:minutes,understanding:understanding,summary:document.getElementById('sfSummary').value.trim()});
+   lesson:lesson,minutes:minutes,understanding:understanding,confidence:confidence,obstacle:obstacle,summary:document.getElementById('sfSummary').value.trim()});
   persist();refreshStudentDash();
   document.getElementById('sfLesson').value='';document.getElementById('sfSummary').value='';
   elapsed=0;secondsLeft=planned*60;showTimer();
@@ -562,7 +621,7 @@ function renderParent(){
  root.innerHTML=top('ولي أمر')
   +'<div class="sf-nav"><button class="sf-btn light on" id="sfNavHome">لوحة ابني</button><button class="sf-btn light" id="sfNavSettings">⚙️ الإعدادات</button></div>'
   +'<div class="sf-card"><h1>أهلاً '+esc(a.alias)+'</h1>'
-  +'<p class="sf-benefit"><b>فائدتك هنا:</b> ترى لوحة ابنك نفسها وتتحدث <b>تلقائياً</b> كلما ذاكر — ماذا ذاكر، مراجعاته المستحقة، أضعف مواده، أعلى وأقل درجة، خطة اختباره، وسؤال الليلة من أضعف درس فعلي عنده.</p>'
+  +'<p class="sf-benefit"><b>فائدتك هنا:</b> ترى لوحة ابنك نفسها وتتحدث <b>تلقائياً</b> كلما ذاكر — ماذا ذاكر، مراجعاته المستحقة، ذاكرته الحية وما سيُنسى، أين يتعثر بالضبط وعلاجه، وجاهزيته المتوقعة للاختبار.</p>'
   +'<p class="sf-small">إنشاء بطاقات الأبناء وأكوادهم والتحكم بها كلها في <b>⚙️ الإعدادات</b>، حتى تبقى هذه الشاشة للمتابعة فقط.</p></div>'
   +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
   +'<div class="sf-card"><h2>نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
