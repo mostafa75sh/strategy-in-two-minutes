@@ -10950,7 +10950,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
       <div id="wordPreview"></div>
       <h3 style="margin:18px 0 6px">كشوف المواد الاختيارية كاملة — الحادي عشر والثاني عشر</h3>
-      <p class="hint">أرسل/اختر كشف كل مادة اختيارية كاملاً كما هو (<b>PDF أو Word أو CSV أو نص</b>)، أو الصق الأسماء أسفل. اكتب المادة والصف والمجموعة، فيقرأ البرنامج الأسماء <b>محلياً على هذا الجهاز</b> ويطابقها مع طلاب الصف المستوردين، وتظهر معاينة بالمطابَق وغير المطابَق قبل الاعتماد. عند الاعتماد تُنشأ مجموعة المادة بطلابها فقط — وغياب حصتها لا يُحتسب على بقية طلاب الصف. كرّر لكل مادة اختيارية.</p>
+      <p class="hint">أرسل/اختر كشف كل مادة اختيارية كاملاً كما هو (<b>PDF نصي أو ممسوح ضوئياً أو صورة أو Word أو CSV أو نص</b>)، أو الصق الأسماء أسفل. <b>ملف الحادي عشر وحده وملف الثاني عشر وحده:</b> اختر الصف 11 أو 12 واكتب المادة والمجموعة قبل اختيار ملف ذلك الصف، وكرّر للصف الآخر. الكشف الممسوح تظهر صورته على هذا الجهاز فقط وتُقرأ أسماؤه بقراءة ضوئية محلية أو تُكتب من الصورة، ثم يطابقها البرنامج <b>محلياً</b> مع طلاب الصف المستوردين، وتظهر معاينة بالمطابَق وغير المطابَق قبل الاعتماد، ويمكن إلغاء تعليم أي اسم لا يخص هذه المادة. عند الاعتماد تُنشأ مجموعة المادة بطلابها فقط — وغياب حصتها لا يُحتسب على بقية طلاب الصف. كرّر لكل مادة اختيارية ولكل صف.</p>
       <div class="grid2">
         <div class="field"><label for="elecSubject">المادة الاختيارية</label><input type="text" id="elecSubject" placeholder="مثال: فيزياء"></div>
         <div class="field"><label for="elecLabel">اسم المجموعة (اختياري)</label><input type="text" id="elecLabel" placeholder="مثال: مجموعة 1"></div>
@@ -10959,8 +10959,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         </div>
       </div>
       <div class="btnrow">
-        <label class="btn" style="flex:1 1 240px">اختيار كشف المادة الاختيارية (PDF / Word / CSV)
-          <input type="file" id="elecInput" accept=".pdf,.docx,.doc,.csv,.txt,application/pdf" hidden>
+        <label class="btn" style="flex:1 1 240px">اختيار كشف المادة الاختيارية (PDF ممسوح أو نصي / صورة / Word / CSV)
+          <input type="file" id="elecInput" accept=".pdf,.docx,.doc,.csv,.txt,application/pdf,image/*" hidden>
         </label>
       </div>
       <div class="field" style="margin-top:10px"><label for="elecPaste">أو الصق أسماء طلاب المادة هنا — اسم في كل سطر</label>
@@ -13296,6 +13296,30 @@ function impPdfLargestImage(buffer){
 function impOcrLinesToRows(text){
   return String(text||"").split(/\n+/).map(function(l){return l.split(/\t+|\s{3,}|\|/).map(function(x){return x.trim();}).filter(Boolean);}).filter(function(r){return r.length;});
 }
+async function impOcrBlob(blob){
+  var text="";
+  if("TextDetector" in window){
+    try{
+      var bmp=await createImageBitmap(blob);
+      var det=new window.TextDetector();
+      var found=await det.detect(bmp);
+      text=found.map(function(x){return x.rawValue;}).join("\n");
+    }catch(e){}
+  }
+  if(!/[\u0600-\u06FF]{20,}/.test(text)){
+    if(!window.Tesseract){
+      await new Promise(function(res,rej){
+        var sc=document.createElement("script");
+        sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.onload=res; sc.onerror=rej; document.head.appendChild(sc);
+      });
+    }
+    var out=await window.Tesseract.recognize(blob,"ara");
+    text=out&&out.data?out.data.text:"";
+  }
+  if(!text.trim()) throw new Error("ocr-empty");
+  return text;
+}
 function impScanPreview(extraHtml){
   var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">كشف المعلمين الممسوح — على هذا الجهاز فقط</h3>';
   if(impScanUrl) html+='<img src="'+impScanUrl+'" alt="صورة كشف المعلمين الممسوح" style="width:100%;max-height:70vh;object-fit:contain;background:#fff;border:1px solid #c9d8e4;border-radius:10px">';
@@ -13323,26 +13347,7 @@ function impScanPreview(extraHtml){
     if(!impScanBlob) return;
     feedback($("importFeedback"),"ok","جارٍ القراءة الضوئية محلياً على الجهاز… قد تستغرق دقيقة أول مرة.");
     try{
-      var text="";
-      if("TextDetector" in window){
-        var bmp=await createImageBitmap(impScanBlob);
-        var det=new window.TextDetector();
-        var found=await det.detect(bmp);
-        text=found.map(function(x){return x.rawValue;}).join("\n");
-      }
-      if(!/[؀-ۿ]{20,}/.test(text)){
-        if(!window.Tesseract){
-          await new Promise(function(res,rej){
-            var sc=document.createElement("script");
-            sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-            sc.onload=res; sc.onerror=rej; document.head.appendChild(sc);
-          });
-        }
-        var out=await window.Tesseract.recognize(impScanBlob,"ara");
-        text=out&&out.data?out.data.text:"";
-      }
-      if(!text.trim()) throw new Error("ocr-empty");
-      $("impScanText").value=text;
+      $("impScanText").value=await impOcrBlob(impScanBlob);
       feedback($("importFeedback"),"ok","اكتملت القراءة الضوئية محلياً — راجع الأسماء في الخانة وصحّح أي خطأ ثم اضغط «تجهيز المعاينة».");
     }catch(e){
       feedback($("importFeedback"),"err","تعذّرت القراءة الضوئية على هذا الجهاز (قد تحتاج إنترنت مرة واحدة لتحميل محركها) — الصورة ظاهرة أعلاه، اكتب الأسماء سطراً لكل معلم ثم جهّز المعاينة. لم تُرفع الصورة لأي مكان.");
@@ -13393,10 +13398,11 @@ function elecPreview(names,detectedSubject){
   if(!subject){ feedback($("importFeedback"),"err","اكتب اسم المادة الاختيارية أولاً ثم أعد اختيار الكشف."); return; }
   if(!state.students.length){ feedback($("importFeedback"),"err","استورد كشف طلاب الصفوف أولاً، ثم كشوف المواد الاختيارية لتُطابَق الأسماء مع طلاب الصف."); return; }
   var byNorm={};
-  state.students.forEach(function(s){ byNorm[normSearch(s.name)]=s; });
+  state.students.forEach(function(s){ var k=normSearch(s.name); (byNorm[k]=byNorm[k]||[]).push(s); });
   var matched=[],unmatched=[],seen={};
   names.forEach(function(n){
-    var st=byNorm[normSearch(n)];
+    var cands=byNorm[normSearch(n)]||[];
+    var st=cands.filter(function(s){return gradeOf(s.cls)===grade;})[0]||cands[0];
     if(st&&!seen[st.id]){ seen[st.id]=1; matched.push(st); }
     else if(!st) unmatched.push(n);
   });
@@ -13406,8 +13412,8 @@ function elecPreview(names,detectedSubject){
   html+='<p class="hint">في الكشف <b>'+names.length+' اسماً</b>: طُوبق <b>'+matched.length+'</b> مع طلاب مستوردين، وغير المطابَق <b>'+unmatched.length+'</b> لن يدخل المجموعة حتى يُستورد/يُصحَّح اسمه في كشف الصف.'
     +(wrongGrade.length?' تنبيه: '+wrongGrade.length+' من المطابَقين ليسوا في الصف '+grade+' — راجع الصف المختار.':"")
     +' لم يُحفظ شيء بعد.</p>';
-  if(matched.length) html+='<div style="max-height:240px;overflow:auto"><table class="tbl"><thead><tr><th>م</th><th>الطالب المطابَق</th><th>الصف</th><th>الكود الداخلي</th></tr></thead><tbody>'
-    +matched.map(function(s,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td><td>'+esc(s.id)+'</td></tr>';}).join("")+'</tbody></table></div>';
+  if(matched.length) html+='<div style="max-height:240px;overflow:auto"><table class="tbl"><thead><tr><th>ضمّن</th><th>م</th><th>الطالب المطابَق</th><th>الصف</th><th>الكود الداخلي</th></tr></thead><tbody>'
+    +matched.map(function(s,i){return '<tr><td><input type="checkbox" class="elecInc" value="'+esc(s.id)+'" checked aria-label="ضمّن في المجموعة"></td><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td><td>'+esc(s.id)+'</td></tr>';}).join("")+'</tbody></table></div>';
   if(unmatched.length) html+='<p class="hint" style="margin-top:8px"><b>غير مطابَق:</b> '+unmatched.map(esc).join("، ")+'</p>';
   html+='<div class="btnrow" style="margin-top:10px">'
     +'<button class="btn" type="button" id="elecApproveBtn" style="flex:2 1 220px"'+(matched.length?"":" disabled")+'>اعتماد — إنشاء/تحديث مجموعة المادة بطلابها</button>'
@@ -13417,7 +13423,10 @@ function elecPreview(names,detectedSubject){
   var ab=$("elecApproveBtn");
   if(ab) ab.addEventListener("click",function(){
     if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
-    if(!elecPending||!elecPending.members.length) return;
+    if(!elecPending) return;
+    var inc=Array.prototype.map.call(document.querySelectorAll(".elecInc:checked"),function(c){return c.value;});
+    if(inc.length) elecPending.members=inc;
+    if(!elecPending.members.length){ feedback($("importFeedback"),"err","علّم طالباً واحداً على الأقل لضمّه إلى مجموعة المادة."); return; }
     var ex=(state.groups||[]).filter(function(g){return g.subject===elecPending.subject&&String(g.grade)===elecPending.grade&&(g.label||"")===elecPending.label;})[0];
     if(ex){ ex.members=elecPending.members.slice(); }
     else state.groups.push({id:"grp"+Date.now(),subject:elecPending.subject,label:elecPending.label,grade:elecPending.grade,members:elecPending.members.slice()});
@@ -13434,15 +13443,63 @@ $("elecPasteBtn").addEventListener("click",function(){
   if(!names.length){ feedback($("importFeedback"),"err","الصق أسماء طلاب المادة أولاً — اسم في كل سطر."); return; }
   elecPreview(names,"");
 });
+var elecScanBlob=null,elecScanUrl="";
+function elecScanPreview(){
+  var grade=$("elecGrade").value;
+  var html='<div class="card" style="margin-top:10px"><h3 style="margin:4px 0">كشف المادة الاختيارية الممسوح — صف '+grade+' — على هذا الجهاز فقط</h3>';
+  if(elecScanUrl) html+='<img src="'+elecScanUrl+'" alt="صورة كشف المادة الاختيارية الممسوح" style="width:100%;max-height:70vh;object-fit:contain;background:#fff;border:1px solid #c9d8e4;border-radius:10px">';
+  html+='<p class="hint">الصورة لا تُرفع لأي خادم أو ذكاء اصطناعي. تأكد أن الصف المختار أعلاه هو صف هذا الملف ('+grade+') وأن اسم المادة مكتوب، ثم جرّب القراءة الضوئية المحلية، أو اكتب/الصق أسماء طلاب المادة سطراً لكل طالب من الصورة أعلاه. بعدها «تجهيز المعاينة» لمطابقة الأسماء مع طلاب الصف وربطهم بالمادة والمجموعة قبل أي اعتماد.</p>'
+    +'<div class="btnrow"><button class="btn" type="button" id="elecOcrBtn" style="flex:1 1 220px">قراءة ضوئية محلية للأسماء</button></div>'
+    +'<textarea id="elecScanText" rows="8" style="width:100%;margin-top:10px" placeholder="اسم الطالب\nاسم الطالب"></textarea>'
+    +'<div class="btnrow" style="margin-top:10px"><button class="btn" type="button" id="elecScanPrepareBtn" style="flex:2 1 220px">تجهيز المعاينة وربط المادة والمجموعة</button></div></div>';
+  $("elecPreview").innerHTML=html;
+  $("elecScanPrepareBtn").addEventListener("click",function(){
+    var text=$("elecScanText").value;
+    var names=elecNamesFromRows(impOcrLinesToRows(text));
+    names=names.filter(function(n,k){return names.indexOf(n)===k;});
+    if(!names.length){ feedback($("importFeedback"),"err","لم أجد أسماء صالحة — اكتب كل اسم في سطر من الصورة ثم أعد تجهيز المعاينة."); return; }
+    elecPreview(names,impSubjectOf(text));
+  });
+  $("elecOcrBtn").addEventListener("click",async function(){
+    if(!elecScanBlob) return;
+    feedback($("importFeedback"),"ok","جارٍ القراءة الضوئية محلياً على الجهاز… قد تستغرق دقيقة أول مرة.");
+    try{
+      $("elecScanText").value=await impOcrBlob(elecScanBlob);
+      feedback($("importFeedback"),"ok","اكتملت القراءة الضوئية محلياً — راجع الأسماء وصحّح أي خطأ، واحذف ما لا يخص هذه المادة، ثم اضغط «تجهيز المعاينة».");
+    }catch(e){
+      feedback($("importFeedback"),"err","تعذّرت القراءة الضوئية على هذا الجهاز (قد تحتاج إنترنت مرة واحدة لتحميل محركها) — الصورة ظاهرة أعلاه، اكتب الأسماء سطراً لكل طالب ثم جهّز المعاينة. لم تُرفع الصورة لأي مكان.");
+    }
+  });
+}
 $("elecInput").addEventListener("change",async function(){
   var f=this.files[0]; this.value=""; if(!f) return;
   feedback($("importFeedback"),"ok","جارٍ قراءة كشف المادة الاختيارية محلياً على الجهاز…");
   try{
     var names=[],detected="";
+    if(/^image\//.test(f.type)){
+      elecScanBlob=f;
+      if(elecScanUrl) URL.revokeObjectURL(elecScanUrl);
+      elecScanUrl=URL.createObjectURL(elecScanBlob);
+      elecScanPreview();
+      feedback($("importFeedback"),"ok","فُتحت صورة الكشف محلياً لصف "+$("elecGrade").value+". اضغط «قراءة ضوئية محلية» أو اكتب الأسماء من الصورة ثم جهّز المعاينة.");
+      return;
+    }
     if(/\.pdf$/i.test(f.name)){
-      var list=await parseStudentListPdf(await f.arrayBuffer());
-      names=list.map(function(s){return s.name;});
-      if(list.length&&list[0].grade) $("elecGrade").value=String(list[0].grade);
+      var buffer=await f.arrayBuffer();
+      try{
+        var list=await parseStudentListPdf(buffer);
+        names=list.map(function(s){return s.name;});
+        if(list.length&&list[0].grade) $("elecGrade").value=String(list[0].grade);
+      }catch(textErr){
+        /* PDF ممسوح ضوئياً (صورة بلا طبقة نص): اعرض صورته للقراءة الضوئية المحلية */
+        elecScanBlob=impPdfLargestImage(buffer);
+        if(!elecScanBlob) throw textErr;
+        if(elecScanUrl) URL.revokeObjectURL(elecScanUrl);
+        elecScanUrl=URL.createObjectURL(elecScanBlob);
+        elecScanPreview();
+        feedback($("importFeedback"),"ok","هذا كشف ممسوح ضوئياً — فُتحت صورته محلياً لصف "+$("elecGrade").value+". اضغط «قراءة ضوئية محلية» أو اكتب الأسماء من الصورة ثم جهّز المعاينة.");
+        return;
+      }
     }else if(/\.docx$/i.test(f.name)){
       var parts=await impUnzipEntry(await f.arrayBuffer(),function(n){return /^word\/(document|header\d*|footer\d*)\.xml$/.test(n);});
       if(!parts.length) throw new Error("no-document");
@@ -13454,12 +13511,12 @@ $("elecInput").addEventListener("change",async function(){
       detected=impSubjectOf(text);
       names=elecNamesFromRows(/\.csv$/i.test(f.name)?parseCSV(text):impOcrLinesToRows(text));
     }
-    names=names.filter(function(n,i){return names.indexOf(n)===i;});
+    names=names.filter(function(n,k){return names.indexOf(n)===k;});
     if(!names.length) throw new Error("empty");
     elecPreview(names,detected);
   }catch(e){
     $("elecPreview").innerHTML="";
-    feedback($("importFeedback"),"err","تعذّرت قراءة كشف المادة — تأكد أنه PDF نصي أو Word ‏(.docx) أو CSV فيه أسماء الطلاب، أو الصق الأسماء في الخانة أسفل. القراءة محلية ولا يُرفع الملف لأي مكان.");
+    feedback($("importFeedback"),"err","تعذّرت قراءة كشف المادة — تأكد أنه PDF (نصي أو ممسوح) أو صورة أو Word ‏(.docx) أو CSV فيه أسماء الطلاب، أو الصق الأسماء في الخانة أسفل. القراءة محلية ولا يُرفع الملف لأي مكان.");
   }
 });
 
