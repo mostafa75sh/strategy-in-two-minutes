@@ -41,6 +41,12 @@ function sanitizeProgress(p){
   if(Array.isArray(p.subjects))out.subjects=p.subjects.slice(0,20).map(s=>({
     subject:cleanText(s?.subject,60),mastered:Math.max(0,Math.min(1000,+s?.mastered||0)),
     total:Math.max(0,Math.min(1000,+s?.total||0)),weak:cleanText(s?.weak,120)})).filter(s=>s.subject);
+  if(Array.isArray(p.entries))out.entries=p.entries.slice(-30).map(e=>({
+    date:/^\d{4}-\d{2}-\d{2}$/.test(e?.date||'')?e.date:'',at:cleanText(e?.at,40),
+    subject:cleanText(e?.subject,60),lesson:cleanText(e?.lesson,120),
+    minutes:Math.max(0,Math.min(600,+e?.minutes||0)),
+    understanding:[0,1,2].includes(+e?.understanding)?+e.understanding:1,
+    summary:cleanText(e?.summary,200)})).filter(e=>e.subject&&e.lesson);
   if(Array.isArray(p.recent))out.recent=p.recent.slice(0,20).map(r=>({
     date:cleanText(r?.date,30),text:cleanText(r?.text,180),minutes:Math.max(0,Math.min(600,+r?.minutes||0))})).filter(r=>r.text);
   if(Array.isArray(p.scores))out.scores=p.scores.slice(-30).map(x=>({
