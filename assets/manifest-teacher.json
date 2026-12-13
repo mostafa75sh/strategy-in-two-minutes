@@ -3,8 +3,8 @@
  "dir": "rtl",
  "scope": "../",
  "display": "standalone",
- "background_color": "#f2f7fa",
- "theme_color": "#0a4d7c",
+ "background_color": "#f2fafc",
+ "theme_color": "#063b4d",
  "icons": [
   {
    "src": "icon-192.png",
