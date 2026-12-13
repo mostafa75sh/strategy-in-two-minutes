@@ -8888,7 +8888,7 @@ function renderStudent(){
    +'<label class="sf-label">كود الدخول</label><input class="sf-input" id="sfCode" dir="ltr" placeholder="XXXX-XXXX" autocomplete="off">'
    +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: النجم">'
    +'<button class="sf-btn green wide" id="sfEnter">دخول</button><p class="sf-msg" id="sfMsg"></p>'
-   +'<p class="sf-small"><a href="index.html?view=family">لست طالباً؟ غيّر الدور</a></p></div>';
+   +'</div>';
   document.getElementById('sfEnter').onclick=async function(){
    var msg=document.getElementById('sfMsg');msg.textContent='جارٍ الدخول…';
    try{
@@ -8926,7 +8926,7 @@ function renderStudent(){
   +'<button class="sf-btn light wide" id="sfAddScore">حفظ الدرجة</button></details>'
   +'</div>'
   +'<div class="sf-card"><h2>📊 لوحتي — أين أنا الآن؟</h2><div id="sfDash">'+dashboardHtml(payload(),'student')+'</div>'
-  +'<p class="sf-small"><a href="index.html?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  bindStudent();bindReviews();loadStudentMessage();
 }
 function bindReviews(){document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(){data.reviews=data.reviews||[];data.reviews.push({entryId:+b.dataset.review,date:b.dataset.due});persist();refreshStudentDash()}})}
@@ -9007,7 +9007,7 @@ function renderParent(){
      :'<p>هنا ترى <b>لوحة ابنك نفسها</b>: ماذا ذاكر اليوم، وكم دقيقة، وأين يحتاج مساعدة — وتتحدث تلقائياً. ولإنشاء بطاقة ابنك وكوده اضغط <b>⚙️ الإعدادات</b> أعلاه.</p>')
    +'<label class="sf-label">لقبك القصير (لا تكتب اسمك الحقيقي)</label><input class="sf-input" id="sfNick" placeholder="مثال: أبو النجم">'
    +'<button class="sf-btn green wide" id="sfEnter">'+(wantSettings?'ابدأ وافتح الإعدادات ⚙️':'ابدأ')+'</button><p class="sf-msg" id="sfMsg"></p>'
-   +'<p class="sf-small"><a href="index.html?view=family">لست ولي أمر؟ غيّر الدور</a></p></div>';
+   +'</div>';
   document.getElementById('sfNavHome').onclick=function(){parentView='home';renderParent()};
   document.getElementById('sfNavSettings').onclick=function(){parentView='settings';renderParent()};
   document.getElementById('sfEnter').onclick=async function(){
@@ -9027,7 +9027,7 @@ function renderParent(){
   +'<p class="sf-small">إنشاء بطاقات الأبناء وأكوادهم والتحكم بها كلها في <b>⚙️ الإعدادات</b>، حتى تبقى هذه الشاشة للمتابعة فقط.</p></div>'
   +'<div id="sfChildren"><div class="sf-card"><p>جارٍ جلب لوحة ابنك…</p></div></div>'
   +'<div class="sf-card"><h2>🌱 نشاط اليوم مع ابنك</h2><p>'+esc(act.t)+'</p><p class="sf-small">المصدر: '+esc(act.s)+'</p>'
-  +'<p class="sf-small"><a href="index.html?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  document.getElementById('sfNavSettings').onclick=function(){parentView='settings';childrenHash='';renderParent()};
  document.getElementById('sfLogout').onclick=function(e){e.preventDefault();localStorage.removeItem(KEYS.parent);parentView='home';renderParent()};
  loadChildren();
@@ -9045,7 +9045,7 @@ function renderParentSettings(a){
   +'<div id="sfNewCode"></div><p class="sf-msg" id="sfMsg"></p></div>'
   +'<div id="sfSettingsChildren"><div class="sf-card"><p>جارٍ جلب بطاقات أبنائك…</p></div></div>'
   +'<div class="sf-card"><h2>حسابي</h2><p>لقبك: <b>'+esc(a.alias)+'</b> · لا يُطلب اسمك الحقيقي ولا اسم ابنك الحقيقي أبداً.</p>'
-  +'<p class="sf-small"><a href="index.html?view=family">تغيير الدور</a> · <a href="#" id="sfLogout">خروج</a></p></div>';
+  +'<p class="sf-small"><a href="#" id="sfLogout">خروج</a></p></div>';
  document.getElementById('sfNavHome').onclick=function(){parentView='home';childrenHash='';renderParent()};
  document.getElementById('sfAddChild').onclick=async function(){
   var grade=document.getElementById('sfGrade').value,msg=document.getElementById('sfMsg');
