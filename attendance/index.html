@@ -515,61 +515,61 @@ body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";
 @media print{#pwaTopBtns,.pwaInstallClone,#teacherPageHead{display:none!important}}
 </style>
 
-<!-- ======= شاشة الإعداد الأولى: تعيين رموز PIN ======= -->
+<!-- ======= شاشة البداية: دخول المدير فقط — كل الإعدادات داخل التطبيق بعد الدخول ======= -->
 <div class="setup-overlay" id="setupOverlay" role="dialog" aria-labelledby="setupTitle">
-  <div class="setup-box">
+  <div class="setup-box" style="max-width:520px">
     <div style="text-align:center;margin-bottom:14px"><button class="pwaInstallClone" type="button">⬇ تثبيت التطبيق على الجهاز</button></div>
     <div class="login-id">
       <img class="school" src="school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين (5-12)">
       <div>
         <div class="nm">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div>
-        <div class="sb">«حضور بلا ورق» — الإعداد الأول على هذا الجهاز</div>
+        <div class="sb">«حضور بلا ورق» — سجل غياب الطلاب</div>
       </div>
       <img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040">
     </div>
-    <h2 id="setupTitle">أهلاً بك أيها المسؤول — عيّن رموز الدخول أولاً</h2>
-    <p class="hint">أنت وحدك من يضبط هذا البرنامج: عيّن بنفسك رمز PIN للمدير (ومن تشاء من الأدوار) — <b>لا رموز افتراضية للإدارة</b>. وللمعلمين توجد <b>٣٥ حساباً جاهزاً بأكواد T01 إلى T35 مقفلة افتراضياً</b> بلا أي أسماء حقيقية في البرنامج — لا تعمل حتى تربط أنت وحدك كل كود باسم صاحبه <b>محلياً على جهازك</b> وتؤكّده وتُفعّله، أو تغيّره إلى رمز مادة+رقم، أو تولّد له لاحقة سرية عشوائية محلياً؛ فلا يستطيع أحد الدخول بكود متسلسل معروف قبل تفعيلك. وتضيف أو تحذف أو تعدّل الحسابات كما تشاء. <b>لا ارتباط بأي جدول:</b> المعلم يدخل بكوده ويسجّل غياب أي صف/شعبة/حصة/مادة أو احتياطي فيُسجَّل بكوده. الأسماء لا تُرسل لأي موقع أو ذكاء اصطناعي، واحفظ نسخة احتياطية شاملة بعد الإعداد لاستعادتها بعد أي Format أو على جهاز جديد.</p>
+    <h2 id="setupTitle" style="text-align:center">اختر دورك وادخل</h2>
+    <p class="hint" style="text-align:center">لكل دور كود أولي يدخل به أول مرة، ثم يغيّر كلمة سره الخاصة بنفسه قبل فتح لوحته. الإعدادات والصلاحيات وكل المسؤولية داخل التطبيق بعد الدخول، والمدير وحده يرى كلمات السر الجديدة ويتحكم فيها من الداخل.</p>
+    <div class="btnrow" id="loginRoleRow" style="justify-content:center;margin-bottom:12px">
+      <button class="btn login-role-btn active" type="button" data-login-role="manager">المدير</button>
+      <button class="btn secondary login-role-btn" type="button" data-login-role="coordinator">منسق المدرسة</button>
+      <button class="btn secondary login-role-btn" type="button" data-login-role="social">الأخصائي الاجتماعي</button>
+      <button class="btn secondary login-role-btn" type="button" data-login-role="owner">🛠️ دعم فني — مصطفى شعبان</button>
+    </div>
     <form id="setupForm">
-      <div class="setup-role">
-        <div><div class="rl">المدير / المسؤول</div><div class="small">كل التقارير واللوحات والتعديل والصلاحيات — الرمز إلزامي</div></div>
-        <div class="field" style="margin:0"><label for="setup-pin-manager">رمز PIN للمدير</label><input type="password" id="setup-pin-manager" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
-      </div>
-      <div class="setup-role" style="background:linear-gradient(135deg,#fff8e1,#fff3c4);border:1.5px solid #d4a017">
-        <div><div class="rl">🛠️ دعم فني — مصطفى شعبان</div><div class="small">صلاحية كاملة: نفس لوحة المدير وتقاريره وكل الإعدادات — رمزك وحدك، لا تشاركه</div></div>
-        <div class="field" style="margin:0"><label for="setup-pin-owner">رمز الدعم الفني</label><input type="password" id="setup-pin-owner" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
-      </div>
-      <div class="setup-role">
-        <div><div class="rl">منسق المدرسة</div><div class="small">تقارير الغياب المجمعة وتصدير البوابة</div>
-        <label class="checkline"><input type="checkbox" id="setup-nopin-coordinator"> بلا رمز لهذا الدور</label></div>
-        <div class="field" style="margin:0"><label for="setup-pin-coordinator">رمز PIN للمنسق</label><input type="password" id="setup-pin-coordinator" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
-      </div>
-      <div class="setup-role">
-        <div><div class="rl">الأخصائي الاجتماعي</div><div class="small">الغياب المتكرر والملاحظات، دون تعديل الحضور</div>
-        <label class="checkline"><input type="checkbox" id="setup-nopin-social"> بلا رمز لهذا الدور</label></div>
-        <div class="field" style="margin:0"><label for="setup-pin-social">رمز PIN للأخصائي</label><input type="password" id="setup-pin-social" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
-      </div>
-      <div class="setup-role" style="grid-template-columns:1fr;background:var(--ok-bg)">
-        <div><div class="rl">٣٥ حساب معلم جاهزاً ومقفلاً — T01 … T35، والتفعيل والربط عندك وحدك</div>
-        <div class="small">بعد الدخول كمدير: من تبويب «التقارير والبيانات» ← «حسابات المعلمين بالأكواد» اربط كل كود باسم صاحبه محلياً على هذا الجهاز فقط، وغيّره إلى رمز مادة+رقم أو ولّد لاحقة سرية عشوائية، ثم فعّل الحسابات واطبع بطاقة كل معلم بكوده وسلّمها له بيده. لا تُدخل الأسماء في أي ذكاء اصطناعي. والطالب يدخل برقمه الداخلي وحده فيرى سجله فقط.</div></div>
-      </div>
-      <label class="checkline"><input type="checkbox" id="setupShowPins"> إظهار الرموز أثناء الكتابة للتأكد منها</label>
+      <div class="field"><label for="managerLoginPin" id="loginPinLabel">رمز المدير</label>
+        <input type="password" id="managerLoginPin" inputmode="numeric" autocomplete="current-password" placeholder="رمز المدير" style="text-align:center;font-size:1.3rem;letter-spacing:4px"></div>
       <div class="feedback" id="setupFeedback" role="status"></div>
-      <button class="btn big" type="submit">حفظ الرموز والبدء كمدير / مسؤول</button>
-      <button class="btn secondary big" type="button" id="setupRestoreBtn" style="margin-top:10px">لديّ نسخة احتياطية شاملة — استعادتها بدل الإعداد</button>
-      <p class="small" style="margin-top:10px">يمكنك تغيير أي رمز أو صلاحية لاحقاً في أي وقت من: تبويب «البيانات» ← «مركز التعديل للمسؤول» ← «إدارة الصلاحيات والأدوار» (للمدير فقط).</p>
+      <button class="btn big" type="submit" id="managerLoginBtn">دخول المدير</button>
     </form>
+    <div class="btnrow" id="loginOtherRow" style="margin-top:14px;justify-content:center">
+      <a class="btn secondary" href="?role=teacher" style="text-decoration:none">صفحة المعلم — بكوده الفريد</a>
+      <button class="btn secondary" type="button" data-login-role="student">الطالب — برقمه الداخلي</button>
+    </div>
+    <div id="firstChangeBox" style="display:none">
+      <h3 style="text-align:center;margin:6px 0">أول دخول — غيّر كلمة سرك الخاصة</h3>
+      <p class="hint" style="text-align:center">دخلت بالكود الأولي، فعيّن الآن كلمة سرك الخاصة من 4 إلى 8 أرقام. بها تدخل بعد ذلك، وتظهر عند المدير وحده في الإعدادات.</p>
+      <form id="firstChangeForm">
+        <div class="field"><label for="firstPinNew">كلمة سرك الجديدة</label><input type="password" id="firstPinNew" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام" style="text-align:center;font-size:1.2rem;letter-spacing:4px"></div>
+        <div class="field"><label for="firstPinConfirm">تأكيد كلمة السر الجديدة</label><input type="password" id="firstPinConfirm" inputmode="numeric" autocomplete="new-password" placeholder="اكتبها مرة أخرى" style="text-align:center;font-size:1.2rem;letter-spacing:4px"></div>
+        <div class="feedback" id="firstChangeFeedback" role="status"></div>
+        <button class="btn big" type="submit">حفظ كلمة سري والدخول</button>
+        <button class="btn secondary big" type="button" id="firstChangeBack" style="margin-top:10px">رجوع لاختيار الدور</button>
+      </form>
+    </div>
+    <button class="btn secondary big" type="button" id="setupRestoreBtn" style="margin-top:10px">لديّ نسخة احتياطية شاملة — استعادتها</button>
   </div>
 </div>
 
 <style id="setup-full-page">
-/* الإعداد الأول صفحة كاملة واضحة في تدفق الصفحة — ليست طبقة فوق المنصة ولا تغطي شيئاً خلفها */
+/* شاشة دخول المدير صفحة كاملة واضحة — ليست طبقة فوق المنصة ولا تغطي شيئاً خلفها */
 body #setupOverlay{position:static;inset:auto;z-index:auto;overflow:visible;background:#f6f7ec;min-height:100dvh;padding:16px 12px 32px}
 body #setupOverlay .setup-box{box-shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30),0 6px 18px rgba(6,77,34,.08)}
-/* أثناء الإعداد لا يظهر أي شيء آخر من المنصة إطلاقاً — لا خلف الصفحة ولا حولها */
+/* قبل الدخول لا يظهر أي شيء آخر من المنصة إطلاقاً — لا خلف الشاشة ولا حولها */
 body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!important}
+.login-role-btn.active{background:var(--brand,#0a6e2e);color:#fff}
 @media print{body #setupOverlay{display:none!important}}
 </style>
-<script>/* إظهار/إخفاء بقية المنصة مع صفحة الإعداد الأولى */
+<script>/* إظهار/إخفاء بقية المنصة مع شاشة دخول المدير */
 (function(){
   var ov=document.getElementById("setupOverlay");
   function sync(){
@@ -1166,6 +1166,29 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
       <h2>إدارة الصلاحيات والأدوار — شاشة واحدة للمسؤول</h2>
       <p class="hint">من شاشة واحدة يدير <b>المدير وحده</b> كل شيء: رمز المدير والأدوار، و<b>حسابات المعلمين بالأكواد</b> (٣٥ كوداً جاهزاً T01…T35 يربط كلاً منها باسم صاحبه محلياً على جهازه فقط، بلا جدول وبلا أسماء في أي ذكاء اصطناعي)، والمزامنة الفورية بنقطة نهاية يضبطها، والرمز الشخصي الاختياري لكل طالب. المعلم يدخل بكوده فقط ويسجّل أي صف/حصة/مادة أو احتياطي فيُسجَّل بكوده.</p>
       <div class="lock-note" data-lock="permissions">إدارة الصلاحيات للمدير/المسؤول فقط — ادخل «لوحة المدير» من تبويب اللوحة برمز PIN الخاص به لتعديلها.</div>
+      <div class="role-card" id="mgrPinCard">
+        <h3>🔑 رمز دخول المدير — تغييره من هنا داخل الإعدادات</h3>
+        <p class="small">كلمة سر المدير الحالية: <b id="mgrPinCurrent" dir="ltr">—</b> (تظهر للمدير وحده هنا على هذا الجهاز). اكتب رمزاً جديداً من 4 إلى 8 أرقام وأكّده، وبه تدخل من شاشة البداية. لا يمكن إلغاء رمز المدير.</p>
+        <div class="grid2">
+          <div class="field"><label for="mgrPinNew">رمز المدير الجديد</label><input type="password" id="mgrPinNew" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
+          <div class="field"><label for="mgrPinConfirm">تأكيد الرمز الجديد</label><input type="password" id="mgrPinConfirm" inputmode="numeric" autocomplete="new-password" placeholder="اكتبه مرة أخرى"></div>
+        </div>
+        <button class="btn accent" type="button" id="mgrPinChangeBtn">حفظ رمز المدير الجديد</button>
+        <div class="feedback" id="mgrPinFeedback" role="status"></div>
+      </div>
+      <div class="role-card" id="ownerPinCard">
+        <h3>🛠️ كلمة سر الدعم الفني — مصطفى شعبان</h3>
+        <p class="small">الحالية: <b id="ownerPinCurrent" dir="ltr">—</b> (للمدير وحده هنا). للمدير كامل التحكم: تغييرها من هنا، أو إعادتها للكود الأولي فيغيّرها صاحبها أول دخول تالٍ. وكلمات سر المنسق والأخصائي ظاهرة في بطاقة كل دور أسفل، وتغييرها أو إعادتها للكود الأولي من هناك.</p>
+        <div class="grid2">
+          <div class="field"><label for="ownerPinNew">كلمة سر جديدة للدعم الفني</label><input type="password" id="ownerPinNew" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
+          <div class="field"><label for="ownerPinConfirm">تأكيدها</label><input type="password" id="ownerPinConfirm" inputmode="numeric" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn accent" type="button" id="ownerPinChangeBtn">حفظ كلمة سر الدعم الفني</button>
+          <button class="btn secondary" type="button" id="ownerPinResetBtn">إعادة الدعم الفني للكود الأولي</button>
+        </div>
+        <div class="feedback" id="ownerPinFeedback" role="status"></div>
+      </div>
       <div class="role-card">
         <h3>تسجيل الاحتياط</h3>
         <p class="small">التسجيل <b>غير مرتبط بأي جدول</b>: أي معلم يدخل بكوده يختار أي صف/شعبة وحصة ومادة ويسجّل، ويُسجَّل التسجيل بكوده. عند التفعيل يظهر له خيار «احتياطي عن زميل» فيُوسم التسجيل احتياطاً بكوده في السجل والتقارير وسجل التدقيق والمزامنة. عند التعطيل يختفي وسم الاحتياط فقط، ويبقى التسجيل لأي صف متاحاً بكوده.</p>
@@ -1504,7 +1527,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
     <div class="card">
       <h2>كيف تُطبَّق المبادرة في المدرسة؟</h2>
       <ol class="steps">
-        <li><b>مرة واحدة عند المدير وحده:</b> عيّن رمز المدير، واربط أكواد المعلمين الجاهزة T01…T35 بأسمائهم محلياً على جهازك (أو غيّرها لرموز مادة+رقم)، واستورد كشف الصفوف محلياً، واحفظ نسخة احتياطية كاملة. <b>لا جدول، ولا بطاقات للطلاب، ولا أسماء في أي ذكاء اصطناعي.</b></li>
+        <li><b>مرة واحدة عند المدير وحده:</b> ادخل بنظام المدير برمزه الثابت، وغيّره من داخل الإعدادات إن شئت، واربط أكواد المعلمين الجاهزة T01…T35 بأسمائهم محلياً على جهازك (أو غيّرها لرموز مادة+رقم)، واستورد كشف الصفوف محلياً، واحفظ نسخة احتياطية كاملة. <b>لا جدول، ولا بطاقات للطلاب، ولا أسماء في أي ذكاء اصطناعي.</b></li>
         <li><b>قبل الطابور وفي الطابور وداخل كل حصة:</b> يدخل المعلم <b>بكوده فقط</b>، يختار أي صف/شعبة وحصة ومادة (ويعلّم «احتياطي» إن كان يغطي زميلاً)، ويلمس مقعد الغائب فقط في خريطة المقاعد — الباقون حاضرون تلقائياً، ويُسجَّل التسجيل بكوده هو.</li>
         <li><b>البحث السريع:</b> عند الالتباس ابحث بالاسم أو الرقم، والمس المقعد، ثم اعرض كل المقاعد من جديد. اللمس الثاني على الغائب يصححه حاضراً، وزر التراجع يلغي آخر لمس.</li>
         <li><b>التأكيد:</b> راجع قائمة الاستثناءات (الغائبون والمتأخرون فقط) ثم اضغط «مراجعة وتأكيد التسجيل». حتى الحضور الكامل بلا غائبين يُؤكَّد صراحة حتى تعرف الإدارة أن التسجيل تم فعلاً.</li>
@@ -1632,7 +1655,7 @@ var state = {
   examRecords: {},      /* examId -> {studentId:{status,time}} */
   currentExam: null,
   currentRole: "teacher",
-  /* لا رموز PIN افتراضية: كلها فارغة (دخول بلا رمز) حتى يعيّنها المسؤول في شاشة الإعداد الأولى */
+  /* الدخول من الأول بنظام المدير برمز ثابت مضبوط كبصمة فقط، ويغيّره المدير من داخل الإعدادات */
   roles: {
     manager:{label:"المدير / المسؤول",enabled:true,pin:"",canEditData:true,canCorrect:true,views:{board:true,scan:true,class:true,cards:true,data:true}},
     coordinator:{label:"منسق المدرسة",enabled:true,pin:"",canEditData:false,canCorrect:false,views:{board:true,scan:false,class:false,cards:false,data:true}},
@@ -1650,8 +1673,12 @@ var state = {
   studentPins: {},      /* رمز شخصي اختياري لكل طالب: studentId -> pin */
   currentTeacherId: null,
   currentStudentId: null,
-  setupDone: false,
-  ownerPinHash: "", /* رمز الدعم الفني — بصمة محلية فقط */     /* عيّن المسؤول رموز PIN في شاشة الإعداد الأولى */
+  setupDone: true, /* لا شاشة إعداد في البداية: دخول مدير فقط، وكل الإعدادات بالداخل */
+  managerPinHash: "m1bdg7z6:4", /* بصمة الكود الأولي لكل دور — الكود نفسه غير مكتوب في البرنامج */
+  managerPinPlain: "", /* كلمة سر المدير بعد تغييرها — تظهر للمدير وحده في الإعدادات على هذا الجهاز */
+  ownerPinHash: "", /* بصمة كلمة سر الدعم الفني بعد تغييرها */
+  ownerPinPlain: "", /* كلمة سر الدعم الفني بعد تغييرها — تظهر للمدير وحده في الإعدادات */
+  rolePinMustChange: {manager:true,coordinator:true,social:true,owner:true}, /* أول دخول بالكود الأولي يغيّر كلمة سره */
   timetable: [],        /* حصص مستوردة بالاستيراد الذكي: {day,session,cls,subject,teacherName,teacherId,elective} */
   reserveEnabled: true, /* مفتاح المدير: تفعيل/تعطيل تسجيل الاحتياط للمعلمين */
   auditLog: [],         /* سجل تدقيق محلي: {at,by,action,details,before,after,reason} — بلا رموز PIN أبداً */
@@ -1662,6 +1689,9 @@ var state = {
 var unlockedRoles={};
 var ownerSession=false; /* جلسة الدعم الفني — لا تُحفظ */
 function ownerHash(v){var h=5381,str="hudur-owner:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "o"+h.toString(36)+":"+str.length;}
+var DEFAULT_MANAGER_PIN_HASH="m1bdg7z6:4";
+function managerHash(v){var h=5381,str="hudur-manager:"+String(v==null?"":v).trim();for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "m"+h.toString(36)+":"+String(v==null?"":v).trim().length;}
+function managerPinOk(v){ return managerHash(v)===(state.managerPinHash||DEFAULT_MANAGER_PIN_HASH); }
 /* وضع الاحتياط: حالة جلسة فقط — معلم مسجّل باسمه ورمزه يغطي صفاً/حصة ليست له */
 var reserveActive=null; /* {teacherId,cls,session,subject,groupId} */
 function isReserveOn(){
@@ -1688,7 +1718,7 @@ function persistedState(){
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
-    studentPins:state.studentPins, setupDone:state.setupDone, ownerPinHash:state.ownerPinHash||"", timetable:state.timetable,
+    studentPins:state.studentPins, setupDone:true, managerPinHash:state.managerPinHash||DEFAULT_MANAGER_PIN_HASH, managerPinPlain:state.managerPinPlain||"", ownerPinHash:state.ownerPinHash||"", ownerPinPlain:state.ownerPinPlain||"", rolePinMustChange:state.rolePinMustChange||{}, timetable:state.timetable,
     reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
@@ -1764,8 +1794,19 @@ function applyPersisted(data){
   state.appliedSyncIds=Array.isArray(data.appliedSyncIds)?data.appliedSyncIds.map(String).slice(-500):[];
   var us=objArray(data.undoStack); state.undoStack=(us||[]).slice(-20);
   if(isPlainObj(data.studentPins)) state.studentPins=data.studentPins;
-  if(typeof data.setupDone==="boolean") state.setupDone=data.setupDone;
-  if(!state.setupDone&&Object.keys(state.roles).some(function(k){return !!state.roles[k].pin;})) state.setupDone=true;
+  state.setupDone=true; /* لا شاشة إعداد أولى بعد اليوم — دخول مدير فقط */
+  if(typeof data.managerPinHash==="string"&&data.managerPinHash) state.managerPinHash=data.managerPinHash;
+  else if(state.roles.manager&&state.roles.manager.pin){ state.managerPinHash=managerHash(state.roles.manager.pin); } /* ترحيل رمز مدير قديم مضبوط سابقاً إلى بصمة */
+  else state.managerPinHash=DEFAULT_MANAGER_PIN_HASH;
+  if(state.roles.manager) state.roles.manager.pin=""; /* رمز المدير بصمة فقط ولا يُحفظ صريحاً */
+  if(typeof data.ownerPinHash==="string") state.ownerPinHash=data.ownerPinHash;
+  state.managerPinPlain=typeof data.managerPinPlain==="string"?data.managerPinPlain:"";
+  state.ownerPinPlain=typeof data.ownerPinPlain==="string"?data.ownerPinPlain:"";
+  if(state.managerPinPlain) state.managerPinHash=managerHash(state.managerPinPlain);
+  if(state.ownerPinPlain) state.ownerPinHash=ownerHash(state.ownerPinPlain);
+  if(isPlainObj(data.rolePinMustChange)) state.rolePinMustChange={manager:!!data.rolePinMustChange.manager,coordinator:!!data.rolePinMustChange.coordinator,social:!!data.rolePinMustChange.social,owner:!!data.rolePinMustChange.owner};
+  else state.rolePinMustChange={manager:state.managerPinHash===DEFAULT_MANAGER_PIN_HASH&&!state.managerPinPlain,
+    coordinator:!state.roles.coordinator.pin, social:!state.roles.social.pin, owner:!state.ownerPinHash};
   var tt=objArray(data.timetable); if(tt) state.timetable=tt;
   if(typeof data.reserveEnabled==="boolean") state.reserveEnabled=data.reserveEnabled;
   var al=objArray(data.auditLog); if(al) state.auditLog=al;
@@ -1822,9 +1863,10 @@ function clearDeviceData(){
   lastSavedJson=JSON.stringify(persistedState()); /* لا يُكتب شيء على الجهاز حتى أول تغيير جديد */
   $("yearInput").value=""; $("termSelect").value=state.term;
   var box=$("clearDeviceConfirm"); if(box) box.style.display="none";
+  ownerSession=false;
   showRole("teacher");
   $("setupOverlay").style.display="";
-  toast("مُسحت بيانات هذا الجهاز بالكامل — البرنامج الآن كما في أول تشغيل. عيّن رموز PIN من جديد للبدء.");
+  toast("مُسحت بيانات هذا الجهاز بالكامل — ادخل الآن بنظام المدير برمزه الثابت، وغيّره من داخل الإعدادات إن شئت.");
 }
 function mgrClear(kind){
   if(!isManager()){ feedback($("mgrClearFeedback"),"err","الإلغاء والاستبدال للمدير وحده — ادخل لوحة المدير برمزه أولاً."); return; }
@@ -2046,7 +2088,7 @@ function normalizeRoles(saved){
     if(saved[k]){
       var v=saved[k].views||{};
       defaults[k].enabled=k==="manager"?true:saved[k].enabled!==false;
-      defaults[k].pin=(k==="teacher"||k==="student")?"":(saved[k].pin||"");
+      defaults[k].pin=(k==="teacher"||k==="student"||k==="manager")?"":(saved[k].pin||""); /* المدير بصمة منفصلة */
       defaults[k].canEditData=k==="manager"?true:!!saved[k].canEditData;
       defaults[k].canCorrect=k==="manager"?true:!!saved[k].canCorrect;
       Object.keys(defaults[k].views).forEach(function(view){ if(typeof v[view]==="boolean") defaults[k].views[view]=v[view]; });
@@ -3681,14 +3723,15 @@ $("backupInput").addEventListener("change",function(){
     try{
       var data=JSON.parse(String(reader.result));
       if(!data||!Array.isArray(data.students)||!data.students.length) throw new Error("bad");
+      var wasManager=isManager()&&unlockedRoles.manager;
       applyPersisted(data);
-      reserveActive=null; unlockedRoles={};
+      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
       if($("reserveCheck")) $("reserveCheck").checked=false;
-      if(state.setupDone){ $("setupOverlay").style.display="none"; unlockedRoles={manager:true}; state.currentRole="manager"; }
+      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       else { $("setupOverlay").style.display=""; }
       audit("استعادة نسخة احتياطية كاملة","استُعيدت حسابات المعلمين وأكوادها وربط الأسماء المحلي والكشوف والسجلات والتأكيدات والصلاحيات وإعداد المزامنة وطابور الإرسال وسجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(); render(); if(state.setupDone) showRole("manager");
+      saveState(); render(); if(wasManager) showRole("manager");
       toast("استُعيدت النسخة الكاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم بأكوادها — كما كانت تماماً.");
       if(state.sync&&state.sync.auto!==false) flushSync(false);
     }catch(e){ toast("تعذّرت استعادة الملف — تأكد أنه نسخة احتياطية كاملة من هذا البرنامج."); }
@@ -4677,7 +4720,7 @@ $("roleBar").addEventListener("click",function(e){
     return;
   }
   if(role==="student"){ showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
-  if(cfg&&cfg.pin&&!unlockedRoles[role]){
+  if(((cfg&&cfg.pin)||role==="manager")&&!unlockedRoles[role]){
     pendingRole=role;
     document.body.classList.add("pending-login");
     ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
@@ -4685,7 +4728,7 @@ $("roleBar").addEventListener("click",function(e){
     $("teacherPickField").style.display="none";
     $("pinInput").disabled=false;
     $("pinInput").value=""; $("pinInput").placeholder="رمز دخول الدور (PIN)"; $("pinInput").focus();
-    feedback($("pinFeedback"),"warn","أدخل رمز دخول «"+cfg.label+"» الذي ضبطه المسؤول.");
+    feedback($("pinFeedback"),"warn",role==="manager"?"أدخل رمز المدير — وتغييره من داخل الإعدادات بعد الدخول.":"أدخل رمز دخول «"+cfg.label+"» الذي ضبطه المسؤول.");
     return;
   }
   showRole(role);
@@ -4719,9 +4762,9 @@ $("pinForm").addEventListener("submit",function(e){
   if(pendingRole==="owner"){
     var ov=$("pinInput").value.trim();
     if(!state.ownerPinHash){
-      if(state.setupDone&&!unlockedRoles.manager){ beep(false); feedback($("pinFeedback"),"err","هذا الجهاز مُعدّ سابقاً بلا رمز دعم فني: ادخل أولاً بلوحة المدير برمز المدير، ثم اضغط «دخول دعم فني — مصطفى شعبان» لتعيين رمز الدعم الفني."); return; }
+      if(!unlockedRoles.manager){ beep(false); feedback($("pinFeedback"),"err","لا رمز دعم فني مضبوطاً بعد: ادخل أولاً بنظام المدير، ثم من الداخل اضغط «دخول دعم فني — مصطفى شعبان» لتعيينه."); return; }
       if(!/^\d{4,8}$/.test(ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني: من 4 إلى 8 أرقام."); return; }
-      state.ownerPinHash=ownerHash(ov); state.setupDone=true; $("setupOverlay").style.display="none";
+      state.ownerPinHash=ownerHash(ov); state.ownerPinPlain=ov; if(state.rolePinMustChange)state.rolePinMustChange.owner=false; state.setupDone=true; $("setupOverlay").style.display="none";
       audit("تعيين رمز الدعم الفني","عيّن مصطفى شعبان رمز الدعم الفني على هذا الجهاز ودخل بصلاحية كاملة","","دعم فني","");
     } else if(ownerHash(ov)!==state.ownerPinHash){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح."); return; }
     ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true};
@@ -4729,7 +4772,7 @@ $("pinForm").addEventListener("submit",function(e){
     toast("🛠️ مرحباً مصطفى — دخلت دعماً فنياً بصلاحية كاملة: نفس لوحة المدير وتقارير سجل الغياب وكل الإعدادات.");
     return;
   }
-  if($("pinInput").value===state.roles[pendingRole].pin){ showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
+  if(pendingRole==="manager"?managerPinOk($("pinInput").value):$("pinInput").value===state.roles[pendingRole].pin){ $("setupOverlay").style.display="none"; showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
   else { beep(false); feedback($("pinFeedback"),"err","رمز الدخول غير صحيح."); }
 });
 /* مهلة تعديل المعلم: تقريره وغياب الطالب زيادةً وحذفاً في نفس اليوم حتى ٢ ظهراً، وبعدها المدير فقط */
@@ -4931,8 +4974,15 @@ function applyEditGates(){
         ? "أنت الآن المعلم "+currentTeacher().code+" — تسجّل أي صف/حصة/مادة أو احتياطي بكودك، بلا جدول، وتسجيلاتك تُدوَّن بكودك."
         : "دورك الحالي «"+roleCfg().label+"» للاطلاع والتسجيل بحسب صلاحياته — التعديل للمدير/المسؤول فقط. ادخل لوحة المدير برمزه من تبويب اللوحة.";
 }
+function pinCurrentText(role){
+  if(role==="manager") return state.managerPinPlain?state.managerPinPlain:"ما زال على الكود الأولي — لم يُغيَّر بعد";
+  if(role==="owner") return state.ownerPinPlain?state.ownerPinPlain:"ما زال على الكود الأولي — لم يُغيَّر بعد";
+  return state.roles[role]&&state.roles[role].pin?state.roles[role].pin:"ما زال على الكود الأولي — لم يُغيَّر بعد";
+}
 function renderPermissions(){
   var locked=!isManager();
+  if($("mgrPinCurrent")) $("mgrPinCurrent").textContent=locked?"—":pinCurrentText("manager");
+  if($("ownerPinCurrent")) $("ownerPinCurrent").textContent=locked?"—":pinCurrentText("owner");
   if(locked){
     $("permOut").innerHTML='<div class="empty">محرر الصلاحيات ورموز PIN يظهر للمدير/المسؤول فقط بعد دخوله برمزه.</div>';
     $("savePermBtn").disabled=true;
@@ -4944,7 +4994,7 @@ function renderPermissions(){
     var r=state.roles[key], isMgr=key==="manager";
     var individual=(key==="teacher"||key==="student");
     return '<div class="role-card"><h3>'+esc(r.label)+(isMgr?' <span class="pill present">المسؤول — لا يُعطَّل</span>':"")+(individual?' <span class="pill late">حسابات فردية — لا رمز مشتركاً</span>':"")+'</h3>'+
-      '<p class="small">'+esc(desc[key])+(individual?"":" — رمز الدخول الحالي: <b>"+(r.pin?"مضبوط (مخفي)":"بلا رمز — الدخول مفتوح")+"</b>")+"</p>"+
+      '<p class="small">'+esc(desc[key])+(individual?"":" — كلمة السر الحالية: <b dir=\"ltr\">"+esc(pinCurrentText(key))+"</b>"+(state.rolePinMustChange&&state.rolePinMustChange[key]?" (يغيّرها صاحبها أول دخول)":""))+"</p>"+
       '<div class="grid2">'+
         '<div class="field"><label>حالة الدور</label><select data-perm-enabled="'+key+'" '+(locked||isMgr?"disabled":"")+'>'+
           '<option value="1"'+(r.enabled?" selected":"")+'>مفعَّل — يظهر ويُدخل إليه</option>'+
@@ -4953,8 +5003,8 @@ function renderPermissions(){
           ? '<div class="field"><label>رمز الدخول</label><p class="small" style="margin:0">'+(key==="teacher"
               ? "لكل معلم رمزه الخاص في «حسابات المعلمين» أسفل هذه الشاشة ("+(state.teachers||[]).length+" حساباً الآن)."
               : "رقم الطالب الداخلي هو مفتاحه، والرمز الشخصي الاختياري في «الرمز الشخصي للطالب» أسفل هذه الشاشة.")+"</p></div>"
-          : '<div class="field"><label>رمز PIN جديد (فارغ = بلا تغيير)</label><input type="password" inputmode="numeric" autocomplete="new-password" data-perm-pin="'+key+'" value="" placeholder="'+(r.pin?"مضبوط حالياً — اكتب جديداً لتغييره":"بلا رمز حالياً — اكتب لتعيينه")+'">'+
-            '<label class="checkline"><input type="checkbox" data-perm-clearpin="'+key+'"'+(r.pin?"":" disabled")+'> إلغاء الرمز (الدخول بلا رمز)</label></div>')+
+          : '<div class="field"><label>رمز PIN جديد (فارغ = بلا تغيير)</label><input type="password" inputmode="numeric" autocomplete="new-password" data-perm-pin="'+key+'" value="" placeholder="اكتب جديداً لتغييره — وسيغيّره صاحبه أول دخول تالٍ">'+
+            '<label class="checkline"><input type="checkbox" data-perm-clearpin="'+key+'"'+(isMgr?" disabled":"")+'> '+(isMgr?"رمز المدير لا يُلغى ولا يُعاد للأولي من هنا":"إعادة هذا الدور للكود الأولي (يغيّره أول دخول)")+'</label></div>')+
       '</div>'+
       '<div class="field" style="margin-bottom:4px"><label>ما يراه هذا الدور من تبويبات</label><div class="checks">'+
         Object.keys(VIEW_LABELS).map(function(v){
@@ -4977,6 +5027,7 @@ $("savePermBtn").addEventListener("click",function(){
     var v=inp?inp.value.trim():"";
     if(v&&!/^\d{4,8}$/.test(v)) badPin=state.roles[key].label;
     if(v&&(state.teachers||[]).some(function(t){return t.pin===v;})) badPin=state.roles[key].label+" (الرمز مستخدم لمعلم — يجب أن تختلف الرموز)";
+    if(v&&managerHash(v)===DEFAULT_MANAGER_PIN_HASH) badPin=state.roles[key].label+" (لا تستخدم الكود الأولي كلمة سر جديدة)";
   });
   if(badPin){ feedback($("permFeedback"),"err","رمز «"+badPin+"» يجب أن يكون من 4 إلى 8 أرقام — لم يُحفظ شيء."); return; }
   var changes=[];
@@ -4993,13 +5044,22 @@ $("savePermBtn").addEventListener("click",function(){
       feedback($("permFeedback"),"err","رمز «"+r.label+"» يجب أن يكون من 4 إلى 8 أرقام — لم يُحفظ شيء.");
       return;
     }
-    if(clearPin&&clearPin.checked&&r.pin){
-      changes.push(r.label+": أُلغي رمز PIN (أصبح الدخول بلا رمز)");
-      r.pin="";
+    if(key==="manager"){
+      if(newPin&&managerHash(newPin)!==state.managerPinHash){
+        changes.push(r.label+": تغيّرت كلمة السر");
+        state.managerPinHash=managerHash(newPin); state.managerPinPlain=newPin; r.pin="";
+        if(state.rolePinMustChange)state.rolePinMustChange.manager=false;
+      }
+    } else if(clearPin&&clearPin.checked){
+      if(r.pin||!(state.rolePinMustChange&&state.rolePinMustChange[key])){
+        changes.push(r.label+": أُعيد للكود الأولي — يغيّر كلمة سره أول دخول");
+      }
+      r.pin=""; if(state.rolePinMustChange)state.rolePinMustChange[key]=true;
+      unlockedRoles[key]=false;
     } else if(newPin&&r.pin!==newPin){
-      changes.push(r.label+": تغيّر رمز PIN");
-      r.pin=newPin;
-      if(key!=="manager"&&key!==state.currentRole) unlockedRoles[key]=false; /* يطلب الرمز الجديد عند الدخول */
+      changes.push(r.label+": غيّرها المدير — ويغيّرها صاحبها أول دخول تالٍ وتظهر الجديدة عند المدير");
+      r.pin=newPin; if(state.rolePinMustChange)state.rolePinMustChange[key]=true;
+      if(key!==state.currentRole) unlockedRoles[key]=false;
     }
     if(key!=="manager"&&ed&&r.canEditData!==ed.checked){ changes.push(r.label+": تعديل البيانات "+(ed.checked?"ممنوح":"ممنوع")); r.canEditData=ed.checked; }
     if(key!=="manager"&&co&&r.canCorrect!==co.checked){ changes.push(r.label+": تصحيح السجلات "+(co.checked?"ممنوح":"ممنوع")); r.canCorrect=co.checked; }
@@ -5014,7 +5074,7 @@ $("savePermBtn").addEventListener("click",function(){
     r.views.board=true;
   });
   state.roles.manager.enabled=true; state.roles.manager.canEditData=true; state.roles.manager.canCorrect=true;
-  if(state.roles.manager.pin) unlockedRoles.manager=true;
+  state.roles.manager.pin=""; unlockedRoles.manager=true;
   if(changes.length) audit("تعديل الصلاحيات ورموز PIN","رموز PIN نفسها لا تُكتب في سجل التدقيق","","",changes.join("؛ "));
   render();
   feedback($("permFeedback"),"ok",changes.length
@@ -5599,41 +5659,148 @@ window.addEventListener("online",function(){ renderSyncUI(); if(state.sync&&stat
 window.addEventListener("offline",function(){ renderSyncUI(); });
 setInterval(function(){ if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(false); },60000);
 
-/* ----- شاشة الإعداد الأولى: تعيين رموز PIN ----- */
-["coordinator","social"].forEach(function(key){
-  var cb=$("setup-nopin-"+key);
-  if(cb) cb.addEventListener("change",function(){ $("setup-pin-"+key).disabled=this.checked; if(this.checked)$("setup-pin-"+key).value=""; });
-});
-$("setupShowPins").addEventListener("change",function(){
-  var t=this.checked?"text":"password";
-  ["manager","coordinator","social"].forEach(function(key){ $("setup-pin-"+key).type=t; });
+/* ----- شاشة البداية: اختيار الدور + كود أولي لكل دور + تغيير إجباري أول دخول ----- */
+var loginRole="manager", loginFails=0, loginLockUntil=0, pendingFirstChange=null;
+function isInitialCode(v){ return managerHash(v)===DEFAULT_MANAGER_PIN_HASH; }
+function roleMustChange(role){ return !!(state.rolePinMustChange&&state.rolePinMustChange[role]); }
+function rolePinOk(role,v){
+  if(role==="manager") return managerPinOk(v);
+  if(role==="owner") return state.ownerPinHash?ownerHash(v)===state.ownerPinHash:isInitialCode(v);
+  var cfg=state.roles[role];
+  return cfg&&cfg.pin?v===cfg.pin:isInitialCode(v);
+}
+function roleLabel(role){ return role==="owner"?"دعم فني — مصطفى شعبان":state.roles[role]?state.roles[role].label:role; }
+function setLoginRole(role){
+  loginRole=role;
+  document.querySelectorAll(".login-role-btn").forEach(function(b){
+    var on=b.dataset.loginRole===role;
+    b.classList.toggle("active",on); b.classList.toggle("secondary",!on);
+  });
+  $("loginPinLabel").textContent=role==="manager"?"رمز المدير":role==="owner"?"رمز الدعم الفني":"رمز "+roleLabel(role);
+  $("managerLoginBtn").textContent="دخول "+roleLabel(role);
+  $("managerLoginPin").value="";
+  feedback($("setupFeedback"),"","");
+  $("managerLoginPin").focus();
+}
+function enterLoginRole(role){
+  $("setupOverlay").style.display="none";
+  if(role==="owner"){ ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true}; showRole("manager"); toast("🛠️ مرحباً مصطفى — دخلت دعماً فنياً بصلاحية كاملة."); return; }
+  unlockedRoles[role]=true;
+  showRole(role);
+  toast(role==="manager"?"مرحباً أيها المدير — الإعدادات والصلاحيات وكلمات سر الأدوار وحسابات المعلمين كلها بالداخل.":"مرحباً — فُتحت لوحة "+roleLabel(role)+".");
+}
+document.querySelectorAll("[data-login-role]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var role=b.dataset.loginRole;
+    if(role==="student"){ $("setupOverlay").style.display="none"; showRole("student"); return; }
+    if((role==="coordinator"||role==="social")&&state.roles[role]&&!state.roles[role].enabled){
+      feedback($("setupFeedback"),"err","دور «"+roleLabel(role)+"» معطَّل من المدير."); return;
+    }
+    setLoginRole(role);
+  });
 });
 $("setupRestoreBtn").addEventListener("click",function(){ $("backupInput").disabled=false; $("backupInput").click(); });
 $("setupForm").addEventListener("submit",function(e){
   e.preventDefault();
-  var pins={},seen={},err="";
-  ["manager","coordinator","social"].forEach(function(key){
-    var noPin=key!=="manager"&&$("setup-nopin-"+key).checked;
-    var v=noPin?"":$("setup-pin-"+key).value.trim();
-    pins[key]=v;
-    if(key==="manager"&&!/^\d{4,8}$/.test(v)) err="رمز المدير/المسؤول إلزامي: من 4 إلى 8 أرقام.";
-    else if(!noPin&&!/^\d{4,8}$/.test(v)) err="رمز «"+state.roles[key].label+"»: اكتب من 4 إلى 8 أرقام، أو اختر «بلا رمز لهذا الدور».";
-    else if(v&&seen[v]) err="الرموز يجب أن تختلف بين الأدوار — الرمز نفسه مكرر لدورين.";
-    if(v) seen[v]=key;
-  });
-  var ownerV=$("setup-pin-owner").value.trim();
-  if(!err&&!/^\d{4,8}$/.test(ownerV)) err="رمز الدعم الفني (مصطفى) إلزامي: من 4 إلى 8 أرقام.";
-  if(!err&&seen[ownerV]) err="رمز الدعم الفني يجب أن يختلف عن رموز الأدوار.";
-  if(err){ feedback($("setupFeedback"),"err",err); return; }
-  state.ownerPinHash=ownerHash(ownerV); ownerSession=true;
-  Object.keys(pins).forEach(function(key){ state.roles[key].pin=pins[key]; });
-  state.setupDone=true;
-  state.currentRole="manager";
-  audit("الإعداد الأول على الجهاز","عيّن المدير رمزه بنفسه؛ ٣٥ كود معلم جاهز T01…T35 بلا أسماء، والربط بالاسم محلي عند المدير وحده، وبلا ارتباط بجدول","","الأدوار برمز: "+Object.keys(pins).filter(function(k){return pins[k];}).map(function(k){return state.roles[k].label;}).join("، ")+(Object.keys(pins).some(function(k){return !pins[k];})?" — بلا رمز: "+Object.keys(pins).filter(function(k){return !pins[k];}).map(function(k){return state.roles[k].label;}).join("، "):""),"");
-  unlockedRoles={manager:true};
-  $("setupOverlay").style.display="none";
-  showRole("manager");
-  toast("✓ حُفظ رمز المدير — ٣٥ حساب معلم مقفل T01…T35 بانتظارك: اربطها بالأسماء محلياً، وولّد لاحقة سرية أو غيّر الأكواد، ثم فعّلها وسلّم كل كود لصاحبه.");
+  if(Date.now()<loginLockUntil){ beep(false); feedback($("setupFeedback"),"err","محاولات كثيرة غير صحيحة — انتظر دقيقة ثم حاول من جديد."); return; }
+  var v=$("managerLoginPin").value.trim();
+  if(!rolePinOk(loginRole,v)){
+    loginFails++;
+    if(loginFails>=8){ loginLockUntil=Date.now()+60000; loginFails=0; }
+    beep(false);
+    feedback($("setupFeedback"),"err","رمز «"+roleLabel(loginRole)+"» غير صحيح — تأكد من الدور المختار والرمز وحاول من جديد.");
+    $("managerLoginPin").select();
+    return;
+  }
+  loginFails=0;
+  $("managerLoginPin").value="";
+  if(roleMustChange(loginRole)){
+    pendingFirstChange=loginRole;
+    $("setupForm").style.display="none"; $("loginRoleRow").style.display="none";
+    $("loginOtherRow").style.display="none"; $("setupRestoreBtn").style.display="none";
+    $("firstChangeBox").style.display="block";
+    $("setupTitle").textContent="أول دخول — "+roleLabel(loginRole);
+    $("firstPinNew").focus();
+    return;
+  }
+  enterLoginRole(loginRole);
+});
+$("firstChangeBack").addEventListener("click",function(){
+  pendingFirstChange=null;
+  $("firstChangeBox").style.display="none";
+  $("setupForm").style.display=""; $("loginRoleRow").style.display="";
+  $("loginOtherRow").style.display=""; $("setupRestoreBtn").style.display="";
+  $("setupTitle").textContent="اختر دورك وادخل";
+  setLoginRole(loginRole);
+});
+$("firstChangeForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var role=pendingFirstChange; if(!role) return;
+  var a=$("firstPinNew").value.trim(), b=$("firstPinConfirm").value.trim();
+  if(!/^\d{4,8}$/.test(a)){ feedback($("firstChangeFeedback"),"err","كلمة سرك الجديدة: من 4 إلى 8 أرقام."); return; }
+  if(a!==b){ feedback($("firstChangeFeedback"),"err","الكلمتان غير متطابقتين — اكتب كلمة السر الجديدة نفسها في الخانتين."); return; }
+  if(isInitialCode(a)){ feedback($("firstChangeFeedback"),"err","اختر كلمة سر مختلفة عن الكود الأولي."); return; }
+  var others=[state.managerPinPlain,state.ownerPinPlain,state.roles.coordinator.pin,state.roles.social.pin];
+  if(others.indexOf(a)>-1||(state.teachers||[]).some(function(t){return t.pin===a;})){
+    feedback($("firstChangeFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر كلمة مختلفة."); return;
+  }
+  if(role==="manager"){ state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin=""; }
+  else if(role==="owner"){ state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a; }
+  else state.roles[role].pin=a;
+  if(state.rolePinMustChange)state.rolePinMustChange[role]=false;
+  $("firstPinNew").value=""; $("firstPinConfirm").value="";
+  audit("تغيير كلمة سر أول دخول","غيّر «"+roleLabel(role)+"» كلمة سره الخاصة أول دخول — تظهر عند المدير وحده في الإعدادات، والكلمة نفسها لا تُكتب في سجل التدقيق","","","");
+  saveState();
+  pendingFirstChange=null;
+  $("firstChangeBox").style.display="none";
+  $("setupForm").style.display=""; $("loginRoleRow").style.display="";
+  $("loginOtherRow").style.display=""; $("setupRestoreBtn").style.display="";
+  $("setupTitle").textContent="اختر دورك وادخل";
+  enterLoginRole(role);
+  toast("✓ حُفظت كلمة سرك الخاصة — بها تدخل من الآن، وتظهر عند المدير وحده في الإعدادات.");
+});
+/* تغيير رمز المدير من داخل الإعدادات فقط */
+$("mgrPinChangeBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("mgrPinFeedback"),"err","تغيير رمز المدير للمدير وحده بعد دخوله."); return; }
+  var a=$("mgrPinNew").value.trim(), b=$("mgrPinConfirm").value.trim();
+  if(!/^\d{4,8}$/.test(a)){ feedback($("mgrPinFeedback"),"err","رمز المدير الجديد: من 4 إلى 8 أرقام."); return; }
+  if(a!==b){ feedback($("mgrPinFeedback"),"err","الرمزان غير متطابقين — اكتب الرمز الجديد نفسه في الخانتين."); return; }
+  if((state.teachers||[]).some(function(t){return t.pin===a;})){ feedback($("mgrPinFeedback"),"err","هذا الرمز مستخدم PIN إضافياً لمعلم — اختر رمزاً مختلفاً."); return; }
+  if(["coordinator","social"].some(function(k){return state.roles[k].pin===a;})){ feedback($("mgrPinFeedback"),"err","هذا الرمز مستخدم لدور آخر — اختر رمزاً مختلفاً."); return; }
+  if(state.ownerPinHash&&ownerHash(a)===state.ownerPinHash){ feedback($("mgrPinFeedback"),"err","هذا الرمز هو رمز الدعم الفني — اختر رمزاً مختلفاً."); return; }
+  if(isInitialCode(a)){ feedback($("mgrPinFeedback"),"err","اختر رمزاً مختلفاً عن الكود الأولي."); return; }
+  state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin="";
+  if(state.rolePinMustChange)state.rolePinMustChange.manager=false;
+  $("mgrPinNew").value=""; $("mgrPinConfirm").value="";
+  audit("تغيير رمز دخول المدير","غيّر المدير رمز دخوله من داخل الإعدادات — الرمز نفسه لا يُكتب في أي سجل","","","");
+  saveState(); render();
+  feedback($("mgrPinFeedback"),"ok","✓ حُفظ رمز المدير الجديد على هذا الجهاز ويظهر لك وحده هنا — به تدخل من شاشة البداية، واحفظ نسخة احتياطية شاملة.");
+  toast("✓ تغيّر رمز دخول المدير — به تدخل من الآن.");
+});
+/* تحكم المدير الكامل في كلمة سر الدعم الفني */
+$("ownerPinChangeBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("ownerPinFeedback"),"err","التحكم في كلمات سر الأدوار للمدير وحده."); return; }
+  var a=$("ownerPinNew").value.trim(), b=$("ownerPinConfirm").value.trim();
+  if(!/^\d{4,8}$/.test(a)){ feedback($("ownerPinFeedback"),"err","كلمة السر الجديدة: من 4 إلى 8 أرقام."); return; }
+  if(a!==b){ feedback($("ownerPinFeedback"),"err","الكلمتان غير متطابقتين."); return; }
+  if(isInitialCode(a)){ feedback($("ownerPinFeedback"),"err","اختر كلمة مختلفة عن الكود الأولي."); return; }
+  if(a===state.managerPinPlain||a===state.roles.coordinator.pin||a===state.roles.social.pin||(state.teachers||[]).some(function(t){return t.pin===a;})){
+    feedback($("ownerPinFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر مختلفة."); return;
+  }
+  state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a;
+  if(state.rolePinMustChange)state.rolePinMustChange.owner=true; /* يغيّرها صاحبها أول دخول تالٍ وتظهر الجديدة عند المدير */
+  $("ownerPinNew").value=""; $("ownerPinConfirm").value="";
+  audit("تغيير كلمة سر الدعم الفني بواسطة المدير","غيّرها المدير من الإعدادات — يغيّرها صاحبها أول دخول تالٍ، والكلمة لا تُكتب في سجل التدقيق","","","");
+  saveState(); render();
+  feedback($("ownerPinFeedback"),"ok","✓ حُفظت — يدخل بها الدعم الفني مرة واحدة ثم يغيّر كلمة سره الخاصة، وتظهر الجديدة عندك هنا.");
+});
+$("ownerPinResetBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("ownerPinFeedback"),"err","التحكم في كلمات سر الأدوار للمدير وحده."); return; }
+  state.ownerPinHash=""; state.ownerPinPlain="";
+  if(state.rolePinMustChange)state.rolePinMustChange.owner=true;
+  audit("إعادة الدعم الفني للكود الأولي","أعاده المدير للكود الأولي — يغيّر كلمة سره أول دخول","","","");
+  saveState(); render();
+  feedback($("ownerPinFeedback"),"ok","✓ أُعيد الدعم الفني للكود الأولي — يدخل به مرة واحدة ثم يغيّر كلمة سره الخاصة.");
 });
 
 /* ============================================================
@@ -6578,7 +6745,7 @@ $("yearInput").value=state.year||"";
 $("termSelect").value=state.term;
 state.mode="absent"; /* الطريقة الأساسية دائماً: المس الغائب فقط */
 document.querySelectorAll("button[data-mode]").forEach(function(b){ b.classList.toggle("active",b.dataset.mode===state.mode); });
-if(state.setupDone) $("setupOverlay").style.display="none";
+if(!document.body.classList.contains("teacher-only")) $("setupOverlay").style.display=""; /* البداية دخول مدير فقط */
 /* حفظ عند كل تفاعل يغيّر شيئاً، وحفظ فوري قبل إغلاق الصفحة أو إخفائها */
 ["click","change","input","submit"].forEach(function(ev){ document.addEventListener(ev,scheduleSave); });
 window.addEventListener("beforeunload",saveState);
