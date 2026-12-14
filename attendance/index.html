@@ -542,7 +542,7 @@ body.no-teacher-identity #sessionSwitchBar{display:none}
     </div>
     <form id="setupForm">
       <div class="field"><label for="managerLoginPin" id="loginPinLabel">رمز المدير</label>
-        <input type="password" id="managerLoginPin" inputmode="numeric" autocomplete="current-password" placeholder="رمز المدير" style="text-align:center;font-size:1.3rem;letter-spacing:4px"></div>
+        <input type="password" id="managerLoginPin" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز المدير" style="text-align:center;font-size:1.3rem;letter-spacing:4px"></div>
       <div class="feedback" id="setupFeedback" role="status"></div>
       <button class="btn big" type="submit" id="managerLoginBtn">دخول المدير</button>
     </form>
@@ -1721,6 +1721,7 @@ var state = {
   ownerPinHash: "", /* بصمة كلمة سر الدعم الفني بعد تغييرها */
   ownerPinPlain: "", /* كلمة سر الدعم الفني بعد تغييرها — تظهر للمدير وحده في الإعدادات */
   rolePinMustChange: {manager:false,coordinator:false,social:false,owner:false}, /* تغيير كلمة السر اختياري دائماً — لا إجبار عند الدخول */
+  roleCodesV2: true, /* أكواد الأدوار الأولية الحالية مطبقة — ترحيل مرة واحدة يلغي رموز الإعداد القديمة */
   timetable: [],        /* حصص مستوردة بالاستيراد الذكي: {day,session,cls,subject,teacherName,teacherId,elective} */
   reserveEnabled: true, /* مفتاح المدير: تفعيل/تعطيل تسجيل الاحتياط للمعلمين */
   auditLog: [],         /* سجل تدقيق محلي: {at,by,action,details,before,after,reason} — بلا رموز PIN أبداً */
@@ -1730,11 +1731,12 @@ var state = {
 };
 var unlockedRoles={};
 var ownerSession=false; /* جلسة الدعم الفني — لا تُحفظ */
-function ownerHash(v){var h=5381,str="hudur-owner:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "o"+h.toString(36)+":"+str.length;}
+function ownerHash(v){v=normPinDigits(v);var h=5381,str="hudur-owner:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "o"+h.toString(36)+":"+str.length;}
 var DEFAULT_MANAGER_PIN_HASH="m1bdg7z6:4";
 /* بصمات الكود الأولي الخاص بكل دور — الأكواد نفسها غير مكتوبة في البرنامج */
 var INITIAL_ROLE_HASHES={manager:"m1bdg7z6:4",coordinator:"m1bdganh:4",social:"m1bdgaof:4",owner:"m1bda4th:4"};
-function managerHash(v){var h=5381,str="hudur-manager:"+String(v==null?"":v).trim();for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "m"+h.toString(36)+":"+String(v==null?"":v).trim().length;}
+function normPinDigits(v){return String(v==null?"":v).trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
+function managerHash(v){v=normPinDigits(v);var h=5381,str="hudur-manager:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "m"+h.toString(36)+":"+v.length;}
 function managerPinOk(v){ return managerHash(v)===(state.managerPinHash||DEFAULT_MANAGER_PIN_HASH); }
 /* وضع الاحتياط: حالة جلسة فقط — معلم مسجّل باسمه ورمزه يغطي صفاً/حصة ليست له */
 var reserveActive=null; /* {teacherId,cls,session,subject,groupId} */
@@ -1762,7 +1764,7 @@ function persistedState(){
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
-    studentPins:state.studentPins, setupDone:true, managerPinHash:state.managerPinHash||DEFAULT_MANAGER_PIN_HASH, managerPinPlain:state.managerPinPlain||"", ownerPinHash:state.ownerPinHash||"", ownerPinPlain:state.ownerPinPlain||"", rolePinMustChange:state.rolePinMustChange||{}, timetable:state.timetable,
+    studentPins:state.studentPins, setupDone:true, managerPinHash:state.managerPinHash||DEFAULT_MANAGER_PIN_HASH, managerPinPlain:state.managerPinPlain||"", ownerPinHash:state.ownerPinHash||"", ownerPinPlain:state.ownerPinPlain||"", rolePinMustChange:state.rolePinMustChange||{}, roleCodesV2:state.roleCodesV2===true, timetable:state.timetable,
     reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
@@ -1848,6 +1850,17 @@ function applyPersisted(data){
   state.ownerPinPlain=typeof data.ownerPinPlain==="string"?data.ownerPinPlain:"";
   if(state.managerPinPlain) state.managerPinHash=managerHash(state.managerPinPlain);
   if(state.ownerPinPlain) state.ownerPinHash=ownerHash(state.ownerPinPlain);
+  if(data.roleCodesV2!==true){
+    /* ترحيل مرة واحدة لأكواد الأدوار الأولية الحالية لجميع الأدوار:
+       رموز مضبوطة في شاشة الإعداد القديمة كانت تطغى على الكود الأولي
+       فيُرفض الرمز الصحيح — تُلغى هنا فيعمل الكود الأولي لكل دور،
+       ومن غيّر كلمة سره بعد هذا الترحيل تبقى كلمته كما هي. */
+    if(state.roles.coordinator) state.roles.coordinator.pin="";
+    if(state.roles.social) state.roles.social.pin="";
+    state.managerPinHash=DEFAULT_MANAGER_PIN_HASH; state.managerPinPlain="";
+    state.ownerPinHash=""; state.ownerPinPlain="";
+  }
+  state.roleCodesV2=true;
   state.rolePinMustChange={manager:false,coordinator:false,social:false,owner:false}; /* التغيير اختياري — لا إجبار أبداً */
   var tt=objArray(data.timetable); if(tt) state.timetable=tt;
   if(typeof data.reserveEnabled==="boolean") state.reserveEnabled=data.reserveEnabled;
@@ -1892,6 +1905,7 @@ function loadState(){
     return;
   }
   applyPersisted(data);
+  if(data.roleCodesV2!==true) saveState(); /* حفظ ترحيل أكواد الأدوار مرة واحدة */
   lastSavedJson=JSON.stringify(persistedState());
 }
 loadState();
@@ -5770,7 +5784,7 @@ function isInitialCode(v,role){
 }
 function roleMustChange(role){ return !!(state.rolePinMustChange&&state.rolePinMustChange[role]); }
 function rolePinOk(role,v){
-  v=String(v==null?"":v).trim();
+  v=normPinDigits(v);
   if(role==="manager") return managerPinOk(v);
   if(role==="owner") return state.ownerPinHash?ownerHash(v)===state.ownerPinHash:isInitialCode(v,"owner");
   var cfg=state.roles[role];
