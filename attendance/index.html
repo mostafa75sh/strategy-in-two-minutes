@@ -8088,5 +8088,83 @@ nav.tabs button.active svg{stroke:var(--accent)}
 @media (prefers-reduced-motion:reduce){.classroom-map #studentGrid .stu{animation:none}}
 @media print{.classroom-map{box-shadow:none;background:#fff}.classroom-window,.classroom-door,.teacher-zone,.classroom-back{display:none}.classroom-wall{grid-template-columns:1fr}}
 </style>
+
+<style id="purple-dashboard-style">
+/* ===== الداشبورد باستايل الصورة الإعلانية: بنفسجي، خطوط عريضة،
+   بطاقات بيضاء مستديرة، أيقونات دائرية — لوحة المتابعة فقط ===== */
+#panel-board{position:relative;padding:14px;border-radius:28px;overflow:hidden;
+ background:
+  linear-gradient(135deg,rgba(124,58,237,.20) 0 54px,transparent 55px),
+  linear-gradient(315deg,rgba(124,58,237,.18) 0 54px,transparent 55px),
+  radial-gradient(420px 260px at 100% 0,rgba(168,85,247,.20),transparent 70%),
+  radial-gradient(380px 240px at 0 100%,rgba(109,40,217,.14),transparent 70%),
+  linear-gradient(180deg,#f7f3ff,#efe8ff)}
+#panel-board .card{background:#fff;border:1.5px solid #e7ddfb;border-radius:22px;
+ box-shadow:0 10px 26px rgba(76,29,149,.12);padding:20px}
+#panel-board h2{font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#2e1065;
+ font-size:1.65rem;line-height:1.3}
+#panel-board #boardTitle{font-size:2.15rem;text-align:center;color:#17102b;margin:4px 0 8px}
+#panel-board #boardTitle::after{content:"حضور بلا ورق";display:block;margin:8px auto 2px;
+ width:fit-content;max-width:100%;padding:7px 34px;border-radius:16px;color:#fff;
+ background:linear-gradient(90deg,#7c3aed,#5b21b6);font-size:1.35rem;
+ box-shadow:0 10px 22px rgba(91,33,182,.32)}
+#panel-board .hint{color:#4b3a6b;font-weight:700}
+#panel-board .modes button{background:#fff;border:1.5px solid #e7ddfb;border-radius:16px;
+ font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#2e1065;
+ box-shadow:0 6px 16px rgba(76,29,149,.10);padding:13px 10px}
+#panel-board .modes button.active{background:linear-gradient(90deg,#7c3aed,#5b21b6)!important;
+ color:#fff!important;border-color:#5b21b6}
+#panel-board button[data-role="owner"]{background:linear-gradient(90deg,#7c3aed,#5b21b6)!important;
+ color:#fff!important;border-radius:16px;box-shadow:0 8px 20px rgba(91,33,182,.30)}
+#panel-board .stats,#panel-board .dash-kpis{gap:12px}
+#panel-board .stat{background:#fff;border:1.5px solid #e7ddfb;border-radius:20px;
+ box-shadow:0 10px 24px rgba(76,29,149,.12);padding:18px 10px 16px}
+#panel-board .stat::before{content:"▥";display:flex;align-items:center;justify-content:center;
+ width:58px;height:58px;margin:0 auto 10px;border-radius:50%;color:#fff;
+ background:radial-gradient(circle at 32% 28%,#a855f7,#6d28d9 68%);
+ font-family:"Cairo",sans-serif;font-size:1.55rem;font-weight:900;line-height:1;
+ box-shadow:0 10px 20px rgba(109,40,217,.34)}
+#panel-board .stat.present::before{content:"✓"}
+#panel-board .stat.absent::before{content:"✕";background:radial-gradient(circle at 32% 28%,#c084fc,#7c3aed 68%)}
+#panel-board .stat.excused::before{content:"◷"}
+#panel-board .stat.late::before{content:"!"}
+#panel-board .stat .n{font-family:"Cairo","Almarai",sans-serif;font-size:2.45rem;
+ font-weight:900;color:#5b21b6;line-height:1.1}
+#panel-board .stat.absent .n,#panel-board .stat.present .n,
+#panel-board .stat.excused .n,#panel-board .stat.late .n{color:#5b21b6}
+#panel-board .stat .t{font-family:"Cairo","Almarai",sans-serif;font-size:1rem;
+ font-weight:900;color:#24163f}
+#panel-board .btn{background:linear-gradient(90deg,#7c3aed,#5b21b6);color:#fff;
+ border-radius:999px;font-family:"Cairo","Almarai",sans-serif;font-weight:900;
+ box-shadow:0 10px 22px rgba(91,33,182,.30)}
+#panel-board .btn.secondary{background:#fff;color:#5b21b6;border:2px solid #7c3aed;box-shadow:none}
+#panel-board .btn.accent{background:linear-gradient(90deg,#9333ea,#6d28d9);color:#fff}
+#panel-board select,#panel-board input{border:1.5px solid #ddd0fa;border-radius:16px;background:#fff}
+#panel-board select:focus,#panel-board input:focus{outline:3px solid rgba(124,58,237,.30);border-color:#7c3aed}
+#panel-board th{background:#5b21b6;color:#fff;font-family:"Cairo","Almarai",sans-serif;font-weight:900}
+#panel-board .role-mission{border-color:#7c3aed;background:linear-gradient(145deg,#fff,#f3efff);
+ box-shadow:0 10px 24px rgba(76,29,149,.12)}
+#panel-board .role-mission b{color:#5b21b6}
+#panel-board .pro-chart{border:1.5px solid #e7ddfb;border-radius:20px;
+ box-shadow:0 10px 24px rgba(76,29,149,.10)}
+#panel-board .pro-chart h3{color:#2e1065;font-family:"Cairo","Almarai",sans-serif;font-weight:900}
+#panel-board .pro-donut .seg-p{stroke:#7c3aed}
+#panel-board .pro-donut .seg-a{stroke:#c026d3}
+#panel-board .pro-donut .seg-l{stroke:#f59e0b}
+#panel-board .pro-bar .fill{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+#panel-board .pro-trend .colbar{background:linear-gradient(180deg,#a855f7,#5b21b6)}
+#panel-board .bar-fill{background:#7c3aed}
+#panel-board .bar-fill.ok{background:#a855f7}
+@media(max-width:560px){
+ #panel-board{padding:10px;border-radius:22px}
+ #panel-board .card{padding:16px 14px}
+ #panel-board #boardTitle{font-size:1.8rem}
+ #panel-board #boardTitle::after{font-size:1.15rem;padding:6px 24px}
+ #panel-board h2{font-size:1.35rem}
+ #panel-board .stat::before{width:50px;height:50px;font-size:1.35rem}
+ #panel-board .stat .n{font-size:2rem}
+}
+@media print{#panel-board{background:#fff;padding:0}#panel-board .card,#panel-board .stat{box-shadow:none}}
+</style>
 </body>
 </html>
