@@ -8166,5 +8166,78 @@ nav.tabs button.active svg{stroke:var(--accent)}
 }
 @media print{#panel-board{background:#fff;padding:0}#panel-board .card,#panel-board .stat{box-shadow:none}}
 </style>
+<style id="purple-clay-dashboard-style">
+/* ===== لون الطين بأسلوب مميز داخل الداشبورد البنفسجي:
+   شريط علوي مثقّب كوحدات الطين، وتدرّجات بنفسجي←طين،
+   وأيقونات وأرقام تتناوب بين البنفسجي والطيني — لوحة المتابعة فقط ===== */
+#panel-board{padding-top:30px;
+ background:
+  linear-gradient(135deg,rgba(124,58,237,.20) 0 54px,transparent 55px),
+  linear-gradient(315deg,rgba(180,85,45,.24) 0 58px,transparent 59px),
+  radial-gradient(420px 260px at 100% 0,rgba(168,85,247,.20),transparent 70%),
+  radial-gradient(400px 250px at 0 100%,rgba(201,111,63,.22),transparent 70%),
+  linear-gradient(180deg,#f8f3ff,#f6ecdf)}
+#panel-board::before{content:"";position:absolute;top:0;inset-inline:0;height:16px;
+ background:
+  radial-gradient(circle at 12px 8px,#f3e2d3 0 4.5px,rgba(124,58,33,.55) 5px 6px,transparent 6.5px),
+  linear-gradient(90deg,#7c3aed,#a855f7 38%,#c96f3f 72%,#b4552d);
+ background-size:34px 16px,100% 100%;background-repeat:repeat-x,no-repeat}
+#panel-board .card{border-color:#ecd9c8;
+ box-shadow:0 10px 26px rgba(124,58,33,.13),0 6px 18px rgba(76,29,149,.08)}
+#panel-board h2{color:#3a1c4d}
+#panel-board #boardTitle{color:#2b1608}
+#panel-board #boardTitle::after{
+ background:linear-gradient(90deg,#5b21b6,#7c3aed 42%,#c96f3f 78%,#b4552d);
+ box-shadow:0 10px 22px rgba(180,85,45,.34)}
+#panel-board .hint{color:#5c4033}
+#panel-board .modes button{border-color:#ecd9c8;color:#3a1c4d;
+ box-shadow:0 6px 16px rgba(124,58,33,.12)}
+#panel-board .modes button.active{
+ background:linear-gradient(90deg,#6d28d9,#9333ea 45%,#c96f3f)!important;
+ border-color:#b4552d}
+#panel-board button[data-role="owner"]{
+ background:linear-gradient(90deg,#6d28d9,#c96f3f)!important;
+ box-shadow:0 8px 20px rgba(180,85,45,.32)}
+#panel-board .stat{border-color:#ecd9c8;
+ box-shadow:0 10px 24px rgba(124,58,33,.13)}
+#panel-board .stat:nth-child(even)::before{
+ background:radial-gradient(circle at 32% 28%,#e0a370,#b4552d 70%);
+ box-shadow:0 10px 20px rgba(180,85,45,.36)}
+#panel-board .stat.present::before{
+ background:radial-gradient(circle at 32% 28%,#e8b07d,#c96f3f 68%);
+ box-shadow:0 10px 20px rgba(201,111,63,.38)}
+#panel-board .stat.excused::before{
+ background:radial-gradient(circle at 32% 28%,#d98e5f,#a34a24 70%);
+ box-shadow:0 10px 20px rgba(163,74,36,.36)}
+#panel-board .stat .n{color:#5b21b6}
+#panel-board .stat:nth-child(even) .n,
+#panel-board .stat.present .n,
+#panel-board .stat.excused .n{color:#a34a24}
+#panel-board .stat .t{color:#33200f}
+#panel-board .btn{background:linear-gradient(90deg,#6d28d9,#9333ea 48%,#c96f3f);
+ box-shadow:0 10px 22px rgba(180,85,45,.30)}
+#panel-board .btn.secondary{background:#fff8f1;color:#a34a24;border-color:#c96f3f}
+#panel-board .btn.accent{background:linear-gradient(90deg,#b4552d,#c96f3f 55%,#7c3aed)}
+#panel-board select,#panel-board input{border-color:#e8cdb4;background:#fffaf4}
+#panel-board select:focus,#panel-board input:focus{
+ outline:3px solid rgba(201,111,63,.32);border-color:#c96f3f}
+#panel-board th{background:linear-gradient(90deg,#5b21b6,#7c3aed 55%,#b4552d)}
+#panel-board .role-mission{border-color:#c96f3f;
+ background:linear-gradient(145deg,#fff,#fbf0e2);
+ box-shadow:0 10px 24px rgba(180,85,45,.14)}
+#panel-board .role-mission b{color:#a34a24}
+#panel-board .pro-chart{border-color:#ecd9c8;
+ box-shadow:0 10px 24px rgba(124,58,33,.11)}
+#panel-board .pro-chart h3{color:#3a1c4d}
+#panel-board .pro-donut .seg-p{stroke:#c96f3f}
+#panel-board .pro-donut .seg-a{stroke:#7c3aed}
+#panel-board .pro-bar .fill{background:linear-gradient(90deg,#b4552d,#e0a370 55%,#a855f7)}
+#panel-board .pro-trend .colbar{background:linear-gradient(180deg,#e0a370,#b4552d 55%,#5b21b6)}
+#panel-board .bar-fill{background:#c96f3f}
+#panel-board .bar-fill.ok{background:linear-gradient(90deg,#c96f3f,#a855f7)}
+@media(max-width:560px){#panel-board{padding-top:26px}}
+@media print{#panel-board::before{display:none}#panel-board{padding-top:0}}
+</style>
 </body>
+
 </html>
