@@ -512,7 +512,12 @@ body.teacher-only nav.tabs button[data-panel="panel-import"],body.teacher-only n
 body.teacher-only #demoBanner,body.teacher-only #boardHint{display:none!important}
 body.teacher-only #boardTitle{font-size:0}
 body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";font-size:1.45rem}
-@media print{#pwaTopBtns,.pwaInstallClone,#teacherPageHead{display:none!important}}
+#sessionSwitchBar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 4px;padding:8px 10px;background:#fff;border:2px solid #0a6e2e;border-radius:16px;box-shadow:2px 2px 0 rgba(10,110,46,.30),-2px -2px 0 rgba(193,39,27,.25)}
+#sessionWho{font-family:"Cairo",system-ui,sans-serif;font-weight:900;color:#064d22}
+#sessionSwitchBar .btn{min-height:44px}
+body.teacher-only #switchRoleBtn{display:none}
+body.no-teacher-identity #sessionSwitchBar{display:none}
+@media print{#pwaTopBtns,.pwaInstallClone,#teacherPageHead,#sessionSwitchBar{display:none!important}}
 </style>
 
 <!-- ======= شاشة البداية: دخول المدير فقط — كل الإعدادات داخل التطبيق بعد الدخول ======= -->
@@ -594,6 +599,11 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
     </div>
     <div id="teacherPageHead">👨‍🏫 صفحة المعلم — ادخل بكودك وسجّل غياب حصتك</div>
     <div id="pwaTopBtns" class="no-print"></div>
+    <div id="sessionSwitchBar" class="no-print" role="status">
+      <span id="sessionWho">الدور الحالي: —</span>
+      <button class="btn accent" type="button" id="switchRoleBtn">⇄ تبديل الدور</button>
+      <button class="btn secondary" type="button" id="logoutBtn">تسجيل الخروج</button>
+    </div>
     <div class="principle"><b>بلا بطاقة طالب وبلا جدول:</b> ادخل <b>بكودك الفريد</b>، اختر أي صف/شعبة وحصة ومادة (أو علّم «احتياطي»)، والمس مقعد الغائب فقط في <b>خريطة المقاعد</b> — الباقون حاضرون تلقائياً، ويُسجَّل التسجيل بكودك أنت.</div>
     <div class="sessionbar">
       <label>اليوم
@@ -681,6 +691,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
           </div>
         </form>
         <div class="feedback" id="pinFeedback" role="status"></div>
+        <button class="btn secondary big" type="button" id="pinBackBtn" style="margin-top:8px">رجوع لاختيار الدور</button>
       </div>
       <div id="dash-teacher"></div>
       <div id="dash-manager" style="display:none">
@@ -4677,7 +4688,7 @@ function showRole(role){
   if(role!=="teacher"){ state.currentTeacherId=null; reserveActive=null; }
   if(role==="teacher"&&reserveActive&&reserveActive.teacherId!==state.currentTeacherId) reserveActive=null;
   if(role!=="student"){ state.currentStudentId=null; }
-  state.currentRole=role; unlockedRoles[role]=true; pendingRole=null; if(role!=="manager") ownerSession=false;
+  state.currentRole=role; unlockedRoles[role]=true; pendingRole=null; if(role==="teacher"||role==="student") ownerSession=false;
   $("pinBox").style.display="none";
   document.querySelectorAll("#roleBar button").forEach(function(x){x.classList.toggle("active",x.dataset.role===role);});
   ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display=r===role?"block":"none"; });
@@ -4687,10 +4698,70 @@ function showRole(role){
     state.currentStudentId=null;
   }
   render();
+  updateSessionBar();
 }
+function updateSessionBar(){
+  var who=$("sessionWho"); if(!who) return;
+  var label=ownerSession?"دعم فني — مصطفى شعبان":actorName();
+  who.textContent="الدور الحالي: "+label;
+}
+function clearSessionInputs(){
+  ["managerLoginPin","pinInput","teacherCodeInput","firstPinNew","firstPinConfirm","stuDashPin"].forEach(function(id){ if($(id)) $(id).value=""; });
+  if($("pinFeedback")) feedback($("pinFeedback"),"","");
+  if($("setupFeedback")) feedback($("setupFeedback"),"","");
+}
+function logoutToLogin(nextRole){
+  var wasTeacherOnly=document.body.classList.contains("teacher-only");
+  unlockedRoles={}; ownerSession=false; pendingRole=null; pendingFirstChange=null;
+  state.currentTeacherId=null; state.currentStudentId=null; reserveActive=null;
+  if($("reserveCheck")) $("reserveCheck").checked=false;
+  clearSessionInputs();
+  document.body.classList.remove("pending-login");
+  document.body.className=document.body.className.replace(/\brole-\w+\b/g,"").trim();
+  $("pinBox").style.display="none";
+  ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
+  var boardBtn=document.querySelector('button[data-panel="panel-board"]');
+  if(boardBtn&&!boardBtn.classList.contains("active")) boardBtn.click();
+  if(wasTeacherOnly){
+    state.currentRole="teacher"; document.body.classList.add("role-teacher");
+    $("dash-teacher").style.display="block";
+    render(); updateSessionBar();
+    var tb=document.querySelector('#roleBar button[data-role="teacher"]'); if(tb) tb.click();
+    window.scrollTo(0,0);
+    toast("سُجّل خروجك — ادخل بكود معلم آخر أو بكودك من جديد.");
+    return;
+  }
+  state.currentRole="teacher";
+  $("firstChangeBox").style.display="none";
+  $("setupForm").style.display=""; $("loginRoleRow").style.display="";
+  $("loginOtherRow").style.display=""; $("setupRestoreBtn").style.display="";
+  $("setupTitle").textContent="اختر دورك وادخل";
+  $("setupOverlay").style.display="";
+  if(nextRole==="teacher"){
+    setLoginRole("manager");
+    feedback($("setupFeedback"),"warn","اختر «صفحة المعلم» أسفل للدخول بكود المعلم، أو اختر دوراً آخر من الأعلى.");
+  } else if(nextRole==="student"){
+    setLoginRole("manager");
+    feedback($("setupFeedback"),"warn","اضغط «الطالب — برقمه الداخلي» أسفل، أو اختر دوراً آخر من الأعلى.");
+  } else {
+    setLoginRole(nextRole||"manager");
+  }
+  render(); updateSessionBar();
+  window.scrollTo(0,0);
+  toast("سُجّل خروجك — اختر الدور التالي وادخل بكلمته.");
+}
+$("switchRoleBtn").addEventListener("click",function(){ logoutToLogin("manager"); });
+$("logoutBtn").addEventListener("click",function(){ logoutToLogin(ownerSession?"owner":state.currentRole); });
+$("pinBackBtn").addEventListener("click",function(){ logoutToLogin("manager"); });
 $("roleBar").addEventListener("click",function(e){
   var b=e.target.closest("button[data-role]"); if(!b) return;
   var role=b.dataset.role, cfg=state.roles[role];
+  var overlayOpen=$("setupOverlay").style.display!=="none"&&!document.body.classList.contains("teacher-only");
+  if(overlayOpen&&(role==="manager"||role==="coordinator"||role==="social"||role==="owner")){ setLoginRole(role); return; }
+  if(role==="owner"&&ownerSession){ showRole("manager"); return; }
+  if(ownerSession&&(role==="manager"||role==="coordinator"||role==="social")){ showRole(role); return; }
+  var hasSession=ownerSession||!!currentTeacher()||!!unlockedRoles[state.currentRole]||state.currentRole==="student";
+  if(hasSession&&role!==state.currentRole&&!(role==="owner"&&ownerSession)){ logoutToLogin(role); return; }
   if(role==="owner"){
     pendingRole="owner"; document.body.classList.add("pending-login");
     ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
@@ -4719,7 +4790,8 @@ $("roleBar").addEventListener("click",function(e){
     if(!document.body.classList.contains("teacher-only")) $("pinBox").scrollIntoView({behavior:"smooth"});
     return;
   }
-  if(role==="student"){ showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
+  if(role==="student"){ unlockedRoles={}; ownerSession=false; showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
+  if(!unlockedRoles[role]&&!(cfg&&cfg.pin)&&role!=="manager"){ logoutToLogin(role); return; }
   if(((cfg&&cfg.pin)||role==="manager")&&!unlockedRoles[role]){
     pendingRole=role;
     document.body.classList.add("pending-login");
@@ -4772,7 +4844,7 @@ $("pinForm").addEventListener("submit",function(e){
     toast("🛠️ مرحباً مصطفى — دخلت دعماً فنياً بصلاحية كاملة: نفس لوحة المدير وتقارير سجل الغياب وكل الإعدادات.");
     return;
   }
-  if(pendingRole==="manager"?managerPinOk($("pinInput").value):$("pinInput").value===state.roles[pendingRole].pin){ $("setupOverlay").style.display="none"; showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
+  if(pendingRole==="manager"?managerPinOk($("pinInput").value):$("pinInput").value===state.roles[pendingRole].pin){ if(!ownerSession) unlockedRoles={}; $("setupOverlay").style.display="none"; showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
   else { beep(false); feedback($("pinFeedback"),"err","رمز الدخول غير صحيح."); }
 });
 /* مهلة تعديل المعلم: تقريره وغياب الطالب زيادةً وحذفاً في نفس اليوم حتى ٢ ظهراً، وبعدها المدير فقط */
@@ -4834,13 +4906,7 @@ function renderDashboards(){
       document.querySelector('button[data-panel="panel-data"]').click();
       setTimeout(function(){$("sec-transfer").scrollIntoView({behavior:"smooth"});$("genTransferBtn").click();},80);
     });
-    if(me) $("dashTeacherOutBtn").addEventListener("click",function(){
-      state.currentTeacherId=null; unlockedRoles.teacher=false; reserveActive=null;
-      if($("reserveCheck")) $("reserveCheck").checked=false;
-      toast("سُجّل خروجك أيها المعلم — ادخل بكودك الفريد عند عودتك.");
-      showRole("teacher");
-      document.querySelector('#roleBar button[data-role="teacher"]').click();
-    });
+    if(me) $("dashTeacherOutBtn").addEventListener("click",function(){ logoutToLogin("teacher"); });
   }
   renderManager(); renderCoordinator(); renderSocial();
 }
@@ -5692,7 +5758,7 @@ function enterLoginRole(role){
 document.querySelectorAll("[data-login-role]").forEach(function(b){
   b.addEventListener("click",function(){
     var role=b.dataset.loginRole;
-    if(role==="student"){ $("setupOverlay").style.display="none"; showRole("student"); return; }
+    if(role==="student"){ unlockedRoles={}; ownerSession=false; $("setupOverlay").style.display="none"; showRole("student"); return; }
     if((role==="coordinator"||role==="social")&&state.roles[role]&&!state.roles[role].enabled){
       feedback($("setupFeedback"),"err","دور «"+roleLabel(role)+"» معطَّل من المدير."); return;
     }
