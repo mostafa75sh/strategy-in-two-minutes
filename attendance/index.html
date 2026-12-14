@@ -56,7 +56,7 @@
   h1,h2,h3{font-family:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif; margin:0}
   button{font-family:inherit; cursor:pointer}
   button,select,input{min-height:44px}
-  .wrap{max-width:980px;margin:0 auto;padding:0 14px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 14px;padding-inline-end:64px} /* ممر محجوز لأزرار التنقل فلا تغطي البيانات */
 
   /* ---------- header ---------- */
   header.top{
@@ -127,14 +127,15 @@
 
   /* ---------- أزرار التنقل الثابتة: رجوع / أعلى / أسفل ---------- */
   .floatnav{
-    position:fixed;inset-inline-start:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;
-    display:flex;flex-direction:column;gap:8px;
+    position:fixed;inset-inline-end:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;
+    display:flex;flex-direction:column;gap:8px;width:48px;
   }
   .floatnav button{
-    display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 12px;
-    border:2px solid #fff;border-radius:999px;background:var(--brand);color:#fff;
-    font-size:.88rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;width:48px;height:48px;min-height:48px;padding:0;
+    border:2px solid #fff;border-radius:50%;background:var(--brand);color:#fff;
+    font-size:0;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;
   }
+  @media(max-width:560px){.wrap{padding-inline-end:58px}.floatnav{inset-inline-end:5px;width:46px}.floatnav button{width:46px;height:46px}}
   .floatnav button:active{transform:scale(.96)}
   .floatnav button svg{width:20px;height:20px;flex:0 0 auto}
   .floatnav button[disabled]{opacity:.45;cursor:default}
@@ -798,6 +799,7 @@
       </div>
       <h3 style="margin:14px 0 0"><span id="classTitle"></span></h3>
       <div class="seat-front">مقدمة الصف — السبورة</div>
+      <div id="seatLegend" class="seat-legend" aria-live="polite"></div>
       <div class="students" id="studentGrid"></div>
       <p class="hint" id="classSummary" style="margin-top:12px"></p>
       <div class="exception-box" id="exceptionBox"></div>
@@ -876,8 +878,8 @@
               <option value="9">الصف التاسع (9)</option><option value="10">الصف العاشر (10)</option>
               <option value="11">الصف الحادي عشر (11)</option><option value="12">الصف الثاني عشر (12)</option>
             </select></div>
-          <div class="field" id="pasteStudentSectionField"><label for="pasteStudentSection">الشعبة</label>
-            <input type="number" id="pasteStudentSection" value="1" min="1" max="20"></div>
+          <div class="field" id="pasteStudentSectionField"><label for="pasteStudentSection">شعبة إضافية داخل الصف (اختياري — اتركها فارغة للصف أحادي الشعبة)</label>
+            <input type="number" id="pasteStudentSection" value="" min="2" max="20" placeholder="فارغة = الصف وحده"></div>
           <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية إن لصقت أسماء المعلمين وحدها</label>
             <input type="text" id="pasteTeacherSubject" placeholder="مثال: الرياضيات"></div>
           <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">صف المواد الاختيارية</label>
@@ -898,7 +900,7 @@
         <p class="hint" id="pasteNamesHint"></p>
         <div class="btnrow">
           <button class="btn accent" type="button" id="pastePreviewBtn" style="flex:2 1 220px">معاينة الملصق قبل الاعتماد</button>
-          <button class="btn secondary" type="button" id="pasteExampleBtn" style="flex:1 1 170px">مثال وهمي للتجربة</button>
+          <button class="btn secondary" type="button" id="pasteExampleBtn" style="display:none">مثال</button>
           <button class="btn secondary" type="button" id="pasteClearBtn" style="flex:1 1 110px">مسح اللصق</button>
         </div>
         <div id="pastePreview"></div>
@@ -923,7 +925,7 @@
       </div>
       <div class="btnrow"><button class="btn secondary" type="button" id="elecPasteBtn">معاينة الأسماء الملصقة</button></div>
       <div id="elecPreview"></div>
-      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويحل محل البيانات التجريبية فوراً.</p>
+      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويُعتمد محلياً فوراً.</p>
       <div class="btnrow">
         <button type="button" class="btn secondary file-pick" style="flex:1 1 170px" data-file-target="csvInput">اختيار ملف الكشف CSV</button>
         <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
@@ -971,8 +973,8 @@
       </div>
       <div class="btnrow">
         <button class="btn accent" type="button" id="smartPasteBtn">تحليل الجدول الملصق</button>
-        <button class="btn secondary" type="button" id="smartExample1Btn">مثال وهمي للتجربة: قائمة حصص</button>
-        <button class="btn secondary" type="button" id="smartExample2Btn">مثال وهمي للتجربة: جدول شبكي</button>
+        <button class="btn secondary" type="button" id="smartExample1Btn" hidden>مثال</button>
+        <button class="btn secondary" type="button" id="smartExample2Btn" hidden>مثال</button>
       </div>
       <div class="feedback" id="smartFeedback" role="status"></div>
       <div id="smartPreview" style="display:none">
@@ -1243,7 +1245,7 @@
         <div class="grid2">
           <div class="field"><label for="fId">رقم الطالب الداخلي</label><input type="text" id="fId" inputmode="numeric" required placeholder="مثال: 5001"></div>
           <div class="field"><label for="fName">اسم الطالب</label><input type="text" id="fName" required placeholder="الاسم كما في الكشف"></div>
-          <div class="field"><label for="fClass">الصف / الشعبة (مثال: 8 / 3 = الصف الثامن، الشعبة 3)</label><input type="text" id="fClass" required placeholder="مثال: 8 / 3" list="classList"><datalist id="classList"></datalist></div>
+          <div class="field"><label for="fClass">الصف (رقم الصف فقط افتراضياً — أو 8 / 2 لشعبة إضافية)</label><input type="text" id="fClass" required placeholder="مثال: 8 — أو 8 / 2 لشعبة إضافية" list="classList"><datalist id="classList"></datalist></div>
           <div class="field"><label for="fSeat">رقم الجلوس (للامتحانات، اختياري)</label><input type="text" id="fSeat" inputmode="numeric" placeholder="مثال: 123"></div>
         </div>
         <input type="hidden" id="fEditId">
@@ -1254,8 +1256,11 @@
       </form>
       <div class="feedback" id="adminFeedback" role="status"></div>
       <div class="grid2" style="margin-top:8px">
-        <div class="field"><label for="newClass">إضافة صف / شعبة جديدة</label>
-          <div class="btnrow"><input type="text" id="newClass" placeholder="مثال: 9 / 2" style="flex:2 1 120px"><button class="btn secondary" id="addClassBtn" type="button" style="flex:1 1 90px">إضافة</button></div>
+        <div class="field"><label for="newClass">إضافة صف جديد (أحادي الشعبة افتراضياً — اكتب رقم الصف فقط)</label>
+          <div class="btnrow"><input type="text" id="newClass" placeholder="مثال: 9" style="flex:2 1 120px"><button class="btn secondary" id="addClassBtn" type="button" style="flex:1 1 90px">إضافة صف</button></div>
+        </div>
+        <div class="field"><label for="addSectionClass">إضافة شعبة داخل صف موجود (عند الحاجة فقط)</label>
+          <div class="btnrow"><select id="addSectionClass" style="flex:2 1 120px"></select><input type="number" id="addSectionNo" min="2" max="20" placeholder="رقم الشعبة" style="flex:1 1 100px"><button class="btn secondary" id="addSectionBtn" type="button" style="flex:1 1 110px">إضافة شعبة</button></div>
         </div>
         <div class="field"><label for="adminSearch">بحث سريع بالاسم أو الرقم</label><input type="search" id="adminSearch" placeholder="ابحث…"></div>
       </div>
@@ -1263,10 +1268,11 @@
       <p class="hint">عدّل اسم الصف/الشعبة فينتقل طلابه وسجلاته معه. وحذف الصف يحذفه كاملاً بطلابه دفعة واحدة بعد رسالة تأكيد — لا حذف طالباً طالباً.</p>
       <div class="grid2">
         <div class="field"><label for="manageClass">الصف / الشعبة</label><select id="manageClass"></select></div>
-        <div class="field"><label for="renameClass">الاسم الجديد عند التعديل</label><input type="text" id="renameClass" placeholder="مثال: 11 / 3"></div>
+        <div class="field"><label for="renameClass">الاسم الجديد عند التعديل</label><input type="text" id="renameClass" placeholder="مثال: 11 — أو 11 / 2 لشعبة إضافية"></div>
       </div>
       <div class="btnrow">
         <button class="btn secondary" id="renameClassBtn" type="button">تعديل اسم الصف / الشعبة</button>
+        <button class="btn accent" id="promoteClassBtn" type="button">ترحيل الصف للسنة التالية (الخامس ← السادس)</button>
         <button class="btn danger" id="deleteClassBtn" type="button">حذف الصف / الشعبة</button>
       </div>
       <div class="feedback" id="classFeedback" role="status"></div>
@@ -1475,15 +1481,15 @@
 </nav>
 
 <div class="floatnav no-print" id="floatNav" aria-label="أزرار التنقل">
-  <button type="button" id="backBtn" aria-label="رجوع للخلف">
+  <button type="button" id="backBtn" aria-label="رجوع للخلف" title="رجوع">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
     رجوع
   </button>
-  <button type="button" id="topBtn" aria-label="الذهاب إلى أعلى الصفحة">
+  <button type="button" id="topBtn" aria-label="الذهاب إلى أعلى الصفحة" title="أعلى الصفحة">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     أعلى الصفحة
   </button>
-  <button type="button" id="bottomBtn" aria-label="الذهاب إلى أسفل الصفحة">
+  <button type="button" id="bottomBtn" aria-label="الذهاب إلى أسفل الصفحة" title="أسفل الصفحة">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
     أسفل الصفحة
   </button>
@@ -1497,27 +1503,7 @@
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
 
-/* ---------- بيانات تجريبية وهمية واضحة ---------- */
-var demoNames = ["طالب تجريبي أول","طالب تجريبي ثانٍ","طالب تجريبي ثالث","طالب تجريبي رابع","طالب تجريبي خامس","طالب تجريبي سادس","طالب تجريبي سابع","طالب تجريبي ثامن"];
-function demoStudents(){
-  var out=[], classes=[["5 / 1",5000],["11 / 1",11000],["12 / 1",12000]];
-  classes.forEach(function(c){
-    demoNames.forEach(function(n,i){ out.push({id:String(c[1]+i+1), name:n, cls:c[0]}); });
-  });
-  return out;
-}
-/* الصفوف الافتراضية: الخامس حتى الثاني عشر، شعبتان لكل صف */
-function defaultClasses(){
-  var out=[];
-  for(var g=5;g<=12;g++){ out.push(g+" / 1"); out.push(g+" / 2"); }
-  return out;
-}
-function demoGroups(){
-  return [
-    {id:"grp-demo-physics",subject:"فيزياء",label:"مجموعة 1",grade:"11",members:["11001","11002","11003","11004","11005"]},
-    {id:"grp-demo-math",subject:"رياضيات تطبيقية",label:"مجموعة 1",grade:"11",members:["11003","11004","11005","11006","11007","11008"]}
-  ];
-}
+/* يبدأ فارغاً تماماً: لا أسماء جاهزة إطلاقاً — المدير/المالك وحده يضيف الأسماء محلياً. */
 /* ٣٥ حساب معلم افتراضياً بأكواد سهلة فريدة T01..T35 — بلا أي أسماء حقيقية.
    المدير وحده يربط كل كود باسم صاحبه محلياً على جهازه، أو يغيّر الكود
    إلى رمز مادة+رقم له معنى عنده، ويضيف/يحذف/يعدّل بحرية. */
@@ -1712,6 +1698,29 @@ function applyPersisted(data){
   if(isPlainObj(data.socialNotes)) state.socialNotes=data.socialNotes;
   state.confirmations=isPlainObj(data.confirmations)?data.confirmations:{};
   state.semesters=isPlainObj(data.semesters)?data.semesters:{"الفصل الأول":null,"الفصل الثاني":null};
+  /* تنظيف أي أسماء جاهزة/تجريبية قديمة وتوحيد الصف أحادي الشعبة (5/1 تصبح 5) */
+  var _demoRe=/^(طالب|معلم)\s+(تجريبي|وهمي)/;
+  state.students=(state.students||[]).filter(function(x){return !_demoRe.test(String(x.name||"").trim());});
+  state.students.forEach(function(x){x.cls=canonicalClass(x.cls);});
+  state.extraClasses=Array.from(new Set((state.extraClasses||[]).map(canonicalClass).filter(Boolean)));
+  state.groups=(state.groups||[]).filter(function(g){return String(g.id||"").indexOf("grp-demo")!==0;});
+  (state.teachers||[]).forEach(function(tc){
+    if(_demoRe.test(String(tc.name||"").trim())){tc.name="";tc.subject="";tc.enabled=false;tc.pendingActivation=true;}
+    if(Array.isArray(tc.classes)) tc.classes=Array.from(new Set(tc.classes.map(canonicalClass).filter(Boolean)));
+  });
+  ["records","confirmations"].forEach(function(field){
+    var src=state[field]||{},dst={};
+    Object.keys(src).forEach(function(k){
+      var parts=k.split("|");
+      if(parts[2]&&parts[2].indexOf("cls:")===0) parts[2]="cls:"+canonicalClass(parts[2].slice(4));
+      var nk=parts.join("|");
+      if(dst[nk]&&src[k]&&typeof src[k]==="object"&&!Array.isArray(src[k])) Object.assign(dst[nk],src[k]); else dst[nk]=src[k];
+    });
+    state[field]=dst;
+  });
+  (state.exams||[]).forEach(function(ex){ if(ex.cls) ex.cls=canonicalClass(ex.cls); });
+  (state.timetable||[]).forEach(function(e){ if(e.cls) e.cls=canonicalClass(e.cls); });
+  state.isDemo=false;
   /* جلسة الدخول الحالية لا تُحفظ ولا تُستعاد: عند كل فتح يدخل كل مستخدم برمزه من جديد */
   state.currentRole="teacher"; state.currentTeacherId=null; state.currentStudentId=null;
 }
@@ -1780,9 +1789,18 @@ function classSort(a,b){
   }
   return String(a)<String(b)?-1:1;
 }
-function classes(){ var seen={},out=[]; state.students.forEach(function(s){ if(!seen[s.cls]){seen[s.cls]=1;out.push(s.cls);} }); (state.extraClasses||[]).forEach(function(c){ if(!seen[c]){seen[c]=1;out.push(c);} }); return out.sort(classSort); }
-function classesOfStudents(list){ var seen={},out=[]; (list||[]).forEach(function(s){ if(s.cls&&!seen[s.cls]){seen[s.cls]=1;out.push(s.cls);} }); return out.sort(classSort); }
+function classes(){ var seen={},out=[]; state.students.forEach(function(s){ var c=canonicalClass(s.cls); if(c&&!seen[c]){seen[c]=1;out.push(c);} }); (state.extraClasses||[]).forEach(function(x){ var c=canonicalClass(x); if(c&&!seen[c]){seen[c]=1;out.push(c);} }); return out.sort(classSort); }
+function classesOfStudents(list){ var seen={},out=[]; (list||[]).forEach(function(s){ var c=canonicalClass(s.cls); if(c&&!seen[c]){seen[c]=1;out.push(c);} }); return out.sort(classSort); }
 function gradeOf(cls){ var m=String(cls||"").match(/\d+/); return m?m[0]:""; }
+function sectionOf(cls){ var m=String(cls||"").match(/\/\s*(\d{1,2})/); return m?parseInt(m[1],10):0; }
+/* الصف أحادي الشعبة افتراضياً: «5» وحده، ولا تظهر شعبة إلا إن أضافها المدير (5 / 2) */
+function canonicalClass(cls){
+  var t=String(cls||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).trim();
+  var m=t.match(/^(?:الصف\s*)?([1-9]|1[0-2])(?:\s*[\/\-]\s*(\d{1,2}))?$/);
+  if(m){ var sec=m[2]?parseInt(m[2],10):0; return sec>1?(m[1]+" / "+sec):m[1]; }
+  return t;
+}
+function classDisplay(cls){ return canonicalClass(cls); }
 var SESSION_LIST=["قبل الطابور","الطابور","الحصة الأولى","الحصة الثانية","الحصة الثالثة","الحصة الرابعة","الحصة الخامسة","الحصة السادسة","الحصة السابعة","الحصة الثامنة"];
 function teacherById(id){ var ts=state.teachers||[]; for(var i=0;i<ts.length;i++) if(ts[i].id===id) return ts[i]; return null; }
 function currentTeacher(){ return state.currentRole==="teacher"?teacherById(state.currentTeacherId):null; }
@@ -2341,13 +2359,20 @@ function renderClass(){
   var pool=seatPool();
   var seatNo={}; pool.forEach(function(s,i){seatNo[s.id]=i+1;});
   var list=pool.filter(function(s){ return !q || normSearch(s.name).indexOf(q)>-1 || normSearch(s.id).indexOf(q)>-1; });
+  var _st0=statsFor(pool);
+  var _legend=$("seatLegend");
+  if(_legend) _legend.innerHTML='<span class="seat-chip ok">حاضر '+_st0.present+'</span><span class="seat-chip bad">غائب '+_st0.absent+'</span><span class="seat-chip warn">متأخر '+_st0.late+'</span>'
+    +'<span class="seat-progress" role="img" aria-label="نسبة الحضور '+(_st0.total?Math.round(_st0.present/_st0.total*100):0)+' بالمئة"><i style="width:'+(_st0.total?Math.round(_st0.present/_st0.total*100):0)+'%"></i></span>'
+    +'<span class="seat-chip total">'+(_st0.total?Math.round(_st0.present/_st0.total*100):0)+'٪ حضور</span>';
   $("studentGrid").innerHTML=list.length?list.map(function(s){
     var st=statusOf(s), r=curRec()[s.id];
     var label=st==="absent"?"غائب — المس للإلغاء":st==="late"?"متأخر — المس للإلغاء":(r?"حاضر ✓":"حاضر");
+    var rowNo=Math.floor((seatNo[s.id]-1)/4)+1;
+    var initial=(String(s.name||"").trim().charAt(0)||"؟");
     return '<button type="button" class="stu st-'+st+'" data-id="'+esc(s.id)+'" aria-pressed="'+(st!=="present")+'" aria-label="مقعد '+seatNo[s.id]+'، '+esc(s.name)+'، '+label+'">'
       +'<span class="seat-top"><span class="seat-no">'+seatNo[s.id]+'</span><span class="pill '+st+'">'+label+'</span></span>'
-      +'<span class="nm">'+esc(s.name)+'</span>'
-      +'<span class="meta"><span>رقم '+esc(s.id)+'</span><span>صف '+esc(s.cls)+'</span></span></button>';
+      +'<span class="nm" data-initial="'+esc(initial)+'">'+esc(s.name)+'</span>'
+      +'<span class="meta"><span>قاعة '+rowNo+'</span><span>'+esc(s.id)+'</span></span></button>';
   }).join(""):'<div class="empty">لا مقعد مطابقاً للبحث — امسح البحث لعرض كل المقاعد.</div>';
   var s=statsFor(pool), conf=confirmationState();
   $("classSummary").textContent=(grp?("المجموعة الاختيارية «"+groupName(grp)+"»"):("صف "+cls))+": "+s.present+" حاضراً من "+s.total+" — غائب "+s.absent+"، متأخر "+s.late+"."
@@ -2824,7 +2849,7 @@ $("csvInput").addEventListener("change",function(){
       if(ci<0)ci=0; if(cn<0)cn=1; if(cc<0)cc=2;
       var students=[],seen={};
       rows.slice(1).forEach(function(r){
-        var id=String(r[ci]||"").trim(), name=String(r[cn]||"").trim(), cls=String(r[cc]||"").trim()||"بدون صف";
+        var id=String(r[ci]||"").trim(), name=String(r[cn]||"").trim(), cls=canonicalClass(String(r[cc]||"").trim())||"بدون صف";
         if(id&&name&&!seen[id]){ seen[id]=1; students.push({id:id,name:name,cls:cls,seat:cs>-1?String(r[cs]||"").trim():""}); }
       });
       if(!students.length) throw new Error("none");
@@ -2864,11 +2889,11 @@ function impIsName(t){
 function impClassOf(t){
   t=impNorm(t);
   var m=t.match(/(?:الصف\s*)?([5-9]|1[0-2])\s*[\/\-]\s*(\d{1,2})/);
-  if(m) return m[1]+" / "+(+m[2]);
+  if(m) return (+m[2])>1?(m[1]+" / "+(+m[2])):m[1];
   var ord={"الخامس":5,"السادس":6,"السابع":7,"الثامن":8,"التاسع":9,"العاشر":10,"الحادي عشر":11,"الثاني عشر":12};
-  for(var k in ord){ if(t.indexOf(k)>-1){ var sm=t.match(/شعبة\s*(\d{1,2})/); return ord[k]+" / "+(sm?+sm[1]:1); } }
+  for(var k in ord){ if(t.indexOf(k)>-1){ var sm=t.match(/شعبة\s*(\d{1,2})/); return (sm&&+sm[1]>1)?(ord[k]+" / "+(+sm[1])):String(ord[k]); } }
   m=t.match(/(?:الصف|صف)\s*([5-9]|1[0-2])\b/);
-  if(m) return m[1]+" / 1";
+  if(m) return m[1];
   return "";
 }
 function impSubjectOf(t){
@@ -2981,7 +3006,7 @@ function impApply(previewEl,replaceStudents,replaceAll){
     var cls=impClassOf(tr.querySelector("[data-imp-cls]").value)||impNorm(tr.querySelector("[data-imp-cls]").value);
     var subject=impNorm(tr.querySelector("[data-imp-subject]").value);
     if(type==="ignore"||!impIsName(name)) return;
-    if(type==="student"){ if(!cls) cls="5 / 1"; students.push({name:name,cls:cls}); }
+    if(type==="student"){ cls=canonicalClass(cls)||"5"; students.push({name:name,cls:cls}); }
     else teachers.push({name:name,subject:subject});
   });
   students.sort(function(a,b){return classSort(a.cls,b.cls)||a.name.localeCompare(b.name,"ar");});
@@ -2990,8 +3015,8 @@ function impApply(previewEl,replaceStudents,replaceAll){
   if(students.length){
     var per={},incoming=students.map(function(s){
       per[s.cls]=(per[s.cls]||0)+1;
-      var g=(s.cls.match(/\d+/)||["5"])[0],sec=(s.cls.match(/\/\s*(\d+)/)||[,"1"])[1];
-      return {id:g+"-"+sec+"-"+String(per[s.cls]).padStart(2,"0"),name:s.name,cls:s.cls,seat:String(per[s.cls])};
+      var g=(s.cls.match(/\d+/)||["5"])[0],sec=sectionOf(s.cls);
+      return {id:g+(sec>1?("-"+sec):"")+"-"+String(per[s.cls]).padStart(2,"0"),name:s.name,cls:s.cls,seat:String(per[s.cls])};
     });
     if(replaceStudents||state.isDemo||!state.students.length){
       state.students=incoming; state.records={}; state.groups=[]; state.studentPins={}; state.currentStudentId=null; addedS=incoming.length;
@@ -3041,9 +3066,9 @@ var pasteHints={
   elective:"كل سطر طالب ومواده التي اختارها: «الاسم: الفيزياء، الكيمياء»، أو جدول Excel ترويسته أسماء المواد وعلامة X أو ✓ في خانة المادة المختارة، أو أسماء مادة واحدة فقط (اكتب المادة أعلاه). اختر الصف 10 أو 11 أو 12، وتُطابَق الأسماء مع كشف الصف المستورد."
 };
 var pasteExamples={
-  students:"اسم الطالب\tالصف\nطالب تجريبي أول\t7 / 1\nطالب تجريبي ثانٍ\t7 / 1\nطالب تجريبي ثالث\t8 / 1",
-  teachers:"معلم تجريبي أول\nمعلم تجريبي ثانٍ\nمعلم تجريبي ثالث",
-  elective:"اسم الطالب\tالفيزياء\tالكيمياء\tالأحياء\nطالب تجريبي أول\tX\t\tX\nطالب تجريبي ثانٍ\t\tX\t"
+  students:"الصق أسماء الصف المختار هنا — اسم في كل سطر",
+  teachers:"",
+  elective:"الصق أسماء طلاب المادة وموادهم هنا"
 };
 function pasteSetMode(mode){
   pasteMode=mode;
@@ -3095,7 +3120,7 @@ function pasteNameOf(cells,exclude){
 }
 function pasteParseStudents(text){
   impPending={students:[],teachers:[],unknown:[]};
-  var defCls=($("pasteStudentClass").value||"5")+" / "+(parseInt(($("pasteStudentSection")||{}).value,10)||1);
+  var _sec=parseInt(($("pasteStudentSection")||{}).value,10)||0; var defCls=($("pasteStudentClass").value||"5")+(_sec>1?(" / "+_sec):"");
   var ctxCls="";
   pasteRows(text).forEach(function(cells){
     var line=cells.join(" | ");
@@ -3793,6 +3818,8 @@ function renderAdmin(){
         return "<tr><td><b>"+esc(c)+"</b></td><td>"+n+"</td><td>"+(n?"مشغولة":"فارغة")+"</td></tr>";
       }).join("")+"</tbody></table></div>";
   }
+  var asc=$("addSectionClass");
+  if(asc){ var prevA=asc.value; asc.innerHTML=visibleClasses().map(function(c){return '<option value="'+esc(c)+'">صف '+esc(c)+'</option>';}).join("")||'<option value="">لا صفوف بعد</option>'; if(visibleClasses().indexOf(prevA)>-1) asc.value=prevA; }
   var q=($("adminSearch").value||"").trim();
   var list=visibleStudents().filter(function(s){return !q||s.name.indexOf(q)>-1||s.id.indexOf(q)>-1||s.cls.indexOf(q)>-1;});
   $("adminCount").textContent="إجمالي الطلاب: "+visibleStudents().length+" في "+visibleClasses().length+" صفاً/شعبة"+(q?(" — نتائج البحث: "+list.length):"")+(list.length>60?" (يُعرض أول 60 — ضيّق البحث)":"");
@@ -3804,7 +3831,7 @@ function renderAdmin(){
 $("stuForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(!canEditData()){ feedback($("adminFeedback"),"err","التعديل للمدير/المسؤول فقط بحسب الصلاحيات."); return; }
-  var id=$("fId").value.trim(),name=$("fName").value.trim(),cls=$("fClass").value.trim(),seat=$("fSeat").value.trim(),editId=$("fEditId").value;
+  var id=$("fId").value.trim(),name=$("fName").value.trim(),cls=canonicalClass($("fClass").value.trim()),seat=$("fSeat").value.trim(),editId=$("fEditId").value;
   if(!id||!name||!cls) return;
   var clash=byId(id);
   if(clash&&clash.id!==editId){ feedback($("adminFeedback"),"err","الرقم "+id+" مستخدم لطالب آخر: "+clash.name+" — اختر رقماً مختلفاً."); return; }
@@ -3837,7 +3864,7 @@ $("stuCancelBtn").addEventListener("click",function(){
 });
 $("addClassBtn").addEventListener("click",function(){
   if(!canEditData()){ toast("التعديل للمدير/المسؤول فقط بحسب الصلاحيات."); return; }
-  var c=$("newClass").value.trim(); if(!c) return;
+  var c=canonicalClass($("newClass").value.trim()); if(!c) return;
   if(classes().indexOf(c)>-1){ toast("هذا الصف موجود أصلاً."); return; }
   state.extraClasses.push(c); $("newClass").value="";
   audit("إضافة صف / شعبة","","","صف "+c,"");
@@ -3846,7 +3873,7 @@ $("addClassBtn").addEventListener("click",function(){
 });
 $("renameClassBtn").addEventListener("click",function(){
   if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المسؤول فقط بحسب الصلاحيات."); return; }
-  var oldC=$("manageClass").value, newC=$("renameClass").value.trim();
+  var oldC=$("manageClass").value, newC=canonicalClass($("renameClass").value.trim());
   if(!oldC||!newC){ feedback($("classFeedback"),"err","اختر الصف/الشعبة واكتب الاسم الجديد."); return; }
   if(newC===oldC){ feedback($("classFeedback"),"warn","الاسم الجديد هو نفسه الحالي."); return; }
   if(classes().indexOf(newC)>-1){ feedback($("classFeedback"),"err","يوجد صف/شعبة بهذا الاسم أصلاً: "+newC); return; }
@@ -3864,6 +3891,52 @@ $("renameClassBtn").addEventListener("click",function(){
   audit("تعديل صف / شعبة","انتقل الطلاب وسجلات التسجيل والامتحانات إلى الاسم الجديد","صف "+oldC,"صف "+newC+" ("+moved+" طالباً)","");
   render();
   feedback($("classFeedback"),"ok","✓ عُدّل «"+oldC+"» إلى «"+newC+"» وانتقل معه "+moved+" طالباً وسجلاته.");
+});
+$("addSectionBtn").addEventListener("click",function(){
+  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المالك فقط."); return; }
+  var base=canonicalClass($("addSectionClass").value), no=parseInt($("addSectionNo").value,10);
+  var grade=parseInt(gradeOf(base),10);
+  if(!grade||!(no>1)){ feedback($("classFeedback"),"err","اختر صفاً موجوداً واكتب رقم شعبة إضافية أكبر من 1 (مثلاً 2). الصف وحده هو الافتراضي بلا شعبة."); return; }
+  var c=grade+" / "+no;
+  if(classes().indexOf(c)>-1){ feedback($("classFeedback"),"warn","الشعبة موجودة أصلاً: صف "+c); return; }
+  state.extraClasses.push(c); $("addSectionNo").value="";
+  audit("إضافة شعبة داخل صف","","صف "+grade,"صف "+c,"");
+  render(); feedback($("classFeedback"),"ok","✓ أُضيفت شعبة داخل الصف: صف "+c+" — أضف طلابها من نموذج الإضافة أو اللصق.");
+});
+$("promoteClassBtn").addEventListener("click",function(){
+  if(!canEditData()){ feedback($("classFeedback"),"err","الترحيل للمدير/المالك فقط."); return; }
+  var oldC=canonicalClass($("manageClass").value), grade=parseInt(gradeOf(oldC),10), sec=sectionOf(oldC);
+  if(!grade){ feedback($("classFeedback"),"err","اختر صفاً أولاً."); return; }
+  if(grade>=12){ feedback($("classFeedback"),"warn","الصف الثاني عشر هو الأخير — لا ترحيل بعده. احذفه أو أرشفه عند تخرّج طلابه."); return; }
+  var newC=String(grade+1)+(sec>1?(" / "+sec):"");
+  var n=state.students.filter(function(x){return canonicalClass(x.cls)===oldC;}).length;
+  var merge=classes().indexOf(newC)>-1;
+  if(!confirm("ترحيل صف "+oldC+" إلى صف "+newC+" للسنة التالية؟\n\nسينتقل طلابه الـ"+n+" وسجلاته معه."+(merge?"\nتنبيه: صف "+newC+" موجود أصلاً، وسيُدمج المرحَّلون فيه.":"")+"\n\nاضغط «موافق» للترحيل أو «إلغاء» للتراجع.")){
+    feedback($("classFeedback"),"warn","أُلغي ترحيل صف "+oldC+" — لم يتغير شيء."); return;
+  }
+  state.students.forEach(function(x){ if(canonicalClass(x.cls)===oldC) x.cls=newC; });
+  state.extraClasses=Array.from(new Set((state.extraClasses||[]).map(function(c){return canonicalClass(c)===oldC?newC:canonicalClass(c);})));
+  if(state.extraClasses.indexOf(newC)<0) state.extraClasses.push(newC);
+  (state.exams||[]).forEach(function(ex){ if(canonicalClass(ex.cls)===oldC) ex.cls=newC; });
+  (state.timetable||[]).forEach(function(e){ if(canonicalClass(e.cls)===oldC) e.cls=newC; });
+  (state.groups||[]).forEach(function(g){
+    var members=groupMembers(g);
+    if(String(g.grade)===String(grade)&&members.length&&members.every(function(x){return x.cls===newC;})) g.grade=String(grade+1);
+  });
+  ["records","confirmations"].forEach(function(field){
+    var src=state[field]||{},dst={};
+    Object.keys(src).forEach(function(k){
+      var parts=k.split("|");
+      if(parts[2]==="cls:"+oldC) parts[2]="cls:"+newC;
+      var nk=parts.join("|");
+      if(dst[nk]&&src[k]&&typeof src[k]==="object"&&!Array.isArray(src[k])) Object.assign(dst[nk],src[k]); else dst[nk]=src[k];
+    });
+    state[field]=dst;
+  });
+  audit("ترحيل صف للسنة التالية","انتقل الطلاب والسجلات إلى الصف التالي","صف "+oldC,"صف "+newC+" ("+n+" طالباً)"+(merge?" — دُمج في صف موجود":""),"");
+  render();
+  feedback($("classFeedback"),"ok","✓ رُحّل صف "+oldC+" إلى صف "+newC+" بطلابه الـ"+n+" وسجلاته، ودُوّن في سجل التدقيق.");
+  toast("✓ رُحّل الصف إلى "+newC);
 });
 $("deleteClassBtn").addEventListener("click",function(){
   if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
@@ -5507,7 +5580,7 @@ function SI_parseClass(classCell,sectionCell,noSectionMode){
   }
   if(!grade||grade<1||grade>12) return null;
   var sectionMissing=!section;
-  var cls=section?grade+" / "+section:(noSectionMode==="none"?String(grade):grade+" / 1");
+  var cls=section>1?grade+" / "+section:String(grade); /* أحادي الشعبة افتراضياً */
   return {grade:grade,section:section||0,sectionMissing:sectionMissing,cls:cls,raw:raw};
 }
 function SI_cleanTeacher(cell){
@@ -5793,7 +5866,7 @@ function SI_validate(entries,skippedNoClass){
   if(missing.session) warnings.push("نقص: "+missing.session+" حصة بلا رقم حصة — يُربط المعلم بصفها دون حصة محددة.");
   if(missing.section) warnings.push("نقص: "+missing.section+" حصة بلا شعبة — عولجت بحسب اختيارك أسفل المعاينة.");
   if(deduped.some(function(e){return SI_norm(e.teacher).indexOf("وهمي")>-1;}))
-    warnings.push("تنبيه: هذا جدول وهمي للتجربة — لا تعتمده على بيانات المدرسة الحقيقية.");
+    warnings.push("تنبيه: هذا جدول الحصص — لا تعتمده على بيانات المدرسة الحقيقية.");
   return {entries:deduped,duplicates:duplicates,conflicts:conflicts,missing:missing,warnings:warnings};
 }
 function SI_analyze(rows,opts){
@@ -5989,25 +6062,25 @@ $("smartPasteBtn").addEventListener("click",function(){
   smartAnalyze(SI_parseDelimited(text),"نص منسوخ ملصق");
 });
 var SMART_EXAMPLE_1="اليوم\tالحصة\tالصف\tالشعبة\tالمادة\tالمعلم\tاختياري\n"+
-  "الأحد\tالحصة الأولى\t8\t1\tرياضيات\tمعلم وهمي (أ)\tلا\n"+
-  "الأحد\tالحصة الثانية\t8\t1\tلغة عربية\tمعلم وهمي (ب)\tلا\n"+
-  "الاثنين\tالحصة الأولى\t8\t2\tرياضيات\tمعلم وهمي (أ)\tلا\n"+
-  "الاثنين\tالحصة الثالثة\t11\t1\tفيزياء\tمعلم وهمي (ج)\tنعم\n"+
-  "الأحد\tالحصة الأولى\t8\t1\tرياضيات\tمعلم وهمي (أ)\tلا\n"+
-  "الثلاثاء\tالحصة الرابعة\t12\t1\tرياضيات تطبيقية\tمعلم وهمي (أ)\tنعم";
-var SMART_EXAMPLE_2="جدول وهمي للتجربة\n"+
+  "الأحد\tالحصة الأولى\t8\t1\tرياضيات\tاسم المعلم\tلا\n"+
+  "الأحد\tالحصة الثانية\t8\t1\tلغة عربية\tاسم المعلم\tلا\n"+
+  "الاثنين\tالحصة الأولى\t8\t2\tرياضيات\tاسم المعلم\tلا\n"+
+  "الاثنين\tالحصة الثالثة\t11\t1\tفيزياء\tاسم المعلم\tنعم\n"+
+  "الأحد\tالحصة الأولى\t8\t1\tرياضيات\tاسم المعلم\tلا\n"+
+  "الثلاثاء\tالحصة الرابعة\t12\t1\tرياضيات تطبيقية\tاسم المعلم\tنعم";
+var SMART_EXAMPLE_2="جدول الحصص\n"+
   "اليوم / الحصة\tالحصة الأولى\tالحصة الثانية\tالحصة الثالثة\n"+
-  "الأحد\tرياضيات - 8/1 - معلم وهمي (أ)\tعلوم - 8/1 - معلم وهمي (ب)\tلغة إنجليزية - 9/2 - معلم وهمي (ج)\n"+
-  "الاثنين\tلغة عربية - 8/1 - معلم وهمي (د)\tفيزياء - 11/1 - معلم وهمي (ب)\tرياضيات - 9/2 - معلم وهمي (أ)";
+  "الأحد\tرياضيات - 8/1 - اسم المعلم\tعلوم - 8/1 - اسم المعلم\tلغة إنجليزية - 9/2 - اسم المعلم\n"+
+  "الاثنين\tلغة عربية - 8/1 - اسم المعلم\tفيزياء - 11/1 - اسم المعلم\tرياضيات - 9/2 - اسم المعلم";
 $("smartExample1Btn").addEventListener("click",function(){
   $("smartPaste").value=SMART_EXAMPLE_1;
   smartState.sheets=null; $("smartSheetField").style.display="none";
-  smartAnalyze(SI_parseDelimited(SMART_EXAMPLE_1),"مثال وهمي: قائمة حصص (فيه تكرار مقصود للتجربة)");
+  smartAnalyze(SI_parseDelimited(SMART_EXAMPLE_1),"قائمة حصص");
 });
 $("smartExample2Btn").addEventListener("click",function(){
   $("smartPaste").value=SMART_EXAMPLE_2;
   smartState.sheets=null; $("smartSheetField").style.display="none";
-  smartAnalyze(SI_parseDelimited(SMART_EXAMPLE_2),"مثال وهمي: جدول شبكي أيام × حصص");
+  smartAnalyze(SI_parseDelimited(SMART_EXAMPLE_2),"جدول شبكي");
 });
 $("smartCancelBtn").addEventListener("click",function(){
   smartState={rows:null,source:"",sheets:null,sheetName:"",analysis:null,plan:null,approved:false,lastPins:[]};
@@ -6445,9 +6518,11 @@ document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(
 
 <!-- تثبيت التطبيق (PWA): Windows وAndroid وiPhone — يعمل دون إنترنت بعد التثبيت -->
 <style>
-#pwaInstallBtn{position:fixed;inset-inline-end:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 20px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer}
+#pwaInstallBtn{position:fixed;inset-inline-end:5px;bottom:calc(234px + env(safe-area-inset-bottom,0px));z-index:61;width:46px;height:46px;padding:0;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:50%;font-size:0;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer}
 #pwaInstallBtn[hidden]{display:none}
-#pwaUpdateBtn{position:fixed;inset-inline-end:14px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:999px;padding:10px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.30);cursor:pointer}
+#pwaInstallBtn::after{content:"⬇";font-size:20px;font-weight:900}
+#pwaUpdateBtn::after{content:"🔄";font-size:19px}
+#pwaUpdateBtn{position:fixed;inset-inline-end:5px;bottom:calc(288px + env(safe-area-inset-bottom,0px));z-index:61;width:46px;height:46px;padding:0;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:50%;font-size:0;box-shadow:0 6px 22px rgba(0,0,0,.30);cursor:pointer}
 #pwaUpdateBtn:disabled{opacity:.6}
 img.school{object-fit:contain;background:#fff;border-radius:12px}
 @media(max-width:560px){.footer-logos{flex-wrap:wrap}.footer-logos span{order:3;flex:1 1 100%;text-align:center}.footer-logos img.school{width:124px!important}.footer-logos img.vision{margin-inline-start:auto}}
@@ -6459,11 +6534,11 @@ img.vision{object-fit:contain;background:#fff;border-radius:12px}
 #pwaCard ol{margin:6px 0;padding-inline-start:22px}
 #pwaCard .pwaGo{background:#0e7c86;color:#fff;border:0;border-radius:12px;padding:12px 22px;font:700 17px system-ui;cursor:pointer;width:100%;margin-top:10px}
 #pwaCard .pwaClose{background:#eef3f7;color:#0b3b5e;border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui;cursor:pointer;width:100%;margin-top:8px}
-@media(max-width:560px){#pwaInstallBtn{font-size:13px;padding:9px 13px}#pwaUpdateBtn{font-size:12px;padding:8px 11px;bottom:calc(122px + env(safe-area-inset-bottom,0px))}}
+
 @media print{#pwaUpdateBtn,#pwaInstallBtn,#pwaModal{display:none!important}}
 </style>
-<button id="pwaUpdateBtn" type="button" title="جلب أحدث نسخة وإصلاح الصور والشعارات">🔄 تحديث التطبيق</button>
-<button id="pwaInstallBtn" type="button">⬇ تثبيت التطبيق على الجهاز</button>
+<button id="pwaUpdateBtn" type="button" aria-label="تحديث التطبيق" title="تحديث التطبيق — جلب أحدث نسخة">🔄</button>
+<button id="pwaInstallBtn" type="button" aria-label="تثبيت التطبيق على الجهاز" title="تثبيت التطبيق على الجهاز">⬇</button>
 <div id="pwaModal" hidden role="dialog" aria-modal="true" aria-label="تثبيت تطبيق حضور بلا ورق">
  <div id="pwaCard">
   <h2>تثبيت «حضور بلا ورق»</h2>
@@ -6634,6 +6709,20 @@ document.addEventListener('pointerdown',load,{once:true});})();
 .dash-kpis .stat,.stats .stat{border-radius:16px;box-shadow:0 8px 20px rgba(6,59,77,.09)}
 @media(max-width:560px){.pro-donut{width:96px;height:96px}#studentGrid{padding:9px}}
 @media print{.pro-charts{break-inside:avoid}}
+/* خريطة صف أوضح: مقاعد كمكاتب، ممر وسطي، ملخص حضور فوري */
+.seat-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.seat-chip{border-radius:999px;padding:5px 12px;font-weight:900;font-size:.9rem;border:1.5px solid var(--line);background:var(--surface)}
+.seat-chip.ok{color:var(--ok);background:var(--ok-bg)}.seat-chip.bad{color:var(--danger);background:var(--danger-bg)}
+.seat-chip.warn{color:var(--warn);background:var(--warn-bg)}.seat-chip.total{color:var(--brand2)}
+.seat-progress{flex:1 1 120px;height:14px;border-radius:999px;background:#e8f0ed;overflow:hidden;border:1px solid var(--line)}
+.seat-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e9bb5,#0ea47a);transition:width .45s ease}
+#studentGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#studentGrid .stu{min-height:122px;border-top:10px solid #b9d8cc;border-radius:18px 18px 14px 14px;text-align:right}
+#studentGrid .stu.st-absent{border-top-color:#d64545}
+#studentGrid .stu.st-late{border-top-color:#f2a81d}
+#studentGrid .stu:focus-visible{outline:3px solid #0e9bb5;outline-offset:2px}
+@media(max-width:820px){#studentGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#studentGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#studentGrid .stu{min-height:116px}}
 </style>
 <script>
 /* رسوم بيانية من السجل الفعلي فقط — لا أرقام مخترعة */
