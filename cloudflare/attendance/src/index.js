@@ -133,7 +133,12 @@ const EVENT_FIELDS = new Set([
   "total",
   "studentId", // حدث التصحيح فقط
   "status", // حدث التصحيح فقط
+  "absenceReasons", // حدث التأكيد: {رقم داخلي: رمز سبب} — رموز مغلقة فقط، لا نص حر
+  "absenceReason", // حدث التصحيح: رمز سبب الغياب أو فارغ
 ]);
+
+// أسباب عدم وجود الطالب: رموز مغلقة فقط — النص الحر للسبب الآخر يبقى على جهاز المعلم محلياً
+const ABSENCE_REASON_CODES = new Set(["excused", "competition", "other"]);
 const DELETE_FIELDS = new Set(["id"]);
 
 class ValidationError extends Error {
@@ -709,6 +714,31 @@ function validateEvent(raw, env) {
   }
   // total=0 في التأكيد = تراجع مدير بلا أعداد (كما يرسله العميل) — مقبول.
 
+  // absenceReasons: خريطة رقم داخلي -> رمز سبب مغلق، ومفاتيحها من الغائبين فقط
+  let absenceReasons = {};
+  if (raw.absenceReasons !== undefined) {
+    if (!isConfirmation) {
+      throw new ValidationError(400, "absenceReasons تُرسل في حدث التأكيد فقط.", "absenceReasons");
+    }
+    if (!raw.absenceReasons || typeof raw.absenceReasons !== "object" || Array.isArray(raw.absenceReasons)) {
+      throw new ValidationError(400, "absenceReasons يجب أن تكون خريطة رقم داخلي إلى رمز سبب.", "absenceReasons");
+    }
+    for (const [k, v] of Object.entries(raw.absenceReasons)) {
+      const sid = validateStudentId(k, "absenceReasons");
+      if (!absentSet.has(sid)) {
+        throw new ValidationError(400, "absenceReasons تحمل رقماً ليس في قائمة الغائبين.", "absenceReasons");
+      }
+      if (!ABSENCE_REASON_CODES.has(v)) {
+        throw new ValidationError(
+          400,
+          "رمز سبب الغياب يجب أن يكون excused أو competition أو other — لا نص حر على الخادم.",
+          "absenceReasons",
+        );
+      }
+      absenceReasons[sid] = v;
+    }
+  }
+
   const event = {
     type,
     id,
@@ -723,6 +753,7 @@ function validateEvent(raw, env) {
     teacherCode: teacherBase, // الأساس فقط T07 — الكود الكامل لا يُخزَّن صريحاً في D1
     absent,
     late,
+    absenceReasons,
     presentCount,
     total,
   };
@@ -737,7 +768,19 @@ function validateEvent(raw, env) {
       );
     }
     event.status = raw.status;
-  } else if (raw.studentId !== undefined || raw.status !== undefined) {
+    const ar = raw.absenceReason === undefined ? "" : raw.absenceReason;
+    if (ar !== "" && !ABSENCE_REASON_CODES.has(ar)) {
+      throw new ValidationError(
+        400,
+        "absenceReason يجب أن تكون excused أو competition أو other أو فارغة — لا نص حر على الخادم.",
+        "absenceReason",
+      );
+    }
+    if (ar !== "" && raw.status !== "absent") {
+      throw new ValidationError(400, "absenceReason للغائب فقط.", "absenceReason");
+    }
+    event.absenceReason = ar;
+  } else if (raw.studentId !== undefined || raw.status !== undefined || raw.absenceReason !== undefined) {
     throw new ValidationError(
       400,
       "studentId/status لحدث التصحيح فقط.",
