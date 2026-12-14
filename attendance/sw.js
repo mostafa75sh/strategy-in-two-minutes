@@ -1,8 +1,8 @@
-/* حضور بلا ورق — Service Worker v33: فتح فوري من الذاكرة وتحديث في الخلفية.
+/* حضور بلا ورق — Service Worker v35: فتح فوري من الذاكرة وتحديث في الخلفية.
    إصلاح ERR_FAILED: لا نمرر طلب التنقل نفسه إلى fetch مع cache:no-store
    (يرفضه المتصفح فيفشل فتح الصفحة)، ولا نترك أي طلب دون رد احتياطي.
    الملكية الفكرية: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12). */
-const CACHE = "attendance-pwa-v34";
+const CACHE = "attendance-pwa-v35";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./school-logo.jpg", "./vision-logo.jpg",
   "./lib-qrcode.js", "./lib-jsqr.js", "./lib-xlsx.js",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
