@@ -515,8 +515,8 @@
         <div class="field" style="margin:0"><label for="setup-pin-manager">رمز PIN للمدير</label><input type="password" id="setup-pin-manager" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
       </div>
       <div class="setup-role" style="background:linear-gradient(135deg,#fff8e1,#fff3c4);border:1.5px solid #d4a017">
-        <div><div class="rl">👑 مالك المشروع — مصطفى شعبان</div><div class="small">صلاحية كاملة: نفس لوحة المدير وتقاريره وكل الإعدادات — رمزك وحدك، لا تشاركه</div></div>
-        <div class="field" style="margin:0"><label for="setup-pin-owner">رمز مالك المشروع</label><input type="password" id="setup-pin-owner" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
+        <div><div class="rl">🛠️ دعم فني — مصطفى شعبان</div><div class="small">صلاحية كاملة: نفس لوحة المدير وتقاريره وكل الإعدادات — رمزك وحدك، لا تشاركه</div></div>
+        <div class="field" style="margin:0"><label for="setup-pin-owner">رمز الدعم الفني</label><input type="password" id="setup-pin-owner" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
       </div>
       <div class="setup-role">
         <div><div class="rl">منسق المدرسة</div><div class="small">تقارير الغياب المجمعة وتصدير البوابة</div>
@@ -614,7 +614,7 @@
         <button data-role="coordinator" style="flex:1 1 30%">منسق المدرسة</button>
         <button data-role="social" style="flex:1 1 30%">الأخصائي الاجتماعي</button>
         <button data-role="student" style="flex:1 1 30%">لوحة الطالب</button>
-        <button data-role="owner" style="flex:1 1 30%;background:linear-gradient(135deg,#b8860b,#d4a017);color:#fff;font-weight:800">👑 دخول مالك المشروع — مصطفى شعبان</button>
+        <button data-role="owner" style="flex:1 1 30%;background:linear-gradient(135deg,#b8860b,#d4a017);color:#fff;font-weight:800">🛠️ دخول دعم فني — مصطفى شعبان</button>
       </div>
       <div id="pinBox" style="display:none;margin-bottom:12px">
         <div class="login-id">
@@ -1259,7 +1259,7 @@
     <div class="card" id="sec-admin">
       <h2>إدارة الطلاب والصفوف والشعب</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
-      <p class="hint">البرنامج يبدأ فارغاً: لا صفوف ولا طلاب. استورد الكشف من تبويب «الاستيراد» فتُنشأ الصفوف (من الخامس إلى الثاني عشر) تلقائياً من الأسماء ويأخذ كل طالب كوده الداخلي مباشرة. بعدها يعدّل المدير/المالك أي شيء: إضافة/تعديل/حذف طالب، تغيير رقمه واسمه، نقله بين الصفوف، تعديل اسم صف، أو حذف صف كامل بطلابه برسالة تأكيد واحدة. الرقم داخلي للمدرسة فقط، وليس الرقم المدني.</p>
+      <p class="hint">البرنامج يبدأ فارغاً: لا صفوف ولا طلاب. استورد الكشف من تبويب «الاستيراد» فتُنشأ الصفوف (من الخامس إلى الثاني عشر) تلقائياً من الأسماء ويأخذ كل طالب كوده الداخلي مباشرة. بعدها يعدّل المدير/الدعم الفني أي شيء: إضافة/تعديل/حذف طالب، تغيير رقمه واسمه، نقله بين الصفوف، تعديل اسم صف، أو حذف صف كامل بطلابه برسالة تأكيد واحدة. الرقم داخلي للمدرسة فقط، وليس الرقم المدني.</p>
       <form id="stuForm">
         <div class="grid2">
           <div class="field"><label for="fId">رقم الطالب الداخلي</label><input type="text" id="fId" inputmode="numeric" required placeholder="مثال: 5001"></div>
@@ -1534,7 +1534,7 @@
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
 
-/* يبدأ فارغاً تماماً: لا أسماء جاهزة إطلاقاً — المدير/المالك وحده يضيف الأسماء محلياً. */
+/* يبدأ فارغاً تماماً: لا أسماء جاهزة إطلاقاً — المدير/الدعم الفني وحده يضيف الأسماء محلياً. */
 /* ٣٥ حساب معلم افتراضياً بأكواد سهلة فريدة T01..T35 — بلا أي أسماء حقيقية.
    المدير وحده يربط كل كود باسم صاحبه محلياً على جهازه، أو يغيّر الكود
    إلى رمز مادة+رقم له معنى عنده، ويضيف/يحذف/يعدّل بحرية. */
@@ -1608,7 +1608,7 @@ var state = {
   currentTeacherId: null,
   currentStudentId: null,
   setupDone: false,
-  ownerPinHash: "", /* رمز مالك المشروع — بصمة محلية فقط */     /* عيّن المسؤول رموز PIN في شاشة الإعداد الأولى */
+  ownerPinHash: "", /* رمز الدعم الفني — بصمة محلية فقط */     /* عيّن المسؤول رموز PIN في شاشة الإعداد الأولى */
   timetable: [],        /* حصص مستوردة بالاستيراد الذكي: {day,session,cls,subject,teacherName,teacherId,elective} */
   reserveEnabled: true, /* مفتاح المدير: تفعيل/تعطيل تسجيل الاحتياط للمعلمين */
   auditLog: [],         /* سجل تدقيق محلي: {at,by,action,details,before,after,reason} — بلا رموز PIN أبداً */
@@ -1617,7 +1617,7 @@ var state = {
   confirmations: {}     /* "date|session|scope" -> {at,by,absent:[ids],late:[ids]} اعتماد المعلم بعد مراجعة خريطة المقاعد */
 };
 var unlockedRoles={};
-var ownerSession=false; /* جلسة مالك المشروع — لا تُحفظ */
+var ownerSession=false; /* جلسة الدعم الفني — لا تُحفظ */
 function ownerHash(v){var h=5381,str="hudur-owner:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "o"+h.toString(36)+":"+str.length;}
 /* وضع الاحتياط: حالة جلسة فقط — معلم مسجّل باسمه ورمزه يغطي صفاً/حصة ليست له */
 var reserveActive=null; /* {teacherId,cls,session,subject,groupId} */
@@ -1679,7 +1679,7 @@ function applyPersisted(data){
         o.id=String(s.id); o.name=String(s.name); o.cls=String(s.cls); return o; });
   }
   if(typeof data.isDemo==="boolean") state.isDemo=data.isDemo;
-  if(data.isDemo===true){ /* جهاز قديم بالبيانات التجريبية: بداية فارغة كما طلب المالك */
+  if(data.isDemo===true){ /* جهاز قديم بالبيانات التجريبية: بداية فارغة كما طلب مصطفى */
     state.students=[]; state.extraClasses=[]; state.groups=[]; state.records={}; state.confirmations={}; state.isDemo=false;
   }
   if(isPlainObj(data.records)) state.records=data.records;
@@ -1836,7 +1836,7 @@ var SESSION_LIST=["قبل الطابور","الطابور","الحصة الأو�
 function teacherById(id){ var ts=state.teachers||[]; for(var i=0;i<ts.length;i++) if(ts[i].id===id) return ts[i]; return null; }
 function currentTeacher(){ return state.currentRole==="teacher"?teacherById(state.currentTeacherId):null; }
 function actorName(){
-  if(ownerSession) return "مالك المشروع: مصطفى شعبان";
+  if(ownerSession) return "دعم فني — مصطفى شعبان";
   var t=currentTeacher();
   if(t) return "المعلم "+t.code+(t.name?" ("+t.name+")":"");
   if(state.currentRole==="student"&&state.currentStudentId){ var st=byId(state.currentStudentId); if(st) return "الطالب: "+st.name+" ("+st.id+")"; }
@@ -2909,7 +2909,7 @@ document.querySelectorAll("[data-file-target]").forEach(function(btn){
 });
 $("csvInput").addEventListener("change",function(){
   var f=this.files[0]; this.value=""; if(!f) return;
-  if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً ثم اختر الملف من جديد."); return; }
+  if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/الدعم الفني فقط — ادخل لوحة المدير أو دخول دعم فني — مصطفى شعبان أولاً ثم اختر الملف من جديد."); return; }
   var reader=new FileReader();
   reader.onload=function(){
     try{
@@ -3535,7 +3535,7 @@ function elecMarkedPreview(rows,cols,grade,rawText){
   $("elecCancelBtn").addEventListener("click",function(){ elecRows=[];elecCols=[];$("elecPreview").innerHTML="";
     feedback($("importFeedback"),"ok","أُلغي استيراد كشف المواد الاختيارية — لم يتغير شيء."); });
   $("elecApproveBtn").addEventListener("click",function(){
-    if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
+    if(!canEditData()){ feedback($("importFeedback"),"err","الاعتماد للمدير/الدعم الفني فقط — ادخل لوحة المدير أو دخول دعم فني — مصطفى شعبان أولاً."); return; }
     elecSyncFromDom();
     var label=($("elecLabel").value||"").trim(), bySubject={}, skipped=0;
     elecRows.forEach(function(r){
@@ -3975,7 +3975,7 @@ $("renameClassBtn").addEventListener("click",function(){
   feedback($("classFeedback"),"ok","✓ عُدّل «"+oldC+"» إلى «"+newC+"» وانتقل معه "+moved+" طالباً وسجلاته.");
 });
 $("addSectionBtn").addEventListener("click",function(){
-  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المالك فقط."); return; }
+  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/الدعم الفني فقط."); return; }
   var base=canonicalClass($("addSectionClass").value), no=parseInt($("addSectionNo").value,10);
   var grade=parseInt(gradeOf(base),10);
   if(!grade||!(no>1)){ feedback($("classFeedback"),"err","اختر صفاً موجوداً واكتب رقم شعبة إضافية أكبر من 1 (مثلاً 2). الصف وحده هو الافتراضي بلا شعبة."); return; }
@@ -3986,7 +3986,7 @@ $("addSectionBtn").addEventListener("click",function(){
   render(); feedback($("classFeedback"),"ok","✓ أُضيفت شعبة داخل الصف: صف "+c+" — أضف طلابها من نموذج الإضافة أو اللصق.");
 });
 $("promoteClassBtn").addEventListener("click",function(){
-  if(!canEditData()){ feedback($("classFeedback"),"err","الترحيل للمدير/المالك فقط."); return; }
+  if(!canEditData()){ feedback($("classFeedback"),"err","الترحيل للمدير/الدعم الفني فقط."); return; }
   var oldC=canonicalClass($("manageClass").value), grade=parseInt(gradeOf(oldC),10), sec=sectionOf(oldC);
   if(!grade){ feedback($("classFeedback"),"err","اختر صفاً أولاً."); return; }
   if(grade>=12){ feedback($("classFeedback"),"warn","الصف الثاني عشر هو الأخير — لا ترحيل بعده. احذفه أو أرشفه عند تخرّج طلابه."); return; }
@@ -4021,7 +4021,7 @@ $("promoteClassBtn").addEventListener("click",function(){
   toast("✓ رُحّل الصف إلى "+newC);
 });
 $("deleteClassBtn").addEventListener("click",function(){
-  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/المالك فقط — ادخل لوحة المدير أو دخول مالك المشروع أولاً."); return; }
+  if(!canEditData()){ feedback($("classFeedback"),"err","التعديل للمدير/الدعم الفني فقط — ادخل لوحة المدير أو دخول دعم فني — مصطفى شعبان أولاً."); return; }
   var c=$("manageClass").value; if(!c) return;
   var studs=state.students.filter(function(s){return s.cls===c;});
   var n=studs.length;
@@ -4042,7 +4042,7 @@ $("deleteClassBtn").addEventListener("click",function(){
   if(state.confirmations) Object.keys(state.confirmations).forEach(function(k){ if(k.split("|")[2]==="cls:"+c) delete state.confirmations[k]; });
   state.exams=(state.exams||[]).filter(function(ex){return ex.cls!==c;});
   if(state.currentStudentId&&ids[state.currentStudentId]) state.currentStudentId=null;
-  audit("حذف صف كامل","حُذف الصف بطلابه دفعة واحدة بتأكيد المدير/المالك","صف "+c+" — "+n+" طالباً","محذوف كاملاً","");
+  audit("حذف صف كامل","حُذف الصف بطلابه دفعة واحدة بتأكيد المدير/الدعم الفني","صف "+c+" — "+n+" طالباً","محذوف كاملاً","");
   render();
   feedback($("classFeedback"),"ok","✓ حُذف صف "+c+" كاملاً بطلابه الـ"+n+" دفعة واحدة، ودُوّن الحذف في سجل التدقيق.");
   toast("✓ حُذف صف "+c+" كاملاً ("+n+" طالباً).");
@@ -4610,11 +4610,11 @@ $("roleBar").addEventListener("click",function(e){
     ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
     $("pinBox").style.display="block"; $("teacherPickField").style.display="none";
     $("pinInput").disabled=false; $("pinInput").value="";
-    $("pinInput").placeholder=state.ownerPinHash?"رمز مالك المشروع":"عيّن رمز مالك المشروع الآن (4–8 أرقام) — أول مرة فقط";
+    $("pinInput").placeholder=state.ownerPinHash?"رمز الدعم الفني":"عيّن رمز الدعم الفني الآن (4–8 أرقام) — أول مرة فقط";
     $("pinInput").focus();
     feedback($("pinFeedback"),"warn",state.ownerPinHash
-      ?"دخول مالك المشروع مصطفى شعبان: صلاحية كاملة — نفس لوحة المدير وتقاريره وكل إعداداته."
-      :"أول دخول للمالك على هذا الجهاز: عيّن رمزك الخاص (4–8 أرقام) واحفظه؛ به تدخل دائماً بصلاحية كاملة لضبط ملف المدير والتقارير. لا تشاركه مع أحد.");
+      ?"دخول دعم فني — مصطفى شعبان: صلاحية كاملة — نفس لوحة المدير وتقاريره وكل إعداداته."
+      :"أول دخول للدعم الفني على هذا الجهاز: عيّن رمزك الخاص (4–8 أرقام) واحفظه؛ به تدخل دائماً بصلاحية كاملة لضبط ملف المدير والتقارير. لا تشاركه مع أحد.");
     $("pinBox").scrollIntoView({behavior:"smooth"}); return;
   }
   if(cfg&&!cfg.enabled){ toast("دور «"+cfg.label+"» معطَّل من المسؤول."); return; }
@@ -4676,14 +4676,14 @@ $("pinForm").addEventListener("submit",function(e){
   if(pendingRole==="owner"){
     var ov=$("pinInput").value.trim();
     if(!state.ownerPinHash){
-      if(state.setupDone&&!unlockedRoles.manager){ beep(false); feedback($("pinFeedback"),"err","هذا الجهاز مُعدّ سابقاً بلا رمز مالك: ادخل أولاً بلوحة المدير برمز المدير، ثم اضغط «دخول مالك المشروع» لتعيين رمز المالك."); return; }
-      if(!/^\d{4,8}$/.test(ov)){ beep(false); feedback($("pinFeedback"),"err","رمز المالك: من 4 إلى 8 أرقام."); return; }
+      if(state.setupDone&&!unlockedRoles.manager){ beep(false); feedback($("pinFeedback"),"err","هذا الجهاز مُعدّ سابقاً بلا رمز دعم فني: ادخل أولاً بلوحة المدير برمز المدير، ثم اضغط «دخول دعم فني — مصطفى شعبان» لتعيين رمز الدعم الفني."); return; }
+      if(!/^\d{4,8}$/.test(ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني: من 4 إلى 8 أرقام."); return; }
       state.ownerPinHash=ownerHash(ov); state.setupDone=true; $("setupOverlay").style.display="none";
-      audit("تعيين رمز مالك المشروع","عيّن مصطفى شعبان رمز المالك على هذا الجهاز ودخل بصلاحية كاملة","","مالك المشروع","");
-    } else if(ownerHash(ov)!==state.ownerPinHash){ beep(false); feedback($("pinFeedback"),"err","رمز مالك المشروع غير صحيح."); return; }
+      audit("تعيين رمز الدعم الفني","عيّن مصطفى شعبان رمز الدعم الفني على هذا الجهاز ودخل بصلاحية كاملة","","دعم فني","");
+    } else if(ownerHash(ov)!==state.ownerPinHash){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح."); return; }
     ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true};
     showRole("manager");
-    toast("👑 مرحباً مصطفى — دخلت كمالك للمشروع بصلاحية كاملة: نفس لوحة المدير وتقارير سجل الغياب وكل الإعدادات.");
+    toast("🛠️ مرحباً مصطفى — دخلت دعماً فنياً بصلاحية كاملة: نفس لوحة المدير وتقارير سجل الغياب وكل الإعدادات.");
     return;
   }
   if($("pinInput").value===state.roles[pendingRole].pin){ showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
@@ -5579,8 +5579,8 @@ $("setupForm").addEventListener("submit",function(e){
     if(v) seen[v]=key;
   });
   var ownerV=$("setup-pin-owner").value.trim();
-  if(!err&&!/^\d{4,8}$/.test(ownerV)) err="رمز مالك المشروع (مصطفى) إلزامي: من 4 إلى 8 أرقام.";
-  if(!err&&seen[ownerV]) err="رمز مالك المشروع يجب أن يختلف عن رموز الأدوار.";
+  if(!err&&!/^\d{4,8}$/.test(ownerV)) err="رمز الدعم الفني (مصطفى) إلزامي: من 4 إلى 8 أرقام.";
+  if(!err&&seen[ownerV]) err="رمز الدعم الفني يجب أن يختلف عن رموز الأدوار.";
   if(err){ feedback($("setupFeedback"),"err",err); return; }
   state.ownerPinHash=ownerHash(ownerV); ownerSession=true;
   Object.keys(pins).forEach(function(key){ state.roles[key].pin=pins[key]; });
