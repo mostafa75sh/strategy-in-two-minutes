@@ -8089,74 +8089,95 @@ nav.tabs button.active svg{stroke:var(--accent)}
 @media print{.classroom-map{box-shadow:none;background:#fff}.classroom-window,.classroom-door,.teacher-zone,.classroom-back{display:none}.classroom-wall{grid-template-columns:1fr}}
 </style>
 
-<style id="purple-dashboard-style">
-/* ===== الداشبورد باستايل الصورة الإعلانية: بنفسجي، خطوط عريضة،
-   بطاقات بيضاء مستديرة، أيقونات دائرية — لوحة المتابعة فقط ===== */
-#panel-board{position:relative;padding:14px;border-radius:28px;overflow:hidden;
+<style id="rose-clay-dashboard-style">
+/* ===== الداشبورد بألوان الصورة المتناسقة مع لون الطين بأسلوب مميز — لوحة المتابعة فقط
+   ألوان الصورة: #EDD7DA #E0A9A6 #A2717C #76565C #878193
+   الطين: شريط علوي مثقّب كوحدات الطين وتدرّجات وردي ترابي ← طين ===== */
+#panel-board{position:relative;padding:30px 14px 14px;border-radius:28px;overflow:hidden;
  background:
-  linear-gradient(135deg,rgba(124,58,237,.20) 0 54px,transparent 55px),
-  linear-gradient(315deg,rgba(124,58,237,.18) 0 54px,transparent 55px),
-  radial-gradient(420px 260px at 100% 0,rgba(168,85,247,.20),transparent 70%),
-  radial-gradient(380px 240px at 0 100%,rgba(109,40,217,.14),transparent 70%),
-  linear-gradient(180deg,#f7f3ff,#efe8ff)}
-#panel-board .card{background:#fff;border:1.5px solid #e7ddfb;border-radius:22px;
- box-shadow:0 10px 26px rgba(76,29,149,.12);padding:20px}
-#panel-board h2{font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#2e1065;
+  linear-gradient(135deg,rgba(162,113,124,.30) 0 54px,transparent 55px),
+  linear-gradient(315deg,rgba(180,85,45,.26) 0 58px,transparent 59px),
+  radial-gradient(420px 260px at 100% 0,rgba(224,169,166,.45),transparent 70%),
+  radial-gradient(400px 250px at 0 100%,rgba(201,111,63,.24),transparent 70%),
+  linear-gradient(180deg,#f7ecec,#f6ecdf)}
+#panel-board::before{content:"";position:absolute;top:0;inset-inline:0;height:16px;
+ background:
+  radial-gradient(circle at 12px 8px,#f3e2d3 0 4.5px,rgba(124,58,33,.55) 5px 6px,transparent 6.5px),
+  linear-gradient(90deg,#76565C,#A2717C 34%,#E0A9A6 55%,#c96f3f 78%,#b4552d);
+ background-size:34px 16px,100% 100%;background-repeat:repeat-x,no-repeat}
+#panel-board .card{background:#fff;border:1.5px solid #EDD7DA;border-radius:22px;
+ box-shadow:0 10px 26px rgba(118,86,92,.14),0 6px 18px rgba(180,85,45,.10);padding:20px}
+#panel-board h2{font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#76565C;
  font-size:1.65rem;line-height:1.3}
-#panel-board #boardTitle{font-size:2.15rem;text-align:center;color:#17102b;margin:4px 0 8px}
+#panel-board #boardTitle{font-size:2.15rem;text-align:center;color:#3d2a2e;margin:4px 0 8px}
 #panel-board #boardTitle::after{content:"حضور بلا ورق";display:block;margin:8px auto 2px;
  width:fit-content;max-width:100%;padding:7px 34px;border-radius:16px;color:#fff;
- background:linear-gradient(90deg,#7c3aed,#5b21b6);font-size:1.35rem;
- box-shadow:0 10px 22px rgba(91,33,182,.32)}
-#panel-board .hint{color:#4b3a6b;font-weight:700}
-#panel-board .modes button{background:#fff;border:1.5px solid #e7ddfb;border-radius:16px;
- font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#2e1065;
- box-shadow:0 6px 16px rgba(76,29,149,.10);padding:13px 10px}
-#panel-board .modes button.active{background:linear-gradient(90deg,#7c3aed,#5b21b6)!important;
- color:#fff!important;border-color:#5b21b6}
-#panel-board button[data-role="owner"]{background:linear-gradient(90deg,#7c3aed,#5b21b6)!important;
- color:#fff!important;border-radius:16px;box-shadow:0 8px 20px rgba(91,33,182,.30)}
+ background:linear-gradient(90deg,#76565C,#A2717C 42%,#c96f3f 78%,#b4552d);font-size:1.35rem;
+ box-shadow:0 10px 22px rgba(180,85,45,.34)}
+#panel-board .hint{color:#76565C;font-weight:700}
+#panel-board .modes button{background:#fff;border:1.5px solid #EDD7DA;border-radius:16px;
+ font-family:"Cairo","Almarai",sans-serif;font-weight:900;color:#76565C;
+ box-shadow:0 6px 16px rgba(118,86,92,.12);padding:13px 10px}
+#panel-board .modes button.active{background:linear-gradient(90deg,#76565C,#A2717C 48%,#c96f3f)!important;
+ color:#fff!important;border-color:#b4552d}
+#panel-board button[data-role="owner"]{background:linear-gradient(90deg,#76565C,#c96f3f)!important;
+ color:#fff!important;border-radius:16px;box-shadow:0 8px 20px rgba(180,85,45,.32)}
 #panel-board .stats,#panel-board .dash-kpis{gap:12px}
-#panel-board .stat{background:#fff;border:1.5px solid #e7ddfb;border-radius:20px;
- box-shadow:0 10px 24px rgba(76,29,149,.12);padding:18px 10px 16px}
+#panel-board .stat{background:#fff;border:1.5px solid #EDD7DA;border-radius:20px;
+ box-shadow:0 10px 24px rgba(118,86,92,.13);padding:18px 10px 16px}
 #panel-board .stat::before{content:"▥";display:flex;align-items:center;justify-content:center;
  width:58px;height:58px;margin:0 auto 10px;border-radius:50%;color:#fff;
- background:radial-gradient(circle at 32% 28%,#a855f7,#6d28d9 68%);
+ background:radial-gradient(circle at 32% 28%,#E0A9A6,#A2717C 68%);
  font-family:"Cairo",sans-serif;font-size:1.55rem;font-weight:900;line-height:1;
- box-shadow:0 10px 20px rgba(109,40,217,.34)}
-#panel-board .stat.present::before{content:"✓"}
-#panel-board .stat.absent::before{content:"✕";background:radial-gradient(circle at 32% 28%,#c084fc,#7c3aed 68%)}
-#panel-board .stat.excused::before{content:"◷"}
-#panel-board .stat.late::before{content:"!"}
+ box-shadow:0 10px 20px rgba(162,113,124,.38)}
+#panel-board .stat:nth-child(even)::before{
+ background:radial-gradient(circle at 32% 28%,#e0a370,#b4552d 70%);
+ box-shadow:0 10px 20px rgba(180,85,45,.36)}
+#panel-board .stat.present::before{content:"✓";
+ background:radial-gradient(circle at 32% 28%,#e8b07d,#c96f3f 68%);
+ box-shadow:0 10px 20px rgba(201,111,63,.38)}
+#panel-board .stat.absent::before{content:"✕";
+ background:radial-gradient(circle at 32% 28%,#878193,#76565C 70%);
+ box-shadow:0 10px 20px rgba(118,86,92,.38)}
+#panel-board .stat.excused::before{content:"◷";
+ background:radial-gradient(circle at 32% 28%,#d98e5f,#a34a24 70%);
+ box-shadow:0 10px 20px rgba(163,74,36,.36)}
+#panel-board .stat.late::before{content:"!";
+ background:radial-gradient(circle at 32% 28%,#E0A9A6,#878193 72%);
+ box-shadow:0 10px 20px rgba(135,129,147,.38)}
 #panel-board .stat .n{font-family:"Cairo","Almarai",sans-serif;font-size:2.45rem;
- font-weight:900;color:#5b21b6;line-height:1.1}
-#panel-board .stat.absent .n,#panel-board .stat.present .n,
-#panel-board .stat.excused .n,#panel-board .stat.late .n{color:#5b21b6}
+ font-weight:900;color:#76565C;line-height:1.1}
+#panel-board .stat:nth-child(even) .n,
+#panel-board .stat.present .n,
+#panel-board .stat.excused .n{color:#a34a24}
+#panel-board .stat.absent .n{color:#76565C}
+#panel-board .stat.late .n{color:#878193}
 #panel-board .stat .t{font-family:"Cairo","Almarai",sans-serif;font-size:1rem;
- font-weight:900;color:#24163f}
-#panel-board .btn{background:linear-gradient(90deg,#7c3aed,#5b21b6);color:#fff;
+ font-weight:900;color:#3d2a2e}
+#panel-board .btn{background:linear-gradient(90deg,#76565C,#A2717C 48%,#c96f3f);color:#fff;
  border-radius:999px;font-family:"Cairo","Almarai",sans-serif;font-weight:900;
- box-shadow:0 10px 22px rgba(91,33,182,.30)}
-#panel-board .btn.secondary{background:#fff;color:#5b21b6;border:2px solid #7c3aed;box-shadow:none}
-#panel-board .btn.accent{background:linear-gradient(90deg,#9333ea,#6d28d9);color:#fff}
-#panel-board select,#panel-board input{border:1.5px solid #ddd0fa;border-radius:16px;background:#fff}
-#panel-board select:focus,#panel-board input:focus{outline:3px solid rgba(124,58,237,.30);border-color:#7c3aed}
-#panel-board th{background:#5b21b6;color:#fff;font-family:"Cairo","Almarai",sans-serif;font-weight:900}
-#panel-board .role-mission{border-color:#7c3aed;background:linear-gradient(145deg,#fff,#f3efff);
- box-shadow:0 10px 24px rgba(76,29,149,.12)}
-#panel-board .role-mission b{color:#5b21b6}
-#panel-board .pro-chart{border:1.5px solid #e7ddfb;border-radius:20px;
- box-shadow:0 10px 24px rgba(76,29,149,.10)}
-#panel-board .pro-chart h3{color:#2e1065;font-family:"Cairo","Almarai",sans-serif;font-weight:900}
-#panel-board .pro-donut .seg-p{stroke:#7c3aed}
-#panel-board .pro-donut .seg-a{stroke:#c026d3}
-#panel-board .pro-donut .seg-l{stroke:#f59e0b}
-#panel-board .pro-bar .fill{background:linear-gradient(90deg,#7c3aed,#a855f7)}
-#panel-board .pro-trend .colbar{background:linear-gradient(180deg,#a855f7,#5b21b6)}
-#panel-board .bar-fill{background:#7c3aed}
-#panel-board .bar-fill.ok{background:#a855f7}
+ box-shadow:0 10px 22px rgba(180,85,45,.30)}
+#panel-board .btn.secondary{background:#fff8f1;color:#a34a24;border:2px solid #c96f3f;box-shadow:none}
+#panel-board .btn.accent{background:linear-gradient(90deg,#b4552d,#c96f3f 55%,#A2717C);color:#fff}
+#panel-board select,#panel-board input{border:1.5px solid #E0A9A6;border-radius:16px;background:#fffaf4}
+#panel-board select:focus,#panel-board input:focus{outline:3px solid rgba(201,111,63,.32);border-color:#c96f3f}
+#panel-board th{background:linear-gradient(90deg,#76565C,#A2717C 55%,#b4552d);color:#fff;
+ font-family:"Cairo","Almarai",sans-serif;font-weight:900}
+#panel-board .role-mission{border-color:#c96f3f;background:linear-gradient(145deg,#fff,#fbf0e2);
+ box-shadow:0 10px 24px rgba(180,85,45,.14)}
+#panel-board .role-mission b{color:#a34a24}
+#panel-board .pro-chart{border:1.5px solid #EDD7DA;border-radius:20px;
+ box-shadow:0 10px 24px rgba(118,86,92,.11)}
+#panel-board .pro-chart h3{color:#76565C;font-family:"Cairo","Almarai",sans-serif;font-weight:900}
+#panel-board .pro-donut .seg-p{stroke:#c96f3f}
+#panel-board .pro-donut .seg-a{stroke:#76565C}
+#panel-board .pro-donut .seg-l{stroke:#878193}
+#panel-board .pro-bar .fill{background:linear-gradient(90deg,#b4552d,#e0a370 55%,#E0A9A6)}
+#panel-board .pro-trend .colbar{background:linear-gradient(180deg,#e0a370,#b4552d 55%,#76565C)}
+#panel-board .bar-fill{background:#c96f3f}
+#panel-board .bar-fill.ok{background:linear-gradient(90deg,#c96f3f,#E0A9A6)}
 @media(max-width:560px){
- #panel-board{padding:10px;border-radius:22px}
+ #panel-board{padding:26px 10px 10px;border-radius:22px}
  #panel-board .card{padding:16px 14px}
  #panel-board #boardTitle{font-size:1.8rem}
  #panel-board #boardTitle::after{font-size:1.15rem;padding:6px 24px}
@@ -8164,79 +8185,8 @@ nav.tabs button.active svg{stroke:var(--accent)}
  #panel-board .stat::before{width:50px;height:50px;font-size:1.35rem}
  #panel-board .stat .n{font-size:2rem}
 }
-@media print{#panel-board{background:#fff;padding:0}#panel-board .card,#panel-board .stat{box-shadow:none}}
-</style>
-<style id="purple-clay-dashboard-style">
-/* ===== لون الطين بأسلوب مميز داخل الداشبورد البنفسجي:
-   شريط علوي مثقّب كوحدات الطين، وتدرّجات بنفسجي←طين،
-   وأيقونات وأرقام تتناوب بين البنفسجي والطيني — لوحة المتابعة فقط ===== */
-#panel-board{padding-top:30px;
- background:
-  linear-gradient(135deg,rgba(124,58,237,.20) 0 54px,transparent 55px),
-  linear-gradient(315deg,rgba(180,85,45,.24) 0 58px,transparent 59px),
-  radial-gradient(420px 260px at 100% 0,rgba(168,85,247,.20),transparent 70%),
-  radial-gradient(400px 250px at 0 100%,rgba(201,111,63,.22),transparent 70%),
-  linear-gradient(180deg,#f8f3ff,#f6ecdf)}
-#panel-board::before{content:"";position:absolute;top:0;inset-inline:0;height:16px;
- background:
-  radial-gradient(circle at 12px 8px,#f3e2d3 0 4.5px,rgba(124,58,33,.55) 5px 6px,transparent 6.5px),
-  linear-gradient(90deg,#7c3aed,#a855f7 38%,#c96f3f 72%,#b4552d);
- background-size:34px 16px,100% 100%;background-repeat:repeat-x,no-repeat}
-#panel-board .card{border-color:#ecd9c8;
- box-shadow:0 10px 26px rgba(124,58,33,.13),0 6px 18px rgba(76,29,149,.08)}
-#panel-board h2{color:#3a1c4d}
-#panel-board #boardTitle{color:#2b1608}
-#panel-board #boardTitle::after{
- background:linear-gradient(90deg,#5b21b6,#7c3aed 42%,#c96f3f 78%,#b4552d);
- box-shadow:0 10px 22px rgba(180,85,45,.34)}
-#panel-board .hint{color:#5c4033}
-#panel-board .modes button{border-color:#ecd9c8;color:#3a1c4d;
- box-shadow:0 6px 16px rgba(124,58,33,.12)}
-#panel-board .modes button.active{
- background:linear-gradient(90deg,#6d28d9,#9333ea 45%,#c96f3f)!important;
- border-color:#b4552d}
-#panel-board button[data-role="owner"]{
- background:linear-gradient(90deg,#6d28d9,#c96f3f)!important;
- box-shadow:0 8px 20px rgba(180,85,45,.32)}
-#panel-board .stat{border-color:#ecd9c8;
- box-shadow:0 10px 24px rgba(124,58,33,.13)}
-#panel-board .stat:nth-child(even)::before{
- background:radial-gradient(circle at 32% 28%,#e0a370,#b4552d 70%);
- box-shadow:0 10px 20px rgba(180,85,45,.36)}
-#panel-board .stat.present::before{
- background:radial-gradient(circle at 32% 28%,#e8b07d,#c96f3f 68%);
- box-shadow:0 10px 20px rgba(201,111,63,.38)}
-#panel-board .stat.excused::before{
- background:radial-gradient(circle at 32% 28%,#d98e5f,#a34a24 70%);
- box-shadow:0 10px 20px rgba(163,74,36,.36)}
-#panel-board .stat .n{color:#5b21b6}
-#panel-board .stat:nth-child(even) .n,
-#panel-board .stat.present .n,
-#panel-board .stat.excused .n{color:#a34a24}
-#panel-board .stat .t{color:#33200f}
-#panel-board .btn{background:linear-gradient(90deg,#6d28d9,#9333ea 48%,#c96f3f);
- box-shadow:0 10px 22px rgba(180,85,45,.30)}
-#panel-board .btn.secondary{background:#fff8f1;color:#a34a24;border-color:#c96f3f}
-#panel-board .btn.accent{background:linear-gradient(90deg,#b4552d,#c96f3f 55%,#7c3aed)}
-#panel-board select,#panel-board input{border-color:#e8cdb4;background:#fffaf4}
-#panel-board select:focus,#panel-board input:focus{
- outline:3px solid rgba(201,111,63,.32);border-color:#c96f3f}
-#panel-board th{background:linear-gradient(90deg,#5b21b6,#7c3aed 55%,#b4552d)}
-#panel-board .role-mission{border-color:#c96f3f;
- background:linear-gradient(145deg,#fff,#fbf0e2);
- box-shadow:0 10px 24px rgba(180,85,45,.14)}
-#panel-board .role-mission b{color:#a34a24}
-#panel-board .pro-chart{border-color:#ecd9c8;
- box-shadow:0 10px 24px rgba(124,58,33,.11)}
-#panel-board .pro-chart h3{color:#3a1c4d}
-#panel-board .pro-donut .seg-p{stroke:#c96f3f}
-#panel-board .pro-donut .seg-a{stroke:#7c3aed}
-#panel-board .pro-bar .fill{background:linear-gradient(90deg,#b4552d,#e0a370 55%,#a855f7)}
-#panel-board .pro-trend .colbar{background:linear-gradient(180deg,#e0a370,#b4552d 55%,#5b21b6)}
-#panel-board .bar-fill{background:#c96f3f}
-#panel-board .bar-fill.ok{background:linear-gradient(90deg,#c96f3f,#a855f7)}
-@media(max-width:560px){#panel-board{padding-top:26px}}
-@media print{#panel-board::before{display:none}#panel-board{padding-top:0}}
+@media print{#panel-board{background:#fff;padding:0}#panel-board::before{display:none}
+ #panel-board .card,#panel-board .stat{box-shadow:none}}
 </style>
 </body>
 
