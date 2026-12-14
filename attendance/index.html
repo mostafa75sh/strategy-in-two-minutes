@@ -516,8 +516,9 @@ body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";
 </style>
 
 <!-- ======= شاشة الإعداد الأولى: تعيين رموز PIN ======= -->
-<div class="setup-overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+<div class="setup-overlay" id="setupOverlay" role="dialog" aria-labelledby="setupTitle">
   <div class="setup-box">
+    <div style="text-align:center;margin-bottom:14px"><button class="pwaInstallClone" type="button">⬇ تثبيت التطبيق على الجهاز</button></div>
     <div class="login-id">
       <img class="school" src="school-logo.jpg" alt="شعار مدرسة حمزة بن عبد المطلب للبنين (5-12)">
       <div>
@@ -526,7 +527,6 @@ body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";
       </div>
       <img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040">
     </div>
-    <div style="text-align:center;margin-bottom:12px"><button class="pwaInstallClone" type="button">⬇ تثبيت التطبيق على الجهاز</button></div>
     <h2 id="setupTitle">أهلاً بك أيها المسؤول — عيّن رموز الدخول أولاً</h2>
     <p class="hint">أنت وحدك من يضبط هذا البرنامج: عيّن بنفسك رمز PIN للمدير (ومن تشاء من الأدوار) — <b>لا رموز افتراضية للإدارة</b>. وللمعلمين توجد <b>٣٥ حساباً جاهزاً بأكواد T01 إلى T35 مقفلة افتراضياً</b> بلا أي أسماء حقيقية في البرنامج — لا تعمل حتى تربط أنت وحدك كل كود باسم صاحبه <b>محلياً على جهازك</b> وتؤكّده وتُفعّله، أو تغيّره إلى رمز مادة+رقم، أو تولّد له لاحقة سرية عشوائية محلياً؛ فلا يستطيع أحد الدخول بكود متسلسل معروف قبل تفعيلك. وتضيف أو تحذف أو تعدّل الحسابات كما تشاء. <b>لا ارتباط بأي جدول:</b> المعلم يدخل بكوده ويسجّل غياب أي صف/شعبة/حصة/مادة أو احتياطي فيُسجَّل بكوده. الأسماء لا تُرسل لأي موقع أو ذكاء اصطناعي، واحفظ نسخة احتياطية شاملة بعد الإعداد لاستعادتها بعد أي Format أو على جهاز جديد.</p>
     <form id="setupForm">
@@ -560,6 +560,27 @@ body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";
     </form>
   </div>
 </div>
+
+<style id="setup-full-page">
+/* الإعداد الأول صفحة كاملة واضحة في تدفق الصفحة — ليست طبقة فوق المنصة ولا تغطي شيئاً خلفها */
+body #setupOverlay{position:static;inset:auto;z-index:auto;overflow:visible;background:#f6f7ec;min-height:100dvh;padding:16px 12px 32px}
+body #setupOverlay .setup-box{box-shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30),0 6px 18px rgba(6,77,34,.08)}
+/* أثناء الإعداد لا يظهر أي شيء آخر من المنصة إطلاقاً — لا خلف الصفحة ولا حولها */
+body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!important}
+@media print{body #setupOverlay{display:none!important}}
+</style>
+<script>/* إظهار/إخفاء بقية المنصة مع صفحة الإعداد الأولى */
+(function(){
+  var ov=document.getElementById("setupOverlay");
+  function sync(){
+    var open=ov.style.display!=="none"&&!document.body.classList.contains("teacher-only");
+    document.body.classList.toggle("setup-open",open);
+    if(open)window.scrollTo(0,0);
+  }
+  new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:["style"]});
+  sync();
+})();
+</script>
 
 <header class="top">
   <div class="wrap">
