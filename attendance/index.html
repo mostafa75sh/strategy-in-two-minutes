@@ -533,7 +533,7 @@ body.no-teacher-identity #sessionSwitchBar{display:none}
       <img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040">
     </div>
     <h2 id="setupTitle" style="text-align:center">اختر دورك وادخل</h2>
-    <p class="hint" style="text-align:center">لكل دور كود أولي يدخل به أول مرة، ثم يغيّر كلمة سره الخاصة بنفسه قبل فتح لوحته. الإعدادات والصلاحيات وكل المسؤولية داخل التطبيق بعد الدخول، والمدير وحده يرى كلمات السر الجديدة ويتحكم فيها من الداخل.</p>
+    <p class="hint" style="text-align:center">لكل دور كوده الأولي الخاص به يدخل به مباشرة. تغيير كلمة السر اختياري من داخل التطبيق متى أراد صاحب الدور، وإن غيّرها ظهرت الجديدة عند المدير وحده في الإعدادات. الإعدادات والصلاحيات وكل المسؤولية داخل التطبيق بعد الدخول.</p>
     <div class="btnrow" id="loginRoleRow" style="justify-content:center;margin-bottom:12px">
       <button class="btn login-role-btn active" type="button" data-login-role="manager">المدير</button>
       <button class="btn secondary login-role-btn" type="button" data-login-role="coordinator">منسق المدرسة</button>
@@ -601,6 +601,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
     <div id="pwaTopBtns" class="no-print"></div>
     <div id="sessionSwitchBar" class="no-print" role="status">
       <span id="sessionWho">الدور الحالي: —</span>
+      <button class="btn secondary" type="button" id="myPinBtn" style="display:none">🔑 تغيير كلمة سري (اختياري)</button>
       <button class="btn accent" type="button" id="switchRoleBtn">⇄ تبديل الدور</button>
       <button class="btn secondary" type="button" id="logoutBtn">تسجيل الخروج</button>
     </div>
@@ -723,6 +724,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
         </form>
         <div id="notesOut" style="margin-top:12px"></div>
       </div>
+      <div id="dash-custom" style="display:none"><div id="customOut"></div></div>
       <div id="dash-student" style="display:none">
         <p class="hint">أدخل <b>رقمك الداخلي الخاص بك وحدك</b> لترى سجل حضورك وغيابك أنت فقط — لا رمز مشتركاً للطلاب، ولا يظهر أي طالب آخر. إن عيّن لك المسؤول رمزاً شخصياً فاكتبه في الخانة الثانية.</p>
         <form id="stuDashForm" class="btnrow">
@@ -732,6 +734,19 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
         </form>
         <div id="stuDashOut" style="margin-top:12px"></div>
       </div>
+    </div>
+    <div class="card" id="myPinCard" style="display:none">
+      <h2>🔑 تغيير كلمة سري — اختياري</h2>
+      <p class="hint">لست ملزماً بالتغيير؛ ادخل بكودك الأولي كما هو إن أردت. وإن غيّرت كلمة سرك هنا ظهرت الجديدة عند المدير وحده في الإعدادات، وبها تدخل بعد ذلك.</p>
+      <form id="myPinForm">
+        <div class="grid2">
+          <div class="field"><label for="myPinNew">كلمة سرك الجديدة</label><input type="password" id="myPinNew" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
+          <div class="field"><label for="myPinConfirm">تأكيدها</label><input type="password" id="myPinConfirm" inputmode="numeric" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
+        </div>
+        <div class="feedback" id="myPinFeedback" role="status"></div>
+        <div class="btnrow"><button class="btn accent" type="submit">حفظ كلمة سري الجديدة</button>
+        <button class="btn secondary" type="button" id="myPinCancelBtn">إلغاء — أبقى على كلمتي الحالية</button></div>
+      </form>
     </div>
     <div class="stats">
       <div class="stat"><div class="n" id="stTotal">0</div><div class="t">إجمالي الطلاب</div></div>
@@ -1189,7 +1204,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
       </div>
       <div class="role-card" id="ownerPinCard">
         <h3>🛠️ كلمة سر الدعم الفني — مصطفى شعبان</h3>
-        <p class="small">الحالية: <b id="ownerPinCurrent" dir="ltr">—</b> (للمدير وحده هنا). للمدير كامل التحكم: تغييرها من هنا، أو إعادتها للكود الأولي فيغيّرها صاحبها أول دخول تالٍ. وكلمات سر المنسق والأخصائي ظاهرة في بطاقة كل دور أسفل، وتغييرها أو إعادتها للكود الأولي من هناك.</p>
+        <p class="small">الحالية: <b id="ownerPinCurrent" dir="ltr">—</b> (للمدير وحده هنا). للمدير كامل التحكم: تغييرها من هنا أو إعادتها للكود الأولي. تغيير صاحب الدور كلمة سره اختياري، وإن غيّرها ظهرت الجديدة هنا عند المدير. وكلمات سر المنسق والأخصائي والأدوار المضافة ظاهرة في بطاقة كل دور أسفل، وتغييرها أو إعادتها للكود الأولي من هناك.</p>
         <div class="grid2">
           <div class="field"><label for="ownerPinNew">كلمة سر جديدة للدعم الفني</label><input type="password" id="ownerPinNew" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
           <div class="field"><label for="ownerPinConfirm">تأكيدها</label><input type="password" id="ownerPinConfirm" inputmode="numeric" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
@@ -1205,6 +1220,22 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast){display:none!imp
         <p class="small">التسجيل <b>غير مرتبط بأي جدول</b>: أي معلم يدخل بكوده يختار أي صف/شعبة وحصة ومادة ويسجّل، ويُسجَّل التسجيل بكوده. عند التفعيل يظهر له خيار «احتياطي عن زميل» فيُوسم التسجيل احتياطاً بكوده في السجل والتقارير وسجل التدقيق والمزامنة. عند التعطيل يختفي وسم الاحتياط فقط، ويبقى التسجيل لأي صف متاحاً بكوده.</p>
         <label class="checkline"><input type="checkbox" id="reserveToggle" checked> إظهار خيار «احتياطي عن زميل» للمعلمين</label>
         <div class="feedback" id="reserveToggleFeedback" role="status"></div>
+      </div>
+      <div class="role-card" id="addRoleCard">
+        <h3>➕ إضافة دور آخر</h3>
+        <p class="small">أنشئ دوراً جديداً باسم تختاره وكلمة سر أولية تسلّمها لصاحبه؛ يظهر فوراً في شاشة اختيار الدور ولوحات المتابعة، وتتحكم في صلاحياته وكلمة سره من بطاقته أسفل، ويمكنك تعطيله أو حذفه. تغيير صاحب الدور كلمة سره اختياري، وإن غيّرها ظهرت الجديدة عندك هنا.</p>
+        <form id="addRoleForm">
+          <div class="grid2">
+            <div class="field"><label for="newRoleLabel">اسم الدور الجديد</label><input type="text" id="newRoleLabel" placeholder="مثال: وكيل المدرسة"></div>
+            <div class="field"><label for="newRolePin">كلمة سره الأولية</label><input type="password" id="newRolePin" inputmode="numeric" autocomplete="new-password" placeholder="4–8 أرقام"></div>
+          </div>
+          <div class="checks">
+            <label class="checkline"><input type="checkbox" id="newRoleEdit"> يستطيع تعديل البيانات</label>
+            <label class="checkline"><input type="checkbox" id="newRoleCorrect"> يستطيع تصحيح سجلات الحضور</label>
+          </div>
+          <div class="feedback" id="addRoleFeedback" role="status"></div>
+          <button class="btn accent" type="submit" style="margin-top:8px">إضافة هذا الدور</button>
+        </form>
       </div>
       <div id="permOut"></div>
       <button class="btn big" id="savePermBtn" style="margin-top:12px">حفظ صلاحيات الأدوار</button>
@@ -1689,7 +1720,7 @@ var state = {
   managerPinPlain: "", /* كلمة سر المدير بعد تغييرها — تظهر للمدير وحده في الإعدادات على هذا الجهاز */
   ownerPinHash: "", /* بصمة كلمة سر الدعم الفني بعد تغييرها */
   ownerPinPlain: "", /* كلمة سر الدعم الفني بعد تغييرها — تظهر للمدير وحده في الإعدادات */
-  rolePinMustChange: {manager:true,coordinator:true,social:true,owner:true}, /* أول دخول بالكود الأولي يغيّر كلمة سره */
+  rolePinMustChange: {manager:false,coordinator:false,social:false,owner:false}, /* تغيير كلمة السر اختياري دائماً — لا إجبار عند الدخول */
   timetable: [],        /* حصص مستوردة بالاستيراد الذكي: {day,session,cls,subject,teacherName,teacherId,elective} */
   reserveEnabled: true, /* مفتاح المدير: تفعيل/تعطيل تسجيل الاحتياط للمعلمين */
   auditLog: [],         /* سجل تدقيق محلي: {at,by,action,details,before,after,reason} — بلا رموز PIN أبداً */
@@ -1701,6 +1732,8 @@ var unlockedRoles={};
 var ownerSession=false; /* جلسة الدعم الفني — لا تُحفظ */
 function ownerHash(v){var h=5381,str="hudur-owner:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "o"+h.toString(36)+":"+str.length;}
 var DEFAULT_MANAGER_PIN_HASH="m1bdg7z6:4";
+/* بصمات الكود الأولي الخاص بكل دور — الأكواد نفسها غير مكتوبة في البرنامج */
+var INITIAL_ROLE_HASHES={manager:"m1bdg7z6:4",coordinator:"m1bdganh:4",social:"m1bdgaof:4",owner:"m1bda4th:4"};
 function managerHash(v){var h=5381,str="hudur-manager:"+String(v==null?"":v).trim();for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "m"+h.toString(36)+":"+String(v==null?"":v).trim().length;}
 function managerPinOk(v){ return managerHash(v)===(state.managerPinHash||DEFAULT_MANAGER_PIN_HASH); }
 /* وضع الاحتياط: حالة جلسة فقط — معلم مسجّل باسمه ورمزه يغطي صفاً/حصة ليست له */
@@ -1815,9 +1848,7 @@ function applyPersisted(data){
   state.ownerPinPlain=typeof data.ownerPinPlain==="string"?data.ownerPinPlain:"";
   if(state.managerPinPlain) state.managerPinHash=managerHash(state.managerPinPlain);
   if(state.ownerPinPlain) state.ownerPinHash=ownerHash(state.ownerPinPlain);
-  if(isPlainObj(data.rolePinMustChange)) state.rolePinMustChange={manager:!!data.rolePinMustChange.manager,coordinator:!!data.rolePinMustChange.coordinator,social:!!data.rolePinMustChange.social,owner:!!data.rolePinMustChange.owner};
-  else state.rolePinMustChange={manager:state.managerPinHash===DEFAULT_MANAGER_PIN_HASH&&!state.managerPinPlain,
-    coordinator:!state.roles.coordinator.pin, social:!state.roles.social.pin, owner:!state.ownerPinHash};
+  state.rolePinMustChange={manager:false,coordinator:false,social:false,owner:false}; /* التغيير اختياري — لا إجبار أبداً */
   var tt=objArray(data.timetable); if(tt) state.timetable=tt;
   if(typeof data.reserveEnabled==="boolean") state.reserveEnabled=data.reserveEnabled;
   var al=objArray(data.auditLog); if(al) state.auditLog=al;
@@ -2085,7 +2116,7 @@ function absenceReasonMap(pool){
 function roleCfg(){ return state.roles[state.currentRole]||{}; }
 function isManager(){ return state.currentRole==="manager"; }
 function canEditData(){ return isManager()||!!roleCfg().canEditData; }
-function canCorrectRecords(){ return isManager()||!!currentTeacher(); }
+function canCorrectRecords(){ return isManager()||!!currentTeacher()||!!roleCfg().canCorrect; }
 function nowStamp(){ return todayStr()+" "+nowTime(); }
 function audit(action,details,before,after,reason){
   if(!state.auditLog) state.auditLog=[];
@@ -2095,6 +2126,14 @@ function audit(action,details,before,after,reason){
 function normalizeRoles(saved){
   var defaults=JSON.parse(JSON.stringify(state.roles));
   if(!saved) return defaults;
+  Object.keys(saved).forEach(function(k){
+    if(!defaults[k]&&/^role-[a-z0-9]+$/.test(k)&&saved[k]&&saved[k].label){
+      defaults[k]={label:String(saved[k].label),enabled:saved[k].enabled!==false,pin:saved[k].pin||"",
+        canEditData:!!saved[k].canEditData,canCorrect:!!saved[k].canCorrect,custom:true,
+        views:{board:true,scan:!!(saved[k].views&&saved[k].views.scan),class:!!(saved[k].views&&saved[k].views.class),
+               cards:!!(saved[k].views&&saved[k].views.cards),data:!(saved[k].views&&saved[k].views.data===false)}};
+    }
+  });
   Object.keys(defaults).forEach(function(k){
     if(saved[k]){
       var v=saved[k].views||{};
@@ -4691,7 +4730,9 @@ function showRole(role){
   state.currentRole=role; unlockedRoles[role]=true; pendingRole=null; if(role==="teacher"||role==="student") ownerSession=false;
   $("pinBox").style.display="none";
   document.querySelectorAll("#roleBar button").forEach(function(x){x.classList.toggle("active",x.dataset.role===role);});
-  ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display=r===role?"block":"none"; });
+  ["teacher","manager","coordinator","social","student","custom"].forEach(function(r){ var d=$("dash-"+r); if(d)d.style.display="none"; });
+  var dashEl=$("dash-"+role)||$("dash-custom"); if(dashEl)dashEl.style.display="block";
+  if(!$("dash-"+role)&&$("customOut")) $("customOut").innerHTML="<p class='hint'>لوحة «"+esc(roleLabel(role))+"» — تابع الحضور والغياب من الإحصاءات أسفل ومن التبويبات المسموحة لدورك، وتغيير كلمة سرك اختياري من زر «تغيير كلمة سري» أعلى الصفحة.</p>";
   if(role==="student"){
     /* خصوصية: لا يبقى سجل طالب سابق ظاهراً لطالب آخر */
     $("stuDashId").value=""; $("stuDashPin").value=""; $("stuDashOut").innerHTML="";
@@ -4704,6 +4745,8 @@ function updateSessionBar(){
   var who=$("sessionWho"); if(!who) return;
   var label=ownerSession?"دعم فني — مصطفى شعبان":actorName();
   who.textContent="الدور الحالي: "+label;
+  var mp=$("myPinBtn");
+  if(mp) mp.style.display=(ownerSession||["manager","coordinator","social"].indexOf(state.currentRole)>-1||(state.roles[state.currentRole]&&state.roles[state.currentRole].custom))?"":"none";
 }
 function clearSessionInputs(){
   ["managerLoginPin","pinInput","teacherCodeInput","firstPinNew","firstPinConfirm","stuDashPin"].forEach(function(id){ if($(id)) $(id).value=""; });
@@ -4719,7 +4762,7 @@ function logoutToLogin(nextRole){
   document.body.classList.remove("pending-login");
   document.body.className=document.body.className.replace(/\brole-\w+\b/g,"").trim();
   $("pinBox").style.display="none";
-  ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
+  ["teacher","manager","coordinator","social","student","custom"].forEach(function(r){ var d=$("dash-"+r); if(d)d.style.display="none"; });
   var boardBtn=document.querySelector('button[data-panel="panel-board"]');
   if(boardBtn&&!boardBtn.classList.contains("active")) boardBtn.click();
   if(wasTeacherOnly){
@@ -4759,19 +4802,17 @@ $("roleBar").addEventListener("click",function(e){
   var overlayOpen=$("setupOverlay").style.display!=="none"&&!document.body.classList.contains("teacher-only");
   if(overlayOpen&&(role==="manager"||role==="coordinator"||role==="social"||role==="owner")){ setLoginRole(role); return; }
   if(role==="owner"&&ownerSession){ showRole("manager"); return; }
-  if(ownerSession&&(role==="manager"||role==="coordinator"||role==="social")){ showRole(role); return; }
+  if(ownerSession&&role!=="teacher"&&role!=="student"&&role!=="owner"){ showRole(role); return; }
   var hasSession=ownerSession||!!currentTeacher()||!!unlockedRoles[state.currentRole]||state.currentRole==="student";
   if(hasSession&&role!==state.currentRole&&!(role==="owner"&&ownerSession)){ logoutToLogin(role); return; }
   if(role==="owner"){
     pendingRole="owner"; document.body.classList.add("pending-login");
-    ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
+    ["teacher","manager","coordinator","social","student","custom"].forEach(function(r){ var d=$("dash-"+r); if(d)d.style.display="none"; });
     $("pinBox").style.display="block"; $("teacherPickField").style.display="none";
     $("pinInput").disabled=false; $("pinInput").value="";
-    $("pinInput").placeholder=state.ownerPinHash?"رمز الدعم الفني":"عيّن رمز الدعم الفني الآن (4–8 أرقام) — أول مرة فقط";
+    $("pinInput").placeholder="رمز الدعم الفني";
     $("pinInput").focus();
-    feedback($("pinFeedback"),"warn",state.ownerPinHash
-      ?"دخول دعم فني — مصطفى شعبان: صلاحية كاملة — نفس لوحة المدير وتقاريره وكل إعداداته."
-      :"أول دخول للدعم الفني على هذا الجهاز: عيّن رمزك الخاص (4–8 أرقام) واحفظه؛ به تدخل دائماً بصلاحية كاملة لضبط ملف المدير والتقارير. لا تشاركه مع أحد.");
+    feedback($("pinFeedback"),"warn","دخول دعم فني — مصطفى شعبان: صلاحية كاملة — نفس لوحة المدير وتقاريره وكل إعداداته. تغيير كلمة السر اختياري من الداخل.");
     $("pinBox").scrollIntoView({behavior:"smooth"}); return;
   }
   if(cfg&&!cfg.enabled){ toast("دور «"+cfg.label+"» معطَّل من المسؤول."); return; }
@@ -4779,7 +4820,7 @@ $("roleBar").addEventListener("click",function(e){
     if(state.currentRole==="teacher"&&currentTeacher()){ showRole("teacher"); return; }
     pendingRole="teacher";
     document.body.classList.add("pending-login");
-    ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
+    ["teacher","manager","coordinator","social","student","custom"].forEach(function(r){ var d=$("dash-"+r); if(d)d.style.display="none"; });
     $("pinBox").style.display="block";
     $("teacherPickField").style.display="block";
     fillTeacherPick();
@@ -4791,11 +4832,10 @@ $("roleBar").addEventListener("click",function(e){
     return;
   }
   if(role==="student"){ unlockedRoles={}; ownerSession=false; showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
-  if(!unlockedRoles[role]&&!(cfg&&cfg.pin)&&role!=="manager"){ logoutToLogin(role); return; }
-  if(((cfg&&cfg.pin)||role==="manager")&&!unlockedRoles[role]){
+  if(cfg&&!unlockedRoles[role]){
     pendingRole=role;
     document.body.classList.add("pending-login");
-    ["teacher","manager","coordinator","social","student"].forEach(function(r){ $("dash-"+r).style.display="none"; });
+    ["teacher","manager","coordinator","social","student","custom"].forEach(function(r){ var d=$("dash-"+r); if(d)d.style.display="none"; });
     $("pinBox").style.display="block";
     $("teacherPickField").style.display="none";
     $("pinInput").disabled=false;
@@ -4833,18 +4873,14 @@ $("pinForm").addEventListener("submit",function(e){
   }
   if(pendingRole==="owner"){
     var ov=$("pinInput").value.trim();
-    if(!state.ownerPinHash){
-      if(!unlockedRoles.manager){ beep(false); feedback($("pinFeedback"),"err","لا رمز دعم فني مضبوطاً بعد: ادخل أولاً بنظام المدير، ثم من الداخل اضغط «دخول دعم فني — مصطفى شعبان» لتعيينه."); return; }
-      if(!/^\d{4,8}$/.test(ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني: من 4 إلى 8 أرقام."); return; }
-      state.ownerPinHash=ownerHash(ov); state.ownerPinPlain=ov; if(state.rolePinMustChange)state.rolePinMustChange.owner=false; state.setupDone=true; $("setupOverlay").style.display="none";
-      audit("تعيين رمز الدعم الفني","عيّن مصطفى شعبان رمز الدعم الفني على هذا الجهاز ودخل بصلاحية كاملة","","دعم فني","");
-    } else if(ownerHash(ov)!==state.ownerPinHash){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح."); return; }
+    if(!rolePinOk("owner",ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح."); return; }
+    $("setupOverlay").style.display="none";
     ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true};
     showRole("manager");
     toast("🛠️ مرحباً مصطفى — دخلت دعماً فنياً بصلاحية كاملة: نفس لوحة المدير وتقارير سجل الغياب وكل الإعدادات.");
     return;
   }
-  if(pendingRole==="manager"?managerPinOk($("pinInput").value):$("pinInput").value===state.roles[pendingRole].pin){ if(!ownerSession) unlockedRoles={}; $("setupOverlay").style.display="none"; showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
+  if(rolePinOk(pendingRole,$("pinInput").value.trim())){ if(!ownerSession) unlockedRoles={}; $("setupOverlay").style.display="none"; showRole(pendingRole); toast("مرحباً — فُتحت لوحة "+state.roles[state.currentRole].label+"."); }
   else { beep(false); feedback($("pinFeedback"),"err","رمز الدخول غير صحيح."); }
 });
 /* مهلة تعديل المعلم: تقريره وغياب الطالب زيادةً وحذفاً في نفس اليوم حتى ٢ ظهراً، وبعدها المدير فقط */
@@ -5060,7 +5096,7 @@ function renderPermissions(){
     var r=state.roles[key], isMgr=key==="manager";
     var individual=(key==="teacher"||key==="student");
     return '<div class="role-card"><h3>'+esc(r.label)+(isMgr?' <span class="pill present">المسؤول — لا يُعطَّل</span>':"")+(individual?' <span class="pill late">حسابات فردية — لا رمز مشتركاً</span>':"")+'</h3>'+
-      '<p class="small">'+esc(desc[key])+(individual?"":" — كلمة السر الحالية: <b dir=\"ltr\">"+esc(pinCurrentText(key))+"</b>"+(state.rolePinMustChange&&state.rolePinMustChange[key]?" (يغيّرها صاحبها أول دخول)":""))+"</p>"+
+      '<p class="small">'+esc(desc[key]||"دور مضاف من المدير — صلاحياته وكلمة سره تحت تحكم المدير")+(individual?"":" — كلمة السر الحالية: <b dir=\"ltr\">"+esc(pinCurrentText(key))+"</b>"+"")+"</p>"+
       '<div class="grid2">'+
         '<div class="field"><label>حالة الدور</label><select data-perm-enabled="'+key+'" '+(locked||isMgr?"disabled":"")+'>'+
           '<option value="1"'+(r.enabled?" selected":"")+'>مفعَّل — يظهر ويُدخل إليه</option>'+
@@ -5069,8 +5105,8 @@ function renderPermissions(){
           ? '<div class="field"><label>رمز الدخول</label><p class="small" style="margin:0">'+(key==="teacher"
               ? "لكل معلم رمزه الخاص في «حسابات المعلمين» أسفل هذه الشاشة ("+(state.teachers||[]).length+" حساباً الآن)."
               : "رقم الطالب الداخلي هو مفتاحه، والرمز الشخصي الاختياري في «الرمز الشخصي للطالب» أسفل هذه الشاشة.")+"</p></div>"
-          : '<div class="field"><label>رمز PIN جديد (فارغ = بلا تغيير)</label><input type="password" inputmode="numeric" autocomplete="new-password" data-perm-pin="'+key+'" value="" placeholder="اكتب جديداً لتغييره — وسيغيّره صاحبه أول دخول تالٍ">'+
-            '<label class="checkline"><input type="checkbox" data-perm-clearpin="'+key+'"'+(isMgr?" disabled":"")+'> '+(isMgr?"رمز المدير لا يُلغى ولا يُعاد للأولي من هنا":"إعادة هذا الدور للكود الأولي (يغيّره أول دخول)")+'</label></div>')+
+          : '<div class="field"><label>رمز PIN جديد (فارغ = بلا تغيير)</label><input type="password" inputmode="numeric" autocomplete="new-password" data-perm-pin="'+key+'" value="" placeholder="اكتب جديداً لتغييره — يدخل به صاحبه مباشرة">'+
+            '<label class="checkline"><input type="checkbox" data-perm-clearpin="'+key+'"'+(isMgr?" disabled":"")+'> '+(isMgr?"رمز المدير لا يُلغى ولا يُعاد للأولي من هنا":(r.custom?"إلغاء كلمة السر الحالية (لا دخول حتى تعيّن جديدة)":"إعادة هذا الدور للكود الأولي الخاص به"))+'</label></div>')+
       '</div>'+
       '<div class="field" style="margin-bottom:4px"><label>ما يراه هذا الدور من تبويبات</label><div class="checks">'+
         Object.keys(VIEW_LABELS).map(function(v){
@@ -5080,7 +5116,7 @@ function renderPermissions(){
       '<div class="checks">'+
         '<label class="checkline"><input type="checkbox" data-perm-edit="'+key+'"'+(r.canEditData?" checked":"")+(locked||isMgr?" disabled":"")+'> يستطيع تعديل البيانات (طالب / صف / مجموعة)</label>'+
         '<label class="checkline"><input type="checkbox" data-perm-correct="'+key+'"'+(r.canCorrect?" checked":"")+(locked||isMgr?" disabled":"")+'> يستطيع تصحيح سجلات الحضور</label>'+
-      '</div></div>';
+      '</div>'+(r.custom?'<div class="btnrow" style="margin-top:10px"><button class="btn danger" type="button" data-del-role="'+key+'">حذف هذا الدور نهائياً</button></div>':"")+'</div>';
   }).join("");
   $("savePermBtn").disabled=locked;
   $("savePermBtn").style.opacity=locked?".5":"1";
@@ -5093,7 +5129,7 @@ $("savePermBtn").addEventListener("click",function(){
     var v=inp?inp.value.trim():"";
     if(v&&!/^\d{4,8}$/.test(v)) badPin=state.roles[key].label;
     if(v&&(state.teachers||[]).some(function(t){return t.pin===v;})) badPin=state.roles[key].label+" (الرمز مستخدم لمعلم — يجب أن تختلف الرموز)";
-    if(v&&managerHash(v)===DEFAULT_MANAGER_PIN_HASH) badPin=state.roles[key].label+" (لا تستخدم الكود الأولي كلمة سر جديدة)";
+    if(v&&isInitialCode(v)) badPin=state.roles[key].label+" (لا تستخدم كوداً أولياً كلمة سر جديدة)";
   });
   if(badPin){ feedback($("permFeedback"),"err","رمز «"+badPin+"» يجب أن يكون من 4 إلى 8 أرقام — لم يُحفظ شيء."); return; }
   var changes=[];
@@ -5118,13 +5154,13 @@ $("savePermBtn").addEventListener("click",function(){
       }
     } else if(clearPin&&clearPin.checked){
       if(r.pin||!(state.rolePinMustChange&&state.rolePinMustChange[key])){
-        changes.push(r.label+": أُعيد للكود الأولي — يغيّر كلمة سره أول دخول");
+        changes.push(r.label+": أُعيد للكود الأولي الخاص به — يدخل به مباشرة، وتغييره اختياري");
       }
-      r.pin=""; if(state.rolePinMustChange)state.rolePinMustChange[key]=true;
+      r.pin=""; if(state.rolePinMustChange)state.rolePinMustChange[key]=false;
       unlockedRoles[key]=false;
     } else if(newPin&&r.pin!==newPin){
-      changes.push(r.label+": غيّرها المدير — ويغيّرها صاحبها أول دخول تالٍ وتظهر الجديدة عند المدير");
-      r.pin=newPin; if(state.rolePinMustChange)state.rolePinMustChange[key]=true;
+      changes.push(r.label+": غيّرها المدير — يدخل بها صاحبها مباشرة، وإن غيّرها بنفسه ظهرت الجديدة عند المدير");
+      r.pin=newPin; if(state.rolePinMustChange)state.rolePinMustChange[key]=false;
       if(key!==state.currentRole) unlockedRoles[key]=false;
     }
     if(key!=="manager"&&ed&&r.canEditData!==ed.checked){ changes.push(r.label+": تعديل البيانات "+(ed.checked?"ممنوح":"ممنوع")); r.canEditData=ed.checked; }
@@ -5141,6 +5177,7 @@ $("savePermBtn").addEventListener("click",function(){
   });
   state.roles.manager.enabled=true; state.roles.manager.canEditData=true; state.roles.manager.canCorrect=true;
   state.roles.manager.pin=""; unlockedRoles.manager=true;
+  renderRoleButtons();
   if(changes.length) audit("تعديل الصلاحيات ورموز PIN","رموز PIN نفسها لا تُكتب في سجل التدقيق","","",changes.join("؛ "));
   render();
   feedback($("permFeedback"),"ok",changes.length
@@ -5725,15 +5762,20 @@ window.addEventListener("online",function(){ renderSyncUI(); if(state.sync&&stat
 window.addEventListener("offline",function(){ renderSyncUI(); });
 setInterval(function(){ if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(false); },60000);
 
-/* ----- شاشة البداية: اختيار الدور + كود أولي لكل دور + تغيير إجباري أول دخول ----- */
+/* ----- شاشة البداية: اختيار الدور + كود أولي خاص بكل دور + تغيير اختياري من الداخل ----- */
 var loginRole="manager", loginFails=0, loginLockUntil=0, pendingFirstChange=null;
-function isInitialCode(v){ return managerHash(v)===DEFAULT_MANAGER_PIN_HASH; }
+function isInitialCode(v,role){
+  if(role) return !!INITIAL_ROLE_HASHES[role]&&managerHash(v)===INITIAL_ROLE_HASHES[role];
+  return Object.keys(INITIAL_ROLE_HASHES).some(function(k){return managerHash(v)===INITIAL_ROLE_HASHES[k];});
+}
 function roleMustChange(role){ return !!(state.rolePinMustChange&&state.rolePinMustChange[role]); }
 function rolePinOk(role,v){
+  v=String(v==null?"":v).trim();
   if(role==="manager") return managerPinOk(v);
-  if(role==="owner") return state.ownerPinHash?ownerHash(v)===state.ownerPinHash:isInitialCode(v);
+  if(role==="owner") return state.ownerPinHash?ownerHash(v)===state.ownerPinHash:isInitialCode(v,"owner");
   var cfg=state.roles[role];
-  return cfg&&cfg.pin?v===cfg.pin:isInitialCode(v);
+  if(!cfg) return false;
+  return cfg.pin?v===cfg.pin:isInitialCode(v,role);
 }
 function roleLabel(role){ return role==="owner"?"دعم فني — مصطفى شعبان":state.roles[role]?state.roles[role].label:role; }
 function setLoginRole(role){
@@ -5755,16 +5797,38 @@ function enterLoginRole(role){
   showRole(role);
   toast(role==="manager"?"مرحباً أيها المدير — الإعدادات والصلاحيات وكلمات سر الأدوار وحسابات المعلمين كلها بالداخل.":"مرحباً — فُتحت لوحة "+roleLabel(role)+".");
 }
-document.querySelectorAll("[data-login-role]").forEach(function(b){
+$("loginRoleRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-login-role]"); if(!b) return;
+  var role=b.dataset.loginRole;
+  if(state.roles[role]&&!state.roles[role].enabled){
+    feedback($("setupFeedback"),"err","دور «"+roleLabel(role)+"» معطَّل من المدير."); return;
+  }
+  setLoginRole(role);
+});
+document.querySelectorAll("#loginOtherRow [data-login-role]").forEach(function(b){
   b.addEventListener("click",function(){
-    var role=b.dataset.loginRole;
-    if(role==="student"){ unlockedRoles={}; ownerSession=false; $("setupOverlay").style.display="none"; showRole("student"); return; }
-    if((role==="coordinator"||role==="social")&&state.roles[role]&&!state.roles[role].enabled){
-      feedback($("setupFeedback"),"err","دور «"+roleLabel(role)+"» معطَّل من المدير."); return;
-    }
-    setLoginRole(role);
+    if(b.dataset.loginRole==="student"){ unlockedRoles={}; ownerSession=false; $("setupOverlay").style.display="none"; showRole("student"); }
   });
 });
+/* أزرار الأدوار ديناميكية: الأساسية + أي دور أضافه المدير */
+function renderRoleButtons(){
+  var row=$("loginRoleRow"); if(!row) return;
+  var keys=["manager","coordinator","social"].concat(Object.keys(state.roles).filter(function(k){return state.roles[k].custom;}));
+  row.innerHTML=keys.filter(function(k){return state.roles[k]&&state.roles[k].enabled;}).map(function(k){
+    return '<button class="btn login-role-btn'+(k===loginRole?" active":" secondary")+'" type="button" data-login-role="'+k+'">'+esc(state.roles[k].label.replace(" / المسؤول",""))+"</button>";
+  }).join("")+'<button class="btn login-role-btn'+(loginRole==="owner"?" active":" secondary")+'" type="button" data-login-role="owner">🛠️ دعم فني — مصطفى شعبان</button>';
+  var bar=$("roleBar");
+  if(bar){
+    bar.querySelectorAll("button[data-custom-role]").forEach(function(b){b.remove();});
+    Object.keys(state.roles).filter(function(k){return state.roles[k].custom&&state.roles[k].enabled;}).forEach(function(k){
+      var btn=document.createElement("button");
+      btn.dataset.role=k; btn.dataset.customRole="1"; btn.style.flex="1 1 30%";
+      btn.textContent=state.roles[k].label;
+      if(state.currentRole===k) btn.classList.add("active");
+      bar.insertBefore(btn,bar.querySelector('button[data-role="student"]'));
+    });
+  }
+}
 $("setupRestoreBtn").addEventListener("click",function(){ $("backupInput").disabled=false; $("backupInput").click(); });
 $("setupForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -5780,16 +5844,7 @@ $("setupForm").addEventListener("submit",function(e){
   }
   loginFails=0;
   $("managerLoginPin").value="";
-  if(roleMustChange(loginRole)){
-    pendingFirstChange=loginRole;
-    $("setupForm").style.display="none"; $("loginRoleRow").style.display="none";
-    $("loginOtherRow").style.display="none"; $("setupRestoreBtn").style.display="none";
-    $("firstChangeBox").style.display="block";
-    $("setupTitle").textContent="أول دخول — "+roleLabel(loginRole);
-    $("firstPinNew").focus();
-    return;
-  }
-  enterLoginRole(loginRole);
+  enterLoginRole(loginRole); /* الدخول مباشرة — تغيير كلمة السر اختياري من الداخل */
 });
 $("firstChangeBack").addEventListener("click",function(){
   pendingFirstChange=null;
@@ -5854,20 +5909,89 @@ $("ownerPinChangeBtn").addEventListener("click",function(){
     feedback($("ownerPinFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر مختلفة."); return;
   }
   state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a;
-  if(state.rolePinMustChange)state.rolePinMustChange.owner=true; /* يغيّرها صاحبها أول دخول تالٍ وتظهر الجديدة عند المدير */
+  if(state.rolePinMustChange)state.rolePinMustChange.owner=false; /* يدخل بها مباشرة — وإن غيّرها بنفسه ظهرت الجديدة عند المدير */
   $("ownerPinNew").value=""; $("ownerPinConfirm").value="";
-  audit("تغيير كلمة سر الدعم الفني بواسطة المدير","غيّرها المدير من الإعدادات — يغيّرها صاحبها أول دخول تالٍ، والكلمة لا تُكتب في سجل التدقيق","","","");
+  audit("تغيير كلمة سر الدعم الفني بواسطة المدير","غيّرها المدير من الإعدادات — يدخل بها صاحبها مباشرة، والكلمة لا تُكتب في سجل التدقيق","","","");
   saveState(); render();
-  feedback($("ownerPinFeedback"),"ok","✓ حُفظت — يدخل بها الدعم الفني مرة واحدة ثم يغيّر كلمة سره الخاصة، وتظهر الجديدة عندك هنا.");
+  feedback($("ownerPinFeedback"),"ok","✓ حُفظت — يدخل بها الدعم الفني مباشرة، وإن غيّرها بنفسه ظهرت الجديدة عندك هنا.");
 });
 $("ownerPinResetBtn").addEventListener("click",function(){
   if(!isManager()){ feedback($("ownerPinFeedback"),"err","التحكم في كلمات سر الأدوار للمدير وحده."); return; }
   state.ownerPinHash=""; state.ownerPinPlain="";
-  if(state.rolePinMustChange)state.rolePinMustChange.owner=true;
-  audit("إعادة الدعم الفني للكود الأولي","أعاده المدير للكود الأولي — يغيّر كلمة سره أول دخول","","","");
+  if(state.rolePinMustChange)state.rolePinMustChange.owner=false;
+  audit("إعادة الدعم الفني للكود الأولي","أعاده المدير للكود الأولي الخاص به — يدخل به مباشرة، وتغييره اختياري","","","");
   saveState(); render();
-  feedback($("ownerPinFeedback"),"ok","✓ أُعيد الدعم الفني للكود الأولي — يدخل به مرة واحدة ثم يغيّر كلمة سره الخاصة.");
+  feedback($("ownerPinFeedback"),"ok","✓ أُعيد الدعم الفني للكود الأولي الخاص به — يدخل به مباشرة، وتغيير كلمة السر اختياري.");
 });
+
+/* ----- تغيير كلمة سر صاحب الدور بنفسه (اختياري) — تظهر الجديدة عند المدير ----- */
+function myRoleKey(){ return ownerSession?"owner":state.currentRole; }
+$("myPinBtn").addEventListener("click",function(){
+  var card=$("myPinCard"); if(!card) return;
+  card.style.display=card.style.display==="none"?"block":"none";
+  if(card.style.display==="block"){ card.scrollIntoView({behavior:"smooth"}); $("myPinNew").focus(); }
+});
+$("myPinCancelBtn").addEventListener("click",function(){
+  $("myPinCard").style.display="none"; $("myPinNew").value=""; $("myPinConfirm").value="";
+  feedback($("myPinFeedback"),"","");
+});
+$("myPinForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var role=myRoleKey();
+  if(!(role==="owner"||state.roles[role])){ feedback($("myPinFeedback"),"err","تغيير كلمة السر لأصحاب الأدوار فقط."); return; }
+  var a=$("myPinNew").value.trim(), b=$("myPinConfirm").value.trim();
+  if(!/^\d{4,8}$/.test(a)){ feedback($("myPinFeedback"),"err","كلمة سرك الجديدة: من 4 إلى 8 أرقام."); return; }
+  if(a!==b){ feedback($("myPinFeedback"),"err","الكلمتان غير متطابقتين — اكتب كلمة السر الجديدة نفسها في الخانتين."); return; }
+  if(isInitialCode(a)){ feedback($("myPinFeedback"),"err","اختر كلمة سر مختلفة عن الأكواد الأولية."); return; }
+  var used=[state.managerPinPlain,state.ownerPinPlain].concat(Object.keys(state.roles).map(function(k){return state.roles[k].pin;}));
+  var mine=role==="manager"?state.managerPinPlain:role==="owner"?state.ownerPinPlain:state.roles[role].pin;
+  if(a!==mine&&(used.indexOf(a)>-1||(state.teachers||[]).some(function(t){return t.pin===a;}))){
+    feedback($("myPinFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر كلمة مختلفة."); return;
+  }
+  if(role==="manager"){ state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin=""; }
+  else if(role==="owner"){ state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a; }
+  else state.roles[role].pin=a;
+  if(state.rolePinMustChange)state.rolePinMustChange[role]=false;
+  $("myPinNew").value=""; $("myPinConfirm").value="";
+  audit("تغيير كلمة سر اختياري","غيّر «"+roleLabel(role)+"» كلمة سره بنفسه من داخل التطبيق — تظهر الجديدة عند المدير وحده في الإعدادات، والكلمة نفسها لا تُكتب في سجل التدقيق","","","");
+  saveState(); render();
+  feedback($("myPinFeedback"),"ok","✓ حُفظت كلمة سرك الجديدة — بها تدخل من الآن، وتظهر عند المدير وحده في الإعدادات.");
+  toast("✓ تغيّرت كلمة سرك — بها تدخل من الآن.");
+});
+/* ----- إضافة دور آخر وحذفه (المدير وحده) ----- */
+$("addRoleForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!isManager()){ feedback($("addRoleFeedback"),"err","إضافة الأدوار للمدير وحده."); return; }
+  var label=$("newRoleLabel").value.trim(), pin=$("newRolePin").value.trim();
+  if(!label){ feedback($("addRoleFeedback"),"err","اكتب اسم الدور الجديد."); return; }
+  if(Object.keys(state.roles).some(function(k){return state.roles[k].label===label;})){
+    feedback($("addRoleFeedback"),"err","يوجد دور بهذا الاسم أصلاً — اختر اسماً مختلفاً."); return; }
+  if(!/^\d{4,8}$/.test(pin)){ feedback($("addRoleFeedback"),"err","كلمة السر الأولية للدور الجديد: من 4 إلى 8 أرقام."); return; }
+  if(isInitialCode(pin)){ feedback($("addRoleFeedback"),"err","اختر كلمة مختلفة عن الأكواد الأولية للأدوار الأساسية."); return; }
+  var used=[state.managerPinPlain,state.ownerPinPlain].concat(Object.keys(state.roles).map(function(k){return state.roles[k].pin;}));
+  if(used.indexOf(pin)>-1||(state.teachers||[]).some(function(t){return t.pin===pin;})){
+    feedback($("addRoleFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر كلمة مختلفة."); return; }
+  var key="role-"+Date.now().toString(36);
+  state.roles[key]={label:label,enabled:true,pin:pin,canEditData:$("newRoleEdit").checked,
+    canCorrect:$("newRoleCorrect").checked,custom:true,views:{board:true,scan:false,class:false,cards:false,data:true}};
+  $("newRoleLabel").value=""; $("newRolePin").value="";
+  $("newRoleEdit").checked=false; $("newRoleCorrect").checked=false;
+  audit("إضافة دور جديد","أضاف المدير دور «"+label+"» — كلمة سره الأولية لا تُكتب في سجل التدقيق","","","");
+  saveState(); renderRoleButtons(); render();
+  feedback($("addRoleFeedback"),"ok","✓ أُضيف دور «"+label+"» ويظهر الآن في شاشة اختيار الدور — سلّم كلمة سره الأولية لصاحبه بيده، وتغييره إياها اختياري وإن غيّرها ظهرت الجديدة عندك هنا.");
+});
+$("permOut").addEventListener("click",function(e){
+  var b=e.target.closest("[data-del-role]"); if(!b) return;
+  if(!isManager()){ feedback($("permFeedback"),"err","حذف الأدوار للمدير وحده."); return; }
+  var key=b.dataset.delRole, cfg=state.roles[key];
+  if(!cfg||!cfg.custom) return;
+  if(!b.dataset.armed){ b.dataset.armed="1"; b.textContent="تأكيد حذف دور «"+cfg.label+"» نهائياً؟"; setTimeout(function(){if(b.isConnected){b.dataset.armed="";b.textContent="حذف هذا الدور نهائياً";}},4000); return; }
+  delete state.roles[key]; unlockedRoles[key]=false;
+  audit("حذف دور مضاف","حذف المدير دور «"+cfg.label+"» نهائياً","","","");
+  saveState(); renderRoleButtons(); render();
+  feedback($("permFeedback"),"ok","✓ حُذف دور «"+cfg.label+"» ولم يعد يظهر في شاشة اختيار الدور.");
+});
+renderRoleButtons();
 
 /* ============================================================
    الاستيراد الذكي للجدول — محرك التحليل (محلي على الجهاز فقط)
