@@ -14,11 +14,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <meta name="author" content="مصطفى شعبان" />
 <meta name="description" content="حضور بلا ورق — ٣٥ حساب معلم بأكواد فريدة سهلة يربطها المدير بالأسماء محلياً، بلا ارتباط بجدول: المعلم يدخل بكوده ويسجل غياب أي صف أو حصة أو احتياطي بخريطة المقاعد، مع مزامنة اختيارية لنقطة نهاية يضبطها المدير ونسخ احتياطي كامل وتصدير جاهز للحفظ في Google Drive بيد المدير. مبادرة مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)." />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#0b3b5e" />
+<meta name="theme-color" content="#0a6e2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@700;800;900&display=swap" media="print" onload="this.media='all'">
+
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -6902,6 +6906,245 @@ var obs=new MutationObserver(function(m){for(var i=0;i<m.length;i++){if(m[i].tar
 obs.observe(document.body,{childList:true,subtree:true});
 refresh();
 })();
+</script>
+
+<style id="menu-style-theme">
+/* ===== ستايل صورة «منيو طيور النزهي»: أخضر/أحمر، بطاقات ومربعات بيضاء مستديرة
+   بإطار مزاح أخضر وأحمر، خطوط Cairo/Almarai كبيرة واضحة ===== */
+:root{
+  --bg:#f6f7ec; --surface:#ffffff; --surface2:#eef5e6; --ink:#073d1e; --muted:#4c6b55;
+  --line:#d9e5cf; --brand:#0a6e2e; --brand2:#064d22; --accent:#c1271b; --accent-ink:#ffffff;
+  --danger:#c1271b; --danger-bg:#fdeceb; --warn:#b96a00; --warn-bg:#fff3df;
+  --ok:#0a6e2e; --ok-bg:#e6f3e2; --radius:20px;
+  --shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30),0 6px 18px rgba(6,77,34,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ /* نفس ستايل الصورة الفاتح دائماً */
+    --bg:#f6f7ec; --surface:#ffffff; --surface2:#eef5e6; --ink:#073d1e; --muted:#4c6b55;
+    --line:#d9e5cf; --brand:#0a6e2e; --brand2:#064d22; --accent:#c1271b; --accent-ink:#ffffff;
+    --danger:#c1271b; --danger-bg:#fdeceb; --warn:#b96a00; --warn-bg:#fff3df;
+    --ok:#0a6e2e; --ok-bg:#e6f3e2;
+    --shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30),0 6px 18px rgba(6,77,34,.08);
+  }
+}
+body{
+  background:
+    radial-gradient(420px 300px at 92% -40px, rgba(10,110,46,.10), transparent 70%),
+    radial-gradient(380px 280px at -60px 320px, rgba(193,39,27,.06), transparent 70%),
+    radial-gradient(520px 360px at 105% 78%, rgba(10,110,46,.08), transparent 70%),
+    var(--bg);
+  font-family:"Almarai","IBM Plex Sans Arabic",system-ui,sans-serif;
+  font-size:17px; line-height:1.6;
+}
+h1,h2,h3,.btn,.stat .n,.seat-no,.teacher-code,.code-input,nav.tabs button,
+.card h2,.hub-btn b,.member-btn .nm,.stu .nm,.setup-role .rl,.role-card h3,
+details.reserve-details>summary,.login-id .nm,.report-head .nm,.pro-rate,
+.report-doc .rd-id .school-name,.report-doc .rd-title h2,.report-doc h3.rd-h,
+.qrcard .kind,.qrcard .id,.qrcard .pinbox .pin,.entry-item b,.pin-result{
+  font-family:"Cairo","Almarai",system-ui,sans-serif;
+}
+
+/* ---------- الترويسة كعنوان الصورة: كلمات كبيرة أخضر/أحمر على خلفية كريمية ---------- */
+header.top{
+  background:
+    radial-gradient(340px 200px at 96% -30px, rgba(10,110,46,.12), transparent 70%),
+    radial-gradient(300px 190px at 2% 110%, rgba(193,39,27,.08), transparent 70%),
+    var(--bg);
+  color:var(--ink); padding:20px 0 16px; border-bottom:none;
+}
+@media (prefers-color-scheme: dark){ header.top{background:var(--bg)} }
+header.top h1{font-size:2.6rem;font-weight:900;line-height:1.15;color:var(--brand)}
+header.top h1 .w-red{color:var(--accent)}
+header.top h1 .w-green{color:var(--brand)}
+header.top .sub{color:var(--brand2);font-weight:800;font-size:1.05rem;opacity:1}
+.logo-tile{border-radius:18px;box-shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30)}
+.principle,.sync-bar{
+  background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);font-size:1.02rem;font-weight:700;padding:13px 16px;
+}
+.principle b{color:var(--accent)}
+.sessionbar label{color:var(--brand2);font-weight:800;font-size:.9rem;opacity:1}
+.sessionbar input,.sessionbar select,.sessionbar .checkwrap{
+  border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
+  font-weight:700;box-shadow:2px 2px 0 rgba(10,110,46,.25),-2px -2px 0 rgba(193,39,27,.20);
+}
+.demo-banner,.reserve-banner{background:#fff;color:var(--brand2);border:2px dashed var(--accent);border-radius:20px;font-weight:800}
+.sync-status{border-radius:20px}
+
+/* ---------- البطاقات والمربعات البيضاء المستديرة كالصورة ---------- */
+.card,.stat,.stu,.member-btn,.hub-btn,.role-card,.setup-role,.entry-item,
+.pro-chart,.seat-steps div,.exception-box,.confirm-bar,.setup-box,.login-id,
+.report-head,.report-doc,.transfer-qr figure,.print-page{
+  background:#fff;border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+}
+.card{padding:18px}
+.card h2{font-size:1.5rem;font-weight:900;color:var(--brand2)}
+.card .hint{font-size:1rem;color:var(--muted);font-weight:700}
+.stat{padding:16px 10px}
+.stat .n{font-size:2.3rem;font-weight:900;color:var(--brand)}
+.stat .t{font-size:.95rem;font-weight:800;color:var(--brand2)}
+.stat.absent .n{color:var(--danger)} .stat.present .n{color:var(--brand)} .stat.late .n{color:var(--warn)}
+.dash-kpis .stat,.stats .stat{border-radius:20px;box-shadow:var(--shadow)}
+.member-btn,.hub-btn{min-height:84px;border-radius:20px}
+.member-btn .nm,.hub-btn b{font-size:1.15rem;font-weight:800;color:var(--brand2)}
+.member-btn.sel{border-color:var(--brand);background:var(--ok-bg);box-shadow:3px 3px 0 rgba(10,110,46,.5),-3px -3px 0 rgba(193,39,27,.3)}
+.seat-steps div{background:#fff;font-weight:800}
+.seat-steps b{color:var(--accent);font-size:1.15rem}
+.entry-item{border-radius:20px}
+.pro-chart{background:#fff}
+.pro-chart h3{color:var(--brand2);font-size:1.15rem}
+.pro-rate{color:var(--brand)}
+.pro-donut .seg-p{stroke:#0a6e2e}.pro-donut .seg-a{stroke:#c1271b}.pro-donut .seg-l{stroke:#e08a00}
+.pro-bar .fill{background:linear-gradient(90deg,#0a6e2e,#35a04f)}
+.pro-bar .fill.bad{background:linear-gradient(90deg,#e08a00,#c1271b)}
+.pro-trend .colbar{background:linear-gradient(180deg,#35a04f,#064d22)}
+.bar-fill{background:var(--danger)} .bar-fill.ok{background:var(--brand)}
+
+/* ---------- الأزرار: أخضر ممتلئ وأحمر للتنبيه كشريطي الصورة ---------- */
+.btn{
+  background:var(--brand);color:#fff;border-radius:999px;padding:13px 22px;
+  font-size:1.08rem;font-weight:800;box-shadow:0 5px 14px rgba(10,110,46,.30);
+}
+.btn.secondary{background:#fff;color:var(--brand2);border:2px solid var(--brand);box-shadow:none}
+.btn.accent{background:var(--accent);color:#fff;box-shadow:0 5px 14px rgba(193,39,27,.30)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.big{border-radius:999px;padding:17px;font-size:1.25rem;font-weight:900}
+.modes button{border-radius:20px;background:#fff;font-family:"Cairo","Almarai",sans-serif;font-size:1.08rem;font-weight:800;box-shadow:2px 2px 0 rgba(10,110,46,.25),-2px -2px 0 rgba(193,39,27,.20)}
+.modes button.active[data-mode="absent"]{background:var(--danger);border-color:var(--danger);color:#fff}
+.modes button.active[data-mode="present"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.modes button.active[data-mode="late"]{background:#e08a00;border-color:#e08a00;color:#fff}
+.reason-bar{background:#fff;border:2px dashed var(--accent);border-radius:20px;box-shadow:var(--shadow)}
+.reason-bar .reason-title{color:var(--accent);font-family:"Cairo","Almarai",sans-serif;font-size:1.05rem}
+.reason-bar button{border-radius:999px;font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+.reason-bar button.active{border-color:var(--accent);background:var(--danger-bg);color:var(--danger)}
+.chips a{border-radius:999px;border:2px solid var(--brand);color:var(--brand2);font-weight:800;background:#fff}
+.smart-steps span{background:#fff;border:1.5px solid var(--line);font-weight:800}
+.smart-steps span.on{background:var(--brand);border-color:var(--brand)}
+.floatnav button{background:var(--brand);border:2px solid #fff;box-shadow:0 5px 16px rgba(6,77,34,.35)}
+.toast{background:var(--brand2);color:#fff;border-radius:999px;font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+.teacher-code{background:var(--brand);border-radius:999px}
+#pwaInstallBtn{background:var(--brand)!important;border:2px solid var(--brand)!important;border-radius:999px!important;font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+#pwaUpdateBtn{background:#fff!important;color:var(--accent)!important;border:2px solid var(--accent)!important;border-radius:999px!important;font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+#pwaCard{border-radius:22px;font-family:"Almarai",system-ui,sans-serif}
+#pwaCard h2{color:var(--brand2);font-family:"Cairo","Almarai",sans-serif}
+#pwaCard .pwaGo{background:var(--brand);border-radius:999px;font-family:"Cairo","Almarai",sans-serif}
+#pwaCard .pwaClose{background:var(--surface2);color:var(--brand2);border-radius:999px;font-family:"Cairo","Almarai",sans-serif}
+.setup-overlay{background:rgba(6,77,34,.55)}
+.setup-box{border-top:8px solid var(--brand)}
+.setup-role{background:#fff!important}
+button[data-role="owner"]{background:var(--accent)!important;color:#fff!important;border-radius:20px;font-family:"Cairo","Almarai",sans-serif;box-shadow:3px 3px 0 rgba(193,39,27,.4),-3px -3px 0 rgba(10,110,46,.3)}
+.setup-role.owner-role{border:2px solid var(--accent)}
+.setup-box h2{color:var(--brand2);font-size:1.7rem;font-weight:900}
+.lock-note,.backup-note,.alert-box{border-radius:20px}
+.feedback{border-radius:20px;font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+
+/* ---------- حقول الإدخال مربعات بيضاء مستديرة ---------- */
+select,input[type="text"],input[type="search"],input[type="number"],input[type="password"],
+input[type="url"],input[type="date"],textarea{
+  border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
+  font-family:"Almarai",system-ui,sans-serif;font-weight:700;font-size:1.05rem;padding:11px 14px;
+}
+select:focus,input:focus,textarea:focus{outline:3px solid rgba(10,110,46,.35);border-color:var(--brand)}
+.field label{font-family:"Cairo","Almarai",sans-serif;font-weight:800;color:var(--brand2);font-size:1rem}
+.code-input{color:var(--brand2)}
+.checkline{font-weight:800}
+.checkline input{accent-color:var(--brand)}
+
+/* ---------- خريطة الصف: مربعات كالصورة، شريط أخضر كمقدمة ---------- */
+#panel-class .seat-front,.seat-front{
+  background:var(--brand);color:#fff;border:none;border-radius:999px;
+  font-family:"Cairo","Almarai",sans-serif;font-size:1.2rem;font-weight:900;
+  padding:13px 18px;box-shadow:0 8px 20px rgba(10,110,46,.35);
+}
+#studentGrid{background:transparent;border:none;border-radius:0;padding:4px}
+.stu{
+  background:#fff;border:1.5px solid var(--line);border-radius:20px;
+  box-shadow:3px 3px 0 rgba(10,110,46,.35),-3px -3px 0 rgba(193,39,27,.30),0 6px 16px rgba(6,77,34,.08);
+}
+#studentGrid .stu{border-top:1.5px solid var(--line);border-radius:20px}
+.stu:hover{transform:translateY(-3px)}
+.stu .nm{font-size:1.18rem;font-weight:800;color:var(--brand2)}
+.stu .nm::before{
+  background:#fff;color:var(--accent);border:2.5px solid var(--brand);
+  width:40px;height:40px;font-size:1.1rem;
+}
+.stu .meta{font-size:.92rem;font-weight:700}
+.seat-no{background:var(--ok-bg);color:var(--brand2);border-radius:999px;font-size:1.25rem}
+.stu.st-absent{background:var(--danger-bg);border-color:var(--danger);
+  box-shadow:3px 3px 0 rgba(193,39,27,.45),-3px -3px 0 rgba(193,39,27,.30)}
+#studentGrid .stu.st-absent{border-top-color:var(--danger)}
+.stu.st-absent .nm{color:var(--danger)}
+.stu.st-absent .nm::before{background:var(--danger);color:#fff;border-color:var(--danger)}
+.stu.st-absent .seat-no{background:var(--danger);color:#fff}
+.stu.st-late{background:var(--warn-bg);border-color:#e08a00}
+#studentGrid .stu.st-late{border-top-color:#e08a00}
+.stu.st-late .nm::before{background:#e08a00;color:#fff;border-color:#e08a00}
+.stu.st-late .seat-no{background:#e08a00;color:#fff}
+.stu.st-present{border-color:var(--brand)}
+.seat-chip{border-radius:999px;background:#fff;font-family:"Cairo","Almarai",sans-serif}
+.seat-progress{background:#e3edda}
+.seat-progress i{background:linear-gradient(90deg,#35a04f,#0a6e2e)}
+.exception-box{background:#fff}
+.exception-chip{border-radius:999px;font-family:"Cairo","Almarai",sans-serif}
+.confirm-bar{border:2px solid var(--brand)}
+.pill{font-family:"Cairo","Almarai",sans-serif;font-weight:800}
+
+/* ---------- الجداول والتقارير ---------- */
+th{color:var(--brand2);font-family:"Cairo","Almarai",sans-serif;font-size:.95rem}
+td{font-weight:700}
+.report-doc{border-color:var(--line)}
+.report-doc .rd-head{border-bottom:4px solid var(--brand)}
+.report-doc .rd-id .ministry{color:var(--brand)}
+.report-doc .rd-title h2{color:var(--brand);font-size:1.8rem}
+.report-doc .rd-meta span{background:var(--ok-bg);border-color:var(--line);color:var(--brand2)}
+.report-doc .rd-kpi{background:#fff;border:1.5px solid var(--line);border-top:5px solid var(--brand);border-radius:18px;box-shadow:2px 2px 0 rgba(10,110,46,.3),-2px -2px 0 rgba(193,39,27,.25)}
+.report-doc .rd-kpi.danger{border-top-color:var(--danger)}
+.report-doc .rd-kpi.warn{border-top-color:#e08a00}
+.report-doc .rd-kpi.gold{border-top-color:var(--accent)}
+.report-doc .rd-summary{background:#fff;border:2px dashed var(--accent);border-radius:18px}
+.report-doc h3.rd-h{color:var(--brand2);border-inline-start:6px solid var(--accent)}
+.report-doc thead th{background:var(--brand);border-color:var(--brand);font-family:"Cairo","Almarai",sans-serif}
+.report-doc tbody td{border-color:#e2ecda}
+.report-doc tbody tr:nth-child(even){background:#f4f8ee}
+.report-doc tbody tr.rd-total{background:var(--ok-bg)}
+.report-doc tbody tr.rd-total td{border-top:3px solid var(--brand)}
+.report-doc .rd-bar-fill{background:var(--danger)}
+.report-doc .rd-bar-fill.s2{background:#e08a00}
+.report-doc .rd-empty{background:#fff;border:2px dashed var(--line);border-radius:18px}
+.report-doc .rd-sign .box{border-top:3px solid var(--brand)}
+.qrcard{border-radius:20px}
+.qrcard .school,.qrcard .kind{color:var(--brand)}
+.qrcard.teacher-card{border-color:var(--brand)}
+.qrcard .pinbox{border:2px dashed var(--accent);background:#fff5f4;border-radius:16px}
+.qrcard .pinbox .pin{color:var(--danger)}
+.cal div{background:#fff;border:1.5px solid var(--line);border-radius:12px;font-weight:800}
+.cal .hd{background:none;border:none}
+.cal .today{outline:3px solid var(--accent)}
+footer{color:var(--muted);font-weight:700}
+
+/* ---------- شريط التبويبات السفلي ---------- */
+nav.tabs{background:#fff;border-top:2px solid var(--line);box-shadow:0 -6px 20px rgba(6,77,34,.10)}
+nav.tabs button{font-size:.88rem;font-weight:800;color:var(--muted)}
+nav.tabs button.active{color:var(--brand)}
+nav.tabs button.active svg{stroke:var(--accent)}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  header.top h1{font-size:2rem}
+  .card h2{font-size:1.3rem}
+  .stat .n{font-size:1.9rem}
+  nav.tabs button{font-size:.78rem}
+}
+@media print{
+  body{background:#fff}
+  .card,.stat,.stu{box-shadow:none}
+}
+</style>
+<script>
+/* عنوان الترويسة بكلمات أخضر/أحمر بالتناوب كعنوان الصورة */
+(function(){var h=document.querySelector("header.top h1");if(!h||h.dataset.menuSplit)return;
+ h.dataset.menuSplit="1";var words=h.textContent.trim().split(/\s+/);
+ h.innerHTML=words.map(function(w,i){return '<span class="'+(i%2?"w-green":"w-red")+'">'+w+'</span>';}).join(" ");})();
 </script>
 </body>
 </html>
