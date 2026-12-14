@@ -495,6 +495,25 @@
 </style>
 </head>
 <body class="role-teacher no-teacher-identity">
+<script>/* صفحة المعلم منفصلة تماماً: ?role=teacher — لا إعداد ولا أدوار أخرى ولا طالب */
+if(new URLSearchParams(location.search).get("role")==="teacher"){document.body.classList.add("teacher-only");document.title="حضور بلا ورق — صفحة المعلم";}
+</script>
+<style>
+/* زر التثبيت في البداية أعلى الصفحة داخل التدفق — لا يعوم ولا يحجب بيانات */
+#pwaTopBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
+.pwaInstallClone{min-height:52px;padding:12px 26px;background:#c1271b;color:#fff;border:2px solid #fff;border-radius:999px;font-family:"Cairo",system-ui,sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(193,39,27,.35)}
+.pwaInstallClone[hidden]{display:none}
+#teacherPageHead{display:none}
+body.teacher-only #teacherPageHead{display:block;text-align:center;font-family:"Cairo",system-ui,sans-serif;font-weight:900;font-size:1.35rem;color:#064d22;margin:8px 0 2px}
+body.teacher-only #setupOverlay{display:none!important}
+body.teacher-only #roleBar,body.teacher-only #dash-manager,body.teacher-only #dash-coordinator,body.teacher-only #dash-social,body.teacher-only #dash-student{display:none!important}
+body.teacher-only #panel-import,body.teacher-only #panel-data,body.teacher-only #panel-cards{display:none!important}
+body.teacher-only nav.tabs button[data-panel="panel-import"],body.teacher-only nav.tabs button[data-panel="panel-data"],body.teacher-only nav.tabs button[data-panel="panel-cards"]{display:none!important}
+body.teacher-only #demoBanner,body.teacher-only #boardHint{display:none!important}
+body.teacher-only #boardTitle{font-size:0}
+body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";font-size:1.45rem}
+@media print{#pwaTopBtns,.pwaInstallClone,#teacherPageHead{display:none!important}}
+</style>
 
 <!-- ======= شاشة الإعداد الأولى: تعيين رموز PIN ======= -->
 <div class="setup-overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
@@ -507,6 +526,7 @@
       </div>
       <img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040">
     </div>
+    <div style="text-align:center;margin-bottom:12px"><button class="pwaInstallClone" type="button">⬇ تثبيت التطبيق على الجهاز</button></div>
     <h2 id="setupTitle">أهلاً بك أيها المسؤول — عيّن رموز الدخول أولاً</h2>
     <p class="hint">أنت وحدك من يضبط هذا البرنامج: عيّن بنفسك رمز PIN للمدير (ومن تشاء من الأدوار) — <b>لا رموز افتراضية للإدارة</b>. وللمعلمين توجد <b>٣٥ حساباً جاهزاً بأكواد T01 إلى T35 مقفلة افتراضياً</b> بلا أي أسماء حقيقية في البرنامج — لا تعمل حتى تربط أنت وحدك كل كود باسم صاحبه <b>محلياً على جهازك</b> وتؤكّده وتُفعّله، أو تغيّره إلى رمز مادة+رقم، أو تولّد له لاحقة سرية عشوائية محلياً؛ فلا يستطيع أحد الدخول بكود متسلسل معروف قبل تفعيلك. وتضيف أو تحذف أو تعدّل الحسابات كما تشاء. <b>لا ارتباط بأي جدول:</b> المعلم يدخل بكوده ويسجّل غياب أي صف/شعبة/حصة/مادة أو احتياطي فيُسجَّل بكوده. الأسماء لا تُرسل لأي موقع أو ذكاء اصطناعي، واحفظ نسخة احتياطية شاملة بعد الإعداد لاستعادتها بعد أي Format أو على جهاز جديد.</p>
     <form id="setupForm">
@@ -551,6 +571,8 @@
       </div>
       <div class="logo-tile logo-vision"><img src="vision-logo.jpg" alt="شعار رؤية عُمان 2040"></div>
     </div>
+    <div id="teacherPageHead">👨‍🏫 صفحة المعلم — ادخل بكودك وسجّل غياب حصتك</div>
+    <div id="pwaTopBtns" class="no-print"></div>
     <div class="principle"><b>بلا بطاقة طالب وبلا جدول:</b> ادخل <b>بكودك الفريد</b>، اختر أي صف/شعبة وحصة ومادة (أو علّم «احتياطي»)، والمس مقعد الغائب فقط في <b>خريطة المقاعد</b> — الباقون حاضرون تلقائياً، ويُسجَّل التسجيل بكودك أنت.</div>
     <div class="sessionbar">
       <label>اليوم
@@ -606,8 +628,8 @@
   <!-- ======= اللوحة ======= -->
   <section class="panel active" id="panel-board">
     <div class="card">
-      <h2>لوحات المتابعة</h2>
-      <p class="hint">اختر اللوحة بحسب المستخدم — الأسماء وربط الأكواد بها محلية على أجهزة المدرسة فقط؛ وإن ضبط المدير نقطة نهاية مزامنة تُرسل إليها أكواد المعلمين وأرقام الطلاب الداخلية فقط بلا أسماء.</p>
+      <h2 id="boardTitle">لوحات المتابعة</h2>
+      <p class="hint" id="boardHint">اختر اللوحة بحسب المستخدم — الأسماء وربط الأكواد بها محلية على أجهزة المدرسة فقط؛ وإن ضبط المدير نقطة نهاية مزامنة تُرسل إليها أكواد المعلمين وأرقام الطلاب الداخلية فقط بلا أسماء.</p>
       <div class="modes" id="roleBar" style="flex-wrap:wrap">
         <button data-role="teacher" class="active" style="flex:1 1 30%">لوحة المعلم</button>
         <button data-role="manager" style="flex:1 1 30%">لوحة المدير</button>
@@ -4628,9 +4650,9 @@ $("roleBar").addEventListener("click",function(e){
     fillTeacherPick();
     $("teacherCodeInput").value="";
     $("pinInput").value=""; $("pinInput").placeholder="PIN إضافي إن عيّنه المدير — اتركه فارغاً غالباً";
-    $("teacherCodeInput").focus();
+    if(!document.body.classList.contains("teacher-only")) $("teacherCodeInput").focus(); /* صفحة المعلم تبدأ من الأعلى حيث زر التثبيت */
     feedback($("pinFeedback"),"warn","دخول المعلم بكوده الفريد فقط — بلا جدول وبلا اختيار اسم. كودك مفتاحك: لا تشاركه.");
-    $("pinBox").scrollIntoView({behavior:"smooth"});
+    if(!document.body.classList.contains("teacher-only")) $("pinBox").scrollIntoView({behavior:"smooth"});
     return;
   }
   if(role==="student"){ showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
@@ -6623,7 +6645,7 @@ document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(
 <!-- تثبيت التطبيق (PWA): Windows وAndroid وiPhone — يعمل دون إنترنت بعد التثبيت -->
 <style>
 /* زرّا تحديث/تثبيت التطبيق أسفل الصفحة داخل التدفق — لا يعومان فوق البيانات ولا يحجبان الرؤية */
-#pwaInstallBtn{position:static;width:auto;height:auto;min-height:48px;padding:10px 20px;background:#0b3b5e;color:#fff;border:2px solid #f2b705;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer}
+#pwaInstallBtn{position:static;width:auto;height:auto;min-height:52px;padding:12px 26px;background:#c1271b;color:#fff;border:2px solid #fff;border-radius:999px;font-family:"Cairo",system-ui,sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(193,39,27,.35)}
 #pwaInstallBtn[hidden]{display:none}
 #pwaUpdateBtn{position:static;width:auto;height:auto;min-height:48px;padding:10px 20px;background:#fff;color:#0b3b5e;border:2px solid #0e7c86;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer}
 #pwaUpdateBtn:disabled{opacity:.6}
@@ -6657,12 +6679,14 @@ img.vision{object-fit:contain;background:#fff;border-radius:12px}
   var btn=document.getElementById("pwaInstallBtn");
   /* نقل الزرّين إلى أسفل الصفحة (التذييل) حتى لا يحجبا أي بيانات */
   var pwaHome=document.getElementById("pwaBtns");
-  if(pwaHome){ var _u=document.getElementById("pwaUpdateBtn"); if(_u) pwaHome.appendChild(_u); pwaHome.appendChild(btn); }
+  if(pwaHome){ var _u=document.getElementById("pwaUpdateBtn"); if(_u) pwaHome.appendChild(_u); }
+  var pwaTop=document.getElementById("pwaTopBtns");
+  if(pwaTop) pwaTop.appendChild(btn); /* التثبيت في البداية أعلى الصفحة */
   var modal=document.getElementById("pwaModal");
   var steps=document.getElementById("pwaSteps");
   var go=document.getElementById("pwaGo");
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  if(standalone) btn.hidden=true;
+  if(standalone){ btn.hidden=true; document.querySelectorAll(".pwaInstallClone").forEach(function(c){c.hidden=true;}); }
   var swReg=null, reloading=false;
   if("serviceWorker" in navigator){
     navigator.serviceWorker.addEventListener("controllerchange",function(){
@@ -6691,7 +6715,7 @@ img.vision{object-fit:contain;background:#fff;border-radius:12px}
     Promise.all(steps).then(done,done);
   });
   window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; if(!standalone) btn.hidden=false; });
-  window.addEventListener("appinstalled",function(){ deferred=null; btn.hidden=true; modal.hidden=true; });
+  window.addEventListener("appinstalled",function(){ deferred=null; btn.hidden=true; document.querySelectorAll(".pwaInstallClone").forEach(function(c){c.hidden=true;}); modal.hidden=true; });
   function platform(){
     var ua=navigator.userAgent||"";
     if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return "ios";
@@ -6724,6 +6748,7 @@ img.vision{object-fit:contain;background:#fff;border-radius:12px}
     modal.hidden=false;
   }
   btn.addEventListener("click",show);
+  document.querySelectorAll(".pwaInstallClone").forEach(function(c){ c.addEventListener("click",show); });
   document.getElementById("pwaClose").addEventListener("click",function(){ modal.hidden=true; });
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.hidden=true; });
   go.addEventListener("click",function(){
@@ -6739,6 +6764,7 @@ img.vision{object-fit:contain;background:#fff;border-radius:12px}
   if(roleParam==="teacher"||roleParam==="manager"){
     var rb=document.querySelector('#roleBar button[data-role="'+roleParam+'"]');
     if(rb) rb.click();
+    if(roleParam==="teacher") window.scrollTo(0,0);
   }
 })();
 
