@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نسيم ليما — تجربة واقعية | من نسيم البحر إلى بيت أبرد</title>
+<meta name="description" content="نسيم ليما: جدار طيني مثقّب من ليما، مسندم. جرّبه، حاكِه، اعرضه أمام اللجنة، واطلبه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#EDD7DA;--pink:#E0A9A6;--mauve:#A2717C;--plum:#76565C;--grey:#878193;--clay:#b4552d;--clay2:#d07a45;--sand:#f7e3d3;--ink:#3d2c2f;--bg:#fdf6f1;--teal:#1f7a8c;--sea:#2f9db8;--gold:#e9a13b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Almarai,system-ui,sans-serif;background:linear-gradient(180deg,#fdf6f1,#fbe9dd 55%,#f3d9c8);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font-family:Cairo,Almarai,sans-serif;cursor:pointer;border:0;color:inherit;transition:transform .12s}
+button:active{transform:scale(.96)}
+header{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 13px 5px;z-index:5}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--teal),var(--sea) 45%,var(--clay));color:#fff;font-size:23px;display:grid;place-items:center;box-shadow:0 6px 16px #76565c55}
+header h1{font-family:Cairo;font-weight:900;font-size:25px;margin:0;line-height:1}
+header small{display:block;font-size:11px;color:var(--plum);font-weight:800;margin-top:3px}
+.head-btn{margin-inline-start:auto;background:linear-gradient(135deg,var(--plum),var(--clay));color:#fff;border-radius:999px;padding:9px 15px;font-weight:900;font-size:13.5px;box-shadow:0 6px 16px #76565c55}
+main{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:6px 12px 12px;display:none;flex-direction:column;gap:9px;overflow-y:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1}}
+h2{font-family:Cairo;font-weight:900;font-size:22px;margin:2px 0 0}
+.sub{font-size:13px;color:var(--plum);font-weight:800;margin:0}
+.hero{position:relative;border-radius:24px;overflow:hidden;flex:0 0 45dvh;box-shadow:0 14px 34px #76565c44;border:3px solid #fff;touch-action:none;perspective:900px;background:#87b8c4}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:center;will-change:transform}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#3d2c2f99);pointer-events:none}
+.hero .cap{position:absolute;inset-inline:10px;bottom:10px;color:#fff;font-family:Cairo;font-weight:900;font-size:16px;text-align:center;text-shadow:0 2px 8px #0009;pointer-events:none}
+.hero .angle{position:absolute;top:10px;left:10px;right:auto;background:#3d2c2fd9;color:#fff;border-radius:999px;padding:5px 12px;font-family:Cairo;font-weight:900;font-size:12.5px}
+.hot{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 5px 4px 11px;border-radius:999px;background:rgba(255,252,248,.95);color:var(--ink);font-size:12.5px;font-weight:900;border:2.5px solid #fff;box-shadow:0 4px 14px #0007;animation:pulse 1.8s infinite;z-index:2;white-space:nowrap}
+.hot b{width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:linear-gradient(135deg,var(--clay2),var(--clay));color:#fff;display:grid;place-items:center;font-size:16px}
+.hot.sel{background:#e9f5f8;border-color:var(--teal)}
+.hot.sel b{background:linear-gradient(135deg,var(--teal),var(--sea))}
+.hot.edge{transform:translate(-94%,-50%)}
+.hot.start{transform:translate(-6%,-50%)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #d07a4599}50%{box-shadow:0 0 0 10px #d07a4500}}
+.info{background:#fff;border:2px solid var(--rose);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:64px;box-shadow:0 6px 18px #76565c1f}
+.info .ic{font-size:29px}.info b{font-family:Cairo;font-size:17px;display:block}
+.info span{font-size:13px;color:#6b565b;font-weight:700;line-height:1.5}
+.info .num{margin-inline-start:auto;font-family:Cairo;font-weight:900;font-size:21px;color:var(--clay);white-space:nowrap}
+.actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.act{border-radius:18px;padding:14px 5px;font-weight:900;font-size:15.5px;color:#fff;background:linear-gradient(135deg,var(--teal),var(--sea));box-shadow:0 8px 20px #1f7a8c55}
+.act.alt{background:#fff;color:var(--plum);border:2px solid var(--rose);box-shadow:none}
+.act.clay{background:linear-gradient(135deg,var(--plum),var(--clay))}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#fff;border:2px solid var(--rose);border-radius:16px;padding:9px 2px;text-align:center}
+.stat b{font-family:Cairo;font-weight:900;font-size:19px;color:var(--clay);display:block;line-height:1.1}
+.stat span{font-size:11px;font-weight:800;color:var(--plum)}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.preset{background:#fff;border:2px solid var(--rose);border-radius:999px;padding:10px 2px;font-weight:900;font-size:14px;color:var(--plum)}
+.preset.sel{border-color:var(--clay);color:var(--clay);background:#fbe9dd}
+.simbox{border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 10px 26px #76565c33;flex:0 0 auto;background:#bfe3ec}
+.simbox svg{display:block;width:100%;height:auto}
+.verdict{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--rose);border-radius:18px;padding:9px 14px}
+.verdict .big{font-family:Cairo;font-weight:900;font-size:18.5px}
+.verdict .sm{font-size:12px;font-weight:800;color:var(--plum);line-height:1.5}
+.verdict .temp{margin-inline-start:auto;text-align:center}
+.verdict .temp b{font-family:Cairo;font-weight:900;font-size:27px;color:var(--teal);display:block;line-height:1}
+.verdict .temp span{font-size:10px;font-weight:800;color:var(--grey)}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:#fff;border:2px solid var(--rose);border-radius:18px;padding:10px 14px}
+.sl label{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--plum)}
+.sl output{font-family:Cairo;font-weight:900;color:var(--clay)}
+input[type=range]{width:100%;accent-color:var(--clay);height:28px;margin:0}
+.cta{border-radius:999px;padding:15px;font-weight:900;font-size:17.5px;color:#fff;background:linear-gradient(135deg,var(--plum),var(--mauve) 45%,var(--clay));box-shadow:0 10px 24px #76565c55;width:100%}
+.cta.sea{background:linear-gradient(135deg,var(--teal),var(--sea))}
+.card{background:#fff;border:2px solid var(--rose);border-radius:20px;padding:14px;box-shadow:0 6px 18px #76565c1a}
+.card h3{font-family:Cairo;font-weight:900;font-size:18px;margin:0 0 6px}
+.card p{margin:0;font-size:13.5px;font-weight:700;color:#6b565b;line-height:1.7}
+.stepcard{background:linear-gradient(160deg,#fff,#fdf0e6);border:3px solid var(--pink);border-radius:24px;padding:16px;text-align:center;box-shadow:0 12px 30px #76565c2b}
+.stepcard .who{font-family:Cairo;font-weight:900;font-size:20px;color:var(--clay)}
+.stepcard .role{font-size:12.5px;font-weight:900;color:var(--mauve)}
+.stepcard .line{font-size:16.5px;font-weight:800;line-height:1.9;margin:10px 0}
+.stepcard .cue{font-size:12.5px;font-weight:800;color:var(--teal);background:#e3f2f5;border-radius:12px;padding:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.pillbtn{background:#fff;border:2px solid var(--rose);border-radius:999px;padding:11px 6px;font-weight:900;font-size:14.5px;color:var(--plum)}
+.pillbtn.sel{border-color:var(--clay);color:var(--clay);background:#fbe9dd}
+.dots{text-align:center;letter-spacing:4px;color:var(--pink);font-size:15px}
+.dots b{color:var(--clay)}
+.timer{font-family:Cairo;font-weight:900;font-size:26px;color:var(--teal);text-align:center}
+.qcard{background:#fff;border:2px solid var(--rose);border-radius:22px;padding:15px;display:flex;flex-direction:column;gap:9px}
+.qcard .qn{font-size:12px;font-weight:900;color:var(--mauve)}
+.qcard h3{font-family:Cairo;font-weight:900;font-size:19px;margin:0}
+.ans{background:var(--bg);border:3px solid var(--rose);border-radius:16px;padding:12px;font-weight:900;font-size:16px;text-align:start;color:var(--plum)}
+.ans.good{border-color:#2e9e6b;background:#e6f6ee;color:#1c6b47}
+.ans.bad{border-color:#d64545;background:#fdecec;color:#9c2b2b}
+.feed{font-size:13.5px;font-weight:800;min-height:19px;color:var(--plum);line-height:1.6}
+.pkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pkg{background:#fff;border:3px solid var(--rose);border-radius:20px;padding:13px 6px;text-align:center;color:var(--plum)}
+.pkg .pi{font-size:27px;display:block}
+.pkg b{font-family:Cairo;font-size:15.5px;display:block}
+.pkg span{font-size:11px;font-weight:800;color:var(--grey);line-height:1.5;display:block}
+.pkg.sel{border-color:var(--clay);background:linear-gradient(180deg,#fff,#fbe9dd);color:var(--clay);box-shadow:0 10px 24px #b4552d33}
+.bens{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ben{background:#fff;border:2px solid var(--rose);border-radius:18px;padding:12px;text-align:start}
+.ben .bi{font-size:24px}.ben b{font-family:Cairo;font-size:15px;display:block;margin:3px 0}
+.ben span{font-size:12px;font-weight:700;color:#6b565b;line-height:1.6}
+.ben.sel{border-color:var(--teal);background:#e9f5f8}
+.ba{position:relative;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 10px 26px #76565c33;flex:0 0 26dvh}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .before{filter:grayscale(.55) sepia(.5) brightness(1.12) saturate(1.6)}
+.ba .afterwrap{position:absolute;inset:0;overflow:hidden}
+.ba .tag{position:absolute;top:9px;background:#3d2c2fd9;color:#fff;border-radius:999px;padding:4px 12px;font-family:Cairo;font-weight:900;font-size:12px;z-index:2}
+.ba input{position:absolute;inset-inline:12px;bottom:8px;width:calc(100% - 24px);z-index:3}
+.acc{background:#fff;border:2px solid var(--rose);border-radius:18px;overflow:hidden}
+.acc>button{width:100%;background:none;text-align:start;padding:14px 15px;font-weight:900;font-size:16px;color:var(--plum);display:flex;justify-content:space-between;align-items:center}
+.acc .body{display:none;padding:0 15px 14px;font-size:13.5px;font-weight:700;color:#5d484d;line-height:1.85}
+.acc.open{border-color:var(--clay)}
+.acc.open .body{display:block}
+.acc .body b{color:var(--clay)}
+.poster{border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 14px 34px #76565c44;position:relative;background:linear-gradient(170deg,#fdf6f1,#f3d9c8)}
+.poster img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.poster .pt{padding:14px;text-align:center}
+.poster .pt b{font-family:Cairo;font-weight:900;font-size:29px;color:var(--plum);display:block;line-height:1.25}
+.poster .pt span{font-family:Cairo;font-weight:800;font-size:15px;color:var(--clay)}
+.teamgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.member{background:#fff;border:3px solid var(--rose);border-radius:18px;padding:11px 8px;text-align:start;display:flex;gap:9px;align-items:center}
+.member .av{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--clay2));color:#fff;display:grid;place-items:center;font-family:Cairo;font-weight:900;font-size:18px}
+.member b{font-size:13.5px;display:block;line-height:1.3}
+.member span{font-size:11px;font-weight:800;color:var(--mauve)}
+.member.sel{border-color:var(--clay);background:#fbe9dd}
+.sup{text-align:center;font-family:Cairo;font-weight:900;color:var(--plum);background:#fff;border:2px dashed var(--pink);border-radius:16px;padding:11px}
+nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:6px 7px calc(8px + env(safe-area-inset-bottom));background:#ffffffee;border-top:2px solid var(--rose);z-index:5}
+nav button{background:none;border-radius:15px;padding:6px 0 4px;font-weight:900;font-size:11.5px;color:var(--grey)}
+nav button .ni{display:block;font-size:20px;line-height:1.15}
+nav button.on{background:linear-gradient(135deg,var(--plum),var(--clay));color:#fff;box-shadow:0 5px 14px #76565c55}
+#toast{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--plum);color:#fff;border-radius:999px;padding:10px 18px;font-family:Cairo;font-weight:900;opacity:0;pointer-events:none;transition:.3s;z-index:20;text-align:center}
+#toast.on{opacity:1}
+#printArea{display:none}
+@media (prefers-reduced-motion:reduce){.hot{animation:none}.screen.on{animation:none}}
+@media print{
+ body{height:auto;overflow:visible;background:#fff}
+ header,main,nav,#toast{display:none!important}
+ #printArea{display:block}
+ .pr-page{page-break-after:always;padding:8mm 4mm;font-family:Almarai,sans-serif;color:#3d2c2f}
+ .pr-page h1{font-family:Cairo;font-size:30px;color:#76565C;margin:0 0 4px}
+ .pr-page h2{font-family:Cairo;font-size:20px;color:#b4552d;margin:16px 0 6px}
+ .pr-page p,.pr-page li{font-size:13.5px;line-height:1.95;font-weight:700;color:#4a383d}
+ .pr-page img{width:100%;border-radius:14px}
+ .pr-slogan{font-family:Cairo;font-weight:900;font-size:17px;color:#1f7a8c}
+ .pr-team{font-size:13px;line-height:2;font-weight:800}
+ .pr-poster{text-align:center;padding:0}
+ .pr-poster img{border-radius:0}
+ .pr-poster h1{font-size:44px;margin-top:10mm}
+}
+
+.zone{position:absolute;background:transparent;z-index:1;border-radius:14px}
+.zone:hover,.zone:focus-visible{background:#2f9db833;outline:3px dashed #fff}
+.hot{transform:translate(-50%,-50%)}
+.media-actions .act{font-size:13px}
+#partModal{position:fixed;inset:0;height:100dvh;z-index:60;background:#241719f7;display:none;flex-direction:column;color:#fff}
+#partModal.on{display:flex;animation:in .3s ease}
+.pm-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 18px 6px;width:min(1100px,100%);margin:0 auto}
+.pm-head h3{font-family:Cairo;font-size:22px;margin:0;flex:1}
+.pm-close{background:#fff;color:#76565C;width:42px;height:42px;border-radius:50%;font-size:20px;font-weight:900}
+#panoWrap{position:relative;flex:1 1 auto;min-height:46dvh;width:min(1100px,calc(100% - 24px));margin:4px auto;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 16px 40px #0008;touch-action:none;background:#87b8c4}
+#pano{width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#pano:active{cursor:grabbing}
+.pano-ctl{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:3}
+.pano-ctl button{width:54px;height:54px;border-radius:50%;background:rgba(61,44,47,.9);color:#fff;border:2.5px solid #fff;font-size:23px;font-weight:900;box-shadow:0 6px 18px #0009}
+.pano-ctl button:active{background:var(--teal)}
+.pano-tag{position:absolute;top:10px;inset-inline-start:10px;background:#3d2c2fd9;color:#fff;border-radius:999px;padding:6px 13px;font-family:Cairo;font-weight:900;font-size:13px;pointer-events:none}
+.pano-hint{position:absolute;bottom:10px;inset-inline:8px;text-align:center;color:#fff;font-family:Cairo;font-weight:900;font-size:14.5px;text-shadow:0 2px 8px #000;pointer-events:none}
+.pano-zoom{position:absolute;inset-inline-start:10px;top:56px;display:flex;flex-direction:column;gap:9px;z-index:3}
+.pano-zoom button{width:54px;height:54px;border-radius:50%;background:rgba(61,44,47,.9);color:#fff;border:2.5px solid #fff;font-size:27px;font-weight:900;box-shadow:0 6px 18px #0009}
+.pano-zoom button:active{background:var(--teal)}
+#zoomTag{position:absolute;top:10px;inset-inline-end:10px;background:linear-gradient(135deg,#b4552d,#d07a45);color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;font-family:Cairo;font-weight:900;font-size:14px;pointer-events:none;z-index:3;box-shadow:0 6px 18px #0009}
+#depthCard{position:absolute;bottom:42px;inset-inline:10px;z-index:3;background:rgba(36,23,25,.88);border:2px solid #ffffffaa;border-radius:18px;padding:10px 14px;pointer-events:none;animation:in .3s ease}
+#depthCard b{font-family:Cairo;font-size:17px;color:#ffd9a8}
+#depthChips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#depthChips span{background:#ffffff22;border:1.5px solid #ffffff88;border-radius:999px;padding:5px 11px;font-family:Cairo;font-weight:900;font-size:13px;color:#fff}
+.pm-body{flex:0 1 34dvh;overflow-y:auto;padding:8px 14px 18px;scrollbar-width:none;width:min(1100px,100%);margin:0 auto}
+.pm-body::-webkit-scrollbar{display:none}
+.views{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
+.views button{background:#ffffff26;color:#fff;border:2px solid #ffffff55;border-radius:999px;padding:8px 14px;font-weight:900}
+.views button.sel{background:linear-gradient(135deg,#1f7a8c,#2f9db8);border-color:#fff}
+#partVideo{width:100%;border-radius:18px;border:3px solid #fff;display:block;background:#000}
+.pm-card{background:#fff;color:#3d2c2f;border-radius:18px;padding:12px 15px;margin-top:10px}
+.pm-card b{font-family:Cairo;font-size:17px}
+.pm-card p{margin:5px 0;font-size:14px;line-height:1.8;font-weight:700;color:#6b565b}
+.flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+.flow span{background:#f7e3d3;border:2px solid #e0a9a6;border-radius:999px;padding:6px 11px;font-family:Cairo;font-weight:900;font-size:12.5px;animation:flowpulse 2.2s infinite}
+.flow i{color:#1f7a8c;font-style:normal;font-weight:900}
+@keyframes flowpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);background:#dcefe6}}
+.pm-nav{display:flex;gap:9px;margin-top:12px}
+.pm-nav button{flex:1;border-radius:15px;padding:13px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#b4552d,#d07a45);color:#fff}
+.pm-nav button.alt{background:linear-gradient(135deg,#1f7a8c,#2f9db8)}
+@media (prefers-reduced-motion:reduce){.flow span,.hot{animation:none}}
+body:has(#partModal.on) #installAppBtn{display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#76565C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="نسيم ليما"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"></head>
+<body>
+<header>
+  <div class="logo">🌬️</div>
+  <h1>نسيم ليما<small>من نسيم البحر… إلى بيتٍ أبرد وفاتورةٍ أقل</small></h1>
+  <button class="head-btn" data-go="present">🎤 عرض اللجنة</button>
+</header>
+<main>
+
+<!-- المنتج -->
+<section class="screen on" id="scr-home">
+  <div class="hero" id="hero">
+    <img id="heroImg" src="hero.jpg?v=3" alt="الشكل المتوقع لجدار نسيم ليما الطيني المثقّب أمام بيت في ليما">
+    <div class="shade"></div><div class="angle" id="angle">🧭 ٣٦٠°</div>
+    <button class="zone" data-part="cover" style="left:8%;top:4%;width:84%;height:12%" aria-label="غطاء المطر"></button>
+    <button class="zone" data-part="holes" style="left:34%;top:20%;width:30%;height:28%" aria-label="الثقوب الهندسية"></button>
+    <button class="zone" data-part="clay" style="left:13%;top:48%;width:28%;height:30%" aria-label="وحدة الطين"></button>
+    <button class="zone" data-part="gap" style="left:82%;top:18%;width:13%;height:58%" aria-label="الفراغ الهوائي والعمق"></button>
+    <button class="zone" data-part="frame" style="left:10%;top:78%;width:72%;height:14%" aria-label="الإطار الحامل"></button>
+    <button class="hot" data-part="cover" style="left:50%;top:8%" aria-label="١ غطاء المطر المائل"><b>1</b><span>غطاء المطر المائل</span></button>
+    <button class="hot sel" data-part="holes" style="left:46%;top:30%" aria-label="٢ الثقوب الهندسية 62 مم"><b>2</b><span>الثقوب 62 مم</span></button>
+    <button class="hot start" data-part="clay" style="left:16%;top:56%" aria-label="٣ وحدة طين 200 مم"><b>3</b><span>وحدة طين 200 مم</span></button>
+    <button class="hot edge" data-part="gap" style="left:97%;top:42%" aria-label="٤ الفراغ الهوائي 20 سم"><b>4</b><span>الفراغ 20 سم</span></button>
+    <button class="hot edge" data-part="shutter" style="left:97%;top:68%" aria-label="٥ المصراع الداخلي"><b>5</b><span>المصراع الداخلي</span></button>
+    <button class="hot start" data-part="frame" style="left:10%;top:83%" aria-label="٦ الإطار الحامل 54 وحدة"><b>6</b><span>الإطار — 54 وحدة</span></button>
+    <div class="cap" id="heroCap">🤏 كبّر بإصبعين على أي جزء لتدخل داخله فعلياً — أو اضغط رقمه</div>
+  </div>
+  <div class="info" id="partInfo"></div>
+  <div class="actions">
+    <button class="act" data-go="sim">🌬️ جرّب المحاكاة</button>
+    <button class="act clay" data-go="market">🛒 اطلب منتجك</button>
+    <button class="act alt" data-go="report">📄 التقرير</button>
+  </div>
+  <div class="actions media-actions">
+    <button class="act" data-part="holes">🌀 ادخل داخل الثقب ٣٦٠°</button>
+    <button class="act clay" data-part="clay">🎬 فيديوهات التركيب</button>
+    <button class="act alt" data-part="shutter">🌬️ تتبّع دخول الهواء</button>
+  </div>
+  <div class="stats">
+    <button class="stat" data-part="holes"><b>62 مم</b><span>قطر الثقب</span></button>
+    <button class="stat" data-part="gap"><b>20 سم</b><span>فراغ هوائي</span></button>
+    <button class="stat" data-part="clay"><b>54</b><span>وحدة طين</span></button>
+    <button class="stat" data-part="shutter"><b>0</b><span>كهرباء للجدار</span></button>
+  </div>
+</section>
+
+<!-- المحاكاة -->
+<section class="screen" id="scr-sim">
+  <h2>🌬️ محاكاة حقيقية… الصورة تتغيّر مع أرقامك</h2>
+  <p class="sub">حرّك أي مؤشر: الثقوب والشمس والنسيم والمصراع يستجيبون فوراً</p>
+  <div class="presets">
+    <button class="preset sel" data-preset="evening">🌅 نسيم مسائي</button>
+    <button class="preset" data-preset="hot">☀️ ظهر حار رطب</button>
+    <button class="preset" data-preset="calm">🍃 بلا نسيم</button>
+  </div>
+  <div class="simbox"><svg id="simSvg" viewBox="0 0 400 235" role="img" aria-label="محاكاة جدار نسيم ليما"></svg></div>
+  <div class="verdict"><div><div class="big" id="vText"></div><div class="sm" id="vSub"></div></div>
+    <div class="temp"><b id="vTemp"></b><span>حرارة الغرفة تقديرياً</span></div></div>
+  <div class="sliders">
+    <div class="sl"><label>🌡️ حرارة الخارج <output id="oTout"></output></label><input type="range" id="sTout" min="24" max="45" step="1" value="34"></div>
+    <div class="sl"><label>💨 سرعة النسيم <output id="oWind"></output></label><input type="range" id="sWind" min="0" max="9" step="0.5" value="4"></div>
+    <div class="sl"><label>💧 الرطوبة <output id="oHum"></output></label><input type="range" id="sHum" min="10" max="95" step="5" value="55"></div>
+    <div class="sl"><label>🕳️ نسبة الثقوب <output id="oPerf"></output></label><input type="range" id="sPerf" min="15" max="45" step="1" value="30"></div>
+    <div class="sl"><label>🧱 سماكة الطين <output id="oThick"></output></label><input type="range" id="sThick" min="7" max="12" step="1" value="9"></div>
+    <div class="sl"><label>🧭 مواءمة الاتجاه <output id="oDir"></output></label><input type="range" id="sDir" min="0" max="100" step="10" value="90"></div>
+  </div>
+  <button class="cta sea" data-go="market">أعجبك الأثر؟ صمّم طلبك الآن 🛒</button>
+</section>
+
+<!-- عرض اللجنة -->
+<section class="screen" id="scr-present">
+  <h2>🎤 دعم عرض اللجنة… خطوة بخطوة</h2>
+  <p class="sub">كل طالب يعرف متى يتكلم وماذا يقول وماذا يشير إليه</p>
+  <div class="row">
+    <button class="pillbtn" id="fsBtn">⛶ ملء الشاشة</button>
+    <div class="timer" id="timer">00:00</div>
+    <button class="pillbtn" id="timerBtn">⏱️ ابدأ المؤقّت</button>
+  </div>
+  <div class="stepcard" id="stepCard"></div>
+  <div class="dots" id="stepDots"></div>
+  <div class="row">
+    <button class="pillbtn" id="stepPrev">⬅️ السابق</button>
+    <button class="pillbtn sel" id="stepNext">التالي ➡️</button>
+  </div>
+  <div class="qcard">
+    <div class="qn" id="qNum"></div><h3 id="qText"></h3><div id="qAns" style="display:flex;flex-direction:column;gap:9px"></div>
+    <div class="feed" id="qFeed"></div>
+    <div class="row"><button class="pillbtn" id="qScore"></button><button class="pillbtn sel" id="qNext">سؤال آخر 🎯</button></div>
+  </div>
+</section>
+
+<!-- التسويق -->
+<section class="screen" id="scr-market">
+  <h2>🛒 لماذا ستشتريه؟ جرّب بنفسك</h2>
+  <p class="sub">اسحب المؤشر: واجهة عارية تحت الشمس… أم جدار نسيم ليما؟</p>
+  <div class="ba" id="ba">
+    <img class="before" data-img="1" alt="قبل">
+    <div class="afterwrap" id="baAfter"><img data-img="1" alt="بعد تركيب نسيم ليما"></div>
+    <span class="tag" style="inset-inline-start:9px">بعد 🌬️</span>
+    <span class="tag" style="inset-inline-end:9px">قبل ☀️</span>
+    <input type="range" id="baRange" min="0" max="100" value="55" aria-label="قبل وبعد">
+  </div>
+  <div class="bens" id="bens"></div>
+  <h2 style="font-size:19px">اختر باقتك بضغطة</h2>
+  <div class="pkgs" id="pkgs"></div>
+  <div class="card"><h3 id="orderTitle"></h3><p id="orderText"></p></div>
+  <div class="row">
+    <button class="cta" id="orderCopy">📋 انسخ طلبك</button>
+    <button class="cta sea" id="orderShare">💬 شاركه واتساب</button>
+  </div>
+  <h2 style="font-size:19px">🖼️ بوستر العرض… بأكثر من حجم وطريقة</h2>
+  <div class="poster" id="posterPrev">
+    <img data-img="1" alt="بوستر نسيم ليما">
+    <div class="pt"><b>نسيم ليما</b><span>من نسيم البحر… عبر جدارٍ من طين الأرض، إلى بيتٍ أبرد وفاتورةٍ أقل</span></div>
+  </div>
+  <div class="row">
+    <button class="pillbtn" data-poster="a4">⬇️ A4 للطباعة</button>
+    <button class="pillbtn" data-poster="a3">⬇️ A3 للعرض</button>
+    <button class="pillbtn" data-poster="story">⬇️ ستوري</button>
+    <button class="pillbtn" data-poster="square">⬇️ مربع</button>
+  </div>
+</section>
+
+<!-- التقرير -->
+<section class="screen" id="scr-report">
+  <h2>📄 تقرير المشروع الكامل</h2>
+  <p class="sub">اضغط أي قسم لفتحه… أو حمّله PDF واطبعه وسلّمه</p>
+  <div class="row">
+    <button class="cta" id="printReport">⬇️ تحميل / طباعة التقرير PDF</button>
+  </div>
+  <div class="row">
+    <button class="pillbtn" id="printPoster">🖼️ تحميل البوستر المتكامل</button>
+    <button class="pillbtn" id="sharePlatform">🔗 شارك المنصة</button>
+  </div>
+  <div id="reportAcc" style="display:flex;flex-direction:column;gap:9px"></div>
+</section>
+
+<!-- الفريق -->
+<section class="screen" id="scr-team">
+  <h2>👥 فريق نسيم ليما</h2>
+  <p class="sub">اضغط اسم أي طالب لتعرف دوره في العرض</p>
+  <div class="teamgrid" id="teamGrid"></div>
+  <div class="info" id="memberInfo"></div>
+  <div class="sup">إشراف الأستاذ مصطفى شعبان</div>
+  <p class="sub" style="text-align:center">مدرسة حمزة بن عبد المطلب للبنين (5-12) — محافظة مسندم · وزارة التعليم – سلطنة عُمان · مسابقة «ساعة ريادة»</p>
+  <button class="cta" id="copyBtn">📋 انسخ رسالة اهتمام بالمنتج</button>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-go="home" class="on"><span class="ni">🏠</span>المنتج</button>
+  <button data-go="sim"><span class="ni">🌬️</span>المحاكاة</button>
+  <button data-go="present"><span class="ni">🎤</span>العرض</button>
+  <button data-go="market"><span class="ni">🛒</span>التسويق</button>
+  <button data-go="report"><span class="ni">📄</span>التقرير</button>
+  <button data-go="team"><span class="ni">👥</span>الفريق</button>
+</nav>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('img[data-img]').forEach(i=>i.src=$('#heroImg').src);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)};
+function go(name){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));
+  const sc=$('#scr-'+name); if(sc) sc.scrollTop=0;
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go)});
+
+/* ===== المنتج: أجزاء قابلة للضغط + تدوير ٣٦٠ ===== */
+const PARTS={
+ holes:['🕳️','الثقوب الهندسية','أربعة ثقوب دائرية في كل وحدة، مراكزها 50 و150 مم، توجّه النسيم وتكسر أشعة الشمس المباشرة.','62 مم'],
+ clay:['🧱','طين الأرض المحلي','وحدة 200×200 مم بسماكة 9 سم تخزّن حرارة النهار وتفرّغها ليلاً، وتصنعها أيدي حرفيي مسندم.','54 وحدة'],
+ gap:['🌬️','الفراغ الهوائي','فراغ 20 سم بين الجدار والنافذة يصنع ممراً للهواء ويمنع انتقال الحرارة مباشرة إلى الغرفة.','20 سم'],
+ cover:['☂️','غطاء المطر المائل','غطاء علوي مائل يحمي الطين من المطر ورذاذ البحر ويظلّل أعلى الجدار.','حماية'],
+ frame:['🏗️','الإطار الحامل والقاعدة','إطار معدني يحمل اللوح 180×120 سم ويثبّته أمام النافذة مع ضبط الاستواء والمسامير، فلا يتحمّل الطين وحده وزن الجدار.','54 وحدة'],
+ shutter:['🪟','المصراع الداخلي','مصراع من الداخل يفتحه الساكن للنسيم ويغلقه عند الغبار أو الرطوبة العالية أو البرد.','تحكّم كامل']};
+function showPart(k){
+  const p=PARTS[k];
+  $('#partInfo').innerHTML=`<div class="ic">${p[0]}</div><div><b>${p[1]}</b><span>${p[2]}</span></div><div class="num">${p[3]}</div>`;
+  $$('.hot').forEach(h=>h.classList.toggle('sel',h.dataset.part===k));
+}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-part]'); if(h) showPart(h.dataset.part)});
+showPart('holes');
+let dragX=null, angle=0;
+const hero=$('#hero'), heroImg=$('#heroImg');
+/* 🤏 التكبير بإصبعين على صورة المنتج = الدخول فعلياً داخل أقرب جزء واكتشاف ما بداخله */
+const HOTXY={cover:[50,8],holes:[46,30],clay:[16,56],gap:[97,42],shutter:[97,68],frame:[10,83]};
+const heroPtrs=new Map();let heroPinch=null;
+function nearestPart(cx,cy){const r=hero.getBoundingClientRect();
+  const px=(cx-r.left)/r.width*100,py=(cy-r.top)/r.height*100;let best='holes',bd=1e9;
+  for(const k in HOTXY){const d=(HOTXY[k][0]-px)**2+((HOTXY[k][1]-py)*1.4)**2;if(d<bd){bd=d;best=k;}}return best;}
+function enterPart(k,zoomIn){window.__pinchZoom=zoomIn||1.9;
+  heroImg.style.transform='';heroImg.style.filter='';
+  const b=document.querySelector('.hot[data-part="'+k+'"]');if(b)b.click();
+  window.__suppressClickUntil=Date.now()+900;}
+hero.addEventListener('pointerdown',e=>{heroPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{hero.setPointerCapture(e.pointerId)}catch(_){}
+  if(heroPtrs.size===1)dragX=e.clientX;
+  if(heroPtrs.size===2){const a=[...heroPtrs.values()];
+    heroPinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),fired:false};dragX=null;}});
+hero.addEventListener('pointermove',e=>{
+  if(heroPtrs.has(e.pointerId))heroPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(heroPtrs.size===2&&heroPinch){e.preventDefault();
+    const a=[...heroPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    const ratio=d/Math.max(1,heroPinch.d),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+    const r=hero.getBoundingClientRect();
+    heroImg.style.transformOrigin=((cx-r.left)/r.width*100)+'% '+((cy-r.top)/r.height*100)+'%';
+    heroImg.style.transform='scale('+Math.min(2.4,Math.max(.8,ratio)).toFixed(3)+')';
+    $('#heroCap').textContent='🤏 ×'+ratio.toFixed(1)+' — واصل التكبير لتدخل داخل الجزء…';
+    if(ratio>1.35&&!heroPinch.fired){heroPinch.fired=true;enterPart(nearestPart(cx,cy),1.9);}
+    return;}
+  if(dragX===null) return;
+  angle=Math.max(-180,Math.min(180,angle+(e.clientX-dragX)*0.7)); dragX=e.clientX;
+  const ry=angle*0.45, sc=1+Math.abs(angle)/900, bright=1-Math.abs(angle)/700;
+  heroImg.style.transform=`rotateY(${ry}deg) scale(${sc})`;
+  heroImg.style.filter=`brightness(${bright}) saturate(${1+Math.abs(angle)/500})`;
+  $('#angle').textContent=`🧭 زاوية المشهد ${Math.round(angle)}° — ${Math.abs(angle)<25?'واجهة البحر 🌊':angle>0?'من جهة الشمس ☀️':'من جهة الظل 🌿'}`;
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>hero.addEventListener(ev,e=>{
+  heroPtrs.delete(e.pointerId);
+  if(heroPtrs.size<2){heroPinch=null;heroImg.style.transform='';heroImg.style.filter='';
+    $('#heroCap').textContent='🤏 كبّر بإصبعين على أي جزء لتدخل داخله فعلياً — أو اضغط رقمه';}
+  if(heroPtrs.size===0)dragX=null;}));
+hero.addEventListener('wheel',e=>{if(e.deltaY<0){e.preventDefault();
+  const sel=document.querySelector('.hot.sel');enterPart(sel?sel.dataset.part:'holes',1.9);}},{passive:false});
+hero.addEventListener('dblclick',e=>enterPart(nearestPart(e.clientX,e.clientY),2.2));
+
+/* ===== المحاكاة الديناميكية ===== */
+const S={tout:34,wind:4,hum:55,perf:30,thick:9,dir:90};
+const PRESETS={evening:{tout:34,wind:4,hum:55,perf:30,thick:9,dir:90},
+ hot:{tout:42,wind:7,hum:88,perf:44,thick:12,dir:90},
+ calm:{tout:31,wind:0.5,hum:40,perf:20,thick:7,dir:40}};
+function simCalc(){
+  const eff=S.wind*(S.dir/100)*(S.perf/30);
+  const shutter=(S.hum>80&&S.tout>38)?'مغلق':(eff<0.6?'مفتوح جزئياً':'مفتوح');
+  const cool=shutter==='مغلق'?1.2:Math.min(6,eff*1.15+(S.thick-7)*0.35+(S.perf-15)*0.03);
+  const tin=Math.max(22,S.tout-cool-(S.hum>75?0.5:0));
+  return{eff,shutter,tin};
+}
+function drawSim(){
+  const {eff,shutter,tin}=simCalc();
+  const holeR=5+S.perf*0.26, wallW=16+S.thick*3.2, sunR=17+(S.tout-24)*0.85;
+  const sky=S.tout>39?'#f6c98f':S.tout>34?'#bfe0ea':'#a8d8e8';
+  const room=tin>33?'#f2c49b':tin>29?'#f7e3d3':'#dcefe6';
+  const nP=shutter==='مغلق'?0:Math.round(2+eff*3);
+  const dur=Math.max(0.7,4.2-eff*0.45);
+  let particles='',drops='',holes='',rays='';
+  for(let i=0;i<nP;i++){
+    const y=52+((i*37)%128), delay=(i*0.37)%2.4;
+    particles+=`<circle r="${3+(i%3)}" fill="#1f7a8c" opacity=".75"><animate attributeName="cx" values="8;${196+wallW};372" keyTimes="0;.55;1" dur="${dur}s" begin="-${delay}s" repeatCount="indefinite"/><animate attributeName="cy" values="${y};${y-8};${y+14}" dur="${dur}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
+  }
+  const nD=Math.round(S.hum/7);
+  for(let i=0;i<nD;i++){const x=18+((i*53)%150),y=30+((i*41)%150);
+    drops+=`<text x="${x}" y="${y}" font-size="13" opacity=".8">💧<animate attributeName="y" values="${y};${y+16};${y}" dur="${2+(i%3)}s" repeatCount="indefinite"/></text>`;}
+  for(let r=0;r<4;r++)for(let c=0;c<2;c++){
+    const cx=196+wallW/2+(c?wallW*0.24:-wallW*0.24), cy=58+r*42;
+    holes+=`<circle cx="${cx}" cy="${cy}" r="${Math.min(holeR,wallW*0.25)}" fill="#fdf6f1" stroke="#8a3d1e" stroke-width="3"/>`;
+    if(S.tout>33) rays+=`<line x1="${cx}" y1="${cy}" x2="${cx+58}" y2="${cy+20}" stroke="#e9a13b" stroke-width="${1+S.perf/14}" opacity="${0.25+S.perf/130}"/>`;
+  }
+  const shutX=196+wallW+8, shutW=shutter==='مغلق'?13:shutter==='مفتوح جزئياً'?7:3;
+  $('#simSvg').innerHTML=`
+   <rect width="400" height="235" fill="${sky}"/>
+   <circle cx="52" cy="42" r="${sunR}" fill="#f4b942" opacity=".95"/>
+   <circle cx="52" cy="42" r="${sunR+9}" fill="#f4b942" opacity=".25"><animate attributeName="r" values="${sunR+6};${sunR+13};${sunR+6}" dur="2.4s" repeatCount="indefinite"/></circle>
+   <path d="M0 196 Q50 ${188-S.wind} 100 196 T200 196 T300 196 T400 196 V235 H0Z" fill="#2f9db8" opacity=".85"/>
+   <rect x="${196+wallW+16}" y="34" width="${400-(196+wallW+16)}" height="168" fill="${room}"/>
+   <rect x="196" y="34" width="${wallW}" height="168" rx="7" fill="#c96f3f" stroke="#8a3d1e" stroke-width="3"/>
+   <path d="M188 36 L${204+wallW} 20 L${212+wallW} 34 L196 48Z" fill="#76565C"/>
+   ${rays}${holes}
+   <rect x="${shutX}" y="40" width="${shutW}" height="156" rx="4" fill="#76565C"/>
+   ${particles}${drops}
+   <text x="18" y="222" font-family="Cairo" font-weight="900" font-size="14" fill="#3d2c2f">🌊 البحر والنسيم ${S.wind} م/ث</text>
+   <text x="${196+wallW/2}" y="222" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="13" fill="#8a3d1e">ثقوب ${S.perf}%</text>
+   <text x="392" y="58" text-anchor="end" font-family="Cairo" font-weight="900" font-size="15" fill="#1f7a8c">الغرفة ${tin.toFixed(1)}°</text>
+   <text x="392" y="190" text-anchor="end" font-family="Cairo" font-weight="900" font-size="13" fill="#76565C">المصراع: ${shutter}</text>`;
+  $('#oTout').textContent=S.tout+'°م'; $('#oWind').textContent=S.wind+' م/ث';
+  $('#oHum').textContent=S.hum+'%'; $('#oPerf').textContent=S.perf+'%';
+  $('#oThick').textContent=S.thick+' سم'; $('#oDir').textContent=S.dir+'%';
+  $('#vTemp').textContent=tin.toFixed(1)+'°';
+  let v,sub;
+  if(shutter==='مغلق'){v='🛡️ المصراع مغلق: حماية من الرطوبة';sub='الطين يظلّل ويخزّن الحرارة، والمكيّف يعمل أقل. تقدير تعليمي لا وعد أداء قبل القياس.'}
+  else if(eff>=3){v='🌬️ نسيم قوي يدخل ويبرّد';sub='الثقوب توجّه الهواء والفراغ يمنع حرارة الواجهة. تقدير تعليمي لا وعد أداء قبل القياس.'}
+  else if(eff>=1.2){v='🍃 تهوية لطيفة مريحة';sub='هواء متجدد بلا وهج ولا غبار مباشر. تقدير تعليمي لا وعد أداء قبل القياس.'}
+  else{v='☀️ نسيم ضعيف: الظل هو البطل';sub='الجدار يظلّل النافذة ويؤخّر الحرارة بكتلته الطينية. تقدير تعليمي لا وعد أداء قبل القياس.'}
+  $('#vText').textContent=v; $('#vSub').textContent=sub;
+}
+const bind=(id,key,parse=Number)=>{$(id).addEventListener('input',e=>{S[key]=parse(e.target.value);$$('.preset').forEach(p=>p.classList.remove('sel'));drawSim()})};
+bind('#sTout','tout');bind('#sWind','wind');bind('#sHum','hum');bind('#sPerf','perf');bind('#sThick','thick');bind('#sDir','dir');
+$$('.preset').forEach(p=>p.addEventListener('click',()=>{
+  Object.assign(S,PRESETS[p.dataset.preset]);
+  $('#sTout').value=S.tout;$('#sWind').value=S.wind;$('#sHum').value=S.hum;$('#sPerf').value=S.perf;$('#sThick').value=S.thick;$('#sDir').value=S.dir;
+  $$('.preset').forEach(x=>x.classList.toggle('sel',x===p)); drawSim();
+}));
+drawSim();
+
+/* ===== عرض اللجنة ===== */
+const STEPS=[
+ ['منذر علي حسن الشحي','قائد القصة','«تخيّلوا بيتاً في ليما على بُعد خطوات من البحر… النسيم يمرّ أمام الباب، لكن الشمس تسخن الغرفة ويعمل المكيّف ساعات طويلة. فماذا لو وقف بين الشمس والغرفة جدارٌ من طين أرضنا؟»','👉 افتح شاشة المنتج وأشر إلى البحر ثم الواجهة'],
+ ['جاسم محمد حسن الشحي','العالِم','«الثقوب تظلّل وتوجّه الهواء، والطين يخزّن حرارة النهار ويفرّغها ليلاً. التكييف يستهلك نحو نصف كهرباء عُمان ويرتفع صيفاً إلى نحو سبعين بالمئة.»','👉 افتح المحاكاة وحرّك مؤشر النسيم أمام اللجنة'],
+ ['محمد حسن محمد الشحي','المهندس','«وحدتنا 200×200 مم بسماكة 9 سم وأربعة ثقوب قطرها الأساسي 62 مم، وفراغ هوائي 20 سم، وغطاء مطر ومصراع داخلي. اللوح الكامل 54 وحدة على إطار حامل.»','👉 اضغط أرقام أجزاء المنتج واحداً واحداً'],
+ ['علي وليد علي الشحي','محلّل البيانات','«لا نعد بأرقام قبل القياس: نبدأ بدفعة اختبار 15 وحدة، نقيس الانكماش والحرارة وتدفق الهواء، ثم نقرر النسخة الأفضل بالدليل.»','👉 جرّب سيناريو الظهر الحار وأظهر إغلاق المصراع'],
+ ['يوسف ابراهيم صلاح شحاته','رائد الأعمال','«نبيع أولاً دفعة الاختبار، ثم اللوح الكامل، ثم واجهات البيوت والمدارس الساحلية، بصناعة حرفية محلية تخلق دخلاً في مسندم.»','👉 افتح التسويق واعرض الباقات الثلاث'],
+ ['ابراهيم سليمان ابراهيم الشحي','صوت الأثر والاستدامة','«طين محلي، صفر كهرباء للجدار، هواء متجدد وخصوصية، وفاتورة أقل. نسيم ليما: من نسيم البحر… إلى بيتٍ أبرد وفاتورةٍ أقل. شكراً لكم.»','👉 اعرض البوستر واختم بابتسامة للجنة']];
+let step=0;
+function showStep(){
+  const s=STEPS[step];
+  $('#stepCard').innerHTML=`<div class="who">${s[0]}</div><div class="role">الطالب ${step+1} من 6 • ${s[1]}</div><div class="line">${s[2]}</div><div class="cue">${s[3]}</div>`;
+  $('#stepDots').innerHTML=STEPS.map((_,i)=>i===step?'<b>●</b>':'●').join('');
+}
+$('#stepNext').onclick=()=>{step=(step+1)%6;showStep()};
+$('#stepPrev').onclick=()=>{step=(step+5)%6;showStep()};
+showStep();
+let tSec=0,tRun=null;
+$('#timerBtn').onclick=e=>{
+  if(tRun){clearInterval(tRun);tRun=null;e.target.textContent='⏱️ ابدأ المؤقّت';return}
+  tSec=0;e.target.textContent='⏸️ أوقف المؤقّت';
+  tRun=setInterval(()=>{tSec++;$('#timer').textContent=String(Math.floor(tSec/60)).padStart(2,'0')+':'+String(tSec%60).padStart(2,'0')},1000);
+};
+$('#fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()};
+const QUIZ=[
+ ['ما قطر الثقب في النسخة الأساسية؟',['50 مم','62 مم','75 مم'],1,'62 مم هي الأساسية بنسبة فتح نحو 30%، و50 و75 نسختا اختبار.'],
+ ['كم الفراغ الهوائي خلف الجدار؟',['5 سم','20 سم','50 سم'],1,'20 سم ممر هواء يمنع انتقال حرارة الواجهة مباشرة.'],
+ ['هل يلغي الجدار المكيّف في ذروة الصيف؟',['نعم تماماً','لا، يقلّل الاعتماد عليه','لا علاقة له بالمكيّف'],1,'حدّنا الصادق: يقلّل ساعات المكيّف ولا ندّعي إلغاءه في الذروة.'],
+ ['كم وحدة في دفعة الاختبار الأولى؟',['15 وحدة','54 وحدة','100 وحدة'],0,'15 وحدة أولاً: 9 أساسية + 3 + 3، ونقيس قبل الجدار الكامل.']];
+let qi=0,qScore=0,qAnswered=false;
+function showQ(){
+  const q=QUIZ[qi];qAnswered=false;
+  $('#qNum').textContent=`🎯 تحدّي اللجنة — سؤال ${qi+1} من ${QUIZ.length}`;
+  $('#qText').textContent=q[0];$('#qFeed').textContent='';
+  $('#qAns').innerHTML=q[1].map((a,i)=>`<button class="ans" data-a="${i}">${a}</button>`).join('');
+  $('#qScore').textContent=`⭐ نقاطك: ${qScore}`;
+  $$('#qAns .ans').forEach(b=>b.onclick=()=>{
+    if(qAnswered)return;qAnswered=true;
+    const ok=+b.dataset.a===q[2];
+    b.classList.add(ok?'good':'bad');
+    if(!ok)$$('#qAns .ans')[q[2]].classList.add('good');
+    if(ok)qScore++;
+    $('#qFeed').textContent=(ok?'✅ صحيح! ':'💡 ')+q[3];
+    $('#qScore').textContent=`⭐ نقاطك: ${qScore}`;
+  });
+}
+$('#qNext').onclick=()=>{qi=(qi+1)%QUIZ.length;showQ()};
+showQ();
+
+/* ===== التسويق ===== */
+const baRange=$('#baRange');
+function ba(){const v=+baRange.value;$('#baAfter').style.clipPath=`inset(0 ${100-v}% 0 0)`}
+baRange.addEventListener('input',ba);ba();
+const BENS=[
+ ['🌬️','هواء بلا وهج','نسيم يدخل عبر الثقوب، والشمس والغبار المباشر يقفان عند الجدار.'],
+ ['🧾','فاتورة أقل','ظل وكتلة طينية وتهوية تقلّل ساعات تشغيل المكيّف.'],
+ ['🏺','صناعة محلية','طين مسندم وأيدي حرفييها: دخل للمجتمع وبصمة كربون أقل.'],
+ ['🔒','خصوصية وهدوء','نافذة محمية من العيون والوهج، ومصراع بيدك متى أردت الإغلاق.']];
+$('#bens').innerHTML=BENS.map((b,i)=>`<button class="ben${i===0?' sel':''}" data-ben="${i}"><span class="bi">${b[0]}</span><b>${b[1]}</b><span>${b[2]}</span></button>`).join('');
+$$('.ben').forEach(b=>b.onclick=()=>{$$('.ben').forEach(x=>x.classList.toggle('sel',x===b));toast(BENS[+b.dataset.ben][1]+' ✓')});
+const PKGS=[
+ ['🧪','دفعة الاختبار','15 وحدة: 9 ب + 3 أ + 3 ج للقياس قبل القرار','أريد دفعة اختبار نسيم ليما (15 وحدة: 9 أساسية قطر 62 مم + 3 قطر 50 + 3 قطر 75) لقياس الانكماش والأداء قبل الجدار الكامل.'],
+ ['🧱','اللوح الكامل','54 وحدة 180×120 سم على إطار حامل أمام نافذة','أريد لوح نسيم ليما الكامل (54 وحدة، نحو 180×120 سم، فراغ هوائي 20 سم، غطاء مطر ومصراع داخلي) أمام نافذة.'],
+ ['🏠','واجهة بيت / مدرسة','تصميم واجهة ساحلية كاملة بدراسة اتجاه النسيم','أريد دراسة واجهة نسيم ليما كاملة لبيت/مدرسة ساحلية: اتجاه النسيم، عدد الألواح، والتركيب الآمن.']];
+let pkg=0;
+$('#pkgs').innerHTML=PKGS.map((p,i)=>`<button class="pkg${i===0?' sel':''}" data-pkg="${i}"><span class="pi">${p[0]}</span><b>${p[1]}</b><span>${p[2]}</span></button>`).join('');
+function showPkg(){
+  $('#orderTitle').textContent=PKGS[pkg][0]+' '+PKGS[pkg][1];
+  $('#orderText').textContent=PKGS[pkg][3]+' السعر النهائي بعد قياس دفعة الاختبار وتأكيد الحرفي — لا وعود قبل الدليل.';
+  $$('.pkg').forEach((x,i)=>x.classList.toggle('sel',i===pkg));
+}
+$$('.pkg').forEach(b=>b.onclick=()=>{pkg=+b.dataset.pkg;showPkg()});
+showPkg();
+const orderMsg=()=>'طلب نسيم ليما 🌬️\n'+PKGS[pkg][3]+'\nمن منصة نسيم ليما — فريق مدرسة حمزة بن عبد المطلب للبنين، مسندم.';
+$('#orderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(orderMsg());toast('نُسخ طلبك ✓ الصقه أينما تريد')}catch(e){toast(orderMsg())}};
+$('#orderShare').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(orderMsg()),'_blank');
+
+/* بوستر قابل للتحميل بأحجام */
+function downloadPoster(kind){
+  const sizes={a4:[1240,1754],a3:[1754,2480],story:[1080,1920],square:[1080,1080]};
+  const [W,H]=sizes[kind], cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdf6f1');g.addColorStop(1,'#f3d9c8');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const img=new Image();
+  img.onload=()=>{
+    const ih=H*0.58, iw=W, s=Math.max(iw/img.width,ih/img.height);
+    x.save();x.beginPath();x.rect(0,0,W,ih);x.clip();
+    x.drawImage(img,(W-img.width*s)/2,(ih-img.height*s)/2,img.width*s,img.height*s);x.restore();
+    x.fillStyle='#76565C';x.textAlign='center';
+    x.font=`900 ${W*0.11}px Cairo, sans-serif`;x.fillText('نسيم ليما',W/2,ih+H*0.11);
+    x.fillStyle='#b4552d';x.font=`800 ${W*0.037}px Cairo, sans-serif`;
+    x.fillText('من نسيم البحر… عبر جدارٍ من طين الأرض',W/2,ih+H*0.165);
+    x.fillText('إلى بيتٍ أبرد وفاتورةٍ أقل',W/2,ih+H*0.21);
+    x.fillStyle='#1f7a8c';x.font=`900 ${W*0.034}px Cairo, sans-serif`;
+    x.fillText('ثقب 62 مم • فراغ 20 سم • صفر كهرباء للجدار',W/2,ih+H*0.27);
+    x.fillStyle='#76565C';x.font=`700 ${W*0.028}px Cairo, sans-serif`;
+    x.fillText('فريق نسيم ليما — مدرسة حمزة بن عبد المطلب للبنين (5-12)، مسندم',W/2,H-H*0.045);
+    x.fillText('mostafa75sh.github.io/strategy-in-two-minutes/nasim-lima',W/2,H-H*0.018);
+    const a=document.createElement('a');a.download=`بوستر-نسيم-ليما-${kind}.png`;a.href=cv.toDataURL('image/png');a.click();
+    toast('نُزّل البوستر ✓');
+  };
+  img.src=$('#heroImg').src;
+}
+$$('[data-poster]').forEach(b=>b.onclick=()=>downloadPoster(b.dataset.poster));
+
+/* ===== التقرير الكامل ===== */
+const REPORT=[
+ ['🌅 الفكرة في جملة واحدة','«نسيم ليما» جدار تبريد سلبي من وحدات طينية محلية <b>200×200 مم</b> بسماكة أساسية <b>90 مم</b>، في كل وحدة <b>4 ثقوب دائرية</b>، يُركَّب أمام نافذة أو كجزء من واجهة مبنى ساحلي، فيظلّل ويكسر أشعة الشمس ويوجّه نسيم البحر إلى الداخل ويخزّن جزءاً من حرارة النهار ثم يفرّغها ليلاً، فتقلّ ساعات المكيّف دون أن يحتاج الجدار نفسه إلى كهرباء.'],
+ ['☀️ المشكلة التي يحلّها','التكييف يستهلك نحو <b>نصف كهرباء عُمان</b> وترتفع حصّته إلى نحو <b>70% في الصيف</b>. بيوت ليما ومسندم الساحلية محاطة بنسيم بحري، لكن واجهاتها إما مغلقة على المكيّف طوال اليوم، أو مفتوحة بنافذة عارية تدخل منها الشمس والوهج والغبار ورذاذ الملح دفعة واحدة.'],
+ ['🔬 كيف يعمل علمياً؟','<b>التظليل:</b> الجدار يقف بين الشمس والنافذة. <b>توجيه الهواء:</b> الثقوب المنتظمة تمرّر النسيم وتكسر التيار المباشر. <b>الكتلة الحرارية:</b> الطين يمتص حرارة النهار ويطلقها ليلاً مع التهوية. <b>الفراغ الهوائي 20 سم</b> يمنع انتقال حرارة الواجهة مباشرة، و<b>المصراع الداخلي</b> يمنح الساكن التحكم عند الرطوبة أو الغبار.'],
+ ['🧱 مواصفة المنتج','الوحدة <b>200×200 مم</b>، السماكة الأساسية <b>90 مم</b> (اختبار 70 و120)، أربعة ثقوب مراكزها <b>50 و150 مم</b>. النسخة الأساسية <b>ب: قطر 62 مم</b> بنسبة فتح نحو <b>30.2%</b>، ونسختا اختبار <b>أ: 50 مم</b> و<b>ج: 75 مم</b>. فوهة داخلية أوسع، وحواف مستديرة. اللوح الكامل <b>9×6 = 54 وحدة</b> بنحو <b>180×120 سم</b> على إطار حامل، وغطاء مطر مائل ومخرج هواء علوي أو مقابل.'],
+ ['🔧 طريقة التركيب','يُقاس اتجاه النسيم السائد أولاً، ثم يُثبَّت إطار حامل آمن أمام النافذة بفراغ <b>20 سم</b>، وتُركَّب الوحدات بمونة مناسبة، ويُركَّب غطاء المطر المائل والمصراع الداخلي، ويُترك مخرج هواء علوي أو مقابل لاكتمال دورة التهوية. الوزن التقديري للوح كامل يستلزم إطاراً وتركيباً معتمداً لا تعليقاً عشوائياً.'],
+ ['🧪 خطة الاختبار والقياس','لا إنتاج كامل قبل الدليل: <b>دفعة اختبار أولى 15 وحدة</b> (9 ب + 3 أ + 3 ج)، وقياس انكماش الخلطة بثلاثة قضبان قبل الإنتاج، ثم قياس الحرارة والرطوبة وتدفق الهواء قبل التركيب وبعده، ومقارنة النسخ الثلاث لاختيار الأفضل بالأرقام لا بالانطباع.'],
+ ['🛒 نموذج العمل والتسويق','نبدأ بـ<b>دفعة الاختبار</b> للقياس، ثم <b>اللوح الكامل</b> أمام النوافذ، ثم <b>واجهات البيوت والمدارس الساحلية</b> بدراسة اتجاه. الزبائن: أصحاب المنازل والأسر والمقاولون وشركات البناء والمدارس. الصناعة حرفية محلية من طين مسندم، فتخلق دخلاً للمجتمع وتقلّل النقل والكربون.'],
+ ['🌍 الأثر والاستدامة','طين محلي قابل للإصلاح وإعادة الاستخدام، <b>صفر كهرباء للجدار</b>، هواء متجدد وخصوصية وهدوء، وفاتورة أقل. حدّنا الصادق: الجدار <b>يقلّل الاعتماد على المكيّف ولا يلغيه في ذروة الصيف</b>، ولا نعد بنسبة توفير قبل قياس النموذج فعلياً.'],
+ ['👥 الفريق','<b>فريق نسيم ليما:</b> منذر علي حسن الشحي (قائد القصة) • جاسم محمد حسن الشحي (العالِم) • محمد حسن محمد الشحي (المهندس) • علي وليد علي الشحي (محلّل البيانات) • يوسف ابراهيم صلاح شحاته (رائد الأعمال) • ابراهيم سليمان ابراهيم الشحي (صوت الأثر والاستدامة).<br><br><b>إشراف الأستاذ مصطفى شعبان</b><br>مدرسة حمزة بن عبد المطلب للبنين (5-12) — محافظة مسندم · وزارة التعليم – سلطنة عُمان · مسابقة «ساعة ريادة».']];
+$('#reportAcc').innerHTML=REPORT.map((r,i)=>`<div class="acc${i===0?' open':''}"><button data-acc="${i}">${r[0]}<span>${i===0?'−':'+'}</span></button><div class="body">${r[1]}</div></div>`).join('');
+$$('[data-acc]').forEach(b=>b.onclick=()=>{
+  const acc=b.parentElement, open=acc.classList.contains('open');
+  $$('.acc').forEach(a=>{a.classList.remove('open');a.querySelector('span').textContent='+'});
+  if(!open){acc.classList.add('open');b.querySelector('span').textContent='−'}
+});
+function printDoc(kind){
+  const img=$('#heroImg').src;
+  if(kind==='poster'){
+    $('#printArea').innerHTML=`<div class="pr-page pr-poster"><img src="${img}"><h1>نسيم ليما</h1><p class="pr-slogan">من نسيم البحر… عبر جدارٍ من طين الأرض، إلى بيتٍ أبرد وفاتورةٍ أقل</p><p>ثقب 62 مم • فراغ هوائي 20 سم • 54 وحدة طين • صفر كهرباء للجدار</p><p class="pr-team">فريق نسيم ليما — مدرسة حمزة بن عبد المطلب للبنين (5-12)، مسندم<br>mostafa75sh.github.io/strategy-in-two-minutes/nasim-lima</p></div>`;
+  }else{
+    $('#printArea').innerHTML=`<div class="pr-page"><h1>نسيم ليما</h1><p class="pr-slogan">من نسيم البحر… عبر جدارٍ من طين الأرض، إلى بيتٍ أبرد وفاتورةٍ أقل</p><img src="${img}"><p>مدرسة حمزة بن عبد المطلب للبنين (5-12) — محافظة مسندم · وزارة التعليم – سلطنة عُمان · مسابقة «ساعة ريادة»</p><p class="pr-team">فريق نسيم ليما: منذر علي حسن الشحي • جاسم محمد حسن الشحي • محمد حسن محمد الشحي • علي وليد علي الشحي • يوسف ابراهيم صلاح شحاته • ابراهيم سليمان ابراهيم الشحي</p></div>`
+      +REPORT.map(r=>`<div class="pr-page"><h2>${r[0]}</h2><p>${r[1]}</p></div>`).join('');
+  }
+  setTimeout(()=>window.print(),120);
+}
+$('#printReport').onclick=()=>printDoc('report');
+$('#printPoster').onclick=()=>printDoc('poster');
+$('#sharePlatform').onclick=async()=>{
+  const url='https://mostafa75sh.github.io/strategy-in-two-minutes/nasim-lima/';
+  try{await navigator.share({title:'نسيم ليما',text:'من نسيم البحر… إلى بيتٍ أبرد وفاتورةٍ أقل 🌬️',url})}
+  catch(e){try{await navigator.clipboard.writeText(url);toast('نُسخ رابط المنصة ✓')}catch(_){toast(url)}}
+};
+
+/* ===== الفريق ===== */
+const TEAM=[
+ ['منذر علي حسن الشحي','قائد القصة','يفتتح العرض بمشهد ليما والمشكلة ويشدّ اللجنة من أول جملة.','م'],
+ ['جاسم محمد حسن الشحي','العالِم','يشرح علم الجدار والأرقام وحدودها الصادقة.','ج'],
+ ['محمد حسن محمد الشحي','المهندس','يعرض المواصفة والتركيب والإطار الحامل والسلامة.','م'],
+ ['علي وليد علي الشحي','محلّل البيانات','يعرض خطة الاختبار والقياس قبل أي وعد بالأداء.','ع'],
+ ['يوسف ابراهيم صلاح شحاته','رائد الأعمال','يعرض الباقات والزبائن ونموذج العمل المحلي.','ي'],
+ ['ابراهيم سليمان ابراهيم الشحي','صوت الأثر والاستدامة','يختم بالأثر البيئي والمجتمعي والشعار.','ا']];
+$('#teamGrid').innerHTML=TEAM.map((t,i)=>`<button class="member${i===0?' sel':''}" data-m="${i}"><span class="av">${t[3]}</span><span><b>${t[0]}</b><span>${t[1]}</span></span></button>`).join('');
+function showMember(i){
+  const t=TEAM[i];
+  $('#memberInfo').innerHTML=`<div class="ic">🎤</div><div><b>${t[0]} — ${t[1]}</b><span>${t[2]}</span></div>`;
+  $$('.member').forEach((x,j)=>x.classList.toggle('sel',j===i));
+}
+$$('.member').forEach(b=>b.onclick=()=>showMember(+b.dataset.m));
+showMember(0);
+$('#copyBtn').onclick=async()=>{
+  const msg='أنا مهتم بمنتج «نسيم ليما» 🌬️ جدار طيني مثقّب من ليما، مسندم: يظلّل ويوجّه النسيم ويقلّل الاعتماد على المكيّف. أريد معرفة دفعة الاختبار واللوح الكامل.';
+  try{await navigator.clipboard.writeText(msg);toast('نُسخت رسالة الاهتمام ✓')}catch(e){toast(msg)}
+};
+
+if(location.hash==='#reportpdf') printDoc('report');
+if(location.hash==='#posterpdf') printDoc('poster');
+const scrHash=location.hash.replace('#','');
+if(['home','sim','present','market','report','team'].includes(scrHash)) go(scrHash);
+/* اختبار ذاتي عند #selftest */
+if(location.hash==='#selftest'){
+  const results=[];
+  const check=(name,cond)=>results.push((cond?'PASS ':'FAIL ')+name);
+  check('screens',$$('.screen').length===6);
+  check('nav',$$('#nav button').length===6);
+  go('sim');check('go-sim',$('#scr-sim').classList.contains('on'));
+  const before=$('#simSvg').innerHTML;
+  $('#sPerf').value=44;$('#sPerf').dispatchEvent(new Event('input'));
+  check('sim-changes',$('#simSvg').innerHTML!==before&&$('#oPerf').textContent==='44%');
+  document.querySelector('[data-preset="hot"]').click();
+  check('hot-shutter',$('#simSvg').innerHTML.includes('المصراع: مغلق'));
+  go('present');$('#stepNext').click();
+  check('step2',$('#stepCard').textContent.includes('جاسم محمد حسن الشحي'));
+  $$('#qAns .ans')[1].click();check('quiz',qScore===1);
+  go('market');document.querySelector('[data-pkg="1"]').click();
+  check('pkg',$('#orderTitle').textContent.includes('اللوح الكامل'));
+  baRange.value=90;ba();check('ba',$('#baAfter').style.clipPath.includes('10%'));
+  go('report');document.querySelector('[data-acc="2"]').click();
+  check('report-acc',$$('.acc.open').length===1);
+  go('team');document.querySelector('[data-m="5"]').click();
+  check('team',$('#memberInfo').textContent.includes('ابراهيم سليمان'));
+  check('supervision-after-team',document.body.innerHTML.indexOf('إشراف الأستاذ مصطفى شعبان')>document.body.innerHTML.indexOf('ابراهيم سليمان ابراهيم الشحي'));
+  check('no-purple',!getComputedStyle(document.body).backgroundImage.includes('128, 0, 128'));
+  document.title='SELFTEST '+results.filter(r=>r.startsWith('PASS')).length+'/'+results.length;
+  const d=document.createElement('div');d.id='selftest';d.textContent=results.join(' | ');document.body.appendChild(d);
+}
+</script>
+
+<div id="partModal" role="dialog" aria-modal="true" aria-label="داخل جزء من جدار نسيم ليما">
+ <div class="pm-head"><h3 id="pmTitle"></h3><button class="pm-close" id="pmClose" aria-label="إغلاق">✕</button></div>
+ <div id="panoWrap"><canvas id="pano" width="900" height="900"></canvas>
+  <div class="pano-tag" id="panoTag">🌀 داخل الجزء ٣٦٠°</div>
+  <div id="zoomTag">🔍 ×1.0 — خارج الجزء</div>
+  <div class="pano-zoom"><button id="zoomIn" aria-label="تكبير والدخول أعمق داخل الجزء">＋</button><button id="zoomOut" aria-label="تصغير والخروج من الجزء">－</button></div>
+  <div class="pano-ctl"><button id="panoUp" aria-label="انظر إلى الأعلى">⬆️</button><button id="panoDown" aria-label="انظر إلى الأسفل">⬇️</button></div>
+  <div id="depthCard" hidden><b id="depthTitle"></b><div id="depthChips"></div></div>
+  <div class="pano-hint">🤏 كبّر بإصبعين لتدخل أعمق وتكتشف ما بالداخل — وصغّر لتخرج • اسحب للنظر حولك</div></div>
+ <div class="pm-body">
+  <div class="views" id="pmViews">
+   <button data-view="0" class="sel">🌊 من البحر</button><button data-view="90">↔️ من الجانب</button>
+   <button data-view="180">🏠 من داخل الغرفة</button><button data-view="270">☀️ من جهة الشمس</button>
+   <button data-view="top">🔝 من الأعلى</button><button data-pitch="up">⬆️ أعلى</button><button data-pitch="down">⬇️ أسفل</button></div>
+  <div id="vidWrap" style="position:relative"><video id="partVideo" controls playsinline muted loop preload="auto" style="width:100%"></video>
+<button id="vidPlay" aria-label="تشغيل فيديو هذا الجزء" style="position:absolute;inset:0;width:100%;border:0;background:linear-gradient(180deg,transparent 55%,rgba(36,23,25,.75));color:#fff;font:900 20px Cairo,Almarai,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><span style="font-size:64px;line-height:1;text-shadow:0 4px 18px #000">▶️</span><span id="vidPlayTxt">اضغط لتشغيل فيديو هذا الجزء</span></button></div>
+  <div class="pm-card"><b>كيف يعمل هذا الجزء؟</b><p id="pmHow"></p><div class="flow" id="pmFlow"></div></div>
+  <div class="pm-card"><b>📐 المواصفة الدقيقة</b><p id="pmSpec"></p></div>
+  <div class="pm-nav"><button class="alt" id="pmPrev">⬅️ الجزء السابق</button>
+  <button id="pmSim">🌬️ جرّبه في المحاكاة</button><button id="pmNext">الجزء التالي ➡️</button></div>
+ </div>
+</div>
+<script>
+const CLIPS={cover:"clip-cover.mp4?v=3",holes:"clip-holes.mp4?v=3",clay:"clip-clay.mp4?v=3",gap:"clip-gap.mp4?v=3",shutter:"clip-shutter.mp4?v=3",frame:"clip-frame.mp4?v=3"};
+const DETAIL={
+ cover:{n:'١ — غطاء المطر المائل',clip:'cover',how:'يستقبل المطر ورذاذ البحر على سطحه المائل فينزلق الماء إلى الخارج بعيداً عن الطين والثقوب، ويظلّل أعلى الجدار في أشد ساعات الشمس.',spec:'غطاء علوي بميل واضح إلى الخارج يمتد متجاوزاً وجه الجدار، ويُركّب أخيراً بعد تثبيت الوحدات والإطار.',flow:['☔ مطر ورذاذ','↘️ انزلاق للخارج','🧱 طين جاف','🌬️ نسيم يدخل']},
+ holes:{n:'٢ — الثقوب الهندسية',clip:'holes',how:'يدخل نسيم البحر من الثقوب الدائرية فيتوزّع على مساحة النافذة كلها بدل نفثة واحدة، بينما تكسر سماكة الطين حول الثقب أشعة الشمس المباشرة والوهج.',spec:'أربعة ثقوب في كل وحدة، مراكزها 50 و150 مم، القطر الأساسي 62 مم بنسبة فتح نحو 30.2%، ونسختا اختبار 50 و75 مم.',flow:['🌊 نسيم البحر','🕳️ ثقوب 62 مم','🌬️ هواء موزّع','🏠 غرفة أبرد']},
+ clay:{n:'٣ — وحدة الطين المحلي',clip:'clay',how:'الكتلة الطينية تمتص حرارة النهار ببطء وتؤخّر وصولها إلى الغرفة، ثم تفرّغها ليلاً مع النسيم. وتصنعها أيدي حرفيي مسندم من طين الأرض.',spec:'وحدة 200×200 مم، سماكة أساسية 90 مم (تُختبر 70 و120)، واللوح الكامل 54 وحدة بنحو 180×120 سم.',flow:['☀️ حرارة النهار','🧱 الطين يخزّن','🌙 تفريغ ليلي','😌 راحة أطول']},
+ gap:{n:'٤ — الفراغ الهوائي ٢٠ سم',clip:'gap',how:'بين الجدار الطيني ونافذة البيت ممرّ هواء بعمق 20 سم: يتحرك فيه النسيم، وتصعد الحرارة المتجمعة إلى الأعلى بدل أن تعبر إلى الغرفة.',spec:'فراغ أساسي 20 سم بين ظهر الجدار وواجهة البيت، مع فتحة خروج علوية للهواء الدافئ.',flow:['🌬️ هواء يدخل','↕️ ممر 20 سم','🔥 حرارة تصعد','⬆️ خروج علوي']},
+ shutter:{n:'٥ — المصراع الداخلي',clip:'shutter',how:'من داخل الغرفة يتحكم الساكن بالمصراع: يفتحه للنسيم المسائي، ويغلقه جزئياً أو كلياً عند الغبار أو الرطوبة العالية أو البرد، فتتحرك الستارة مع الهواء الداخل.',spec:'مصراع داخلي قابل للفتح والإغلاق بلا كهرباء، وفتحة خروج علوية أو مقابلة لاستكمال مسار التهوية.',flow:['🪟 مصراع يفتح','🌬️ نسيم يعبر','🎐 ستارة تتحرك','⬆️ دافئ يخرج']},
+ frame:{n:'٦ — الإطار الحامل والقاعدة',clip:'frame',how:'الإطار المعدني يحمل وزن الوحدات الأربع والخمسين ويثبّت اللوح أمام النافذة بمستوى مضبوط، فيبقى الطين للتبريد لا للحمل الإنشائي.',spec:'لوح 9×6=54 وحدة، نحو 186×124 سم مع مونة 8 مم، يحتاج إطاراً حاملاً وتثبيتاً معتمداً؛ لا يُركّب اللوح الكامل قبل نجاح دفعة الاختبار.',flow:['🧱 54 وحدة','🏗️ إطار حامل','📏 ضبط الاستواء','🏠 جدار ثابت']}
+};
+const ORDER=['cover','holes','clay','gap','shutter','frame'];
+
+let curPart='holes',yaw=0,pitch=0,targetYaw=null,targetPitch=null,panoDrag=null,particles=[],lastTouch=0,lastFrame=0,panoTimer=null;
+let zoom=1,targetZoom=null,lastZoomShown='';
+/* ما تكتشفه كلما غصت أعمق داخل كل جزء — ثلاث طبقات */
+const INSIDE={
+ cover:[['🔎 داخل غطاء المطر',['سطح مائل يصرف الماء','حافة تتجاوز وجه الجدار','ظلّ على أعلى الوحدات']],
+        ['🔎 أعمق: مسار الماء',['☔ مطر ورذاذ بحر','↘️ ينزلق إلى الخارج','🧱 لا يصل إلى الطين']],
+        ['❤️ قلب الغطاء',['طين جاف خلفه','ثقوب تبقى مفتوحة للنسيم','حماية بلا كهرباء']]],
+ holes:[['🔎 داخل الثقب',['فم خارجي يستقبل النسيم','ممرّ عبر سماكة الطين 90 مم','فم داخلي أوسع يوزّع الهواء']],
+        ['🔎 أعمق: رحلة الهواء',['🌊 نسيم البحر يدخل','🌬️ يتوزّع لا نفثة واحدة','☀️ ضوء مباشر ينكسر']],
+        ['❤️ قلب الثقب',['قطر 62 مم','نسبة فتح نحو 30.2%','أنت الآن داخل الممرّ نفسه']]],
+ clay:[['🔎 داخل وحدة الطين',['مسامّ طين محلي','كتلة تخزّن حرارة النهار','أربعة ثقوب في الوحدة']],
+       ['🔎 أعمق: التخزين الحراري',['☀️ حرارة تُمتص ببطء','⏳ وصولها للغرفة يتأخّر','🌙 تُفرَّغ ليلاً مع النسيم']],
+       ['❤️ قلب الوحدة',['200×200 مم','سماكة أساسية 90 مم','من أيدي حرفيي مسندم']]],
+ gap:[['🔎 داخل الفراغ الهوائي',['ممرّ هواء بعمق 20 سم','بين الجدار ونافذة البيت','نسيم يتحرك فيه']],
+      ['🔎 أعمق: صعود الحرارة',['🔥 هواء دافئ يصعد','⬆️ يخرج من الفتحة العلوية','🏠 لا يعبر إلى الغرفة']],
+      ['❤️ قلب الفراغ',['20 سم بالضبط','حاجز هوائي عازل','مسار تهوية كامل']]],
+ shutter:[['🔎 داخل المصراع',['شرائح تفتح وتغلق','تحكّم يدوي بلا كهرباء','ستارة تتحرك مع الهواء']],
+          ['🔎 أعمق: قرار الساكن',['🌬️ يفتح للنسيم المسائي','🌫️ يغلق عند الغبار والرطوبة','🎐 الستارة تخبرك بقوة الهواء']],
+          ['❤️ قلب المصراع',['أنت داخل الغرفة الآن','فتحة خروج علوية أو مقابلة','راحة بقرارك أنت']]],
+ frame:[['🔎 داخل الإطار الحامل',['قاعدة تثبّت اللوح','ضبط استواء ومستوى','مسامير تثبيت معتمدة']],
+        ['🔎 أعمق: توزيع الحمل',['🧱 54 وحدة طين','🏗️ الإطار يحمل الوزن','الطين للتبريد لا للحمل']],
+        ['❤️ قلب الإطار',['لوح 9×6 وحدات','نحو 180×120 سم','لا تركيب كامل قبل نجاح الاختبار']]]};
+/* تركيز الافتتاح على الجزء نفسه: جهة وزاوية عمودية لكل جزء */
+const FOCUS={cover:{yaw:0,pitch:42},holes:{yaw:0,pitch:10},clay:{yaw:0,pitch:-14},gap:{yaw:90,pitch:0},shutter:{yaw:180,pitch:-8},frame:{yaw:0,pitch:-42}};
+const modal=$('#partModal'),pano=$('#pano'),pctx=pano.getContext('2d'),pvid=$('#partVideo');
+for(let i=0;i<26;i++)particles.push({x:Math.random(),y:.15+Math.random()*.7,s:.0015+Math.random()*.003,r:2+Math.random()*3.5});
+/* مشهد بانورامي ٣٦٠° مرسوم بأربع جهات مختلفة فعلاً: بحر / جانب / غرفة / شمس */
+const strip=document.createElement('canvas');strip.width=3600;strip.height=900;
+const HL={cover:[[450,150],[1330,140],[2250,170],[3150,150]],holes:[[450,400],[1330,420],[2250,400],[3150,420]],
+clay:[[330,560],[1300,560],[2250,560],[3050,560]],gap:[[720,430],[1480,430],[2480,430],[3380,430]],
+shutter:[[720,560],[1560,560],[2520,520],[3380,560]],frame:[[450,760],[1330,760],[2250,760],[3150,760]]};
+function wallFront(x,c,hl){ // جدار طيني مثقّب من الأمام
+ c.fillStyle='#5b4636';c.fillRect(x+90,120,720,660);
+ for(let r=0;r<6;r++)for(let q=0;q<9;q++){const bx=x+110+q*78,by=140+r*104;
+  c.fillStyle=(r+q)%2?'#c97b4a':'#d98d57';c.beginPath();c.roundRect(bx,by,68,94,8);c.fill();
+  c.fillStyle='#3a2417';[[18,26],[50,26],[18,66],[50,66]].forEach(o=>{c.beginPath();c.arc(bx+o[0],by+o[1],11,0,7);c.fill();});}
+ c.fillStyle='#46525a';c.beginPath();c.moveTo(x+60,130);c.lineTo(x+840,130);c.lineTo(x+790,80);c.lineTo(x+110,80);c.closePath();c.fill();
+ c.fillStyle='#37424a';c.fillRect(x+90,780,720,26);}
+function buildStrip(part){
+ const c=strip.getContext('2d');
+ const zones=[['🌊 من جهة البحر','#a8d8e8','#2f9db8'],['↔️ من الجانب — الفراغ ٢٠ سم','#cfe8ef','#e8d9c4'],
+              ['🏠 من داخل الغرفة','#f3e2cf','#cbb59b'],['☀️ من جهة الشمس','#ffe3ae','#f2c078']];
+ zones.forEach((z,i)=>{const x=i*900;
+  const g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,z[1]);g.addColorStop(1,z[2]);c.fillStyle=g;c.fillRect(x,0,900,900);
+  c.fillStyle='rgba(61,44,47,.88)';c.beginPath();c.roundRect(x+230,96,440,58,29);c.fill();
+  c.fillStyle='#fff';c.font='900 34px Cairo,Almarai,sans-serif';c.textAlign='center';c.fillText(z[0],x+450,136);
+  if(i===0){c.fillStyle='#1f8aa8';c.fillRect(x,700,900,200);c.strokeStyle='#ffffffcc';c.lineWidth=5;
+    for(let w=0;w<5;w++){c.beginPath();for(let px=0;px<=900;px+=30)c.lineTo(x+px,730+w*36+Math.sin(px/60+w)*8);c.stroke();}
+    wallFront(x,c);}
+  if(i===1){c.fillStyle='#8a6a4f';c.fillRect(x,800,900,100);
+    c.fillStyle='#c97b4a';c.fillRect(x+300,140,90,660);c.fillStyle='#3a2417';
+    for(let r=0;r<6;r++){c.beginPath();c.arc(x+345,200+r*104,26,0,7);c.fill();}
+    c.fillStyle='#46525a';c.beginPath();c.moveTo(x+240,150);c.lineTo(x+470,110);c.lineTo(x+470,150);c.lineTo(x+300,180);c.closePath();c.fill();
+    c.fillStyle='#ffffff88';c.fillRect(x+390,140,180,660);
+    c.fillStyle='#7a5c42';c.fillRect(x+570,140,240,660);c.fillStyle='#bfe3ee';c.fillRect(x+600,220,180,420);
+    c.strokeStyle='#fff';c.lineWidth=4;c.setLineDash([10,8]);c.beginPath();c.moveTo(x+390,150);c.lineTo(x+390,800);c.moveTo(x+570,150);c.lineTo(x+570,800);c.stroke();c.setLineDash([]);
+    c.fillStyle='#3d2c2f';c.font='900 40px Cairo,Almarai,sans-serif';c.fillText('٢٠ سم',x+480,470);
+    c.strokeStyle='#1f8aa8';c.lineWidth=10;c.beginPath();c.moveTo(x+60,430);c.lineTo(x+280,430);c.moveTo(x+610,360);c.lineTo(x+830,360);c.stroke();
+    c.fillStyle='#1f8aa8';c.beginPath();c.moveTo(x+280,430);c.lineTo(x+240,408);c.lineTo(x+240,452);c.closePath();c.fill();
+    c.beginPath();c.moveTo(x+830,360);c.lineTo(x+790,338);c.lineTo(x+790,382);c.closePath();c.fill();}
+  if(i===2){c.fillStyle='#e9d8c3';c.fillRect(x+60,110,780,700);
+    c.fillStyle='#8a5a34';c.fillRect(x+250,170,400,480);
+    for(let r=0;r<5;r++)for(let q=0;q<5;q++){const gx=x+285+q*76,gy=205+r*92;
+     const rg=c.createRadialGradient(gx,gy,4,gx,gy,34);rg.addColorStop(0,'#fff7d6');rg.addColorStop(1,'rgba(255,214,140,0)');
+     c.fillStyle=rg;c.beginPath();c.arc(gx,gy,34,0,7);c.fill();}
+    c.fillStyle='rgba(255,252,245,.85)';c.beginPath();c.moveTo(x+560,170);c.quadraticCurveTo(x+700,420,x+610,650);c.lineTo(x+520,650);c.quadraticCurveTo(x+590,420,x+500,170);c.closePath();c.fill();
+    c.fillStyle='#a2717c';c.fillRect(x+120,650,660,26);c.fillStyle='#76565c';c.fillRect(x+150,676,60,130);c.fillRect(x+690,676,60,130);}
+  if(i===3){c.fillStyle='#ffb703';c.beginPath();c.arc(x+720,180,86,0,7);c.fill();
+    c.strokeStyle='#ffb703';c.lineWidth=12;for(let a=0;a<12;a++){const t=a*Math.PI/6;
+     c.beginPath();c.moveTo(x+720+Math.cos(t)*105,180+Math.sin(t)*105);c.lineTo(x+720+Math.cos(t)*150,180+Math.sin(t)*150);c.stroke();}
+    c.save();c.translate(x+450,470);c.transform(1,0,-.18,1,0,0);c.translate(-x-450,-470);wallFront(x-60,c);c.restore();
+    c.fillStyle='rgba(61,44,47,.35)';c.beginPath();c.moveTo(x+150,810);c.lineTo(x+760,810);c.lineTo(x+900,900);c.lineTo(x+300,900);c.closePath();c.fill();}
+  const h=HL[part][i];c.strokeStyle='#ff2e63';c.lineWidth=9;c.beginPath();c.arc(h[0],h[1],74,0,7);c.stroke();
+  c.strokeStyle='#ffffff';c.lineWidth=4;c.beginPath();c.arc(h[0],h[1],88,0,7);c.stroke();
+ });
+}
+function sizePano(){const r=pano.getBoundingClientRect();if(!r.width)return;
+ const d=Math.min(window.devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);
+ if(pano.width!==w||pano.height!==h){pano.width=w;pano.height=h;}}
+function drawPano(){
+ if(!modal.classList.contains('on'))return;
+ sizePano();
+ const now=performance.now(),dt=Math.min(.3,lastFrame?(now-lastFrame)/1000:.016);lastFrame=now;
+ if(targetYaw!==null){let d=((targetYaw-yaw+540)%360)-180,step=260*dt;
+   if(Math.abs(d)<=step){yaw=targetYaw;targetYaw=null;}else yaw+=Math.sign(d)*step;}
+ if(targetPitch!==null){let d=targetPitch-pitch,step=130*dt;
+   if(Math.abs(d)<=step){pitch=targetPitch;targetPitch=null;}else pitch+=Math.sign(d)*step;}
+ if(targetZoom!==null){let d=targetZoom-zoom,step=2.2*dt;
+   if(Math.abs(d)<=step){zoom=targetZoom;targetZoom=null;}else zoom+=Math.sign(d)*step;}
+ const W=pano.width,H=pano.height,aspect=W/H;
+ /* مجال رؤية أضيق في الوضع الطولي = تركيز أكبر على الجزء، وبنفس نسبة العرض للارتفاع بلا تشويه */
+ let viewW=aspect>=1?920:Math.max(500,780*aspect),viewH=viewW/aspect;
+ if(viewH>860){viewH=860;viewW=viewH*aspect;}
+ viewW/=zoom;viewH/=zoom; /* 🤏 التكبير يضيّق مجال الرؤية = غوص فعلي داخل الجزء */
+ let centerX=((yaw/360*3600+450)%3600+3600)%3600,centerY=450-pitch*3.4;
+ if(zoom>1.02){const zone=Math.round((((yaw%360)+360)%360)/90)%4,hl=HL[curPart][zone];
+   let hx=hl[0];while(hx-centerX>1800)hx-=3600;while(centerX-hx>1800)hx+=3600;
+   const bl=Math.min(1,(zoom-1)/1.4)*.8;centerX+=(hx-centerX)*bl;centerY+=(hl[1]-centerY)*bl;}
+ const sy=Math.max(0,Math.min(900-viewH,centerY-viewH/2));
+ let sx=((centerX-viewW/2)%3600+3600)%3600;
+ const firstW=Math.min(viewW,3600-sx);
+ pctx.drawImage(strip,sx,sy,firstW,viewH,0,0,W*firstW/viewW,H);
+ if(firstW<viewW)pctx.drawImage(strip,0,sy,viewW-firstW,viewH,W*firstW/viewW,0,W*(viewW-firstW)/viewW,H);
+ const vg=pctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(36,23,25,'+(.4+Math.min(.35,(zoom-1)*.16))+')');pctx.fillStyle=vg;pctx.fillRect(0,0,W,H);
+ if(zoom>1.25){/* حلقات نفق متحركة تشعرك أنك تعبر إلى داخل الجزء */
+   pctx.save();pctx.translate(W/2,H/2);
+   for(let i=0;i<4;i++){const rr=((now/9+i*90)%360)/360,rad=rr*Math.max(W,H)*.62;
+     pctx.strokeStyle='rgba(255,255,255,'+(.5*(1-rr))+')';pctx.lineWidth=3;
+     pctx.beginPath();pctx.arc(0,0,rad,0,7);pctx.stroke();}
+   pctx.restore();}
+ pctx.strokeStyle='rgba(255,255,255,.9)';pctx.lineWidth=3;
+ particles.forEach(p=>{p.x+=p.s*(0.7+zoom*0.7);if(p.x>1.05){p.x=-.05;p.y=.15+Math.random()*.7}
+   const x=p.x*W,y=(p.y+Math.sin(p.x*6+yaw/40)*.02)*H;
+   pctx.beginPath();pctx.arc(x,y,p.r,0,7);pctx.fillStyle='rgba(255,255,255,.95)';pctx.fill();
+});
+ const dir=((yaw%360)+360)%360;
+ const label=dir<45||dir>=315?'🌊 البحر':dir<135?'↔️ الجانب':dir<225?'🏠 الغرفة':'☀️ الشمس';
+ $('#panoTag').textContent='🌀 '+Math.round(dir)+'° — '+label;
+ updateDepth();
+}
+function depthLevel(){return zoom<1.35?0:zoom<2.1?1:zoom<2.9?2:3;}
+function updateDepth(){
+ const key=zoom.toFixed(1)+'/'+depthLevel()+'/'+curPart;
+ if(key===lastZoomShown)return;lastZoomShown=key;
+ const lv=depthLevel(),names=['خارج الجزء','داخل الجزء 🔎','أعمق 🔎🔎','قلب الجزء ❤️'];
+ $('#zoomTag').textContent='🔍 ×'+zoom.toFixed(1)+' — '+names[lv];
+ const card=$('#depthCard');
+ if(lv===0){card.hidden=true;return;}
+ const d=INSIDE[curPart][lv-1];
+ $('#depthTitle').textContent=d[0];
+ $('#depthChips').innerHTML=d[1].map(c=>'<span>'+c+'</span>').join('');
+ card.hidden=false;
+}
+function setZoom(z){targetZoom=Math.max(1,Math.min(3.6,z));lastTouch=Date.now();}
+function openPart(k){
+ curPart=k;const d=DETAIL[k];if(!d)return;
+ $('#pmTitle').textContent=d.n;$('#pmHow').textContent=d.how;$('#pmSpec').textContent=d.spec;
+ $('#pmFlow').innerHTML=d.flow.map((f,i)=>(i?'<i>⬅️</i>':'')+'<span>'+f+'</span>').join('');
+ pvid.poster='poster-'+k+'.jpg?v=3';
+ if(pvid.dataset.clip!==d.clip){pvid.src=CLIPS[d.clip];pvid.dataset.clip=d.clip;pvid.load();}
+ $('#vidPlayTxt').textContent='اضغط لتشغيل فيديو: '+d.n;
+ $('#vidPlay').style.display='flex';
+ pvid.muted=true;const pr=pvid.play();if(pr)pr.then(()=>{$('#vidPlay').style.display='none';}).catch(()=>{$('#vidPlay').style.display='flex';});
+ buildStrip(k);const f=FOCUS[k]||{yaw:0,pitch:0};yaw=f.yaw;pitch=f.pitch;targetYaw=null;targetPitch=null;lastTouch=Date.now();
+ zoom=window.__pinchZoom||1;window.__pinchZoom=null;targetZoom=null;lastZoomShown='';updateDepth();
+ modal.classList.add('on');document.body.style.overflow='hidden';modal.scrollTop=0;lastFrame=0;
+ if(!panoTimer)panoTimer=setInterval(drawPano,40);drawPano();
+ $$('#pmViews button').forEach(b=>b.classList.toggle('sel',b.dataset.view===String(f.yaw)));sizePano();
+}
+function closePart(){modal.classList.remove('on');zoom=1;targetZoom=null;pvid.pause();document.body.style.overflow='';if(panoTimer){clearInterval(panoTimer);panoTimer=null;}}
+$('#pmClose').onclick=closePart;
+modal.addEventListener('click',e=>{if(e.target===modal)closePart()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePart()});
+$('#pmPrev').onclick=()=>openPart(ORDER[(ORDER.indexOf(curPart)+ORDER.length-1)%ORDER.length]);
+$('#pmNext').onclick=()=>openPart(ORDER[(ORDER.indexOf(curPart)+1)%ORDER.length]);
+$('#pmSim').onclick=()=>{closePart();go('sim');};
+$('#vidPlay').onclick=()=>{pvid.muted=false;pvid.play().then(()=>{$('#vidPlay').style.display='none';}).catch(()=>{pvid.muted=true;pvid.play();$('#vidPlay').style.display='none';});};
+pvid.addEventListener('pause',()=>{if(modal.classList.contains('on'))$('#vidPlay').style.display='flex';});
+pvid.addEventListener('playing',()=>{$('#vidPlay').style.display='none';});
+function lookPitch(delta){lastTouch=Date.now();targetPitch=Math.max(-55,Math.min(55,(targetPitch!==null?targetPitch:pitch)+delta));}
+$$('#pmViews button').forEach(b=>b.onclick=()=>{
+ lastTouch=Date.now();
+ if(b.dataset.pitch){lookPitch(b.dataset.pitch==='up'?20:-20);return;}
+ $$('#pmViews button').forEach(x=>x.classList.toggle('sel',x===b));
+ if(b.dataset.view==='top'){targetPitch=55;targetYaw=90;}else{targetYaw=+b.dataset.view;targetPitch=(FOCUS[curPart]||{}).pitch||0;}
+});
+$('#panoUp').onclick=()=>lookPitch(20);
+$('#panoDown').onclick=()=>lookPitch(-20);
+document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
+ if(e.key==='ArrowUp'){lookPitch(15);e.preventDefault();}
+ else if(e.key==='ArrowDown'){lookPitch(-15);e.preventDefault();}
+ else if(e.key==='ArrowRight'){targetYaw=((targetYaw!==null?targetYaw:yaw)+30)%360;e.preventDefault();}
+ else if(e.key==='ArrowLeft'){targetYaw=((targetYaw!==null?targetYaw:yaw)+330)%360;e.preventDefault();}});
+const panoPtrs=new Map();let panoPinch=null;
+pano.addEventListener('pointerdown',e=>{e.preventDefault();lastTouch=Date.now();targetYaw=null;targetPitch=null;
+ panoPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{pano.setPointerCapture(e.pointerId)}catch(_){}
+ if(panoPtrs.size===1)panoDrag={x:e.clientX,y:e.clientY};
+ if(panoPtrs.size===2){const a=[...panoPtrs.values()];
+   panoPinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:zoom};panoDrag=null;targetZoom=null;}});
+pano.addEventListener('pointermove',e=>{e.preventDefault();lastTouch=Date.now();
+ if(panoPtrs.has(e.pointerId))panoPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(panoPtrs.size===2&&panoPinch){const a=[...panoPtrs.values()];
+   const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+   zoom=Math.max(.65,Math.min(3.6,panoPinch.z*d/Math.max(1,panoPinch.d)));
+   if(zoom<=.82){panoPtrs.clear();panoPinch=null;closePart();
+     toast('🚪 خرجت من الجزء — كبّر بإصبعين على أي جزء لتدخل داخله مجدداً');}
+   return;}
+ if(!panoDrag)return;
+ const sp=.45/Math.sqrt(zoom);
+ yaw=(yaw-(e.clientX-panoDrag.x)*sp+360)%360;
+ pitch=Math.max(-55,Math.min(55,pitch+(e.clientY-panoDrag.y)*sp));
+ panoDrag={x:e.clientX,y:e.clientY};});
+['pointerup','pointercancel'].forEach(ev=>pano.addEventListener(ev,e=>{
+ panoPtrs.delete(e.pointerId);lastTouch=Date.now();
+ if(panoPtrs.size<2)panoPinch=null;
+ if(panoPtrs.size===1){const a=[...panoPtrs.values()][0];panoDrag={x:a.x,y:a.y};}
+ if(panoPtrs.size===0){panoDrag=null;if(zoom<1)setZoom(1);}}));
+pano.addEventListener('wheel',e=>{e.preventDefault();targetZoom=null;
+ zoom=Math.max(1,Math.min(3.6,zoom*Math.exp(-e.deltaY*.0016)));lastTouch=Date.now();},{passive:false});
+pano.addEventListener('dblclick',()=>setZoom(zoom>1.6?1:2.6));
+$('#zoomIn').onclick=()=>setZoom((targetZoom!==null?targetZoom:zoom)*1.5);
+$('#zoomOut').onclick=()=>{const z=(targetZoom!==null?targetZoom:zoom)/1.5;
+ if(z<.95&&zoom<=1.05){closePart();toast('🚪 خرجت من الجزء — كبّر بإصبعين على أي جزء لتدخل داخله مجدداً');}
+ else setZoom(z);};
+document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
+ if(e.key==='+'||e.key==='=')setZoom(zoom*1.4);
+ else if(e.key==='-'||e.key==='_')setZoom(zoom/1.4);});
+document.addEventListener('click',e=>{if(Date.now()<(window.__suppressClickUntil||0))return;
+ const h=e.target.closest('[data-part]');if(h&&DETAIL[h.dataset.part])openPart(h.dataset.part);});
+
+</script>
+<script>const POSTER_IMG="poster.jpg?v=3";document.getElementById("printPoster").onclick=()=>{const a=document.createElement("a");a.href=POSTER_IMG;a.download="بوستر-نسيم-ليما-المتكامل.jpg";a.click();toast("🖼️ يُحمَّل البوستر المتكامل الآن");};</script>
+<!-- رابط تثبيت على الهاتف والحواسيب (PWA) — INSTALL-LINK-V1 -->
+<style>
+#installAppBtn{position:fixed;inset-inline-start:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;background:linear-gradient(135deg,#76565C,#b4552d);color:#fff;border:0;border-radius:999px;padding:13px 20px;font:900 16px Cairo,Almarai,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:installPulse 2.2s ease-in-out infinite}
+@keyframes installPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#installAppBtn{animation:none}}
+#installAppModal{position:fixed;inset:0;z-index:9999;background:rgba(20,12,14,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#installAppModal[hidden]{display:none}
+#installAppCard{background:#fff;border-radius:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:24px;font-family:Almarai,system-ui,sans-serif;color:#26202a;line-height:1.9}
+#installAppCard h2{margin:0 0 6px;font-family:Cairo,Almarai,sans-serif;font-size:23px;color:#76565C}
+#installAppCard ol{margin:8px 0;padding-inline-start:22px}
+#installAppGo{background:linear-gradient(135deg,#76565C,#b4552d);color:#fff;border:0;border-radius:999px;padding:14px 22px;font:900 18px Cairo,Almarai,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+#installAppClose{background:#f1e9e4;color:#4a3a3f;border:0;border-radius:999px;padding:12px 22px;font:800 16px Cairo,Almarai,sans-serif;cursor:pointer;width:100%;margin-top:8px}
+@media print{#installAppBtn,#installAppModal{display:none!important}}
+</style>
+<button id="installAppBtn" type="button" aria-label="تثبيت نسيم ليما على الهاتف أو الحاسوب">📲 ثبّت على هاتفك / حاسوبك</button>
+<div id="installAppModal" hidden role="dialog" aria-modal="true" aria-label="تثبيت نسيم ليما">
+ <div id="installAppCard">
+  <h2>📲 تثبيت «نسيم ليما»</h2>
+  <p>ثبّتها مرة واحدة لتفتح من أيقونتها على شاشتك كأي تطبيق، وتعمل دون إنترنت بعد أول فتح وأنت متصل.</p>
+  <div id="installAppSteps"></div>
+  <button id="installAppGo" type="button" hidden>تثبيت الآن</button>
+  <button id="installAppClose" type="button">إغلاق</button>
+ </div>
+</div>
+<script>
+(function(){"use strict";
+var deferred=null;
+var btn=document.getElementById("installAppBtn"),modal=document.getElementById("installAppModal"),
+    steps=document.getElementById("installAppSteps"),go=document.getElementById("installAppGo");
+var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+if(standalone){btn.hidden=true;}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(!standalone)btn.hidden=false;});
+window.addEventListener("appinstalled",function(){deferred=null;btn.hidden=true;modal.hidden=true;});
+function platform(){var ua=navigator.userAgent||"";
+ if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return"ios";
+ if(/Android/.test(ua))return"android";
+ if(/Windows/.test(ua))return"windows";
+ if(/Macintosh/.test(ua))return"mac";
+ return"other";}
+function show(){var p=platform(),h="";
+ if(standalone){h="<p>✅ التطبيق مثبّت ويعمل الآن من جهازك، ويعمل دون إنترنت.</p>";}
+ else if(p==="ios"){h="<p><b>📱 iPhone / iPad — من Safari فقط:</b></p><ol><li>افتح هذا الرابط في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع بسهم لأعلى).</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li><li>افتح أيقونة «نسيم ليما» من الشاشة الرئيسية مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else if(p==="android"){h="<p><b>📱 Android:</b></p><ol><li>اضغط <b>«تثبيت الآن»</b> بالأسفل إن ظهر، أو افتح قائمة Chrome (⋮).</li><li>اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».</li><li>افتح التطبيق مرة واحدة وأنت متصل، وبعدها يعمل دون إنترنت.</li></ol>";}
+ else if(p==="windows"){h="<p><b>💻 Windows:</b></p><ol><li>افتح الرابط في <b>Chrome</b> أو <b>Edge</b>.</li><li>اضغط <b>«تثبيت الآن»</b> بالأسفل إن ظهر، أو أيقونة التثبيت (شاشة بسهم) في شريط العنوان.</li><li>اختر <b>«تثبيت»</b>، وستظهر أيقونة «نسيم ليما» على سطح المكتب وقائمة ابدأ.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else if(p==="mac"){h="<p><b>💻 Mac:</b></p><ol><li>افتح الرابط في <b>Chrome</b> أو <b>Edge</b> واضغط أيقونة التثبيت في شريط العنوان، أو في Safari: ملف ← إضافة إلى Dock.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else{h="<ol><li>افتح الرابط في Chrome أو Edge أو Safari.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ steps.innerHTML=h;go.hidden=!deferred;modal.hidden=false;}
+btn.addEventListener("click",show);
+document.getElementById("installAppClose").addEventListener("click",function(){modal.hidden=true;});
+modal.addEventListener("click",function(e){if(e.target===modal)modal.hidden=true;});
+go.addEventListener("click",function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;go.hidden=true;});});
+if(new URLSearchParams(location.search).get("install")==="1"){show();try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}
+})();
+</script>
+</body></html>
