@@ -8475,5 +8475,181 @@ setTimeout(function(){say(CFG.welcome);},900);
 })();
 </script>
 <!-- /WOW-LAYER-V1 -->
+
+<style>
+/* ===== بسيط وهو مقفول: زر «تمكين بسيط» قابل للسحب لأي مكان ===== */
+#basitSide{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent}
+#basitSide.off{cursor:grab}
+#basitSide.off:active{cursor:grabbing}
+#basitSide.basit-side-dragging{cursor:grabbing;filter:brightness(1.06);
+  box-shadow:0 18px 38px rgba(7,58,95,.4);z-index:96}
+#basitSide.basit-side-placed{bottom:auto}
+#chatFab{position:fixed}
+@media print{#basitSide{display:none!important}}
+</style>
+<script>
+/* ================================================================
+   التحكم في مكان بسيط وهو مقفول — زر «تمكين بسيط» نفسه يُسحب
+   باللمس أو الفأرة أو الأسهم لأي مكان في الشاشة حتى لا يغطي
+   المحتوى، ويحفظ مكانه على الجهاز، وعند إعادة التمكين يظهر
+   بسيط بجانب المكان الذي اخترته لا في مكانه القديم.
+   كود المنصة وتصميمها: مصطفى شعبان (بصمة داخلية في الكود فقط).
+   ================================================================ */
+(function(){
+  'use strict';
+  var fab=document.getElementById('chatFab'),
+      side=document.getElementById('basitSide');
+  if(!fab||!side)return;
+  var POSKEY='basata-basit-side-pos-v1',FABKEY='basata-basit-pos-v1';
+  var placed=false,suppressClick=false,pendingRect=null;
+  function isOff(){return fab.classList.contains('basit-off');}
+  function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,Math.max(lo,v)));}
+  function savedPos(){
+    try{
+      var p=JSON.parse(localStorage.getItem(POSKEY)||'null');
+      if(p&&typeof p.xr==='number'&&typeof p.yr==='number')return p;
+    }catch(e){}
+    return null;
+  }
+  function setSidePos(x,y,save){
+    var w=side.offsetWidth||120,h=side.offsetHeight||46;
+    var vw=window.innerWidth,vh=window.innerHeight;
+    x=clamp(x,6,vw-w-6);y=clamp(y,6,vh-h-6);
+    placed=true;
+    side.classList.add('basit-side-placed');
+    side.style.left=x+'px';side.style.top=y+'px';side.style.bottom='auto';
+    if(save){
+      try{localStorage.setItem(POSKEY,JSON.stringify({
+        xr:vw>w?x/(vw-w):0,yr:vh>h?y/(vh-h):0}));}catch(e){}
+    }
+    return {x:x,y:y};
+  }
+  function applySaved(){
+    var p=savedPos();if(!p)return false;
+    var w=side.offsetWidth||120,h=side.offsetHeight||46;
+    setSidePos(p.xr*(window.innerWidth-w),p.yr*(window.innerHeight-h),false);
+    return true;
+  }
+  function hint(){
+    setTimeout(hintNow,60);hintNow();
+  }
+  function hintNow(){
+    if(isOff()){
+      side.title='تمكين بسيط — واسحبني لأي مكان في الشاشة حتى لا أغطي المحتوى';
+      side.setAttribute('aria-label',
+        'تمكين المساعد بسيط. الزر قابل للسحب لأي مكان في الشاشة وهو مقفول');
+    }
+  }
+  /* عند الإغلاق: يعود الزر للمكان الذي اخترته له وهو مقفول */
+  function onToggle(){
+    if(isOff()){
+      applySaved();hint();
+      requestAnimationFrame(function(){if(isOff()&&!drag)applySaved();});
+      setTimeout(function(){if(isOff()&&!drag)applySaved();},90);
+    }
+    else if(pendingRect){
+      /* عند التمكين: يظهر بسيط بجانب مكان الزر المختار */
+      var r=pendingRect;pendingRect=null;
+      var moveFab=function(){
+        if(isOff())return;
+        var fr=fab.getBoundingClientRect();
+        var fw=fr.width||160,fh=fr.height||60;
+        var vw=window.innerWidth,vh=window.innerHeight;
+        var x=r.left-fw-8;
+        if(x<6)x=r.right+8;
+        x=clamp(x,6,vw-fw-6);
+        var y=clamp(r.top+(r.height-fh)/2,6,vh-fh-6);
+        fab.classList.add('basit-placed');
+        fab.style.left=x+'px';fab.style.top=y+'px';
+        try{localStorage.setItem(FABKEY,JSON.stringify({
+          xr:vw>fw?x/(vw-fw):0,yr:vh>fh?y/(vh-fh):0}));}catch(e){}
+        placed=false;
+        side.classList.remove('basit-side-placed');
+        side.style.top='';
+        window.dispatchEvent(new Event('resize'));
+      };
+      moveFab();
+      requestAnimationFrame(moveFab);
+      setTimeout(moveFab,90);
+    }
+  }
+  /* التقاط مكان الزر قبل أي ضغطة قد تُعيد تمكين بسيط */
+  document.addEventListener('click',function(){
+    if(isOff()&&placed){
+      var r=side.getBoundingClientRect();
+      pendingRect={left:r.left,right:r.right,top:r.top,height:r.height};
+      var token=pendingRect;
+      setTimeout(function(){if(pendingRect===token)pendingRect=null;},600);
+    }
+  },true);
+  if(window.MutationObserver){
+    new MutationObserver(onToggle).observe(fab,
+      {attributes:true,attributeFilter:['class']});
+  }
+  /* السحب وهو مقفول فقط؛ الضغطة العادية تبقى للتمكين */
+  var drag=null;
+  side.addEventListener('pointerdown',function(ev){
+    if(!isOff())return;
+    if(ev.button!==undefined&&ev.button>0)return;
+    var r=side.getBoundingClientRect();
+    drag={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,
+          ox:r.left,oy:r.top,moved:false};
+    try{side.setPointerCapture(ev.pointerId);}catch(e){}
+  });
+  side.addEventListener('pointermove',function(ev){
+    if(!drag||ev.pointerId!==drag.id)return;
+    var dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>8){
+      drag.moved=true;
+      side.classList.add('basit-side-dragging');
+    }
+    if(drag.moved){
+      ev.preventDefault();
+      setSidePos(drag.ox+dx,drag.oy+dy,false);
+    }
+  });
+  function endDrag(ev){
+    if(!drag||ev.pointerId!==drag.id)return;
+    var wasMoved=drag.moved;drag=null;
+    side.classList.remove('basit-side-dragging');
+    if(wasMoved){
+      suppressClick=true;
+      var r=side.getBoundingClientRect();
+      setSidePos(r.left,r.top,true);
+      setTimeout(function(){suppressClick=false;},400);
+    }
+  }
+  side.addEventListener('pointerup',endDrag);
+  side.addEventListener('pointercancel',endDrag);
+  document.addEventListener('click',function(ev){
+    if(suppressClick&&side.contains(ev.target)){
+      ev.preventDefault();ev.stopPropagation();
+    }
+  },true);
+  /* الأسهم تحركه وهو مقفول أيضاً */
+  side.addEventListener('keydown',function(ev){
+    if(!isOff())return;
+    var step=ev.shiftKey?48:16,r=side.getBoundingClientRect(),used=true;
+    if(ev.key==='ArrowLeft')setSidePos(r.left-step,r.top,true);
+    else if(ev.key==='ArrowRight')setSidePos(r.left+step,r.top,true);
+    else if(ev.key==='ArrowUp')setSidePos(r.left,r.top-step,true);
+    else if(ev.key==='ArrowDown')setSidePos(r.left,r.top+step,true);
+    else used=false;
+    if(used)ev.preventDefault();
+  });
+  function reclamp(){
+    if(isOff()&&placed){
+      var r=side.getBoundingClientRect();
+      if(r.width)setSidePos(r.left,r.top,false);
+    }
+  }
+  window.addEventListener('resize',reclamp);
+  window.addEventListener('orientationchange',function(){
+    setTimeout(reclamp,80);
+  });
+  if(isOff()){applySaved();hint();}
+})();
+</script>
 </body>
 </html>
