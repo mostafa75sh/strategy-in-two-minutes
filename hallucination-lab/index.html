@@ -1503,4 +1503,174 @@ body{padding-bottom:48px!important}
 </style>
 <div id="privacyTicker" dir="rtl" role="note" aria-label="تنبيه الخصوصية والأمان"><div class="track"><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span></div></div>
 <script>(function(){var t=document.getElementById('privacyTicker');if(!t)return;['touchstart','mousedown'].forEach(function(e){t.addEventListener(e,function(){t.classList.add('paused')},{passive:true})});['touchend','mouseup','mouseleave'].forEach(function(e){t.addEventListener(e,function(){t.classList.remove('paused')},{passive:true})});})();</script>
+<style id="impactPlusCss">
+.ipBox{background:#fff8ec;border:3px solid #f2b134;border-radius:18px;padding:16px;margin:16px 0;text-align:right}
+.ipBox h3{margin:0 0 8px;color:#8a5a00}
+.ipGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.ipCell{background:#fff;border:2px solid #ffe1a8;border-radius:14px;padding:12px}
+.ipBig{font-size:34px;font-weight:900;color:#0b6e4f}
+.ipBtn{background:#0b6e4f;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;margin:4px}
+.ipBtn.gold{background:#f2b134;color:#3a2a00}
+.ipBox select,.ipBox input{padding:10px;border-radius:10px;border:2px solid #ddd;font-size:16px;max-width:100%}
+.ipCurve{width:100%;height:150px;background:#fff;border-radius:12px}
+.fpCard{background:linear-gradient(135deg,#e8fff4,#fff8ec);border:2px dashed #0b6e4f;border-radius:14px;padding:12px;margin:8px 0}
+.fpCode{font-size:26px;font-weight:900;letter-spacing:2px;color:#0b6e4f;direction:ltr;text-align:center}
+.jBar{height:20px;background:#eee;border-radius:99px;overflow:hidden}.jBar i{display:block;height:100%;background:#0b6e4f;transition:width .4s}
+.jGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.jCell{background:#fff;border:2px solid #ffe1a8;border-radius:12px;padding:10px}
+</style>
+<script id="impactPlus">
+(function(){
+function $(id){return document.getElementById(id)}
+function ls(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var hist=ls('hall-lie-history',[]),attempts=ls('hall-dose-attempts',[]),fps=ls('hall-fingerprints',[]);
+function curveSVG(el){
+ if(!el)return;
+ if(hist.length<2){el.innerHTML='<p>ازرع الكذبة ثم عالجها باللقاح، وسيُرسم منحنى احتمالها هنا خطوة خطوة.</p>';return}
+ var W=640,H=150,P=28,max=Math.max.apply(null,hist.map(function(h){return h.p}).concat([60]));
+ function X(i){return P+i*(W-2*P)/(hist.length-1)} function Y(p){return H-P-(p/max)*(H-2*P)}
+ var pts=hist.map(function(h,i){return X(i).toFixed(1)+','+Y(h.p).toFixed(1)}).join(' ');
+ var dots=hist.map(function(h,i){return '<circle cx="'+X(i)+'" cy="'+Y(h.p)+'" r="6" fill="#c0392b"/><text x="'+X(i)+'" y="'+(Y(h.p)-12)+'" text-anchor="middle" font-size="15" font-weight="bold">'+h.p.toFixed(0)+'%</text><text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12">'+h.label+'</text>'}).join('');
+ el.innerHTML='<svg class="ipCurve" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="منحنى احتمال الكذبة"><line x1="'+P+'" y1="'+Y(20)+'" x2="'+(W-P)+'" y2="'+Y(20)+'" stroke="#0b6e4f" stroke-dasharray="7 6" stroke-width="3"/><text x="'+(W-P)+'" y="'+(Y(20)-6)+'" text-anchor="end" fill="#0b6e4f" font-weight="bold">هدف تحت 20%</text><polyline points="'+pts+'" fill="none" stroke="#c0392b" stroke-width="5" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+function record(label){try{hist.push({label:label,p:Math.round(lieProb()*10)/10});save('hall-lie-history',hist);curveSVG($('ipCurve5'));renderImpact()}catch(e){}}
+function projected(k,w){try{var d=model['الفلج']||{},m=d['مالح']||0,tot=Object.values(d).reduce(function(a,b){return a+b},0);if(!tot||!m)return null;return m/(tot+2*k*w)*100}catch(e){return null}}
+function doseCalc(){
+ var k=parseInt($('ipDoses').value,10),w=parseInt($('ipStrength').value,10),p=projected(k,w),cur=0;
+ try{cur=lieProb()}catch(e){}
+ if(p===null){$('ipDoseOut').textContent='ازرع الكذبة أولاً، ثم احسب جرعتك قبل أن تحقنها.';return null}
+ $('ipDoseOut').innerHTML='الآن: <b>'+cur.toFixed(0)+'%</b> ← بعد '+k+' جرعة بقوة ×'+w+': <b style="color:'+(p<20?'#0b6e4f':'#c0392b')+'">'+p.toFixed(0)+'%</b> '+(p<20?'✅ تحت هدف 20%':'— لم تصل للهدف بعد، جرّب قوة موثقة أكبر أو جرعات أكثر');
+ return {k:k,w:w,before:Math.round(cur),after:Math.round(p)};
+}
+function doseRecord(){var r=doseCalc();if(!r)return;attempts.push({k:r.k,w:r.w,before:r.before,after:r.after,ok:r.after<20});save('hall-dose-attempts',attempts);renderAttempts();renderImpact();$('ipDoseOut').innerHTML+='<br>💾 سُجّلت محاولتك. '+(r.after<20?'نجحت بأقل جرعات؟ قارن بزملائك.':'عدّل حسابك وحاول مرة أخرى.')}
+function renderAttempts(){var el=$('ipAttempts');if(el)el.innerHTML=attempts.length?attempts.map(function(a,i){return '<div>'+(i+1)+') '+a.k+' جرعة ×'+a.w+': '+a.before+'% ← '+a.after+'% '+(a.ok?'✅':'⏳')+'</div>'}).join(''):'لا محاولات مسجلة بعد.'}
+function hash(s){var h=7;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h.toString(36).toUpperCase().padStart(6,'0').slice(-6)}
+function fpHTML(f){return '<div class="fpCard"><div class="fpCode">🧬 '+f.code+'</div><b>'+f.team+'</b> — الحكم: <b>'+f.verdict+'</b><br>الادعاء: '+(f.claim||'—')+'<br>المصدر: '+f.src+'</div>'}
+function renderFPs(){var el=$('ipFpOut');if(el)el.innerHTML=fps.length?fps.map(fpHTML).join(''):'بصمات مجموعاتكم ستظهر هنا وفي معرض لوحة الأثر.'}
+function makeFP(){
+ var team=($('tName')&&$('tName').value.trim())||'فريقنا',claim=($('c1')&&$('c1').value.trim())||'',src=$('ipSrc').value.trim(),verdict=$('ipVerdict').value;
+ if(!src){$('ipFpOut').textContent='اكتب مصدرك أولاً — لا بصمة بلا مصدر.';return}
+ var code='LIMA-'+hash(team+'|'+claim+'|'+src+'|'+verdict);
+ fps=fps.filter(function(f){return f.code!==code});fps.push({team:team,claim:claim,src:src,verdict:verdict,code:code});save('hall-fingerprints',fps);renderFPs();renderImpact();
+}
+function renderImpact(){
+ var el=$('ipImpact');if(!el)return;
+ var pre=parseFloat(($('avgPre')||{}).value),post=parseFloat(($('avgPost')||{}).value);
+ var gain=(isFinite(pre)&&isFinite(post))?('قبلي '+pre+'/6 ← بعدي '+post+'/6<br><span class="ipBig">+'+(post-pre).toFixed(1)+'</span> كسب الصف'+(pre<6?'<br>كسب معياري '+Math.round((post-pre)/(6-pre)*100)+'%':'')):'أدخل متوسطي القبلي والبعدي أعلاه فيظهر الكسب هنا فوراً.';
+ var best=attempts.filter(function(a){return a.ok}).sort(function(a,b){return a.k-b.k})[0];
+ var dose=best?('أقل جرعات ناجحة: <span class="ipBig">'+best.k+'</span> جرعة ×'+best.w+'<br>'+best.before+'% ← '+best.after+'%'):(attempts.length?'محاولات مسجلة: '+attempts.length+' — الهدف تحت 20% لم يتحقق بعد':'لا محاولات لقاح مسجلة بعد');
+ var prod=($('teamCard')||{}).textContent||'';
+ el.innerHTML='<div class="ipGrid"><div class="ipCell"><b>📉 منحنى الكذبة</b><div id="ipCurve9"></div></div>'
+ +'<div class="ipCell"><b>📈 كسب قبلي/بعدي</b><br>'+gain+'</div>'
+ +'<div class="ipCell"><b>💉 جرعة اللقاح المحسوبة</b><br>'+dose+'</div>'
+ +'<div class="ipCell"><b>🧬 بصمات التحقق ('+fps.length+')</b>'+(fps.length?fps.map(fpHTML).join(''):'<br>لم تُنتج بصمة بعد')+'</div>'
+ +'<div class="ipCell"><b>🏆 منتج المجموعة</b><br>'+(prod&&prod.indexOf('ستظهر')<0?prod:'منتج المجموعة سيظهر هنا بعد صنعه في مرحلة المحكمة')+'</div></div>';
+ curveSVG($('ipCurve9'));
+}
+function build(){
+ var s5=document.querySelector('#stage-5 .card');
+ if(s5&&!$('ipDoseBox')){
+  var d=document.createElement('div');d.className='ipBox';d.id='ipDoseBox';
+  d.innerHTML='<h3>🧮 جرعة اللقاح المحسوبة — احسب قبل أن تحقن</h3><p>اختر عدد الجرعات وقوتها، وشاهد احتمال الكذبة ينخفض خطوة خطوة قبل التنفيذ. التحدي: الوصول تحت 20% بأقل جرعات، ثم سجّل محاولتك دليلاً.</p>'
+  +'<label>عدد الجرعات <input type="range" id="ipDoses" min="1" max="6" value="2"> <b id="ipDosesN">2</b></label> '
+  +'<label>قوة الجرعة <select id="ipStrength"><option value="1">عادية ×1</option><option value="3">مدعومة ×3</option><option value="5" selected>موثقة بالمصدر ×5</option></select></label>'
+  +'<p><button class="ipBtn" id="ipCalc">احسب النتيجة قبل الحقن</button><button class="ipBtn gold" id="ipRecord">💾 سجّل محاولتي</button></p>'
+  +'<div id="ipDoseOut">ازرع الكذبة أولاً، ثم احسب جرعتك.</div><h4>محاولاتنا المسجلة</h4><div id="ipAttempts"></div><h4>📉 منحنى احتمال الكذبة خطوة خطوة</h4><div id="ipCurve5"></div>';
+  s5.appendChild(d);
+  $('ipDoses').oninput=function(){$('ipDosesN').textContent=this.value;doseCalc()};
+  $('ipStrength').onchange=doseCalc;$('ipCalc').onclick=doseCalc;$('ipRecord').onclick=doseRecord;
+  renderAttempts();curveSVG($('ipCurve5'));
+ }
+ var s7=document.querySelector('#stage-7 .card');
+ if(s7&&!$('ipFpBox')){
+  var f=document.createElement('div');f.className='ipBox';f.id='ipFpBox';
+  f.innerHTML='<h3>🧬 بصمة التحقق — ختم مجموعتك على منتجها</h3><p>كل مجموعة تلخص مصدرها وحكمها في بصمة برقم لا يتكرر، تظهر في المعرض ولوحة الأثر. لا بصمة بلا مصدر.</p>'
+  +'<label>مصدرنا وصفحة الكتاب <input id="ipSrc" placeholder="مثال: الكتاب ص44 + مصدر موثوق"></label> '
+  +'<label>حكمنا <select id="ipVerdict"><option>صحيح بالدليل</option><option>هلوسة مكشوفة</option><option>يحتاج تحققاً أكثر</option></select></label>'
+  +'<p><button class="ipBtn" id="ipMakeFp">🧬 اصنع بصمة مجموعتي</button></p><div id="ipFpOut"></div>';
+  s7.appendChild(f);$('ipMakeFp').onclick=makeFP;renderFPs();
+ }
+ var s9=document.querySelector('#stage-9');
+ if(s9&&!$('ipImpactBox')){
+  var b=document.createElement('div');b.className='card goldTop';b.id='ipImpactBox';
+  b.innerHTML='<span class="tag">لوحة الأثر اللحظية</span><h2>📊 الأثر كله في شاشة واحدة</h2><p class="lead">منحنى الكذبة، وكسب القبلي/البعدي، وأقل جرعات ناجحة، وبصمات التحقق، ومنتج المجموعة — شاشة واحدة تصلح للقطة الختام.</p><div id="ipImpact"></div><p><button class="ipBtn" id="ipRefresh">🔄 حدّث اللوحة</button><button class="ipBtn gold" id="ipFull">⛶ اعرضها بملء الشاشة</button></p>';
+  s9.insertBefore(b,s9.querySelector('.stageFoot'));
+  $('ipRefresh').onclick=renderImpact;
+  $('ipFull').onclick=function(){renderImpact();if(b.requestFullscreen)b.requestFullscreen()};
+  ['avgPre','avgPost'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',renderImpact)});
+  renderImpact();
+ }
+ if(typeof window.poison==='function'&&!window.poison._ip){var op=window.poison;window.poison=function(){hist=[];save('hall-lie-history',hist);op();record('زُرعت')};window.poison._ip=1}
+ if(typeof window.antidote==='function'&&!window.antidote._ip){var oa=window.antidote;window.antidote=function(w){oa(w);record('جرعة ×'+w)};window.antidote._ip=1}
+ if(typeof window.makeCard==='function'&&!window.makeCard._ip){var om=window.makeCard;window.makeCard=function(){om();renderImpact()};window.makeCard._ip=1}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+
+<style id="cartoonPlusCss">
+.ctBox{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#e8fff4,#fff8ec);border:3px solid #0b6e4f;border-radius:18px;padding:14px;margin:14px 0;text-align:right;overflow:hidden}
+.ctStage{flex:0 0 120px;text-align:center}
+.ctSvg{width:110px;height:110px}
+@keyframes ctBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ctWave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-22deg)}}
+@keyframes ctSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ctPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.ctChar{animation:ctBob 1.6s ease-in-out infinite;transform-origin:center}
+.ctArm{animation:ctWave 1.2s ease-in-out infinite;transform-origin:78px 58px}
+.ctProp{animation:ctSpin 7s linear infinite;transform-origin:center}
+.ctBubble{background:#fff;border:2px solid #0b6e4f;border-radius:14px;padding:10px 12px;font-weight:700;min-height:44px}
+.ctBubble.pop{animation:ctPop .45s ease}
+.ctBtn{background:#f2b134;color:#3a2a00;border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer;margin-top:8px}
+.ctBtn:active{transform:scale(.96)}
+@media(max-width:560px){.ctBox{flex-direction:column}.ctStage{flex:none}}
+</style>
+<script id="cartoonPlus">
+(function(){
+var scenes=[
+ {prop:'🎯',btn:'صوّت بجسدك: أُصَدِّق أم أتحقق؟',lines:['أنا النموذج… أتكلم بثقة حتى لو كنت أخمّن! 😎','ثقتي عالية… لكن هل عندي مصدر؟ اسألني!','أحسنت! لا تُصَدِّق الثقة، اطلب الدليل.']},
+ {prop:'🪞',btn:'اشرح لزميلك بلغتك',lines:['أنا أخمّن الكلمة التالية… لا أفهم مثلكم!','قلها بلغتك أنت، لا بلغة الكتاب.','مرآة صديقك أوضح من نسخ التعريف!']},
+ {prop:'🧠',btn:'درّبني بجملة من ليما',lines:['أطعموني جملاً… وسأخمّن بعدها ببراعة!','عدّيت الكلمات! الآن أخمّن التالية.','رأيت؟ أنا آلة عدّ وتخمين، لا عقل يفهم.']},
+ {prop:'🌡️',btn:'غيّر حرارتي فقط',lines:['حرارة منخفضة: ممل ومستقر… مثلي يوم الاثنين!','حرارة عالية: مغامر! قد أخترع قصة كاملة!','غيّرت متغيراً واحداً فقط؟ أنت عالم حقيقي.']},
+ {prop:'💉',btn:'احقن اللقاح واطرد الكذبة',lines:['الفلج ماء مالح! قلتها بثقة… وهي كذبة!','آه! جرعة موثقة! الكذبة تهرب! 🏃','انكسرت الكذبة بالدليل، لا بالصراخ.']},
+ {prop:'🧭',btn:'حسّن توجيهك وقارن',lines:['طلب غامض؟ جواب غامض… لا تلومني!','دور ومهمة ومصدر؟ الآن أعمل بجد!','سؤال واضح… جواب يستحق القراءة.']},
+ {prop:'⚖️',btn:'قدّم دليلك للمحكمة',lines:['أنا الادعاء… أبدو مقنعاً، أليس كذلك؟','أين مصدرك وصفحة كتابك يا بطل؟','الحكم بالدليل… والبصمة ختم مجموعتك!']},
+ {prop:'🏁',btn:'اختم رحلتك بعهد التحقق',lines:['قبل الحصة كنت تصدقني بسرعة… والآن؟','الآن تسأل: من أين؟ وما الدليل؟','ختم المحقق لك! لا ثقة بلا مصدر.']}
+];
+function charSVG(prop){
+ return '<svg class="ctSvg" viewBox="0 0 120 120" role="img" aria-label="طالب عماني كرتوني متحرك">'
+ +'<g class="ctChar"><path d="M38 112 L46 62 Q60 54 74 62 L82 112 Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="3"/>'
+ +'<circle cx="60" cy="42" r="19" fill="#f2c79b" stroke="#8a5a2b" stroke-width="2"/>'
+ +'<path d="M41 38 Q60 16 79 38 L79 30 Q60 12 41 30 Z" fill="#fff" stroke="#0b6e4f" stroke-width="3"/>'
+ +'<circle cx="53" cy="42" r="2.6" fill="#222"/><circle cx="67" cy="42" r="2.6" fill="#222"/>'
+ +'<path d="M52 51 Q60 57 68 51" fill="none" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/>'
+ +'<g class="ctArm"><path d="M74 66 L94 48" stroke="#f2c79b" stroke-width="8" stroke-linecap="round"/></g>'
+ +'<path d="M46 66 L30 84" stroke="#f2c79b" stroke-width="8" stroke-linecap="round"/></g>'
+ +'<text class="ctProp" x="96" y="28" font-size="24" text-anchor="middle">'+prop+'</text></svg>';
+}
+function build(){
+ scenes.forEach(function(sc,i){
+  var card=document.querySelector('#stage-'+(i+1)+' .card');
+  if(!card||card.querySelector('.ctBox'))return;
+  var d=document.createElement('div');d.className='ctBox';d.setAttribute('data-cartoon',i+1);
+  d.innerHTML='<div class="ctStage">'+charSVG(sc.prop)+'</div><div style="flex:1"><div class="ctBubble">'+sc.lines[0]+'</div><button type="button" class="ctBtn">'+sc.btn+'</button></div>';
+  var strip=card.querySelector('.doStrip');
+  if(strip&&strip.nextSibling)card.insertBefore(d,strip.nextSibling);else card.insertBefore(d,card.firstChild);
+  var n=0,bubble=d.querySelector('.ctBubble'),btn=d.querySelector('.ctBtn');
+  btn.onclick=function(){
+   n=(n+1)%sc.lines.length;
+   bubble.textContent=sc.lines[n];
+   bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop');
+   if(navigator.vibrate)navigator.vibrate(30);
+   d.querySelector('.ctProp').textContent=['✨','💡','🏆'][n]||sc.prop;
+   if(n===sc.lines.length-1)btn.textContent='✅ أحسنت! اضغط لتعيد المشهد';
+   else btn.textContent=sc.btn;
+  };
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+
 </body></html>
