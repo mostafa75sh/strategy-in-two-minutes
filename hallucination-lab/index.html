@@ -1393,7 +1393,7 @@ document.querySelectorAll(".stageFoot").forEach(f=>{
  b.textContent="📖 الكتاب ص29–50";b.onclick=openBook;f.appendChild(b);});
 
 trainModel(false);
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register("sw.js?v=16").then(r=>r.update()).catch(()=>{});}
 </script>
 <script id="phoneTechJs">
 let cornerIndex=0,tapCounts=[0,0,0],fixedCounts=[null,null,null],camStream=null,wakeLockObj=null,beforeSnapshot=null;
@@ -1667,7 +1667,7 @@ function build(){
   var old=card.querySelector('.ctBox'); if(old)old.remove();
   var d=document.createElement('div');d.className='scnBox';d.setAttribute('data-video-stage',i+1);
   d.innerHTML='<div class="scnHead"><b>'+sc.t+'</b><span class="scnDots">●○○</span></div>'
-   +'<video class="scnVid" src="videos/stage-'+(i+1)+'.mp4" poster="videos/stage-'+(i+1)+'.jpg" muted loop playsinline preload="metadata" controls aria-label="فيديو كرتوني ثلاثي الأبعاد للمرحلة '+(i+1)+'"></video>'
+   +'<video class="scnVid" src="videos/stage-'+(i+1)+'.mp4?v=16" poster="videos/stage-'+(i+1)+'.jpg?v=16" muted loop playsinline preload="metadata" controls aria-label="فيديو كرتوني ثلاثي الأبعاد للمرحلة '+(i+1)+'"></video>'
    +'<div class="scnBubble"><span class="who">'+sc.lines[0].w+'</span>'+sc.lines[0].x+'</div>'
    +'<button type="button" class="scnBtn">▶ شغّل الفيديو</button>'
    +'<div class="scnNote">فيديو كرتوني حقيقي ثلاثي الأبعاد يعبر عن فعل المرحلة، والحوار الفكاهي التعليمي يتبدل مع المشهد. يعمل دون إنترنت بعد التحميل الأول.</div>';
