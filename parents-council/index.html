@@ -354,7 +354,7 @@ button[disabled]{opacity:.55;cursor:wait}
  .logos img.vision{height:19mm;width:auto}
 }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c3f4a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مبادرات المجلس"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"></head>
 <body>
 <header class="cover">
  <div class="logos"><img class="school" id="schoolLogo" alt="شعار وزارة التعليم والمديرية العامة للتعليم لمحافظة مسندم ومدرسة حمزة بن عبد المطلب للبنين"><img class="vision" id="visionLogo" alt="شعار رؤية عُمان 2040"></div>
@@ -1062,5 +1062,61 @@ setTimeout(function(){say(CFG.welcome);},900);
 })();
 </script>
 <!-- /WOW-LAYER-V1 -->
+
+<!-- رابط تثبيت على الهاتف والحواسيب (PWA) — INSTALL-LINK-V1 -->
+<style>
+#installAppBtn{position:fixed;inset-inline-start:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;background:linear-gradient(135deg,#0c3f4a,#146b78);color:#fff;border:0;border-radius:999px;padding:13px 20px;font:900 16px Cairo,Almarai,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:installPulse 2.2s ease-in-out infinite}
+@keyframes installPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#installAppBtn{animation:none}}
+#installAppModal{position:fixed;inset:0;z-index:9999;background:rgba(20,12,14,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#installAppModal[hidden]{display:none}
+#installAppCard{background:#fff;border-radius:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:24px;font-family:Almarai,system-ui,sans-serif;color:#26202a;line-height:1.9}
+#installAppCard h2{margin:0 0 6px;font-family:Cairo,Almarai,sans-serif;font-size:23px;color:#0c3f4a}
+#installAppCard ol{margin:8px 0;padding-inline-start:22px}
+#installAppGo{background:linear-gradient(135deg,#0c3f4a,#146b78);color:#fff;border:0;border-radius:999px;padding:14px 22px;font:900 18px Cairo,Almarai,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+#installAppClose{background:#f1e9e4;color:#4a3a3f;border:0;border-radius:999px;padding:12px 22px;font:800 16px Cairo,Almarai,sans-serif;cursor:pointer;width:100%;margin-top:8px}
+@media print{#installAppBtn,#installAppModal{display:none!important}}
+</style>
+<button id="installAppBtn" type="button" aria-label="تثبيت مبادرات المجلس على الهاتف أو الحاسوب">📲 ثبّت على هاتفك / حاسوبك</button>
+<div id="installAppModal" hidden role="dialog" aria-modal="true" aria-label="تثبيت مبادرات المجلس">
+ <div id="installAppCard">
+  <h2>📲 تثبيت «مبادرات المجلس»</h2>
+  <p>ثبّتها مرة واحدة لتفتح من أيقونتها على شاشتك كأي تطبيق، وتعمل دون إنترنت بعد أول فتح وأنت متصل.</p>
+  <div id="installAppSteps"></div>
+  <button id="installAppGo" type="button" hidden>تثبيت الآن</button>
+  <button id="installAppClose" type="button">إغلاق</button>
+ </div>
+</div>
+<script>
+(function(){"use strict";
+var deferred=null;
+var btn=document.getElementById("installAppBtn"),modal=document.getElementById("installAppModal"),
+    steps=document.getElementById("installAppSteps"),go=document.getElementById("installAppGo");
+var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+if(standalone){btn.hidden=true;}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(!standalone)btn.hidden=false;});
+window.addEventListener("appinstalled",function(){deferred=null;btn.hidden=true;modal.hidden=true;});
+function platform(){var ua=navigator.userAgent||"";
+ if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return"ios";
+ if(/Android/.test(ua))return"android";
+ if(/Windows/.test(ua))return"windows";
+ if(/Macintosh/.test(ua))return"mac";
+ return"other";}
+function show(){var p=platform(),h="";
+ if(standalone){h="<p>✅ التطبيق مثبّت ويعمل الآن من جهازك، ويعمل دون إنترنت.</p>";}
+ else if(p==="ios"){h="<p><b>📱 iPhone / iPad — من Safari فقط:</b></p><ol><li>افتح هذا الرابط في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع بسهم لأعلى).</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li><li>افتح أيقونة «مبادرات المجلس» من الشاشة الرئيسية مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else if(p==="android"){h="<p><b>📱 Android:</b></p><ol><li>اضغط <b>«تثبيت الآن»</b> بالأسفل إن ظهر، أو افتح قائمة Chrome (⋮).</li><li>اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».</li><li>افتح التطبيق مرة واحدة وأنت متصل، وبعدها يعمل دون إنترنت.</li></ol>";}
+ else if(p==="windows"){h="<p><b>💻 Windows:</b></p><ol><li>افتح الرابط في <b>Chrome</b> أو <b>Edge</b>.</li><li>اضغط <b>«تثبيت الآن»</b> بالأسفل إن ظهر، أو أيقونة التثبيت (شاشة بسهم) في شريط العنوان.</li><li>اختر <b>«تثبيت»</b>، وستظهر أيقونة «مبادرات المجلس» على سطح المكتب وقائمة ابدأ.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else if(p==="mac"){h="<p><b>💻 Mac:</b></p><ol><li>افتح الرابط في <b>Chrome</b> أو <b>Edge</b> واضغط أيقونة التثبيت في شريط العنوان، أو في Safari: ملف ← إضافة إلى Dock.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ else{h="<ol><li>افتح الرابط في Chrome أو Edge أو Safari.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح.</li><li>افتحها مرة واحدة وأنت متصل، وبعدها تعمل دون إنترنت.</li></ol>";}
+ steps.innerHTML=h;go.hidden=!deferred;modal.hidden=false;}
+btn.addEventListener("click",show);
+document.getElementById("installAppClose").addEventListener("click",function(){modal.hidden=true;});
+modal.addEventListener("click",function(e){if(e.target===modal)modal.hidden=true;});
+go.addEventListener("click",function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;go.hidden=true;});});
+if(new URLSearchParams(location.search).get("install")==="1"){show();try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}
+})();
+</script>
 </body>
 </html>
