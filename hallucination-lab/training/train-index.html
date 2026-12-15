@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الهلوسة — تدريب الطالب قبل الحصة</title>
+<meta name="theme-color" content="#0e7c86">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#fff7e0,#e3f6f3 55%,#e8f1ff);color:#17323f;font-size:18px;line-height:1.7}
+header{background:linear-gradient(90deg,#0e7c86,#14a085);color:#fff;padding:14px 16px 10px;text-align:center}
+header .school{font-size:12px;opacity:.92}
+header h1{margin:2px 0;font-size:clamp(26px,6vw,40px);font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+header p{margin:0;font-size:16px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+nav button{flex:0 0 auto;border:2px solid #0e7c86;background:#fff;color:#0b5d64;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+nav button.on{background:#ffb703;border-color:#ffb703;color:#17323f}
+main{max-width:980px;margin:auto;padding:14px}
+section{display:none;background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0001}
+section.on{display:block}
+h2{margin-top:0;color:#0b5d64;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{border:2px solid #bfe6e2;border-radius:14px;padding:12px;background:#f7fffd}
+.card b{color:#0b5d64}.tag{display:inline-block;background:#ffe9a8;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700}
+button.act{background:#0e7c86;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;margin:6px 4px}
+button.act.alt{background:#ffb703;color:#17323f}button.act.red{background:#e4572e}button.act.green{background:#2a9d5c}
+textarea,input[type=text],select{width:100%;font:inherit;padding:10px;border:2px solid #9fd3cf;border-radius:12px;background:#fffdf4}
+.bar{height:26px;background:#e6f2f1;border-radius:8px;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#14a085,#ffb703)}
+.out{background:#17323f;color:#ffe9a8;border-radius:14px;padding:14px;font-size:22px;min-height:58px}
+.meter{height:34px;background:#f1e3e0;border-radius:10px;overflow:hidden}.meter i{display:block;height:100%;background:#e4572e;transition:width .5s}
+label.chk{display:block;background:#f7fffd;border:2px solid #bfe6e2;border-radius:12px;padding:10px;margin:8px 0;cursor:pointer}
+.q{border:2px solid #ffe1a8;background:#fffaf0;border-radius:14px;padding:12px;margin:12px 0}
+.q button{display:block;width:100%;text-align:right;margin:6px 0;padding:10px;border-radius:10px;border:2px solid #9fd3cf;background:#fff;font:inherit;cursor:pointer}
+.q button.good{background:#d8f3dc;border-color:#2a9d5c}.q button.bad{background:#ffe0d6;border-color:#e4572e}
+.fb{font-weight:700;min-height:28px}
+footer{text-align:center;padding:16px;font-size:14px;color:#456}
+input[type=range]{width:100%}
+.small{font-size:15px;color:#456}
+</style>
+</head>
+<body>
+<header>
+<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12) • تقنية المعلومات — الصف السابع</div>
+<h1>🔬 مختبر الهلوسة — تدريبك قبل الحصة</h1>
+<p>الدرس 1-2 «الذكاء الاصطناعي التوليدي» ص29–50 • 10 دقائق لعب وتدريب، بلا درجات وبلا تسجيل دخول</p>
+<p><input type="text" id="nick" placeholder="اكتب لقبك فقط هنا (لا تكتب اسمك الحقيقي)" style="max-width:420px;text-align:center"></p>
+</header>
+<nav id="tabs">
+<button data-s="map" class="on">🗺️ خريطة الحصة</button>
+<button data-s="train">🧠 درّب النموذج</button>
+<button data-s="temp">🌡️ الحرارة</button>
+<button data-s="poison">💉 التسميم واللقاح</button>
+<button data-s="prompt">🎯 التوجيه</button>
+<button data-s="quiz">✏️ جرّب نفسك</button>
+<button data-s="ready">✅ استعدادي</button>
+<button data-s="roster">👥 مجموعتي</button>
+</nav>
+<main>
+<section id="map" class="on">
+<h2>🗺️ ماذا سيحدث في الحصة؟ (40 دقيقة — 8 مراحل)</h2>
+<p>ستجلس مع مجموعتك طوال الحصة، والمنصة على شاشة الصف بيد معلمك. الأدوار تتبدل عشوائياً، فكن مستعداً لأي دور!</p>
+<div class="grid" id="stages"></div>
+<h2>🎯 أهدافك الستة</h2>
+<div class="grid" id="goals"></div>
+</section>
+
+<section id="train">
+<h2>🧠 درّب نموذجاً لغوياً مصغراً بنفسك</h2>
+<p>النموذج لا «يعرف»… هو يعدّ: بعد كل كلمة، ما الكلمة التي جاءت وكم مرة؟ ثم يخمّن التالية بالأرجح. عدّل جمل التدريب ثم اضغط «درّب».</p>
+<textarea id="corpus" rows="6">ماء الفلج عذب
+ماء الفلج عذب
+ماء الفلج عذب
+ماء البحر مالح
+الفلج ماء عذب
+الفلج ماء عذب
+نسيم ليما بارد
+نسيم البحر بارد</textarea>
+<button class="act" onclick="train()">⚙️ درّب النموذج</button>
+<p id="trainInfo" class="fb"></p>
+<label>كلمة البداية: <input type="text" id="start" value="ماء"></label>
+<button class="act alt" onclick="showProbs()">🔍 ما الكلمة التالية؟</button>
+<div id="probs"></div>
+<button class="act green" onclick="generate()">✨ ولّد جملة كلمة كلمة</button>
+<div class="out" id="genOut">…</div>
+<p class="small">جرّب: أضف جملاً من عندك ودرّب من جديد، ولاحظ كيف تتغير الاحتمالات. هذا هو «التدريب» الذي ستفعله مجموعتك في المرحلة 3.</p>
+</section>
+
+<section id="temp">
+<h2>🌡️ تجربة الحرارة: جرأة النموذج</h2>
+<p>الحرارة المنخفضة = يختار الأرجح دائماً (آمن وممل). الحرارة العالية = يجازف بكلمات أقل احتمالاً (مفاجئ وقد يهلوس). حرّك المؤشر وولّد عدة مرات.</p>
+<label>الحرارة: <b id="tVal">0.7</b></label>
+<input type="range" id="tempR" min="0.1" max="2" step="0.1" value="0.7" oninput="tVal.textContent=this.value">
+<button class="act" onclick="genTemp()">🎲 ولّد بالحرارة</button>
+<div class="out" id="tempOut">…</div>
+<p class="fb" id="tempFb"></p>
+</section>
+
+<section id="poison">
+<h2>💉 التسميم ولقاح البيانات</h2>
+<p>سنزرع كذبة في بيانات النموذج: «الفلج ماء مالح»، ونقيس احتمال أن يكمل النموذج «الفلج ماء…» بكلمة «مالح». ثم نعالجه بجرعات موثقة بالمصدر.</p>
+<div class="meter"><i id="lieBar" style="width:0%"></i></div>
+<p class="fb" id="lieTxt">احتمال الكذبة الآن: 0%</p>
+<button class="act red" onclick="poison()">☠️ سمّم البيانات (6 مرات)</button>
+<button class="act green" onclick="vaccine()">💉 جرعة لقاح موثقة</button>
+<button class="act alt" onclick="resetPoison()">↺ ابدأ من جديد</button>
+<p class="small">الجرعة الموثقة أقوى من الجملة العادية لأن مصدرها معروف. في الحصة ستقيس مجموعتك الرقم قبل العلاج وبعده (المرحلة 5).</p>
+</section>
+
+<section id="prompt">
+<h2>🎯 درّب كتابة التوجيه (Prompt)</h2>
+<p>التوجيه القوي = دور + مهمة + جمهور + طلب مصادر. املأ الخانات واصنع توجيهك:</p>
+<label>الدور: <input type="text" id="pRole" placeholder="مثال: أنت معلم تقنية معلومات"></label>
+<label>المهمة: <input type="text" id="pTask" placeholder="مثال: اشرح الهلوسة بمثال من حياتنا"></label>
+<label>الجمهور: <input type="text" id="pAud" placeholder="مثال: لطالب في الصف السابع"></label>
+<label>المصادر: <input type="text" id="pSrc" placeholder="مثال: واذكر مصدر كل معلومة"></label>
+<button class="act" onclick="buildPrompt()">🛠️ اصنع توجيهي</button>
+<div class="out" id="promptOut">…</div>
+<p class="fb" id="promptFb"></p>
+</section>
+
+<section id="quiz">
+<h2>✏️ جرّب نفسك — بلا درجات</h2>
+<p>ستة أسئلة، واحد لكل هدف. الخطأ هنا مفيد: يخبرك بما تراجعه قبل الحصة.</p>
+<div id="quizBox"></div>
+</section>
+
+<section id="ready">
+<h2>✅ قائمة استعدادي (10 دقائق)</h2>
+<label class="chk"><input type="checkbox" class="readyChk"> اخترت لقبي (لا اسمي الحقيقي) وسأقوله لمعلمي</label>
+<label class="chk"><input type="checkbox" class="readyChk"> قرأت سريعاً من الكتاب ص29–32 (النموذج والتوجيه)</label>
+<label class="chk"><input type="checkbox" class="readyChk"> قرأت ص43–44 (الهلوسة وكيف نقللها)</label>
+<label class="chk"><input type="checkbox" class="readyChk"> درّبت النموذج هنا وولّدت جملة</label>
+<label class="chk"><input type="checkbox" class="readyChk"> عندي مثال من حياتي لاستخدام الذكاء الاصطناعي</label>
+<label class="chk"><input type="checkbox" class="readyChk"> مستعد لتبدّل دوري عشوائياً داخل مجموعتي</label>
+<p class="fb" id="readyFb"></p>
+<p class="small">اسم مجموعتك تختارونه معاً في الحصة. تعال بسؤال واحد في رأسك يا محقق البيانات! 🔍</p>
+</section>
+<section id="roster">
+<h2>👥 مجموعتي — العدد قابل للتعديل</h2>
+<p>الافتراضي 12 طالباً في 3 مجموعات (4+4+4)، ومعلمك يستطيع التعديل: إضافة لقب، حذف، نقل بين المجموعات، وتحرير اللقب. ألقاب فقط، وتُحفظ على هذا الجهاز فقط.</p>
+<p class="fb" id="rosterCount"></p>
+<div class="grid" id="rosterBox"></div>
+<p><input type="text" id="newNick" placeholder="لقب جديد (لا اسم حقيقي)" style="max-width:320px">
+<select id="newGrp" style="width:auto"><option value="0">مجموعة 1</option><option value="1">مجموعة 2</option><option value="2">مجموعة 3</option></select>
+<button class="act" onclick="addNick()">➕ أضف لقباً</button>
+<button class="act alt" onclick="resetRoster()">↺ إعادة 12 (4+4+4)</button></p>
+</section>
+</main>
+<footer>مختبر الهلوسة • إعداد أستاذ مصطفى شعبان • ألقاب فقط، لا أسماء حقيقية • تعمل دون إنترنت بعد أول فتح</footer>
+<script>
+const stages=[
+["1","قياس قبلي + خطاف","4د","🎯 سؤال صادم + تصويت فوري","ص43–44","O1–O6 كلها","تصوّت بيدك وأنت جالس، ثم تجيب وحدك عن 6 أسئلة."],
+["2","فكّر–زاوج–شارك","3د","👥 Think–Pair–Share","ص29–30","O2 فهم","تفكر وحدك، تهمس لزميلك، ثم تشارك مجموعتك."],
+["3","بناء النموذج وتدريبه","7د","🔍 اكتشاف + جيغسو مصغّر","ص29–32","O2 + O3","تقترح مجموعتك جملاً، تتنبأ بالكلمة التالية، وترى الاحتمالات."],
+["4","تجربة الحرارة","6د","🔬 استقصاء مضبوط المتغيرات","ص32–33","O4 تحليل","تغيّر الحرارة فقط وتقارن الناتجين برقمين."],
+["5","التسميم ولقاح البيانات","5د","💉 تحدّي فرق + تعلّم بالأقران","ص44","O6 + O5","تزرع الكذبة، تقيس احتمالها، ثم تعالجها بجرعات موثقة."],
+["6","مبارزة التوجيهات","5د","⚔️ مقارنة + تطبيق فعلي","ص31–42","O3 + O5","تكتب توجيهاً قوياً وتقارنه بتوجيه مجموعة أخرى."],
+["7","محكمة الادعاءات والمنتج","5د","⚖️ محكمة تعليمية + إبداع جماعي","ص45–48","O4 + O6","تحاكم ادعاءً بالدليل وتصنع منتج مجموعتك."],
+["8","قياس بعدي وبطاقة خروج","5د","📏 قياس متوازٍ + تأمل","ص49–50","O1–O6 كلها","تجيب وحدك وترى كسبك مقارنة بالقياس القبلي."]];
+document.getElementById('stages').innerHTML=stages.map(s=>`<div class="card"><b>المرحلة ${s[0]}: ${s[1]}</b> <span class="tag">${s[2]}</span><br>${s[3]}<br>📖 الكتاب ${s[4]} • 🎯 ${s[5]}<br>${s[6]}</div>`).join('');
+const goals=[["O1 تذكّر","أذكر معنى النموذج اللغوي والهلوسة"],["O2 فهم","أشرح كيف يخمّن النموذج الكلمة التالية"],["O3 تطبيق","أكتب توجيهاً واضحاً وأجرّبه"],["O4 تحليل","أحلّل أثر الحرارة والبيانات في الناتج"],["O5 تقويم","أحكم على ادعاء بالمصدر والدليل"],["O6 إبداع","أنتج لقاح بيانات وبطاقة محقق"]];
+document.getElementById('goals').innerHTML=goals.map(g=>`<div class="card"><b>${g[0]}</b><br>${g[1]}</div>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id===b.dataset.s));window.scrollTo(0,0)});
+let model={},vocab=new Set();
+function tokenize(t){return t.replace(/[.,،؛:!?؟«»()"]/g,' ').split(/\s+/).filter(Boolean)}
+function train(extra){model={};vocab=new Set();const lines=document.getElementById('corpus').value.split('\n');if(extra)lines.push(...extra);
+lines.forEach(l=>{const w=tokenize(l);w.forEach((x,i)=>{vocab.add(x);if(i<w.length-1){(model[x]=model[x]||{})[w[i+1]]=((model[x]||{})[w[i+1]]||0)+1}})});
+const pairs=Object.values(model).reduce((a,m)=>a+Object.values(m).reduce((x,y)=>x+y,0),0);
+document.getElementById('trainInfo').textContent=`✅ تدرّب النموذج: ${vocab.size} كلمة، و${pairs} زوج كلمات متجاورة عدّها بنفسه.`;return model}
+function probs(word){const m=model[word];if(!m)return[];const tot=Object.values(m).reduce((a,b)=>a+b,0);return Object.entries(m).map(([w,c])=>[w,c/tot,c]).sort((a,b)=>b[1]-a[1])}
+function showProbs(){train();const s=document.getElementById('start').value.trim();const p=probs(s);const box=document.getElementById('probs');
+if(!p.length){box.innerHTML=`<p class="fb">النموذج لا يعرف ما بعد «${s}» — لم يرها في التدريب. أضف جملة فيها ودرّب من جديد!</p>`;return}
+box.innerHTML=`<p>بعد «<b>${s}</b>» يخمّن النموذج:</p>`+p.map(([w,pr,c])=>`<div>${w} — ${Math.round(pr*100)}% (ظهرت ${c} مرة)</div><div class="bar"><i style="width:${pr*100}%"></i></div>`).join('')}
+function pick(word,temp){const p=probs(word);if(!p.length)return null;if(!temp)return p[0][0];
+const w=p.map(([x,pr])=>Math.pow(pr,1/temp));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+for(let i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i][0]}return p[p.length-1][0]}
+function genFrom(start,temp){let out=[start];for(let i=0;i<7;i++){const n=pick(out[out.length-1],temp);if(!n)break;out.push(n)}return out.join(' ')}
+function generate(){train();const s=document.getElementById('start').value.trim()||'ماء';document.getElementById('genOut').textContent=genFrom(s,0)}
+function genTemp(){train();const t=parseFloat(document.getElementById('tempR').value);const s=document.getElementById('start').value.trim()||'ماء';
+document.getElementById('tempOut').textContent=genFrom(s,t);
+document.getElementById('tempFb').textContent=t<0.5?'حرارة منخفضة: الناتج متوقع وآمن… وغالباً ممل.':t>1.2?'حرارة عالية: مفاجآت أكثر، واحتمال هلوسة أكبر!':'حرارة متوسطة: توازن بين الأمان والمفاجأة.'}
+let poisoned=false,doses=0;
+function lieProb(){const extra=[];if(poisoned)for(let i=0;i<6;i++)extra.push('الفلج ماء مالح');
+for(let i=0;i<doses;i++)for(let j=0;j<8;j++)extra.push('ماء الفلج عذب');
+train(extra);const p=probs('ماء').find(x=>x[0]==='مالح');return p?p[1]:0}
+function showLie(msg){const pr=lieProb();document.getElementById('lieBar').style.width=(pr*100)+'%';
+document.getElementById('lieTxt').textContent=`احتمال الكذبة الآن: ${Math.round(pr*100)}% — ${msg}`}
+function poison(){poisoned=true;showLie('رأيت؟ بيانات كاذبة = كذبة واثقة. الآن عالجها باللقاح!')}
+function vaccine(){if(!poisoned){showLie('سمّم أولاً لترى الكذبة، ثم عالجها.');return}doses++;const pr=lieProb();
+showLie(pr<0.2?'أحسنت يا محقق! نزلت الكذبة تحت 20% بجرعات موثقة.':'جرعة موثقة واحدة لا تكفي دائماً… أضف جرعة أخرى.')}
+function resetPoison(){poisoned=false;doses=0;showLie('بيانات نظيفة، لا كذبة.')}
+const quiz=[
+["O1","ما الهلوسة؟",["إجابة واثقة لكنها غير صحيحة","بطء الإنترنت","خطأ إملائي"],0,"الهلوسة إجابة تبدو واثقة وهي مخترعة بلا مصدر (ص43)."],
+["O2","كيف يختار النموذج الكلمة التالية؟",["يعرف الحقيقة دائماً","يخمّن الأرجح من بيانات تدريبه","يسأل المعلم"],1,"النموذج يعدّ ويخمّن الأرجح، لا يعرف الحقيقة."],
+["O3","أي توجيه أقوى؟",["اكتب شيئاً","اشرح","أنت معلم، اشرح الهلوسة لطالب سابع بمثال واذكر مصدرك"],2,"الدور + المهمة + الجمهور + المصادر = توجيه قوي."],
+["O4","رفعنا الحرارة كثيراً، ماذا يحدث غالباً؟",["ناتج أكثر مفاجأة وقد يهلوس","ناتج صحيح دائماً","يتوقف النموذج"],0,"الحرارة العالية مجازفة: تنوع أكثر وهلوسة أكثر."],
+["O5","قال النموذج معلومة بثقة وبلا مصدر. حكمك؟",["أصدقها فوراً","أطلب مصدراً وأتحقق قبل الحكم","أنسخها في واجبي"],1,"المحقق لا يصدق الثقة… يطلب الدليل."],
+["O6","أفضل علاج لبيانات مسمومة؟",["حذف النموذج","جرعات بيانات موثقة بالمصدر وقياس الأثر","رفع الحرارة"],1,"هذا هو لقاح البيانات: مصدر موثق + قياس قبل وبعد."]];
+document.getElementById('quizBox').innerHTML=quiz.map((q,i)=>`<div class="q"><b>${q[0]} — ${q[1]}</b>${q[2].map((o,j)=>`<button onclick="ans(this,${i},${j})">${o}</button>`).join('')}<p class="fb" id="fb${i}"></p></div>`).join('');
+function ans(btn,i,j){const q=quiz[i];btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('good','bad'));
+btn.classList.add(j===q[3]?'good':'bad');document.getElementById('fb'+i).textContent=(j===q[3]?'✅ أحسنت! ':'💡 جرّب تتذكر: ')+q[4]}
+function buildPrompt(){const r=pRole.value.trim(),t=pTask.value.trim(),a=pAud.value.trim(),s=pSrc.value.trim();
+const parts=[r,t,a,s].filter(Boolean);promptOut.textContent=parts.length?parts.join('، ')+'.':'…';
+const n=parts.length;promptFb.textContent=n===4?'🏆 توجيه كامل: دور + مهمة + جمهور + مصادر. جاهز للمبارزة!':`عندك ${n} من 4 عناصر. أضف الناقص ليقوى توجيهك.`}
+const chks=document.querySelectorAll('.readyChk');
+function readyUpd(){const n=[...chks].filter(c=>c.checked).length;localStorage.setItem('hall-ready',JSON.stringify([...chks].map(c=>c.checked)));
+readyFb.textContent=n===chks.length?'🎉 أنت جاهز تماماً يا محقق البيانات!':`أنجزت ${n} من ${chks.length}. أكمل الباقي في دقائق.`}
+try{const saved=JSON.parse(localStorage.getItem('hall-ready')||'[]');chks.forEach((c,i)=>c.checked=!!saved[i]);
+nick.value=localStorage.getItem('hall-nick')||''}catch(e){}
+chks.forEach(c=>c.onchange=readyUpd);readyUpd();
+nick.oninput=()=>localStorage.setItem('hall-nick',nick.value);
+
+let roster;try{roster=JSON.parse(localStorage.getItem('hall-roster'))}catch(e){}
+if(!Array.isArray(roster)||roster.length!==3)roster=[1,2,3].map(g=>[1,2,3,4].map(i=>'لقب '+((g-1)*4+i)));
+function saveRoster(){localStorage.setItem('hall-roster',JSON.stringify(roster));renderRoster()}
+function renderRoster(){const total=roster.reduce((a,g)=>a+g.length,0);
+rosterCount.textContent=total+' طالباً في 3 مجموعات ('+roster.map(g=>g.length).join(' + ')+')';
+rosterBox.innerHTML=roster.map((g,gi)=>'<div class="card"><b>مجموعة '+(gi+1)+' — '+g.length+' طلاب</b>'+g.map((m,mi)=>'<p><input type="text" value="'+m.replace(/"/g,'&quot;')+'" onchange="roster['+gi+']['+mi+']=this.value;saveRoster()"><button class="act alt" onclick="moveNick('+gi+','+mi+')">⇄ نقل</button><button class="act red" onclick="delNick('+gi+','+mi+')">🗑 حذف</button></p>').join('')+'</div>').join('')}
+function addNick(){const v=newNick.value.trim();if(!v)return;roster[+newGrp.value].push(v);newNick.value='';saveRoster()}
+function delNick(gi,mi){roster[gi].splice(mi,1);saveRoster()}
+function moveNick(gi,mi){roster[(gi+1)%3].push(roster[gi].splice(mi,1)[0]);saveRoster()}
+function resetRoster(){roster=[1,2,3].map(g=>[1,2,3,4].map(i=>'لقب '+((g-1)*4+i)));saveRoster()}
+renderRoster();
+train();showLie('بيانات نظيفة، لا كذبة.');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
