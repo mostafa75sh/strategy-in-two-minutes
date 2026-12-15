@@ -356,5 +356,17 @@ showRole(0);roleProgUpd();
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<!-- privacy-ticker-v1 -->
+<style>
+#privacyTicker{position:fixed;left:0;right:0;bottom:0;z-index:9999;height:40px;background:#0b5d4e;color:#fff;overflow:hidden;display:flex;align-items:center;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 -2px 10px rgba(0,0,0,.18)}
+#privacyTicker .track{display:inline-flex;white-space:nowrap;animation:privacyScroll 42s linear infinite;will-change:transform}
+#privacyTicker span{padding:0 28px}
+#privacyTicker:hover .track,#privacyTicker.paused .track{animation-play-state:paused}
+@keyframes privacyScroll{from{transform:translateX(0)}to{transform:translateX(50%)}}
+body{padding-bottom:48px!important}
+@media (prefers-reduced-motion:reduce){#privacyTicker .track{animation-duration:120s}}
+</style>
+<div id="privacyTicker" dir="rtl" role="note" aria-label="تنبيه الخصوصية والأمان"><div class="track"><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span></div></div>
+<script>(function(){var t=document.getElementById('privacyTicker');if(!t)return;['touchstart','mousedown'].forEach(function(e){t.addEventListener(e,function(){t.classList.add('paused')},{passive:true})});['touchend','mouseup','mouseleave'].forEach(function(e){t.addEventListener(e,function(){t.classList.remove('paused')},{passive:true})});})();</script>
 </body>
 </html>
