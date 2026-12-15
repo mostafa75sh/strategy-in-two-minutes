@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الهلوسة — لوحة المعلم: التسجيلات والمجموعات</title>
+<meta name="theme-color" content="#0e7c86">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#fff7e0,#e3f6f3 55%,#e8f1ff);color:#17323f;font-size:18px;line-height:1.7}
+header{background:linear-gradient(90deg,#0e7c86,#14a085);color:#fff;padding:14px 16px;text-align:center}
+header .school{font-size:12px;opacity:.92}
+header h1{margin:2px 0;font-size:clamp(24px,6vw,38px);font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+main{max-width:1080px;margin:auto;padding:14px}
+.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0001;margin-bottom:14px}
+h2{margin-top:0;color:#0b5d64}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{border:2px solid #bfe6e2;border-radius:14px;padding:12px;background:#f7fffd}
+button.act{background:#0e7c86;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;margin:6px 4px}
+button.act.alt{background:#ffb703;color:#17323f}button.act.red{background:#e4572e}button.act.green{background:#2a9d5c}
+button.mini{padding:4px 10px;font-size:15px;border-radius:9px}
+input[type=text],input[type=password],input[type=number],select{font:inherit;padding:9px;border:2px solid #9fd3cf;border-radius:12px;background:#fffdf4}
+.member{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.member input[type=text]{flex:1;min-width:120px}
+.big{font-size:30px;font-weight:900;color:#0b5d64}
+.fb{font-weight:700;min-height:28px}
+.small{font-size:15px;color:#456}
+footer{text-align:center;padding:16px;font-size:14px;color:#456}
+</style>
+</head>
+<body>
+<header>
+<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12) • تقنية المعلومات — الصف السابع</div>
+<h1>🧑‍🏫 لوحة المعلم — تسجيلات مختبر الهلوسة</h1>
+<p>ألقاب فقط، بلا أسماء حقيقية • الخلط العشوائي والتقسيم بيدك</p>
+</header>
+<main>
+<section class="panel">
+<h2>🌊 ربط الدرس بحياة الطالب في ليما — قلها في كل مرحلة</h2>
+<div class="grid">
+<div class="card"><b>O1 تذكّر</b><br>يفرّق الطالب بين معلومة سمعها في السوق ومصدرها الحقيقي.</div>
+<div class="card"><b>O2 فهم</b><br>يفهم ليه هاتفه يقترح كلمة غلط وهو يكتب رسالته.</div>
+<div class="card"><b>O3 تطبيق</b><br>يكتب طلباً واضحاً يساعده في واجب أو مشروع مدرسي.</div>
+<div class="card"><b>O4 تحليل</b><br>يقارن توقعين للطقس والرياح قبل رحلة بحر ويسأل عن الدليل.</div>
+<div class="card"><b>O5 تقويم</b><br>لا ينقل إشاعة عن الفلج أو القوارب قبل التحقق من مصدرها.</div>
+<div class="card"><b>O6 إبداع</b><br>يصنع بطاقة تنبيه لأهله: كيف نتحقق من خبر قبل مشاركته.</div>
+</div>
+<p class="small">أمثلة جاهزة للمراحل: اقتراحات كلمات الهاتف (تدريب النموذج)، طريق الجبل المألوف والمغامرة (الحرارة)، إشاعة تتكرر في السوق والرسائل (التسميم)، طلب واضح من بائع أو صياد (التوجيه)، حالة البحر قبل القارب (القياس القبلي)، ومحاكمة خبر بالدليل قبل مشاركته (المحكمة).</p>
+</section>
+<section class="panel" id="loginPanel">
+<h2>🔐 مفتاح المعلم</h2>
+<p>أدخل مفتاح المعلم الذي وضعته في الخدمة. يُحفظ على هذا الجهاز فقط ولا يظهر للطلاب.</p>
+<input type="password" id="key" placeholder="مفتاح المعلم" style="max-width:360px">
+<button class="act" onclick="login()">دخول اللوحة</button>
+<p class="fb" id="loginFb"></p>
+</section>
+
+<section class="panel" id="board" style="display:none">
+<p><span class="big" id="count">0</span> مسجّلاً من المتوقع
+<input type="number" id="expected" min="1" max="60" style="width:90px">
+<button class="act mini alt" onclick="setExpected()">حفظ المتوقع</button>
+<span class="fb" id="status"></span></p>
+<p>
+<button class="act green" onclick="shuffle()">🎲 خلط طبقي بالمستويات وتقسيم 3 مجموعات</button>
+<button class="act alt" onclick="refresh()">🔄 تحديث التسجيلات</button>
+<button class="act red" onclick="resetGroups()">↺ إلغاء التقسيم</button>
+<button class="act" onclick="logout()">خروج</button>
+</p>
+<p class="small">قبل الحصة: كل طالب يقول لقبه، فتعرف صاحبه وتضغط مستواه <b>أ / ب / ج / د</b> بجانب لقبه، ثم اضغط الخلط الطبقي فيوزّع كل مستوى على المجموعات الثلاث (عند 12: كل مجموعة 4 فيها أ وب وج ود). أسماء المجموعات اتركها فارغة الآن وسمِّها وقت الحصة كما تختارها كل مجموعة. المستويات لا تظهر للطلاب أبداً. النقل اليدوي بعد الخلط مسموح، وسيظهر تنبيه إن اختل توازن المستويات.</p>
+<div class="grid" id="groups"></div>
+<h2>⏳ بانتظار التقسيم</h2>
+<div id="unassigned"></div>
+<h2>➕ إضافة طالب يدوياً</h2>
+<input type="text" id="newNick" placeholder="لقب فقط (كلمة أو كلمتان)" style="max-width:300px">
+<select id="newGrp"><option value="">بلا مجموعة</option><option value="1">مجموعة 1</option><option value="2">مجموعة 2</option><option value="3">مجموعة 3</option></select>
+<button class="act" onclick="addStudent()">إضافة</button>
+<p class="fb" id="levelSummary"></p>
+<p class="fb" id="fb"></p>
+</section>
+</main>
+<footer>رابط الطالب الذي ترسله للجميع: <span dir="ltr">mostafa75sh.github.io/strategy-in-two-minutes/hallucination-lab/student/</span></footer>
+<script>
+const API='https://hallucination-lab-class.remosh137.workers.dev';
+let KEY=sessionStorage.getItem('hall-teacher-key')||'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,body){
+  const r=await fetch(API+path,{method:body?'POST':'GET',
+    headers:{'content-type':'application/json','x-teacher-key':KEY},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({ok:false,error:'رد غير مفهوم من الخدمة'}));
+  if(!d.ok)throw new Error(d.error||'حدث خطأ');
+  return d;
+}
+const LV={A:'أ',B:'ب',C:'ج',D:'د'};
+function memberRow(m,g){
+  return `<div class="member"><input type="text" id="nick-${m.id}" value="${esc(m.nickname)}">
+  <span title="المستوى (للمعلم فقط)">${['A','B','C','D'].map(l=>`<button class="act mini ${m.level===l?'green':'alt'}" onclick="setLevel('${m.id}','${m.level===l?'':l}')">${LV[l]}</button>`).join('')}</span>
+  <button class="act mini" onclick="renameStudent('${m.id}')">✏️ حفظ اللقب</button>
+  <select id="move-${m.id}">
+    <option value="" ${!g?'selected':''}>بلا مجموعة</option>
+    ${[1,2,3].map(x=>`<option value="${x}" ${g===x?'selected':''}>مجموعة ${x}</option>`).join('')}
+  </select>
+  <button class="act mini alt" onclick="moveStudent('${m.id}')">⇄ نقل</button>
+  <button class="act mini red" onclick="deleteStudent('${m.id}','${esc(m.nickname)}')">🗑 حذف</button></div>`;
+}
+function render(d){
+  count.textContent=d.count;expected.value=d.expected;
+  status.textContent=d.shuffled?'✅ تم التقسيم — الطلاب يرون مجموعاتهم الآن':'⏳ لم يتم الخلط بعد';
+  const all=[...d.groups.flatMap(g=>g.members),...d.unassigned];
+  const lc=l=>all.filter(m=>m.level===l).length;
+  const noLv=all.filter(m=>!m.level).length;
+  levelSummary.textContent='المستويات: أ '+lc('A')+' • ب '+lc('B')+' • ج '+lc('C')+' • د '+lc('D')+(noLv?' • ⚠️ بلا مستوى: '+noLv+' (عيّن مستواهم قبل الخلط)':' ✅ كل طالب له مستوى');
+  const imb=['A','B','C','D'].some(l=>{const c=d.groups.map(g=>g.members.filter(m=>m.level===l).length);return Math.max(...c)-Math.min(...c)>1});
+  if(d.shuffled&&imb)levelSummary.textContent+=' — ⚠️ توازن المستويات مختل بين المجموعات بعد النقل اليدوي';
+  groups.innerHTML=d.groups.map(g=>`<div class="card"><b>مجموعة ${g.group} — ${g.members.length} طلاب</b>
+    <div class="small">توازن المستويات: ${['A','B','C','D'].map(l=>LV[l]+'×'+g.members.filter(m=>m.level===l).length).join(' • ')}</div>
+    <div class="member"><input type="text" id="gname-${g.group}" value="${esc(g.name)}" placeholder="اسم المجموعة (يُختار في الحصة)">
+    <button class="act mini" onclick="renameGroup(${g.group})">حفظ الاسم</button></div>
+    ${g.members.map(m=>memberRow(m,g.group)).join('')||'<p class="small">فارغة</p>'}</div>`).join('');
+  unassigned.innerHTML=d.unassigned.length?d.unassigned.map(m=>memberRow(m,null)).join(''):'<p class="small">لا أحد — الكل موزّع.</p>';
+}
+async function refresh(){try{render(await api('/api/teacher/state'))}catch(e){fb.textContent='⚠️ '+e.message}}
+async function login(){
+  KEY=key.value.trim();if(!KEY){loginFb.textContent='أدخل المفتاح أولاً';return}
+  try{const d=await api('/api/teacher/state');
+    sessionStorage.setItem('hall-teacher-key',KEY);
+    loginPanel.style.display='none';board.style.display='block';render(d);
+  }catch(e){loginFb.textContent='⚠️ '+e.message}
+}
+function logout(){sessionStorage.removeItem('hall-teacher-key');KEY='';
+  board.style.display='none';loginPanel.style.display='block'}
+async function act(fn,msg){try{render(await fn());fb.textContent=msg||''}catch(e){fb.textContent='⚠️ '+e.message}}
+const shuffle=()=>act(()=>api('/api/teacher/shuffle',{}),'🎲 تم الخلط والتقسيم — الطلاب يرون مجموعاتهم في صفحتهم.');
+const resetGroups=()=>{if(confirm('إلغاء التقسيم الحالي؟'))act(()=>api('/api/teacher/reset-groups',{}),'أُلغي التقسيم.')};
+const setExpected=()=>act(()=>api('/api/teacher/set-expected',{expected:+expected.value}),'حُفظ العدد المتوقع.');
+const setLevel=(id,level)=>act(()=>api('/api/teacher/set-level',{id,level:level||null}),'حُفظ المستوى.');
+const renameGroup=g=>act(()=>api('/api/teacher/rename-group',{group:g,name:document.getElementById('gname-'+g).value}),'حُفظ اسم المجموعة.');
+const renameStudent=id=>act(()=>api('/api/teacher/rename-student',{id,nickname:document.getElementById('nick-'+id).value}),'حُفظ اللقب.');
+const moveStudent=id=>{const v=document.getElementById('move-'+id).value;
+  act(()=>api('/api/teacher/move',{id,group:v===''?null:+v}),'تم النقل.')};
+const deleteStudent=(id,n)=>{if(confirm('حذف لقب «'+n+'»؟'))act(()=>api('/api/teacher/delete-student',{id}),'حُذف.')};
+const addStudent=()=>act(()=>api('/api/teacher/add-student',
+  {nickname:newNick.value,group:newGrp.value?+newGrp.value:null}),'أُضيف.').then(()=>newNick.value='');
+if(KEY){key.value=KEY;login()}
+setInterval(()=>{if(KEY&&board.style.display!=='none')refresh()},10000);
+</script>
+</body>
+</html>
