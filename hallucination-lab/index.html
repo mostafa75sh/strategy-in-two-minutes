@@ -1609,63 +1609,160 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<style id="cartoonPlusCss">
-.ctBox{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#e8fff4,#fff8ec);border:3px solid #0b6e4f;border-radius:18px;padding:14px;margin:14px 0;text-align:right;overflow:hidden}
-.ctStage{flex:0 0 120px;text-align:center}
-.ctSvg{width:110px;height:110px}
-@keyframes ctBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes ctWave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-22deg)}}
-@keyframes ctSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes ctPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-.ctChar{animation:ctBob 1.6s ease-in-out infinite;transform-origin:center}
-.ctArm{animation:ctWave 1.2s ease-in-out infinite;transform-origin:78px 58px}
-.ctProp{animation:ctSpin 7s linear infinite;transform-origin:center}
-.ctBubble{background:#fff;border:2px solid #0b6e4f;border-radius:14px;padding:10px 12px;font-weight:700;min-height:44px}
-.ctBubble.pop{animation:ctPop .45s ease}
-.ctBtn{background:#f2b134;color:#3a2a00;border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer;margin-top:8px}
-.ctBtn:active{transform:scale(.96)}
-@media(max-width:560px){.ctBox{flex-direction:column}.ctStage{flex:none}}
+<style id="cartoonScenarioCss">
+.scnBox{background:linear-gradient(180deg,#eaf7ff,#fff8ec);border:3px solid #0b6e4f;border-radius:20px;padding:12px;margin:14px 0;text-align:right;overflow:hidden}
+.scnHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.scnHead b{font-size:1.05rem;color:#0b4f3a}
+.scnDots{letter-spacing:3px;font-size:18px;color:#0b6e4f}
+.scnSvg{width:100%;height:auto;display:block;background:linear-gradient(180deg,#dff3ff 0 62%,#ffe9c4 62% 100%);border-radius:14px;border:2px solid #bfe3d2}
+.scnBubble{background:#fff;border:2px solid #0b6e4f;border-radius:14px;padding:10px 12px;font-weight:800;min-height:48px;margin-top:8px;line-height:1.7}
+.scnBubble .who{display:inline-block;background:#0b6e4f;color:#fff;border-radius:999px;padding:1px 10px;margin-left:6px;font-size:.85em}
+.scnBubble.pop{animation:scnPop .4s ease}
+@keyframes scnPop{0%{transform:scale(.96);opacity:.4}100%{transform:scale(1);opacity:1}}
+.scnBtn{background:#f2b134;color:#3a2a00;border:0;border-radius:12px;padding:12px 18px;font-weight:900;cursor:pointer;margin-top:8px;font-size:1rem}
+.scnBtn:active{transform:scale(.96)}
+.scnNote{font-size:.88rem;color:#445;margin-top:6px}
+/* characters move with transitions; teacher fixed right */
+.scnStu,.scnStu2,.scnProp,.scnLie,.scnArm,.scnTeachArm{transition:transform 1.1s ease-in-out}
+.scnLeg{animation:scnStep .45s ease-in-out infinite alternate;transform-origin:top center}
+@keyframes scnStep{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.scnBob{animation:scnBob 1.8s ease-in-out infinite}
+@keyframes scnBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+[data-act="walk"] .scnStu{transform:translateX(-95px)}
+[data-act="walk2"] .scnStu{transform:translateX(55px)}
+[data-act="raise"] .scnArm{transform:rotate(-125deg)}
+[data-act="pair"] .scnStu{transform:translateX(38px)}
+[data-act="pair"] .scnStu2{transform:translateX(-38px)}
+[data-act="chain"] .scnArm{transform:rotate(-70deg)}
+[data-act="chain"] .scnStu2{transform:translateX(-14px)}
+[data-act="train"] .scnProp{transform:translate(-70px,26px) scale(1.25)}
+[data-act="heat"] .scnProp{transform:scale(1.45) rotate(14deg)}
+[data-act="poison"] .scnLie{transform:translateX(-60px) scale(1.2)}
+[data-act="inject"] .scnProp{transform:translate(52px,10px) rotate(-28deg) scale(1.3)}
+[data-act="inject"] .scnLie{transform:translateX(120px) rotate(24deg);opacity:.15}
+[data-act="swap"] .scnStu{transform:translateX(70px)}
+[data-act="swap"] .scnStu2{transform:translateX(-70px)}
+[data-act="gavel"] .scnProp{transform:rotate(-38deg) translateY(-8px)}
+[data-act="seal"] .scnProp{transform:translateY(30px) scale(1.35)}
+[data-act="exit"] .scnStu{transform:translateX(85px)}
+[data-act="teach"] .scnTeachArm{transform:rotate(-32deg)}
+.scnArm{transform-origin:128px 120px}.scnTeachArm{transform-origin:254px 118px}
+.scnProp,.scnLie{transform-origin:center}
+@media(max-width:560px){.scnBtn{width:100%}}
 </style>
-<script id="cartoonPlus">
+<script id="cartoonScenario">
 (function(){
-var scenes=[
- {prop:'🎯',btn:'صوّت بجسدك: أُصَدِّق أم أتحقق؟',lines:['أنا النموذج… أتكلم بثقة حتى لو كنت أخمّن! 😎','ثقتي عالية… لكن هل عندي مصدر؟ اسألني!','أحسنت! لا تُصَدِّق الثقة، اطلب الدليل.']},
- {prop:'🪞',btn:'اشرح لزميلك بلغتك',lines:['أنا أخمّن الكلمة التالية… لا أفهم مثلكم!','قلها بلغتك أنت، لا بلغة الكتاب.','مرآة صديقك أوضح من نسخ التعريف!']},
- {prop:'🧠',btn:'درّبني بجملة من ليما',lines:['أطعموني جملاً… وسأخمّن بعدها ببراعة!','عدّيت الكلمات! الآن أخمّن التالية.','رأيت؟ أنا آلة عدّ وتخمين، لا عقل يفهم.']},
- {prop:'🌡️',btn:'غيّر حرارتي فقط',lines:['حرارة منخفضة: ممل ومستقر… مثلي يوم الاثنين!','حرارة عالية: مغامر! قد أخترع قصة كاملة!','غيّرت متغيراً واحداً فقط؟ أنت عالم حقيقي.']},
- {prop:'💉',btn:'احقن اللقاح واطرد الكذبة',lines:['الفلج ماء مالح! قلتها بثقة… وهي كذبة!','آه! جرعة موثقة! الكذبة تهرب! 🏃','انكسرت الكذبة بالدليل، لا بالصراخ.']},
- {prop:'🧭',btn:'حسّن توجيهك وقارن',lines:['طلب غامض؟ جواب غامض… لا تلومني!','دور ومهمة ومصدر؟ الآن أعمل بجد!','سؤال واضح… جواب يستحق القراءة.']},
- {prop:'⚖️',btn:'قدّم دليلك للمحكمة',lines:['أنا الادعاء… أبدو مقنعاً، أليس كذلك؟','أين مصدرك وصفحة كتابك يا بطل؟','الحكم بالدليل… والبصمة ختم مجموعتك!']},
- {prop:'🏁',btn:'اختم رحلتك بعهد التحقق',lines:['قبل الحصة كنت تصدقني بسرعة… والآن؟','الآن تسأل: من أين؟ وما الدليل؟','ختم المحقق لك! لا ثقة بلا مصدر.']}
+var S=[
+{t:'🎬 سيناريو المرحلة 1: التصويت بالأقدام… مشياً بهدوء!',steps:[
+ {a:'teach',w:'المعلم',x:'النموذج قال بثقة: «الفلج ماء مالح»! هل أُصَدِّقُهُ؟ امشِ بهدوء إلى ركنك.',p:'🎯'},
+ {a:'walk',w:'الطالب',x:'أمشي… لا أجري! ركن «أتحقق» هنا، وركن «أُصَدِّق» هناك.',p:'🚶'},
+ {a:'raise',w:'الطالب',x:'وقفت في ركني ورفعت يدي للعدّ. الثقة وحدها ليست دليلاً!',p:'✋'}]},
+{t:'🎬 سيناريو المرحلة 2: مرآة الزميل',steps:[
+ {a:'teach',w:'المعلم',x:'فكّر وحدك أولاً: لماذا يخطئ النموذج وهو واثق؟',p:'🪞'},
+ {a:'pair',w:'الطالب',x:'أقف وجهاً لوجه مع زميلي: هو يخمّن الكلمة… لا يفهم مثلنا!',p:'💬'},
+ {a:'raise',w:'الزميل',x:'قلتها بلغتي! نسخ التعريف لا يحتاج مرآة… يحتاج فهماً.',p:'💡'}]},
+{t:'🎬 سيناريو المرحلة 3: سلسلة كلمات بشرية',steps:[
+ {a:'chain',w:'الطالب',x:'أنا كلمة «ماء»… وأشير لمن بعدي: «الفلج»!',p:'🧩'},
+ {a:'train',w:'المعلم',x:'درّبوا النموذج بجمل من ليما، وراقبوا العدّ والاحتمالات.',p:'🧠'},
+ {a:'raise',w:'الطالب',x:'تنبأت قبل أن تُولِّدوا! أنا آلة عدّ وتخمين… لا عقل يفهم.',p:'🎲'}]},
+{t:'🎬 سيناريو المرحلة 4: الحرارة تصنع الجرأة',steps:[
+ {a:'teach',w:'المعلم',x:'غيّروا الحرارة فقط… متغير واحد، والباقي ثابت كالجبال.',p:'🌡️'},
+ {a:'heat',w:'الطالب',x:'حرارة عالية؟ النموذج مغامر… قد يخترع قصة كاملة عن البحر!',p:'🔥'},
+ {a:'raise',w:'الطالب',x:'قارنت برقمين. الفرضية بلا رقم… مجرد أمنية!',p:'📊'}]},
+{t:'🎬 سيناريو المرحلة 5: لقاح يطرد الكذبة',steps:[
+ {a:'poison',w:'الكذبة',x:'أنا «الفلج ماء مالح»! دخلت البيانات… فصرت أُقال بثقة!',p:'🦠'},
+ {a:'inject',w:'الطالب',x:'جرعة موثقة بالمصدر… احقن! الكذبة تهرب مشياً لا جرياً!',p:'💉'},
+ {a:'raise',w:'المعلم',x:'انخفض احتمالها تحت 20%. انكسرت بالدليل، لا بالصراخ.',p:'🏆'}]},
+{t:'🎬 سيناريو المرحلة 6: مبارزة التوجيهات',steps:[
+ {a:'teach',w:'المعلم',x:'طلب غامض؟ جواب غامض. لا تلوموا النموذج وحده!',p:'🧭'},
+ {a:'swap',w:'الطالب',x:'أمشي ببطاقة توجيهي وأبادلها باليد مع مجموعة أخرى.',p:'🤝'},
+ {a:'raise',w:'الزميل',x:'دور ومهمة وجمهور ومصدر؟ الآن السؤال يستحق جواباً!',p:'✍️'}]},
+{t:'🎬 سيناريو المرحلة 7: محكمة الادعاءات',steps:[
+ {a:'teach',w:'المعلم',x:'المحكمة واقفة: الادعاء أولاً… ثم الدليل وصفحة الكتاب.',p:'⚖️'},
+ {a:'gavel',w:'الطالب',x:'مصدرنا الكتاب ص44! الدليل هو القاضي، لا جمال الكلام.',p:'🔨'},
+ {a:'seal',w:'المعلم',x:'الحكم بالدليل… وبصمة التحقق ختم مجموعتكم على منتجها.',p:'🧬'}]},
+{t:'🎬 سيناريو المرحلة 8: ختم المحقق الصغير',steps:[
+ {a:'teach',w:'المعلم',x:'قياس بعدي جالساً أولاً… ثم امشوا في صف واحد للوحة الأثر.',p:'🏁'},
+ {a:'exit',w:'الطالب',x:'أضع بطاقة خروجي بيدي عند لوحة الأثر… كسبي برقمي أنا!',p:'📈'},
+ {a:'raise',w:'الطالب',x:'عهدي: قبل أن أُصَدِّقَ الذكاء الاصطناعي… أطلب الدليل!',p:'🏅'}]}
 ];
-function charSVG(prop){
- return '<svg class="ctSvg" viewBox="0 0 120 120" role="img" aria-label="طالب عماني كرتوني متحرك">'
- +'<g class="ctChar"><path d="M38 112 L46 62 Q60 54 74 62 L82 112 Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="3"/>'
- +'<circle cx="60" cy="42" r="19" fill="#f2c79b" stroke="#8a5a2b" stroke-width="2"/>'
- +'<path d="M41 38 Q60 16 79 38 L79 30 Q60 12 41 30 Z" fill="#fff" stroke="#0b6e4f" stroke-width="3"/>'
- +'<circle cx="53" cy="42" r="2.6" fill="#222"/><circle cx="67" cy="42" r="2.6" fill="#222"/>'
- +'<path d="M52 51 Q60 57 68 51" fill="none" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/>'
- +'<g class="ctArm"><path d="M74 66 L94 48" stroke="#f2c79b" stroke-width="8" stroke-linecap="round"/></g>'
- +'<path d="M46 66 L30 84" stroke="#f2c79b" stroke-width="8" stroke-linecap="round"/></g>'
- +'<text class="ctProp" x="96" y="28" font-size="24" text-anchor="middle">'+prop+'</text></svg>';
+function svg(prop){
+ return '<svg class="scnSvg" viewBox="0 0 340 200" role="img" aria-label="سيناريو كرتوني متحرك: معلم ببدلة وطالب عماني بملامح متناسقة">'
+ +'<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9ae"/><stop offset="1" stop-color="#f0b57e"/></linearGradient>'
+ +'<linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c6a5"/><stop offset="1" stop-color="#b39b72"/></linearGradient></defs>'
+ +'<rect x="116" y="8" width="108" height="56" rx="9" fill="#0b4f3a"/><text x="170" y="32" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">منصة الحصة</text><text x="170" y="52" text-anchor="middle" fill="#ffe9a8" font-size="12">مُخْتَبَر الهلوسة</text>'
+ +'<line x1="8" y1="178" x2="332" y2="178" stroke="#c98f4e" stroke-width="4"/>'
+ // teacher fixed right: suit, trimmed beard, full face
+ +'<g class="scnBob">'
+ +'<path d="M244 178 L250 112 Q269 102 288 112 L294 178Z" fill="url(#suit)" stroke="#6b5b3e" stroke-width="2.5"/>'
+ +'<path d="M256 108 L269 134 L282 108 L278 178 L260 178Z" fill="#22304a"/>'
+ +'<path d="M256 108 L269 134 L262 150 L250 116Z" fill="#c9b48c"/><path d="M282 108 L269 134 L276 150 L288 116Z" fill="#c9b48c"/>'
+ +'<ellipse cx="246" cy="84" rx="5" ry="7" fill="url(#skin)"/><ellipse cx="292" cy="84" rx="5" ry="7" fill="url(#skin)"/>'
+ +'<ellipse cx="269" cy="82" rx="23" ry="26" fill="url(#skin)" stroke="#a96f3d" stroke-width="1.6"/>'
+ +'<path d="M246 78 Q244 52 269 52 Q294 52 292 78 Q292 62 278 60 Q269 66 258 60 Q246 64 246 78Z" fill="#2e2a26"/>'
+ +'<path d="M252 74 Q258 71 264 74 M274 74 Q280 71 286 74" stroke="#2e2a26" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="258" cy="82" rx="4.6" ry="5.4" fill="#fff"/><ellipse cx="280" cy="82" rx="4.6" ry="5.4" fill="#fff"/>'
+ +'<circle cx="258" cy="83" r="2.7" fill="#3a2415"/><circle cx="280" cy="83" r="2.7" fill="#3a2415"/>'
+ +'<circle cx="259" cy="82" r="1" fill="#fff"/><circle cx="281" cy="82" r="1" fill="#fff"/>'
+ +'<path d="M269 84 Q266 92 269 95 Q272 96 274 94" stroke="#b57a45" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M250 96 Q252 112 269 114 Q286 112 288 96 Q282 104 269 104 Q256 104 250 96Z" fill="#3a332c" opacity=".9"/>'
+ +'<path d="M260 103 Q269 108 278 103" stroke="#8a4b38" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+ +'<g class="scnTeachArm"><path d="M254 118 L232 140" stroke="#c9b48c" stroke-width="11" stroke-linecap="round"/><circle cx="230" cy="142" r="6" fill="url(#skin)"/><rect x="206" y="134" width="32" height="22" rx="3" fill="#22304a" stroke="#f2b134" stroke-width="2"/></g>'
+ +'<path d="M288 118 L304 148" stroke="#c9b48c" stroke-width="11" stroke-linecap="round"/><circle cx="305" cy="150" r="6" fill="url(#skin)"/></g>'
+ // second student
+ +'<g class="scnStu2"><path d="M148 178 L155 118 Q170 110 185 118 L192 178Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="2.5"/>'
+ +'<path d="M162 114 L170 128 L178 114" fill="none" stroke="#0b6e4f" stroke-width="2"/><circle cx="170" cy="136" r="2.4" fill="#f2b134"/>'
+ +'<ellipse cx="149" cy="94" rx="4.5" ry="6.5" fill="url(#skin)"/><ellipse cx="191" cy="94" rx="4.5" ry="6.5" fill="url(#skin)"/>'
+ +'<ellipse cx="170" cy="92" rx="21" ry="24" fill="url(#skin)" stroke="#a96f3d" stroke-width="1.5"/>'
+ +'<path d="M149 86 Q150 62 170 62 Q190 62 191 86 L186 86 Q184 72 170 72 Q156 72 154 86Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="2.4"/>'
+ +'<path d="M150 78 Q170 70 190 78" stroke="#c0392b" stroke-width="3.4" fill="none"/><path d="M152 84 Q170 77 188 84" stroke="#0b6e4f" stroke-width="2" fill="none"/>'
+ +'<path d="M155 90 Q160 88 165 90 M175 90 Q180 88 185 90" stroke="#3a2a1a" stroke-width="2.3" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="160" cy="97" rx="4.2" ry="5" fill="#fff"/><ellipse cx="180" cy="97" rx="4.2" ry="5" fill="#fff"/>'
+ +'<circle cx="160" cy="98" r="2.5" fill="#3a2415"/><circle cx="180" cy="98" r="2.5" fill="#3a2415"/><circle cx="161" cy="97" r=".9" fill="#fff"/><circle cx="181" cy="97" r=".9" fill="#fff"/>'
+ +'<path d="M170 99 Q167 106 170 108" stroke="#b57a45" stroke-width="1.9" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="154" cy="106" r="4" fill="#f6a58a" opacity=".55"/><circle cx="186" cy="106" r="4" fill="#f6a58a" opacity=".55"/>'
+ +'<path d="M161 110 Q170 118 179 110" stroke="#8a4b38" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'
+ // main student
+ +'<g class="scnStu"><g class="scnBob"><path d="M88 178 L97 114 Q114 105 131 114 L140 178Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="2.8"/>'
+ +'<path d="M105 110 L114 126 L123 110" fill="none" stroke="#0b6e4f" stroke-width="2.2"/><path d="M114 126 L114 142" stroke="#f2b134" stroke-width="2.4"/><circle cx="114" cy="145" r="2.8" fill="#f2b134"/>'
+ +'<ellipse cx="90" cy="90" rx="5" ry="7" fill="url(#skin)"/><ellipse cx="138" cy="90" rx="5" ry="7" fill="url(#skin)"/>'
+ +'<ellipse cx="114" cy="88" rx="24" ry="27" fill="url(#skin)" stroke="#a96f3d" stroke-width="1.6"/>'
+ +'<path d="M90 82 Q91 54 114 54 Q137 54 138 82 L132 82 Q130 66 114 66 Q98 66 96 82Z" fill="#ffffff" stroke="#0b6e4f" stroke-width="2.6"/>'
+ +'<path d="M91 73 Q114 64 137 73" stroke="#c0392b" stroke-width="4" fill="none"/><path d="M93 80 Q114 72 135 80" stroke="#0b6e4f" stroke-width="2.2" fill="none"/>'
+ +'<path d="M97 86 Q103 83 109 86 M119 86 Q125 83 131 86" stroke="#3a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="103" cy="94" rx="4.8" ry="5.8" fill="#fff"/><ellipse cx="125" cy="94" rx="4.8" ry="5.8" fill="#fff"/>'
+ +'<circle cx="103" cy="95" r="2.9" fill="#3a2415"/><circle cx="125" cy="95" r="2.9" fill="#3a2415"/><circle cx="104" cy="94" r="1.1" fill="#fff"/><circle cx="126" cy="94" r="1.1" fill="#fff"/>'
+ +'<path d="M114 96 Q111 104 114 107 Q117 108 119 106" stroke="#b57a45" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="96" cy="105" r="4.6" fill="#f6a58a" opacity=".55"/><circle cx="132" cy="105" r="4.6" fill="#f6a58a" opacity=".55"/>'
+ +'<path d="M102 111 Q114 121 126 111" stroke="#8a4b38" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+ +'<g class="scnArm"><path d="M128 120 L154 102" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/><circle cx="156" cy="101" r="6" fill="url(#skin)"/></g>'
+ +'<path d="M98 120 L80 146" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/><circle cx="79" cy="148" r="6" fill="url(#skin)"/></g></g>'
+ +'<g class="scnLie"><circle cx="208" cy="150" r="16" fill="#7ed957" stroke="#2e7d32" stroke-width="3"/><ellipse cx="202" cy="146" rx="3.4" ry="4.2" fill="#fff"/><ellipse cx="214" cy="146" rx="3.4" ry="4.2" fill="#fff"/><circle cx="202" cy="147" r="2" fill="#123"/><circle cx="214" cy="147" r="2" fill="#123"/><path d="M200 158 Q208 152 216 158" stroke="#123" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>'
+ +'<text class="scnProp" x="150" y="162" font-size="28" text-anchor="middle">'+prop+'</text>'
+ +'</svg>';
 }
 function build(){
- scenes.forEach(function(sc,i){
+ S.forEach(function(sc,i){
   var card=document.querySelector('#stage-'+(i+1)+' .card');
-  if(!card||card.querySelector('.ctBox'))return;
-  var d=document.createElement('div');d.className='ctBox';d.setAttribute('data-cartoon',i+1);
-  d.innerHTML='<div class="ctStage">'+charSVG(sc.prop)+'</div><div style="flex:1"><div class="ctBubble">'+sc.lines[0]+'</div><button type="button" class="ctBtn">'+sc.btn+'</button></div>';
+  if(!card||card.querySelector('.scnBox'))return;
+  var old=card.querySelector('.ctBox'); if(old)old.remove();
+  var d=document.createElement('div');d.className='scnBox';d.setAttribute('data-scenario',i+1);d.setAttribute('data-act',sc.steps[0].a);
+  d.innerHTML='<div class="scnHead"><b>'+sc.t+'</b><span class="scnDots">●○○</span></div>'
+   +svg(sc.steps[0].p)
+   +'<div class="scnBubble"><span class="who">'+sc.steps[0].w+'</span>'+sc.steps[0].x+'</div>'
+   +'<button type="button" class="scnBtn">▶ المشهد التالي</button>'
+   +'<div class="scnNote">سيناريو كرتوني متحرك تفاعلي من 3 مشاهد: اضغط فيتحرك المشهد والحوار خطوة خطوة.</div>';
   var strip=card.querySelector('.doStrip');
   if(strip&&strip.nextSibling)card.insertBefore(d,strip.nextSibling);else card.insertBefore(d,card.firstChild);
-  var n=0,bubble=d.querySelector('.ctBubble'),btn=d.querySelector('.ctBtn');
+  var n=0,bub=d.querySelector('.scnBubble'),btn=d.querySelector('.scnBtn'),dots=d.querySelector('.scnDots'),prop=d.querySelector('.scnProp');
   btn.onclick=function(){
-   n=(n+1)%sc.lines.length;
-   bubble.textContent=sc.lines[n];
-   bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop');
-   if(navigator.vibrate)navigator.vibrate(30);
-   d.querySelector('.ctProp').textContent=['✨','💡','🏆'][n]||sc.prop;
-   if(n===sc.lines.length-1)btn.textContent='✅ أحسنت! اضغط لتعيد المشهد';
-   else btn.textContent=sc.btn;
+   n=(n+1)%sc.steps.length;var st=sc.steps[n];
+   d.setAttribute('data-act',st.a);prop.textContent=st.p;
+   bub.innerHTML='<span class="who">'+st.w+'</span>'+st.x;
+   bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
+   dots.textContent=sc.steps.map(function(_,k){return k<=n?'●':'○'}).join('');
+   btn.textContent=n===sc.steps.length-1?'↺ أعد السيناريو من أوله':'▶ المشهد التالي';
+   if(navigator.vibrate)navigator.vibrate(25);
   };
  });
 }
