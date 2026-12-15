@@ -233,6 +233,31 @@ footer a{color:var(--rose1)}
 @media(max-width:900px){.pitch-strip,.kpi-row,.roadmap{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.pitch-strip,.kpi-row,.roadmap{grid-template-columns:1fr}}
 
+
+/* ===== Dynamic simulation visual ===== */
+.sim-visual{margin:18px 0 8px;background:#fff;border:2px solid var(--rose1);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+.sim-visual-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px 6px;flex-wrap:wrap}
+.sim-visual-head b{font-family:Cairo,Almarai,sans-serif;font-weight:900;font-size:1.25rem;color:#24181c}
+.sim-live{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:var(--clay2);background:#fdf0ee;border:2px solid var(--rose1);border-radius:999px;padding:4px 14px}
+.sim-live i{width:11px;height:11px;border-radius:50%;background:var(--clay);display:inline-block;animation:simPulse 1.2s ease-in-out infinite}
+@keyframes simPulse{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.25);opacity:1}}
+.sim-stage{display:block;width:100%;height:auto;direction:ltr}
+.sim-caption{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 16px}
+.sim-chip{font-family:Cairo,Almarai,sans-serif;font-weight:900;background:#fdf3f3;border:2px solid var(--rose1);color:var(--rose4);border-radius:999px;padding:5px 13px}
+.sim-chip strong{color:var(--clay2)}
+.sim-wave{animation:simWave var(--waveDur,2.4s) ease-in-out infinite alternate}
+@keyframes simWave{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.sim-particle{animation:simFlow var(--flowDur,2.6s) linear infinite}
+@keyframes simFlow{0%{transform:translateX(0);opacity:0}12%{opacity:var(--flowOpacity,.9)}82%{opacity:var(--flowOpacity,.9)}100%{transform:translateX(var(--flowTravel,-470px));opacity:0}}
+.sim-sunrays{transform-origin:632px 72px;animation:simSpin 24s linear infinite}
+@keyframes simSpin{to{transform:rotate(360deg)}}
+.sim-curtain{transform-origin:174px 128px;animation:simSway var(--curtainDur,2.8s) ease-in-out infinite alternate}
+@keyframes simSway{from{transform:skewY(-2deg)}to{transform:skewY(var(--curtainSkew,5deg))}}
+.sim-drop{animation:simDrop var(--dropDur,2.8s) ease-in-out infinite alternate}
+@keyframes simDrop{from{transform:translateY(-3px)}to{transform:translateY(7px)}}
+.sim-hole,.sim-wall,.sim-shutter,.sim-beam{transition:all .45s ease}
+@media(prefers-reduced-motion:reduce){.sim-wave,.sim-particle,.sim-sunrays,.sim-curtain,.sim-drop,.sim-live i{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -592,6 +617,74 @@ footer a{color:var(--rose1)}
       <button type="button" class="preset" data-preset="holes">النسخة ج 44%</button>
       <button type="button" class="preset" data-preset="calm">يوم هادئ بلا نسيم</button>
     </div>
+
+    <figure class="sim-visual" aria-label="صورة ديناميكية تتغير حسب أرقام المحاكاة">
+      <div class="sim-visual-head"><b>الصورة تتغير مع الأرقام</b><span class="sim-live"><i></i> محاكاة حية</span></div>
+      <svg class="sim-stage" id="simStage" viewBox="0 0 720 430" role="img" aria-labelledby="simSvgTitle simSvgDesc">
+        <title id="simSvgTitle">جدار نسيم ليما الطيني المثقّب أثناء تغيّر أرقام المحاكاة</title>
+        <desc id="simSvgDesc">مشهد متحرك يوضح حجم الثقوب وسماكة الجدار وقوة النسيم والشمس والرطوبة ووضع المصراع.</desc>
+        <defs>
+          <linearGradient id="simSky" x1="0" y1="0" x2="0" y2="1"><stop id="simSkyTop" offset="0" stop-color="#bfe7ef"/><stop id="simSkyBot" offset="1" stop-color="#fdf0d3"/></linearGradient>
+          <linearGradient id="simSea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67b7c4"/><stop offset="1" stop-color="#2f7f96"/></linearGradient>
+          <linearGradient id="simClay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c97a45"/><stop offset=".55" stop-color="#b4653a"/><stop offset="1" stop-color="#8a4a28"/></linearGradient>
+          <linearGradient id="simRoom" x1="0" y1="0" x2="0" y2="1"><stop id="simRoomTop" offset="0" stop-color="#fff4e5"/><stop id="simRoomBot" offset="1" stop-color="#f3d9c8"/></linearGradient>
+          <marker id="simArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f7f96"/></marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="430" fill="url(#simSky)"/>
+        <g id="simSun">
+          <g class="sim-sunrays" id="simSunRays" stroke="#f2a81d" stroke-width="5" stroke-linecap="round" opacity=".65">
+            <path d="M632 18v-12M632 126v12M578 72h-12M686 72h12M594 34l-9-9M670 110l9 9M670 34l9-9M594 110l-9 9"/>
+          </g>
+          <circle id="simSunCore" cx="632" cy="72" r="34" fill="#f7bd45" stroke="#e58b1f" stroke-width="5"/>
+        </g>
+        <path d="M470 430 L560 300 L635 350 L720 275 L720 430Z" fill="#9b7a68" opacity=".55"/>
+        <path d="M430 430 L525 335 L610 380 L720 320 L720 430Z" fill="#76565C" opacity=".38"/>
+        <rect x="438" y="342" width="282" height="88" fill="url(#simSea)"/>
+        <g fill="none" stroke="#dff7fa" stroke-width="5" stroke-linecap="round" opacity=".85">
+          <path class="sim-wave" d="M470 366q22-14 44 0t44 0t44 0t44 0"/>
+          <path class="sim-wave" style="animation-delay:-.7s" d="M492 398q22-14 44 0t44 0t44 0t44 0"/>
+        </g>
+        <rect x="28" y="62" width="392" height="368" rx="22" fill="url(#simRoom)" stroke="#76565C" stroke-width="5"/>
+        <rect x="28" y="62" width="392" height="34" rx="17" fill="#76565C"/>
+        <text x="224" y="86" text-anchor="middle" font-family="Cairo,Arial" font-size="21" font-weight="900" fill="#fff">داخل الغرفة</text>
+        <rect x="52" y="382" width="344" height="28" rx="10" fill="#a9714b"/>
+        <g id="simBeams" fill="#ffd978" opacity=".35"></g>
+        <g id="simWallGroup">
+          <rect class="sim-wall" id="simWall" x="318" y="112" width="72" height="272" rx="14" fill="url(#simClay)" stroke="#6f3c20" stroke-width="5"/>
+          <g id="simHoles"></g>
+          <path id="simRainCover" d="M302 112 L410 82 L424 104 L318 132Z" fill="#76565C"/>
+        </g>
+        <g id="simShutter" class="sim-shutter">
+          <rect x="282" y="126" width="28" height="244" rx="10" fill="#878193" stroke="#5d576b" stroke-width="4"/>
+          <path d="M288 160h16M288 196h16M288 232h16M288 268h16M288 304h16M288 340h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <path class="sim-curtain" id="simCurtain" d="M176 128 C160 190 194 245 174 318 C166 350 178 372 176 386 L208 386 C200 318 222 250 206 128Z" fill="#E0A9A6" opacity=".72"/>
+        <g font-family="Cairo,Arial" font-weight="900">
+          <rect x="58" y="122" width="112" height="54" rx="16" fill="#fff" stroke="#EDD7DA" stroke-width="3"/>
+          <text x="114" y="146" text-anchor="middle" font-size="16" fill="#76565C">حرارة الداخل</text>
+          <text id="simTinLabel" x="114" y="170" text-anchor="middle" font-size="23" fill="#b4552d">29°م</text>
+          <rect x="462" y="104" width="118" height="54" rx="16" fill="#fff" stroke="#EDD7DA" stroke-width="3"/>
+          <text x="521" y="128" text-anchor="middle" font-size="16" fill="#76565C">حرارة الخارج</text>
+          <text id="simToutLabel" x="521" y="152" text-anchor="middle" font-size="23" fill="#b4552d">26°م</text>
+        </g>
+        <g id="simDrops" fill="#4aa3bd"></g>
+        <g id="simArrows" fill="none" stroke="#2f7f96" stroke-width="7" stroke-linecap="round" marker-end="url(#simArrow)"></g>
+        <g id="simParticles" fill="#dff7fa" stroke="#2f7f96" stroke-width="2"></g>
+        <g font-family="Cairo,Arial" font-weight="900" font-size="19">
+          <rect x="500" y="196" width="130" height="58" rx="16" fill="#fff" opacity=".9"/><text x="565" y="220" text-anchor="middle" fill="#76565C">نسيم البحر</text>
+          <text id="simWindLabel" x="565" y="246" text-anchor="middle" fill="#2f7f96">2.8 م/ث</text>
+          
+        </g>
+      </svg>
+      <figcaption class="sim-caption" aria-live="polite">
+        <span class="sim-chip">الثقوب <strong id="simChipPerf">30%</strong></span>
+        <span class="sim-chip">السماكة <strong id="simChipThick">9 سم</strong></span>
+        <span class="sim-chip">النسيم <strong id="simChipWind">2.8 م/ث</strong></span>
+        <span class="sim-chip">الرطوبة <strong id="simChipHum">55%</strong></span>
+        <span class="sim-chip">الاتجاه <strong id="simChipAlign">85%</strong></span>
+        <span class="sim-chip">المصراع <strong id="simChipMode">مفتوح</strong></span>
+      </figcaption>
+    </figure>
     <div class="tool-grid">
       <div>
         <div class="field"><label for="tin">حرارة الداخل الآن (°م) <output id="tinOut"></output></label>
@@ -1017,6 +1110,76 @@ document.addEventListener("DOMContentLoaded",function(){
   /* ---- Wall simulation ---- */
   var ids=["tin","tout","hout","wind","perf","thick","align"];
   function readSim(){var s={};ids.forEach(function(id){s[id]=parseFloat($(id).value)});return s}
+
+  function clampNum(v,a,b){return Math.max(a,Math.min(b,v))}
+  function mixColor(a,b,t){
+    function rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+    var A=rgb(a),B=rgb(b);return "rgb("+A.map(function(v,i){return Math.round(v+(B[i]-v)*t)}).join(",")+")";
+  }
+  function renderSimVisual(s,r){
+    var stage=$("simStage"); if(!stage) return;
+    var heat=clampNum((s.tout-18)/28,0,1), roomHeat=clampNum((r.est-18)/24,0,1);
+    $("simSkyTop").setAttribute("stop-color",mixColor("#a9dfea","#f6b26b",heat));
+    $("simSkyBot").setAttribute("stop-color",mixColor("#e8f7ef","#ffd1a3",heat));
+    $("simRoomTop").setAttribute("stop-color",mixColor("#eaf7f2","#ffe0bd",roomHeat));
+    $("simRoomBot").setAttribute("stop-color",mixColor("#cfe8dd","#f4b183",roomHeat));
+    var sunR=24+heat*22; $("simSunCore").setAttribute("r",sunR.toFixed(1));
+    $("simSunRays").setAttribute("opacity",(0.25+heat*0.7).toFixed(2));
+    $("simTinLabel").textContent=fmt(s.tin)+"°م";
+    $("simToutLabel").textContent=fmt(s.tout)+"°م";
+    $("simWindLabel").textContent=fmt(s.wind)+" م/ث";
+    $("simChipPerf").textContent=s.perf+"%"; $("simChipThick").textContent=s.thick+" سم";
+    $("simChipWind").textContent=fmt(s.wind)+" م/ث"; $("simChipHum").textContent=s.hout+"%";
+    $("simChipAlign").textContent=s.align+"%";
+    $("simChipMode").textContent=r.mode==="open"?"مفتوح":r.mode==="purge"?"جزئي":"مغلق";
+
+    var wallW=48+(s.thick-7)*10, wallX=390-wallW;
+    var wall=$("simWall"); wall.setAttribute("x",wallX); wall.setAttribute("width",wallW);
+    $("simRainCover").setAttribute("d","M"+(wallX-16)+" 112 L"+(wallX+wallW+22)+" 82 L"+(wallX+wallW+36)+" 104 L"+wallX+" 132Z");
+    var holeR=8+(s.perf-15)*(17/35), holes="", beams="";
+    for(var row=0;row<4;row++) for(var col=0;col<2;col++){
+      var cx=wallX+wallW*(0.28+col*0.44), cy=150+row*62;
+      holes+='<circle class="sim-hole" cx="'+cx.toFixed(1)+'" cy="'+cy+'" r="'+holeR.toFixed(1)+'" fill="#fff3cf" stroke="#6f3c20" stroke-width="3"/>';
+      beams+='<polygon class="sim-beam" points="'+cx+','+(cy-holeR*.55)+' '+cx+','+(cy+holeR*.55)+' '+(cx-118)+','+(cy+34)+' '+(cx-118)+','+(cy-8)+'"/>';
+    }
+    $("simHoles").innerHTML=holes; $("simBeams").innerHTML=beams;
+    $("simBeams").setAttribute("opacity",(0.08+(s.perf/50)*0.42*heat).toFixed(2));
+
+    var shutterW=r.mode==="open"?9:r.mode==="purge"?20:36;
+    var shutter=$("simShutter"), shutterX=wallX-shutterW-5;
+    shutter.querySelector("rect").setAttribute("x",shutterX);
+    shutter.querySelector("rect").setAttribute("width",shutterW);
+    shutter.querySelector("path").setAttribute("d","M"+(shutterX+4)+" 160h"+Math.max(2,shutterW-8)+"M"+(shutterX+4)+" 196h"+Math.max(2,shutterW-8)+"M"+(shutterX+4)+" 232h"+Math.max(2,shutterW-8)+"M"+(shutterX+4)+" 268h"+Math.max(2,shutterW-8)+"M"+(shutterX+4)+" 304h"+Math.max(2,shutterW-8)+"M"+(shutterX+4)+" 340h"+Math.max(2,shutterW-8));
+    shutter.removeAttribute("transform");
+    stage.style.setProperty("--flowTravel",r.mode==="open"?"-470px":r.mode==="purge"?"-350px":"-255px");
+    $("simShutter").setAttribute("opacity",r.mode==="closed"?"1":"0.88");
+
+    var flow=clampNum(r.airSpeed/1.4,0,1), angle=(100-s.align)*0.28;
+    var arrows="", particles="";
+    for(var i=0;i<4;i++){
+      var y=164+i*58, bend=(i-1.5)*angle;
+      arrows+='<path d="M665 '+y+' C590 '+(y-bend)+' 500 '+(y+bend)+' '+(wallX+wallW+18)+' '+y+'" opacity="'+(0.18+flow*0.82).toFixed(2)+'"/>';
+    }
+    var count=Math.round(2+flow*12);
+    for(var j=0;j<count;j++){
+      var py=148+(j%5)*54, px=650-(j%4)*28;
+      particles+='<circle class="sim-particle" cx="'+px+'" cy="'+py+'" r="'+(4+flow*4).toFixed(1)+'" style="animation-delay:'+(-j*0.28)+'s"/>';
+    }
+    $("simArrows").innerHTML=arrows; $("simParticles").innerHTML=particles;
+    stage.style.setProperty("--flowDur",(4.8-flow*3.6).toFixed(2)+"s");
+    stage.style.setProperty("--flowOpacity",(0.15+flow*0.85).toFixed(2));
+    stage.style.setProperty("--waveDur",(3.8-clampNum(s.wind/10,0,1)*2.8).toFixed(2)+"s");
+    stage.style.setProperty("--curtainDur",(4.2-flow*3).toFixed(2)+"s");
+    stage.style.setProperty("--curtainSkew",(2+flow*10).toFixed(1)+"deg");
+
+    var drops="", dropCount=Math.round(clampNum((s.hout-10)/88,0,1)*14);
+    for(var d=0;d<dropCount;d++){
+      var dx=478+(d%7)*32, dy=278+Math.floor(d/7)*38;
+      drops+='<path class="sim-drop" style="animation-delay:'+(-d*0.18)+'s" d="M'+dx+' '+dy+' c7 10 9 15 9 20 a9 9 0 1 1 -18 0 c0-5 2-10 9-20z" opacity=".72"/>';
+    }
+    $("simDrops").innerHTML=drops;
+    stage.style.setProperty("--dropDur",(3.6-clampNum(s.hout/100,0,1)*1.8).toFixed(2)+"s");
+  }
   function renderSim(){
     var s=readSim();
     $("tinOut").textContent=fmt(s.tin)+"°م"; $("toutOut").textContent=fmt(s.tout)+"°م";
@@ -1032,6 +1195,7 @@ document.addEventListener("DOMContentLoaded",function(){
     dev("devShade", Math.round(r.shade*100)+"% ظل • تأخير "+fmt(r.lag), r.shade>=0.5?"on":r.shade>=0.25?"half":"off");
     dev("devAction", r.action, r.mode==="open"?"on":r.mode==="purge"?"half":"off");
     $("reasons").innerHTML=r.reasons.map(function(x){return "<li>"+x+"</li>"}).join("");
+    renderSimVisual(s,r);
   }
   ids.forEach(function(id){$(id).addEventListener("input",renderSim)});
   var PRESETS={
