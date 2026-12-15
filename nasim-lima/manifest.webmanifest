@@ -1,0 +1,33 @@
+{
+  "name": "نسيم ليما — جدار التبريد السلبي",
+  "short_name": "نسيم ليما",
+  "description": "نسيم ليما: جدار طيني مثقّب من ليما، مسندم — تجربة واقعية ومحاكاة وعرض لجنة. مشروع طلاب مدرسة حمزة بن عبد المطلب للبنين بإشراف الأستاذ مصطفى شعبان.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fdf6f1",
+  "theme_color": "#76565C",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
