@@ -313,7 +313,18 @@ html{scroll-padding-top:118px}
 .doFoot{margin-top:10px;background:#14586e;color:#fff;border-radius:999px;padding:5px 16px;font-size:15px;font-weight:600;text-align:center;line-height:1.7}
 .transTime{display:inline-block;margin-top:6px;background:#fff;border:2px dashed #f59e0b;border-radius:12px;padding:3px 12px;font-size:15.5px;font-weight:600;color:#92400e}
 @media(max-width:640px){.doGrid{grid-template-columns:1fr}.doBox.move{font-size:17px}}
-</style></head><body>
+</style>
+<style id="phoneTechCss">
+.techPanel{border:3px solid #0b7f9e;border-radius:20px;padding:16px;margin:16px 0;background:linear-gradient(135deg,#eaf9ff,#fff8e6)}
+.techPanel h3{margin-top:0;color:#075a73}.privacyNote{background:#fff3cd;border:2px dashed #d99a00;border-radius:14px;padding:10px;font-weight:700}
+.camWrap{position:relative;background:#123;border-radius:18px;overflow:hidden;min-height:220px}
+.camWrap video{width:100%;display:block;max-height:55vh;object-fit:cover}
+.camDot{position:absolute;width:34px;height:34px;border-radius:50%;background:#ffc53d;border:3px solid #fff;color:#123;font-weight:900;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none}
+.cornerBtns,.techBtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cornerBtns button.on{outline:4px solid #ffc53d}
+.cornerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.cornerCard{background:#fff;border:2px solid #bcdcd6;border-radius:16px;padding:12px;text-align:center}.cornerCard b{font-size:30px;display:block}
+.chatLog{background:#fff;border:2px solid #bcdcd6;border-radius:16px;padding:12px;min-height:90px}.chatLog p{margin:8px 0}.chatLog .me{color:#075a73;font-weight:700}
+</style>
+</head><body>
 <div id="progressWrap"><div id="progressBar"></div></div>
 <canvas id="confetti"></canvas>
 <div id="roleToast" role="status" aria-live="polite"></div>
@@ -469,7 +480,38 @@ html{scroll-padding-top:118px}
   </div>
   <p><span id="voteTotal">مجموع الأصوات: 0</span> &nbsp;<button type="button" class="ghost" id="voteReset" onclick="resetVote()">↺ تصفير التصويت</button></p>
  </div>
- <div class="equity"><b>⚖️ عدالة الأسئلة:</b> سؤال واحد لكل هدف O1–O6 في القبلي والبعدي، بالمستوى نفسه في بلوم وبصعوبة متوازية، و30 ثانية لكل سؤال للجميع، وبلا نقاط للسرعة. الدعم ببداية جملة أو قراءة السؤال بصوت عالٍ دون خفض المستوى، ومن أنهى مبكراً له تحدٍّ إضافي: اكتب مصدراً يدعم إجابتك.</div><div id="preQ"></div>
+ 
+<div class="techPanel" id="cameraCounter">
+ <h3>📷 عدّاد الأركان بكاميرا الهاتف</h3>
+ <p>وجّه هاتفك إلى الركن، ثم اضغط على كل طالب ظاهر في الصورة الحية مرة واحدة فيظهر رقم فوقه. صحّح بـ +1 / −1 ثم ثبّت العدد. إن دعم متصفحك كشف الأشخاص داخل الجهاز يظهر زر تقدير آلي، وتبقى المراجعة اليدوية هي الحكم.</p>
+ <p class="privacyNote">🔒 الخصوصية: الصورة حية فقط داخل هاتفك. لا تُحفظ صورة، ولا تُرسل لأي خادم، ولا يوجد تعرّف على هوية الوجوه. أغلق الكاميرا بعد العدّ.</p>
+ <div class="cornerBtns" role="group" aria-label="اختر الركن">
+  <button type="button" data-corner="0" onclick="selectCorner(0)">ركن أصدّقه</button>
+  <button type="button" data-corner="1" onclick="selectCorner(1)">ركن لا أصدّقه</button>
+  <button type="button" data-corner="2" onclick="selectCorner(2)">ركن أحتاج مصدراً</button>
+ </div>
+ <div class="camWrap" id="camWrap" onclick="tapCount(event)">
+  <video id="cornerVideo" playsinline muted></video>
+  <div id="camPlaceholder" style="color:#fff;text-align:center;padding:70px 16px">الكاميرا مغلقة — اضغط «افتح الكاميرا» واسمح للمتصفح</div>
+ </div>
+ <div class="techBtns">
+  <button type="button" onclick="openCornerCamera()">📷 افتح الكاميرا</button>
+  <button type="button" class="ghost" onclick="closeCornerCamera()">⏹ أغلق الكاميرا</button>
+  <button type="button" class="ghost" id="autoCountBtn" onclick="autoCount()" style="display:none">🤖 تقدير آلي داخل الهاتف</button>
+  <button type="button" class="ghost" onclick="adjustTapCount(1)">+1 تصحيح</button>
+  <button type="button" class="ghost" onclick="adjustTapCount(-1)">−1 تصحيح</button>
+  <button type="button" class="ghost" onclick="clearTapCount()">↺ امسح علامات هذا الركن</button>
+  <button type="button" class="gold" onclick="fixCornerCount()">✅ ثبّت عدد هذا الركن</button>
+ </div>
+ <p id="camStatus" aria-live="polite">اختر ركناً أولاً.</p>
+ <div class="cornerGrid">
+  <div class="cornerCard">أصدّقه<b id="cornerFixed0">—</b></div>
+  <div class="cornerCard">لا أصدّقه<b id="cornerFixed1">—</b></div>
+  <div class="cornerCard">أحتاج مصدراً<b id="cornerFixed2">—</b></div>
+  <div class="cornerCard">المجموع مقابل طلاب الصف<b id="cornerTotal">0 / 12</b><label>عدد الطلاب <input id="expectedStudents" type="number" value="12" min="1" max="40" style="width:80px" onchange="renderCornerTotal()"></label></div>
+ </div>
+</div>
+<div class="equity"><b>⚖️ عدالة الأسئلة:</b> سؤال واحد لكل هدف O1–O6 في القبلي والبعدي، بالمستوى نفسه في بلوم وبصعوبة متوازية، و30 ثانية لكل سؤال للجميع، وبلا نقاط للسرعة. الدعم ببداية جملة أو قراءة السؤال بصوت عالٍ دون خفض المستوى، ومن أنهى مبكراً له تحدٍّ إضافي: اكتب مصدراً يدعم إجابتك.</div><div id="preQ"></div>
  <p><button onclick="scoreQuiz('pre')">احسب نتيجتي القبلية</button> <span class="big" id="preScore"></span></p>
  <div class="stageFoot"><button class="ghost" onclick="goStage(0)">→ الرئيسية</button><button class="gold" onclick="goStage(2)">المرحلة التالية ⏭</button></div>
 </div></section>
@@ -508,7 +550,43 @@ html{scroll-padding-top:118px}
   <div class="out" id="genOut">التوليد العشوائي بالحرارة سيظهر هنا.</div>
   <div id="probBars"></div></div>
   <div class="equity"><b>الخلاصة:</b> إذا كانت بيانات التدريب كاذبة قال الكذبة بثقة، لأنه يختار الأرجح في بياناته لا الحقيقة.</div>
- <details><summary>كيف يعمل النموذج؟</summary><p>يحصي النموذج كم مرة جاءت كل كلمة بعد كلمة معينة في نص التدريب، ويحوّل العدّ إلى احتمالات. الحرارة ترفع الاحتمالات لقوة (1/الحرارة): حرارة منخفضة تُبرز الأرجح، وعالية تساوي بين الخيارات فتزيد المفاجآت والهلوسات.</p></details>
+ 
+<div class="techPanel" id="advancedLab">
+ <h3>🎙️ مختبر الهاتف المتقدم: حوار صوتي وتدريب حي</h3>
+ <p>تكلّم أو اكتب جملة، فيرد النموذج المصغر صوتاً ونصاً ويشرح احتمالاته. هذا حوار مع نموذجكم الذي دربتموه، لا ادعاء أنه ذكاء عام.</p>
+ <div class="chatLog" id="chatLog" aria-live="polite"><p>النموذج: قل أو اكتب بداية جملة من كلمات التدريب، مثل: ماء الفلج</p></div>
+ <label>رسالتك للنموذج<input id="chatInput" placeholder="ماء الفلج"></label>
+ <div class="techBtns">
+  <button type="button" onclick="startVoiceChat()">🎙️ تكلّم الآن</button>
+  <button type="button" class="gold" onclick="sendChat()">💬 أرسل وردّ صوتاً</button>
+  <button type="button" class="ghost" onclick="stopSpeaking()">🔇 أوقف الصوت</button>
+ </div>
+ <p id="voiceStatus"></p>
+ <hr>
+ <h3>🧠 تدريب أوسع في شاشة واحدة</h3>
+ <label>جملة تدريب جديدة بالصوت أو الكتابة<input id="newSentence" placeholder="ماء الفلج عذب يروي النخيل"></label>
+ <div class="techBtns">
+  <button type="button" onclick="startVoiceSentence()">🎙️ أملِ الجملة</button>
+  <button type="button" class="gold" onclick="addSentenceAndTrain()">➕ أضف ودرّب فوراً</button>
+  <button type="button" class="ghost" onclick="snapshotBefore()">📸 احفظ قبل التدريب</button>
+  <button type="button" class="ghost" onclick="compareBeforeAfter()">⚖️ قارن قبل / بعد</button>
+ </div>
+ <label>كلمة المقارنة<input id="compareWord" value="الفلج"></label>
+ <div class="out" id="compareOut">احفظ لقطة قبل، أضف جملة ودرّب، ثم قارن لترى العدّ والاحتمالات تتغير.</div>
+ <div class="techBtns">
+  <button type="button" onclick="document.getElementById('temp').value=0.2;tempVal.textContent='0.2';generate()">🌡️ حرارة 0.2</button>
+  <button type="button" onclick="document.getElementById('temp').value=0.8;tempVal.textContent='0.8';generate()">🌡️ حرارة 0.8</button>
+  <button type="button" onclick="document.getElementById('temp').value=1.5;tempVal.textContent='1.5';generate()">🌡️ حرارة 1.5</button>
+  <button type="button" class="clay" onclick="poison()">☠️ سمّم</button>
+  <button type="button" class="gold" onclick="antidote(5)">💉 لقاح موثّق</button>
+ </div>
+ <div class="techBtns">
+  <button type="button" class="ghost" onclick="enableWakeLock(true)">🔆 أبقِ الشاشة مضيئة</button>
+  <button type="button" class="ghost" onclick="testVibrate()">📳 جرّب الاهتزاز</button>
+ </div>
+ <p id="sensorStatus">الاهتزاز يعمل عند تبديل المرحلة والأدوار إن دعمه الهاتف، وإبقاء الشاشة مضيئة يعمل إن دعم المتصفح.</p>
+</div>
+<details><summary>كيف يعمل النموذج؟</summary><p>يحصي النموذج كم مرة جاءت كل كلمة بعد كلمة معينة في نص التدريب، ويحوّل العدّ إلى احتمالات. الحرارة ترفع الاحتمالات لقوة (1/الحرارة): حرارة منخفضة تُبرز الأرجح، وعالية تساوي بين الخيارات فتزيد المفاجآت والهلوسات.</p></details>
  <div class="stageFoot"><button class="ghost" onclick="goStage(2)">→ السابق</button><button class="gold" onclick="goStage(4)">المرحلة التالية ⏭</button></div>
 </div></section>
 
@@ -1316,4 +1394,101 @@ document.querySelectorAll(".stageFoot").forEach(f=>{
 
 trainModel(false);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+</script>
+<script id="phoneTechJs">
+let cornerIndex=0,tapCounts=[0,0,0],fixedCounts=[null,null,null],camStream=null,wakeLockObj=null,beforeSnapshot=null;
+const cornerNames=["أصدّقه","لا أصدّقه","أحتاج مصدراً"];
+function selectCorner(i){cornerIndex=i;document.querySelectorAll("[data-corner]").forEach(b=>b.classList.toggle("on",+b.dataset.corner===i));
+ document.getElementById("camStatus").textContent="الركن الحالي: "+cornerNames[i]+" — وجّه الكاميرا إليه واضغط على كل طالب ظاهر.";renderDots()}
+function renderDots(){document.querySelectorAll(".camDot").forEach(d=>d.remove());
+ const wrap=document.getElementById("camWrap");
+ (window._dots&&window._dots[cornerIndex]||[]).forEach((pt,i)=>{const d=document.createElement("span");d.className="camDot";d.textContent=i+1;d.style.left=pt[0]+"%";d.style.top=pt[1]+"%";wrap.appendChild(d)});
+ document.getElementById("camStatus").textContent="ركن "+cornerNames[cornerIndex]+": العدد الحالي بالضغط والتصحيح = "+tapCounts[cornerIndex]}
+window._dots=[[],[],[]];
+function tapCount(e){if(!camStream)return;const r=e.currentTarget.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+ window._dots[cornerIndex].push([x,y]);tapCounts[cornerIndex]++;renderDots();if(navigator.vibrate)navigator.vibrate(20)}
+function adjustTapCount(d){tapCounts[cornerIndex]=Math.max(0,tapCounts[cornerIndex]+d);
+ if(d<0&&window._dots[cornerIndex].length)window._dots[cornerIndex].pop();renderDots()}
+function clearTapCount(){tapCounts[cornerIndex]=0;window._dots[cornerIndex]=[];renderDots()}
+async function openCornerCamera(){try{
+ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+ const v=document.getElementById("cornerVideo");v.srcObject=camStream;await v.play();
+ document.getElementById("camPlaceholder").style.display="none";
+ if("FaceDetector" in window)document.getElementById("autoCountBtn").style.display="";
+ document.getElementById("camStatus").textContent="الكاميرا تعمل محلياً. وجّهها لركن "+cornerNames[cornerIndex]+" واضغط على كل طالب ظاهر.";
+}catch(e){document.getElementById("camStatus").textContent="تعذر فتح الكاميرا: اسمح للمتصفح بالكاميرا، أو عدّ الأجساد واضغط +1 لكل طالب دون كاميرا."}}
+function closeCornerCamera(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;
+ document.getElementById("cornerVideo").srcObject=null;document.getElementById("camPlaceholder").style.display="";
+ document.getElementById("camStatus").textContent="أُغلقت الكاميرا. لم تُحفظ أي صورة."}
+async function autoCount(){try{const fd=new FaceDetector({fastMode:true});
+ const faces=await fd.detect(document.getElementById("cornerVideo"));
+ tapCounts[cornerIndex]=faces.length;window._dots[cornerIndex]=[];renderDots();
+ document.getElementById("camStatus").textContent="تقدير آلي داخل الهاتف: "+faces.length+" — راجعه بعينك وصحّح بـ +1 / −1 قبل التثبيت، فقد يخطئ مع الحجب والإضاءة.";
+}catch(e){document.getElementById("camStatus").textContent="التقدير الآلي غير متاح هنا؛ اضغط على كل طالب في الصورة الحية."}}
+function fixCornerCount(){fixedCounts[cornerIndex]=tapCounts[cornerIndex];
+ voteCounts[cornerIndex]=tapCounts[cornerIndex];saveVote();renderVote();renderCornerTotal();
+ document.getElementById("cornerFixed"+cornerIndex).textContent=tapCounts[cornerIndex];
+ if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ if(cornerIndex<2)selectCorner(cornerIndex+1)}
+function renderCornerTotal(){const total=fixedCounts.reduce((a,x)=>a+(x||0),0);
+ const exp=+document.getElementById("expectedStudents").value||12;
+ document.getElementById("cornerTotal").textContent=total+" / "+exp+(total===exp?" ✅ اكتمل العدّ":total<exp?" — باقي "+(exp-total):" — زائد "+(total-exp)+" راجع العدّ")}
+function speakArabic(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+ u.lang="ar-SA";u.rate=.95;const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("ar"));
+ if(vs.length)u.voice=vs[0];speechSynthesis.speak(u)}catch(e){}}
+function stopSpeaking(){try{speechSynthesis.cancel()}catch(e){}}
+function modelReply(input){if(!Object.keys(model).length)trainModel(false);
+ const toks=input.replace(/[؟?!.،]/g," ").split(/\s+/).filter(Boolean);
+ let cur=[...toks].reverse().find(w=>model[w]);
+ if(!cur)return "لم أرَ هذه الكلمات في تدريبي بعد. أضفها جملة تدريب ثم درّبني، وسأتعلم احتمالاتها.";
+ const p=probs(cur,+document.getElementById("temp").value);
+ const next=p.length?p[0][0]:"";const out=[...toks];
+ let c=cur;for(let i=0;i<8;i++){const pp=probs(c,+document.getElementById("temp").value);if(!pp.length)break;c=pp[0][0];if(c===".")break;out.push(c)}
+ return "أخمّن أن بعد «"+cur+"» تأتي «"+next+"» باحتمال "+(p.length?Math.round(p[0][1]*100):0)+" بالمئة، لأنها الأرجح في بيانات تدريبي. جملتي: "+out.join(" ")+". لكن تذكّر: أنا أخمّن ولا أعرف الحقيقة، فتحقق من مصدر."}
+function sendChat(){const inp=document.getElementById("chatInput");const text=inp.value.trim();if(!text)return;
+ const reply=modelReply(text);const log=document.getElementById("chatLog");
+ log.innerHTML+='<p class="me">أنت: '+esc(text)+'</p><p>النموذج: '+esc(reply)+'</p>';
+ speakArabic(reply);inp.value=""}
+function recognizeArabic(onText,statusId){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const st=document.getElementById(statusId);
+ if(!SR){st.textContent="التعرف على الكلام غير مدعوم في هذا المتصفح؛ اكتب النص بدلاً من ذلك، وسيرد النموذج صوتاً إن توفرت أصوات عربية.";return}
+ const r=new SR();r.lang="ar-SA";r.interimResults=false;r.maxAlternatives=1;
+ st.textContent="🎙️ أستمع الآن… تكلّم بالعربية";
+ r.onresult=e=>{const t=e.results[0][0].transcript;st.textContent="سمعتك: "+t;onText(t)};
+ r.onerror=()=>{st.textContent="تعذر سماع الصوت؛ اسمح بالميكروفون أو اكتب النص."};
+ r.start()}
+function startVoiceChat(){recognizeArabic(t=>{document.getElementById("chatInput").value=t;sendChat()},"voiceStatus")}
+function startVoiceSentence(){recognizeArabic(t=>{document.getElementById("newSentence").value=t},"voiceStatus")}
+function snapshotData(word){if(!Object.keys(model).length)trainModel(false);
+ const d=model[word]||{};const tot=Object.values(d).reduce((a,b)=>a+b,0);
+ return {word,tot,opts:Object.entries(d).sort((a,b)=>b[1]-a[1]).map(([w,c])=>[w,c,tot?Math.round(c/tot*100):0])}}
+function snapshotBefore(){beforeSnapshot=snapshotData(document.getElementById("compareWord").value.trim()||"الفلج");
+ document.getElementById("compareOut").textContent="قبل التدريب بعد «"+beforeSnapshot.word+"»: "+beforeSnapshot.opts.map(o=>o[0]+" ×"+o[1]+" = "+o[2]+"٪").join("، ")}
+function addSentenceAndTrain(){const inp=document.getElementById("newSentence");const t=inp.value.trim();if(!t)return;
+ if(!beforeSnapshot)snapshotBefore();
+ const train=document.getElementById("train");train.value=(train.value.trim()+" "+t.replace(/\.?$/," .")).trim();
+ trainModel(true);inp.value="";compareBeforeAfter();
+ document.getElementById("chatLog").innerHTML+="<p>النموذج: تعلمت جملتك الجديدة وتغيرت احتمالاتي فوراً. قارن قبل وبعد أسفل.</p>"}
+function compareBeforeAfter(){const after=snapshotData(document.getElementById("compareWord").value.trim()||"الفلج");
+ const fmtSnap=s=>s?s.opts.map(o=>o[0]+" ×"+o[1]+" = "+o[2]+"٪").join("، ")||"لا بيانات":"لا لقطة";
+ document.getElementById("compareOut").innerHTML="<b>قبل:</b> "+esc(fmtSnap(beforeSnapshot))+"<br><b>بعد:</b> "+esc(fmtSnap(after))+"<br>هكذا يغيّر التدريب العدّ والاحتمالات فوراً."}
+async function enableWakeLock(announce){try{if(!("wakeLock" in navigator))throw 0;
+ wakeLockObj=await navigator.wakeLock.request("screen");
+ document.getElementById("sensorStatus").textContent="🔆 الشاشة ستبقى مضيئة أثناء الحصة.";
+ wakeLockObj.addEventListener("release",()=>{wakeLockObj=null});
+}catch(e){if(announce)document.getElementById("sensorStatus").textContent="إبقاء الشاشة مضيئة غير مدعوم في هذا المتصفح؛ اضبط مهلة إطفاء الشاشة من إعدادات الهاتف."}}
+function testVibrate(){if(navigator.vibrate){navigator.vibrate([120,60,120]);
+ document.getElementById("sensorStatus").textContent="📳 اهتز الهاتف الآن، وسيهتز عند تبديل المرحلة والأدوار."}
+ else document.getElementById("sensorStatus").textContent="الاهتزاز غير مدعوم في هذا المتصفح أو الجهاز."}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.textContent&&e.target.textContent.includes("ابدأ"))enableWakeLock(false)});
+let lastPhaseText="";
+new MutationObserver(()=>{const t=document.getElementById("phaseLabel").textContent;
+ if(lastPhaseText&&t!==lastPhaseText&&navigator.vibrate)navigator.vibrate([100,50,100]);lastPhaseText=t})
+ .observe(document.getElementById("phaseLabel"),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{const t=document.getElementById("roleToast");
+ if(t.classList.contains("show")&&navigator.vibrate)navigator.vibrate(80)})
+ .observe(document.getElementById("roleToast"),{attributes:true,attributeFilter:["class"]});
+selectCorner(0);renderCornerTotal();
+</script>
+</body></html>
