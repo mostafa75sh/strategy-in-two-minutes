@@ -368,5 +368,43 @@ body{padding-bottom:48px!important}
 </style>
 <div id="privacyTicker" dir="rtl" role="note" aria-label="تنبيه الخصوصية والأمان"><div class="track"><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span><span>🌿 من ليما، من وراء الجبال، ورغم بعد الطريق وقلة الموارد، نقدّم لطلابنا كل ما نستطيع من جهد وتقنية، لأنهم يستحقون أن تصلهم المعرفة كما تصل غيرهم</span><span>🔒 خصوصيتك محفوظة: لا تُحفظ أي بيانات شخصية على هذه المنصة</span><span>🏷️ الألقاب فقط، ولا أسماء حقيقية أبداً</span><span>🚫 لا صور تُحفظ ولا تُرسل، والكاميرا حية على جهازك فقط</span><span>🔑 لا كلمات سر ولا دخول بالبريد</span><span>🛡️ مستويات الطلاب سرية عند المعلم ولا تظهر للطلاب</span></div></div>
 <script>(function(){var t=document.getElementById('privacyTicker');if(!t)return;['touchstart','mousedown'].forEach(function(e){t.addEventListener(e,function(){t.classList.add('paused')},{passive:true})});['touchend','mouseup','mouseleave'].forEach(function(e){t.addEventListener(e,function(){t.classList.remove('paused')},{passive:true})});})();</script>
+<style id="impactPlusCss">
+.ipBox{background:#fff8ec;border:3px solid #f2b134;border-radius:18px;padding:16px;margin:16px 0;text-align:right}
+.ipBox h3{margin:0 0 8px;color:#8a5a00}
+.ipGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.ipCell{background:#fff;border:2px solid #ffe1a8;border-radius:14px;padding:12px}
+.ipBig{font-size:34px;font-weight:900;color:#0b6e4f}
+.ipBtn{background:#0b6e4f;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;margin:4px}
+.ipBtn.gold{background:#f2b134;color:#3a2a00}
+.ipBox select,.ipBox input{padding:10px;border-radius:10px;border:2px solid #ddd;font-size:16px;max-width:100%}
+.ipCurve{width:100%;height:150px;background:#fff;border-radius:12px}
+.fpCard{background:linear-gradient(135deg,#e8fff4,#fff8ec);border:2px dashed #0b6e4f;border-radius:14px;padding:12px;margin:8px 0}
+.fpCode{font-size:26px;font-weight:900;letter-spacing:2px;color:#0b6e4f;direction:ltr;text-align:center}
+.jBar{height:20px;background:#eee;border-radius:99px;overflow:hidden}.jBar i{display:block;height:100%;background:#0b6e4f;transition:width .4s}
+.jGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.jCell{background:#fff;border:2px solid #ffe1a8;border-radius:12px;padding:10px}
+</style>
+<script id="journeyPlus">
+(function(){
+function ls(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+var stages=['قياس قبلي وخطاف','فكّر–زاوج–شارك','بناء النموذج وتدريبه','تجربة الحرارة','التسميم ولقاح البيانات','مبارزة التوجيهات','محكمة الادعاءات والمنتج','قياس بعدي وبطاقة خروج'];
+var secrets=['بَصمة','مِرآة','نَبض','حَرارة','لَقاح','بَوصلة','مِيزان','خَتم المحقق'];
+var roles=['مدرب بيانات','مهندس توليد','محقق مصادر','متحدث وعارض','مدير وقت'];
+var done=ls('hall-journey',[]);
+function norm(s){return (s||'').replace(/[ً-ٟ]/g,'').trim()}
+function render(){
+ var el=document.getElementById('journeyBox');if(!el)return;
+ var roleDone=ls('hall-roles-done',[]),rn=roleDone.filter(Boolean).length,pct=Math.round(done.filter(Boolean).length/8*100);
+ el.innerHTML='<h3>🗺️ خريطة رحلتي في مختبر الهلوسة</h3><p>تقدّمك عبر المراحل الثماني وكلمات الاكتشاف والأدوار التي تدربت عليها. علّم على كل مرحلة أنجزتها، واكتب كلمة اكتشافها السرية لتثبيتها.</p>'
+ +'<div class="jBar"><i style="width:'+pct+'%"></i></div><p><b>'+done.filter(Boolean).length+' من 8 مراحل — '+pct+'%</b> • أدوار تدربت عليها: '+rn+' من 5'+(rn?' ('+roles.filter(function(r,i){return roleDone[i]}).join('، ')+')':' — افتح تبويب أدواري الخمسة')+'</p>'
+ +'<div class="jGrid">'+stages.map(function(s,i){return '<div class="jCell"><label><input type="checkbox" data-j="'+i+'" '+(done[i]?'checked':'')+'> <b>'+(i+1)+'. '+s+'</b></label><br><input data-secret="'+i+'" placeholder="كلمة الاكتشاف السرية" style="width:100%;margin-top:6px"><div data-secret-fb="'+i+'">'+(done[i]?'🔓 '+secrets[i]:'')+'</div></div>'}).join('')+'</div>';
+ el.querySelectorAll('[data-j]').forEach(function(c){c.onchange=function(){done[+c.dataset.j]=c.checked;localStorage.setItem('hall-journey',JSON.stringify(done));render()}});
+ el.querySelectorAll('[data-secret]').forEach(function(inp){inp.onchange=function(){var i=+inp.dataset.secret,fb=el.querySelector('[data-secret-fb="'+i+'"]');if(norm(inp.value)===norm(secrets[i])){done[i]=true;localStorage.setItem('hall-journey',JSON.stringify(done));render()}else fb.textContent='ليست هذه الكلمة — امسح بطاقة اكتشاف المرحلة في الحصة.'}});
+}
+function build(){var main=document.querySelector('main');if(!main||document.getElementById('journeyBox'))return;var d=document.createElement('section');d.className='ipBox';d.id='journeyBox';main.appendChild(d);render()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+
 </body>
 </html>
