@@ -1725,6 +1725,7 @@ var state = {
   mode: "absent",
   extraClasses: [], /* لا صفوف افتراضية: تُنشأ فقط من كشف مستورد أو إضافة المدير */
   electiveSubjects: null, /* قائمة مواد اختيارية مخصصة عند تعديلها — null تعني القائمة الجاهزة */
+  musicSkillsSubjectAdded: false, /* أُضيفت «المهارات الموسيقية» مرة واحدة — حذفها لاحقاً قصداً لا يعيدها */
   groups: [], /* لا مجموعات اختيارية افتراضية — تُستورد كشوفها كاملة أو تُنشأ يدوياً */ /* مجموعات المواد الاختيارية 11/12: {id,subject,label,grade,members:[ids]} */
   year: "", term: "الفصل الأول",
   holidays: [],         /* {date,label} */
@@ -1795,7 +1796,7 @@ var lastSavedJson=null, saveTimer=null, saveWarned=false;
 function persistedState(){
   return {v:1,
     students:state.students, isDemo:state.isDemo, records:state.records, mode:state.mode,
-    extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, year:state.year, term:state.term,
+    extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true, year:state.year, term:state.term,
     holidays:state.holidays, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
@@ -1830,6 +1831,102 @@ function saveState(force){
 function scheduleSave(){ saveState(); } /* حفظ فوري بلا تأجيل: الخروج المفاجئ لا يفقد شيئاً */
 function isPlainObj(x){ return !!x&&typeof x==="object"&&!Array.isArray(x); }
 function objArray(x){ return Array.isArray(x)?x.filter(isPlainObj):null; }
+
+/* إعادة تسمية مادتي الرياضيات الاختيارية دون فقد أي بيانات:
+   «الرياضيات البحتة» ← «الرياضيات المتقدمة»، و«الرياضيات التطبيقية» ← «الرياضيات الأساسية».
+   تُرحَّل القوائم والمجموعات وأعضاؤها والسجلات المرتبطة بها عند الإقلاع والاستيراد،
+   وتُدمج أي مجموعة قديمة مع الجديدة بنفس الصف والتسمية دون حذف أي اسم. */
+var MATH_SUBJECT_RENAMES={"الرياضيات البحتة":"الرياضيات المتقدمة","الرياضيات التطبيقية":"الرياضيات الأساسية","الموسيقى":"المهارات الموسيقية"};
+function canonicalElectiveSubject(name){
+  var v=String(name==null?"":name).trim();
+  return MATH_SUBJECT_RENAMES[v]||v;
+}
+function renameMathInText(text){
+  var out=String(text==null?"":text);
+  Object.keys(MATH_SUBJECT_RENAMES).forEach(function(oldName){
+    out=out.split(oldName).join(MATH_SUBJECT_RENAMES[oldName]);
+  });
+  return out;
+}
+function migrateMathSubjectNames(box){
+  if(!isPlainObj(box)) return false;
+  var changed=false;
+  function renameField(obj,field,mathOnly){
+    if(obj&&typeof obj[field]==="string"){
+      var v=String(obj[field]).trim();
+      var nv=(mathOnly&&v==="الموسيقى")?obj[field]:canonicalElectiveSubject(obj[field]);
+      if(nv!==obj[field]){ obj[field]=nv; changed=true; }
+    }
+  }
+  if(Array.isArray(box.electiveSubjects)){
+    var seenSubj={}, list=[];
+    box.electiveSubjects.forEach(function(x){
+      var nv=canonicalElectiveSubject(x);
+      if(nv!==String(x)) changed=true;
+      if(nv&&!seenSubj[nv]){ seenSubj[nv]=1; list.push(nv); }
+      else if(nv) changed=true;
+    });
+    box.electiveSubjects=list;
+  }
+  /* إضافة «المهارات الموسيقية» مرة واحدة لقائمة محفوظة مخصصة، دون حذف أي مادة أو اسم */
+  if(box.musicSkillsSubjectAdded!==true){
+    if(Array.isArray(box.electiveSubjects)&&box.electiveSubjects.indexOf("المهارات الموسيقية")<0){
+      box.electiveSubjects.push("المهارات الموسيقية"); changed=true;
+    }
+    /* القائمة الجاهزة تتضمنها أصلاً؛ تثبيت العلامة حتى لا تعود إن حذفها المدير قصداً لاحقاً */
+    box.musicSkillsSubjectAdded=true; changed=true;
+  }
+  var idRemap={};
+  if(Array.isArray(box.groups)){
+    box.groups.forEach(function(g){ renameField(g,"subject"); });
+    var byKey={}, merged=[];
+    box.groups.forEach(function(g){
+      if(!isPlainObj(g)){ merged.push(g); return; }
+      var key=String(g.subject||"")+"|"+String(g.grade==null?"":g.grade)+"|"+String(g.label||"");
+      var keep=byKey[key];
+      if(!keep){ byKey[key]=g; merged.push(g); return; }
+      /* مجموعة بالاسم القديم وأخرى بالجديد لنفس الصف: تُدمج العضويات دون حذف اسم */
+      var have={};
+      (keep.members||[]).forEach(function(id){ have[String(id)]=1; });
+      (g.members||[]).forEach(function(id){
+        if(!have[String(id)]){ keep.members.push(id); have[String(id)]=1; }
+      });
+      if(g.id!=null&&keep.id!=null&&String(g.id)!==String(keep.id)) idRemap[String(g.id)]=String(keep.id);
+      changed=true;
+    });
+    box.groups=merged;
+  }
+  ["timetable","exams","syncQueue"].forEach(function(field){
+    if(Array.isArray(box[field])) box[field].forEach(function(item){ renameField(item,"subject"); });
+  });
+  /* تخصص المعلم: يُرحَّل اسما الرياضيات فقط، ولا يُمس تخصص «الموسيقى» */
+  if(Array.isArray(box.teachers)) box.teachers.forEach(function(item){ renameField(item,"subject",true); });
+  function migrateRecordKeys(records){
+    if(!isPlainObj(records)) return records;
+    var out={};
+    Object.keys(records).forEach(function(k){
+      var nk=renameMathInText(k);
+      Object.keys(idRemap).forEach(function(oldId){
+        nk=nk.split("grp:"+oldId).join("grp:"+idRemap[oldId]);
+      });
+      if(nk!==k) changed=true;
+      var val=records[k];
+      if(isPlainObj(val)) renameField(val,"subject");
+      if(out[nk]&&isPlainObj(out[nk])&&isPlainObj(val)) Object.assign(out[nk],val);
+      else out[nk]=val;
+    });
+    return out;
+  }
+  box.records=migrateRecordKeys(box.records);
+  box.confirmations=migrateRecordKeys(box.confirmations);
+  if(Array.isArray(box.archives)) box.archives.forEach(function(a){
+    if(isPlainObj(a)){ a.records=migrateRecordKeys(a.records); }
+  });
+  if(isPlainObj(box.semesters)) Object.keys(box.semesters).forEach(function(term){
+    if(migrateMathSubjectNames(box.semesters[term])) changed=true;
+  });
+  return changed;
+}
 /* دمج آمن مع القيم الافتراضية: كل حقل يُقبل فقط إن كان بنوعه الصحيح،
    فاختلاف نسخة البرنامج لا يكسر البيانات المحفوظة ولا يفقدها */
 function applyPersisted(data){
@@ -1848,6 +1945,7 @@ function applyPersisted(data){
   if(Array.isArray(data.extraClasses)) state.extraClasses=data.extraClasses.map(function(c){return String(c);});
   var g=objArray(data.groups); if(g) state.groups=g;
   state.electiveSubjects=Array.isArray(data.electiveSubjects)?data.electiveSubjects.map(function(x){return String(x);}).filter(Boolean):null;
+  state.musicSkillsSubjectAdded=data.musicSkillsSubjectAdded===true;
   if(typeof data.year==="string") state.year=data.year;
   if(data.term==="الفصل الأول"||data.term==="الفصل الثاني") state.term=data.term;
   var h=objArray(data.holidays); if(h) state.holidays=h;
@@ -1934,6 +2032,8 @@ function applyPersisted(data){
   (state.exams||[]).forEach(function(ex){ if(ex.cls) ex.cls=canonicalClass(ex.cls); });
   (state.timetable||[]).forEach(function(e){ if(e.cls) e.cls=canonicalClass(e.cls); });
   state.isDemo=false;
+  /* ترحيل اسمي مادتي الرياضيات مع كل بياناتهما، وحفظ فوري مزدوج إن تغيّر شيء */
+  if(migrateMathSubjectNames(state)){ try{ saveState(true); }catch(_){} }
   /* جلسة الدخول الحالية لا تُحفظ ولا تُستعاد: عند كل فتح يدخل كل مستخدم برمزه من جديد */
   state.currentRole="teacher"; state.currentTeacherId=null; state.currentStudentId=null;
 }
@@ -1967,8 +2067,8 @@ loadState();
           if(cur&&cur.savedAt&&rec.savedAt&&String(cur.savedAt)>=String(rec.savedAt)) return;
           try{
             var data=JSON.parse(rec.json);
-            applyPersisted(data);
-            localStorage.setItem(LS_KEY,rec.json);
+            applyPersisted(data); /* ترحيل اسمي الرياضيات هنا يحفظ فوراً بالنسخة المزدوجة */
+            saveState(true); /* لا تُكتب النسخة القديمة فوق المرحَّلة أبداً */
             lastSavedJson=JSON.stringify(persistedState());
             if(typeof render==="function") render();
             if(typeof renderPasteSaved==="function") renderPasteSaved();
@@ -3513,10 +3613,12 @@ function pasteClassLabel(cls){
 }
 
 /* ---------- المواد الاختيارية: قائمة مواد منسدلة وحفظ لكل مادة وحدها ---------- */
-var electiveSubjectDefaults=["الفيزياء","الكيمياء","الأحياء","الرياضيات البحتة","الرياضيات التطبيقية","اللغة الإنجليزية","اللغة العربية","التربية الإسلامية","الدراسات الاجتماعية","تقنية المعلومات","الجغرافيا","التاريخ","علم النفس","الاقتصاد","المحاسبة","إدارة الأعمال","الفنون التشكيلية","الرياضة المدرسية","المهارات الحياتية","الفرنسية"];
+var electiveSubjectDefaults=["الفيزياء","الكيمياء","الأحياء","الرياضيات المتقدمة","الرياضيات الأساسية","اللغة الإنجليزية","اللغة العربية","التربية الإسلامية","الدراسات الاجتماعية","تقنية المعلومات","الجغرافيا","التاريخ","علم النفس","الاقتصاد","المحاسبة","إدارة الأعمال","الفنون التشكيلية","الرياضة المدرسية","المهارات الحياتية","المهارات الموسيقية","الفرنسية"];
 function electiveSubjectList(){
-  var base=Array.isArray(state.electiveSubjects)?state.electiveSubjects.slice():electiveSubjectDefaults.slice();
-  (state.groups||[]).forEach(function(g){ if(g.subject&&base.indexOf(g.subject)<0) base.push(g.subject); });
+  var raw=Array.isArray(state.electiveSubjects)?state.electiveSubjects.slice():electiveSubjectDefaults.slice();
+  var base=[];
+  raw.forEach(function(x){ var nv=canonicalElectiveSubject(x); if(nv&&base.indexOf(nv)<0) base.push(nv); });
+  (state.groups||[]).forEach(function(g){ var nv=canonicalElectiveSubject(g.subject); if(nv&&base.indexOf(nv)<0) base.push(nv); });
   return base;
 }
 function fillElectiveSubjectSelect(keep){
@@ -3527,7 +3629,8 @@ function fillElectiveSubjectSelect(keep){
   if(cur&&list.indexOf(cur)>-1) sel.value=cur;
 }
 function electiveGroup(subject,grade,create){
-  var g=(state.groups||[]).filter(function(x){return x.subject===subject&&String(x.grade)===String(grade)&&!(x.label||"");})[0];
+  subject=canonicalElectiveSubject(subject);
+  var g=(state.groups||[]).filter(function(x){return canonicalElectiveSubject(x.subject)===subject&&String(x.grade)===String(grade)&&!(x.label||"");})[0];
   if(!g&&create){
     g={id:"grp"+Date.now()+Math.floor(Math.random()*99999),subject:subject,label:"",grade:String(grade),members:[]};
     state.groups.push(g);
@@ -3724,7 +3827,7 @@ $("pasteElecSubject").addEventListener("change",pasteElectiveChanged);
 $("pasteElecGrade").addEventListener("change",pasteElectiveChanged);
 $("pasteElecAddSubjectBtn").addEventListener("click",function(){
   if(!isManager()){ feedback($("importFeedback"),"err","إضافة مادة للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
-  var v=impNorm($("pasteElecNewSubject").value);
+  var v=canonicalElectiveSubject(impNorm($("pasteElecNewSubject").value));
   if(!v){ feedback($("importFeedback"),"err","اكتب اسم المادة الجديدة أولاً."); return; }
   if(electiveSubjectList().indexOf(v)>-1){ feedback($("importFeedback"),"err","«"+v+"» موجودة في القائمة أصلاً."); return; }
   if(!Array.isArray(state.electiveSubjects)) state.electiveSubjects=electiveSubjectDefaults.slice();
@@ -3970,16 +4073,18 @@ $("wordInput").addEventListener("change",async function(){
 });
 /* ---------- استيراد كشوف المواد الاختيارية: الاسم + المواد المعلّم عليها فقط ---------- */
 var elecPending=null, elecRows=[], elecCols=[];
-var elecSubjects=["الرياضيات البحتة","الرياضيات التطبيقية","اللغة الإنجليزية","اللغة العربية","التربية الإسلامية","الدراسات الاجتماعية","تقنية المعلومات","المهارات الحياتية","الفنون التشكيلية","الرياضة المدرسية","الفيزياء","الكيمياء","الأحياء","الرياضيات","الإنجليزية","الجغرافيا","التاريخ","الحاسوب","العلوم","الموسيقى","الفرنسية","علم النفس","الاقتصاد","المحاسبة","إدارة الأعمال","التربية الوطنية"];
+var elecSubjects=["الرياضيات المتقدمة","الرياضيات الأساسية","اللغة الإنجليزية","اللغة العربية","التربية الإسلامية","الدراسات الاجتماعية","تقنية المعلومات","المهارات الحياتية","المهارات الموسيقية","الفنون التشكيلية","الرياضة المدرسية","الفيزياء","الكيمياء","الأحياء","الرياضيات","الإنجليزية","الجغرافيا","التاريخ","الحاسوب","العلوم","الموسيقى","الفرنسية","علم النفس","الاقتصاد","المحاسبة","إدارة الأعمال","التربية الوطنية"];
 function elecSubjKey(s){ return normSearch(s).replace(/^ال/,"").replace(/ ال/g," "); }
 function elecSubjectsIn(text){
   var t=" "+elecSubjKey(text)+" ", found=[];
-  elecSubjects.forEach(function(sb){
-    var k=elecSubjKey(sb);
-    if(t.indexOf(k)>-1 && found.indexOf(sb)<0){
+  /* الاسم القديم في كشف ملصق يُقرأ بالاسم الجديد حتى لا تعود القائمة للاسم القديم */
+  var candidates=elecSubjects.concat(Object.keys(MATH_SUBJECT_RENAMES));
+  candidates.forEach(function(sb){
+    var k=elecSubjKey(sb), canon=canonicalElectiveSubject(sb);
+    if(t.indexOf(k)>-1 && found.indexOf(canon)<0){
       /* لا تكرر «الإنجليزية» إن وُجدت «اللغة الإنجليزية» */
-      if(sb==="الإنجليزية"&&found.indexOf("اللغة الإنجليزية")>-1) return;
-      found.push(sb);
+      if(canon==="الإنجليزية"&&found.indexOf("اللغة الإنجليزية")>-1) return;
+      found.push(canon);
     }
   });
   return found;
@@ -4021,7 +4126,7 @@ function elecIsMark(tok){
 var elecStopWords={"اسم":1,"الطالب":1,"طالب":1,"م":1,"مسلسل":1,"الرقم":1,"رقم":1,"الصف":1,"الشعبة":1,"المادة":1,"المواد":1,"الاختيارية":1,"المجموع":1,"ملاحظات":1,"التوقيع":1,"كشف":1,"قائمة":1,"أسماء":1,"اسماء":1,"طلاب":1,"المدرسة":1,"وزارة":1,"التعليم":1,"مديرية":1,"العام":1,"الدراسي":1,"الفصل":1,"الأول":1,"الثاني":1,"الحادي":1,"عشر":1,"يعتمد":1,"مدير":1,"اختياري":1,"اختيارية":1,"المختارة":1,"المختار":1,"الجنسية":1,"عماني":1,"عُماني":1,"مصري":1,"سوري":1,"أردني":1,"هندي":1,"باكستاني":1,"بنغلاديشي":1,"الفلبيني":1,"السريلانكي":1,"تاريخ":1,"الميلاد":1,"العمر":1,"الهاتف":1,"ولي":1,"الأمر":1,"العنوان":1,"المنطقة":1,"الولاية":1,"المحافظة":1,"النوع":1,"ذكر":1,"أنثى":1};
 function elecNameFromTokens(tokens){
   var subjToks={};
-  elecSubjects.forEach(function(sb){ elecSubjKey(sb).split(" ").forEach(function(t){ subjToks[t]=1; }); });
+  elecSubjects.concat(Object.keys(MATH_SUBJECT_RENAMES)).forEach(function(sb){ elecSubjKey(sb).split(" ").forEach(function(t){ subjToks[t]=1; }); });
   var keep=tokens.filter(function(t){
     var n=normSearch(t);
     return /[؀-ۿ]/.test(t)&&!elecStopWords[t]&&!elecStopWords[n]&&!subjToks[elecSubjKey(t)]&&!/^\d+$/.test(t)&&!elecIsMark(t);
@@ -4035,7 +4140,7 @@ function elecRowFrom(name,subjects,grade){
 }
 /* تحليل نص: كل سطر طالب، والمواد المذكورة/المعلّمة في سطره هي اختياره */
 function elecParseMarkedText(text,grade){
-  var typed=($("elecSubject").value||"").trim();
+  var typed=canonicalElectiveSubject(($("elecSubject").value||"").trim());
   var rows=[],cols=[],seen={};
   String(text||"").split(/\n+/).forEach(function(line){
     line=impNorm(line); if(!line) return;
@@ -4063,7 +4168,7 @@ function elecSyncFromDom(){
   if(!nameInputs.length) return;
   var newCols=[];
   document.querySelectorAll(".elecColName").forEach(function(inp){
-    var v=inp.value.trim(); if(v&&newCols.indexOf(v)<0) newCols.push(v);
+    var v=canonicalElectiveSubject(inp.value.trim()); if(v&&newCols.indexOf(v)<0) newCols.push(v);
   });
   var oldCols=elecCols.slice();
   elecRows=Array.prototype.map.call(nameInputs,function(inp,i){
@@ -4122,7 +4227,7 @@ function elecMarkedPreview(rows,cols,grade,rawText){
     elecRows.push({name:"",studentId:"",cls:"",subjects:[],include:true});
     elecMarkedPreview(elecRows,elecCols,grade,rawText); });
   $("elecAddSubjectBtn").addEventListener("click",function(){ elecSyncFromDom();
-    var v=$("elecNewSubject").value.trim(); if(!v) return;
+    var v=canonicalElectiveSubject($("elecNewSubject").value.trim()); if(!v) return;
     if(elecCols.indexOf(v)<0) elecCols.push(v);
     elecMarkedPreview(elecRows,elecCols,grade,rawText); });
   var rp=$("elecReparseBtn");
@@ -7336,7 +7441,7 @@ var SMART_EXAMPLE_1="اليوم\tالحصة\tالصف\tالشعبة\tالماد�
   "الاثنين\tالحصة الأولى\t8\t2\tرياضيات\tاسم المعلم\tلا\n"+
   "الاثنين\tالحصة الثالثة\t11\t1\tفيزياء\tاسم المعلم\tنعم\n"+
   "الأحد\tالحصة الأولى\t8\t1\tرياضيات\tاسم المعلم\tلا\n"+
-  "الثلاثاء\tالحصة الرابعة\t12\t1\tرياضيات تطبيقية\tاسم المعلم\tنعم";
+  "الثلاثاء\tالحصة الرابعة\t12\t1\tالرياضيات الأساسية\tاسم المعلم\tنعم";
 var SMART_EXAMPLE_2="جدول الحصص\n"+
   "اليوم / الحصة\tالحصة الأولى\tالحصة الثانية\tالحصة الثالثة\n"+
   "الأحد\tرياضيات - 8/1 - اسم المعلم\tعلوم - 8/1 - اسم المعلم\tلغة إنجليزية - 9/2 - اسم المعلم\n"+
@@ -7711,9 +7816,9 @@ if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(
 console.log("%cحضور بلا ورق — الملكية الفكرية والتصميم والمحتوى: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)، محافظة مسندم. جميع الحقوق محفوظة.","font-weight:bold");
 /* ===== الفصلان: لقطات ونقل ومقارنة وتقارير ===== */
 function semClone(x){return JSON.parse(JSON.stringify(x==null?null:x));}
-function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),electiveSubjects:semClone(state.electiveSubjects),extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
+function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),electiveSubjects:semClone(state.electiveSubjects),musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true,extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
 function semSaveCurrent(){ if(!state.semesters)state.semesters={"الفصل الأول":null,"الفصل الثاني":null}; state.semesters[state.term]=semSnapshot(); }
-function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.electiveSubjects=Array.isArray(snap.electiveSubjects)?snap.electiveSubjects:null;state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year;} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
+function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.electiveSubjects=Array.isArray(snap.electiveSubjects)?snap.electiveSubjects:null;state.musicSkillsSubjectAdded=snap.musicSkillsSubjectAdded===true;state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year; if(migrateMathSubjectNames(state)) saveState(true);} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
 function semSwitchTo(term){ if(term===state.term)return; semSaveCurrent(); var snap=state.semesters[term]; if(snap){semLoad(term,snap);}else{/* فصل جديد: نفس الكشوف قابلة للتعديل، سجل غياب نظيف */ var keep={students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses)}; state.records={};state.confirmations={};state.exams=[];state.examRecords={};state.term=term; semSaveCurrent();} render(); toast("الفصل الحالي: "+term+" — بيانات الفصل الآخر محفوظة منفصلة."); }
 function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0,sessions:0,byClass:{}}; if(!snap)return st; st.students=(snap.students||[]).length; st.teachers=(snap.teachers||[]).filter(function(t){return t.name;}).length; var cls={}; (snap.students||[]).forEach(function(x){cls[x.id]=x.cls; if(!st.byClass[x.cls])st.byClass[x.cls]={absent:0,late:0,present:0,students:0}; st.byClass[x.cls].students++;}); Object.keys(snap.records||{}).forEach(function(k){st.sessions++; Object.keys(snap.records[k]).forEach(function(id){var v=snap.records[k][id]; if(v.status==="absent")st.absent++; else if(v.status==="late")st.late++; else if(v.status==="present")st.present++; var c=cls[id]||"غير معروف"; if(!st.byClass[c])st.byClass[c]={absent:0,late:0,present:0,students:0}; if(v.status==="absent")st.byClass[c].absent++; else if(v.status==="late")st.byClass[c].late++; else if(v.status==="present")st.byClass[c].present++;});}); return st; }
 function semBoth(){ semSaveCurrent(); return {"الفصل الأول":state.semesters["الفصل الأول"],"الفصل الثاني":state.semesters["الفصل الثاني"]}; }
