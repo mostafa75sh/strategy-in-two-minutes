@@ -1005,11 +1005,13 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <p class="hint" id="pastePairHint" style="display:none">الاقتران تلقائي بالترتيب: <b>الاسم الأول للمادة الأولى، والاسم الثاني للمادة الثانية</b>، وهكذا. إن اختلف عدد الأسماء عن عدد المواد ستظهر ملاحظة في المعاينة ولا يُقترن إلا بقدر الأقل.</p>
         <p class="hint" id="pasteNamesHint"></p>
         <div class="btnrow">
-          <button class="btn accent" type="button" id="pastePreviewBtn" style="flex:2 1 220px">معاينة الملصق قبل الاعتماد</button>
+          <button class="btn accent" type="button" id="pasteSaveBtn" style="flex:2 1 220px">💾 حفظ أسماء الصف المختار</button>
+          <button class="btn secondary" type="button" id="pastePreviewBtn" style="flex:1 1 200px">معاينة قبل الحفظ</button>
           <button class="btn secondary" type="button" id="pasteExampleBtn" style="display:none">مثال</button>
           <button class="btn secondary" type="button" id="pasteClearBtn" style="flex:1 1 110px">مسح اللصق</button>
         </div>
         <div id="pastePreview"></div>
+        <div id="pasteSavedList" style="margin-top:12px"></div>
       </div>
       <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
       <div class="btnrow">
@@ -3318,7 +3320,7 @@ function impApply(previewEl,replaceStudents,replaceAll){
   audit("استيراد محلي باللصق/Word","رُبط "+addedT+" معلماً بحسابات وأكواد فريدة"+(skippedT?"، و"+skippedT+" موجوداً أصلاً":"")+"، واستُورد "+addedS+" طالباً — محلياً على الجهاز، بلا أسماء في سجل التدقيق");
   impPending={students:[],teachers:[],unknown:[]};
   $("wordPreview").innerHTML=""; if($("pastePreview")) $("pastePreview").innerHTML=""; if($("pasteNames")) $("pasteNames").value=""; if($("pasteTeacherNames")) $("pasteTeacherNames").value=""; if($("pasteTeacherSubjects")) $("pasteTeacherSubjects").value="";
-  render();
+  saveState(); render(); if(typeof renderPasteSaved==="function") renderPasteSaved();
   feedback($("importFeedback"),"ok","✓ اعتُمد الاستيراد محلياً: "+addedS+" طالباً مرتبين بالصف، و"+addedT+" معلماً رُبط كلٌّ منهم بحساب وكود فريد"+(skippedT?" ("+skippedT+" كان موجوداً)":"")+". اطبع بطاقات المعلمين وسلّم كل كود لصاحبه بيده، ويُنصح بتوليد لاحقة سرية عشوائية للأكواد من حسابات المعلمين.");
 }
 
@@ -3352,6 +3354,10 @@ function pasteSetMode(mode){
     :"الصق أسماء طلاب المواد الاختيارية وموادهم هنا — من Word أو Excel مرة واحدة";
   $("pasteNames").placeholder=pasteExamples[mode];
   $("pasteNamesHint").textContent=pasteHints[mode];
+  var sb=$("pasteSaveBtn");
+  if(sb){ sb.style.display=mode==="elective"?"none":"";
+    sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":"💾 حفظ أسماء الصف المختار"; }
+  if(typeof renderPasteSaved==="function") renderPasteSaved();
 }
 document.querySelectorAll("[data-paste-mode]").forEach(function(b){
   b.addEventListener("click",function(){ pasteSetMode(b.getAttribute("data-paste-mode")); var f=b.getAttribute("data-paste-mode")==="teachers"?$("pasteTeacherNames"):$("pasteNames"); if(f) f.focus(); });
@@ -3443,6 +3449,189 @@ function pasteParseElectiveGrid(text,grade){
   });
   return out.length?{rows:out,cols:cols}:null;
 }
+
+/* ---------- حفظ مباشر لكل صف على حدة + قائمة محفوظة قابلة للتعديل ---------- */
+function pasteSelectedCls(){
+  var sec=parseInt(($("pasteStudentSection")||{}).value,10)||0;
+  return ($("pasteStudentClass").value||"5")+(sec>1?(" / "+sec):"");
+}
+function pasteClassLabel(cls){
+  var names={"5":"الخامس","6":"السادس","7":"السابع","8":"الثامن","9":"التاسع","10":"العاشر","11":"الحادي عشر","12":"الثاني عشر"};
+  var g=String(cls).match(/\d+/); g=g?g[0]:"";
+  return "الصف "+(names[g]||cls)+" ("+cls+")";
+}
+function renderPasteSaved(){
+  var box=$("pasteSavedList"); if(!box) return;
+  if(pasteMode==="elective"){ box.innerHTML=""; return; }
+  if(pasteMode==="teachers"){
+    var named=(state.teachers||[]).filter(function(t){return t.name;});
+    var html='<div class="card" style="margin:0"><h3 style="margin:4px 0">المعلمون المحفوظون على هذا الجهاز ('+named.length+')</h3>';
+    if(!named.length) html+='<p class="hint">لا معلمين محفوظين بعد — الصق الأسماء والتخصصات ثم اضغط «حفظ المعلمين وتخصصاتهم».</p>';
+    named.forEach(function(t){
+      html+='<div class="btnrow" style="align-items:center;margin:6px 0">'
+        +'<input data-saved-teacher-name="'+esc(t.id)+'" value="'+esc(t.name)+'" style="flex:2 1 160px" aria-label="اسم المعلم">'
+        +'<input data-saved-teacher-subject="'+esc(t.id)+'" value="'+esc(t.subject||"")+'" placeholder="التخصص" style="flex:1 1 120px" aria-label="التخصص">'
+        +'<button class="btn secondary" type="button" data-saved-teacher-edit="'+esc(t.id)+'">حفظ التعديل</button>'
+        +'<button class="btn danger" type="button" data-saved-teacher-del="'+esc(t.id)+'">حذف</button></div>';
+    });
+    box.innerHTML=html+"</div>"; return;
+  }
+  var cls=pasteSelectedCls();
+  var list=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);});
+  var opts=""; for(var g=5;g<=12;g++) opts+='<option value="'+g+'"'+(String(g)===String(cls)?" selected":"")+">صف "+g+"</option>";
+  var html2='<div class="card" style="margin:0"><h3 style="margin:4px 0">أسماء '+pasteClassLabel(cls)+' المحفوظة على هذا الجهاز ('+list.length+')</h3>'
+    +'<p class="hint">هذه قائمة هذا الصف وحده. تبديل الصف من القائمة أعلاه يعرض أسماء الصف المختار فقط، ولا تختلط أسماء صف بآخر.</p>';
+  if(!list.length) html2+='<p class="hint">لا أسماء محفوظة لهذا الصف بعد — الصق أسماءه كلهم مرة واحدة ثم اضغط «حفظ أسماء الصف المختار».</p>';
+  list.forEach(function(st,i){
+    html2+='<div class="btnrow" style="align-items:center;margin:6px 0"><b>'+(i+1)+'</b>'
+      +'<input data-saved-student-name="'+esc(st.id)+'" value="'+esc(st.name)+'" style="flex:2 1 160px" aria-label="اسم الطالب">'
+      +'<button class="btn secondary" type="button" data-saved-student-edit="'+esc(st.id)+'">حفظ التعديل</button>'
+      +'<select data-saved-student-to="'+esc(st.id)+'" aria-label="ترحيل إلى صف">'+opts+'</select>'
+      +'<button class="btn secondary" type="button" data-saved-student-move="'+esc(st.id)+'">ترحيل</button>'
+      +'<button class="btn danger" type="button" data-saved-student-del="'+esc(st.id)+'">حذف</button></div>';
+  });
+  html2+='<div class="btnrow" style="align-items:center;margin-top:10px">'
+    +'<input id="pasteAddOneName" placeholder="إضافة اسم واحد إلى '+pasteClassLabel(cls)+'" style="flex:2 1 180px">'
+    +'<button class="btn" type="button" id="pasteAddOneBtn">إضافة وحفظ</button></div>';
+  box.innerHTML=html2+"</div>";
+}
+function pasteAfterSave(msg){
+  saveState(); render(); renderPasteSaved();
+  feedback($("importFeedback"),"ok",msg);
+  toast(msg);
+}
+function pasteSaveDirect(){
+  if(!isManager()){ feedback($("importFeedback"),"err","الحفظ للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
+  if(pasteMode==="teachers"){
+    if(!$("pasteTeacherNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء المعلمين كاملة في القسم الأول، والمواد في القسم الثاني بنفس الترتيب."); return; }
+    var n=pasteParseTeachers($("pasteTeacherNames").value,$("pasteTeacherSubjects").value);
+    if(!n){ feedback($("importFeedback"),"err","لم أجد أسماء معلمين صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والمادة."); return; }
+    var added=0,updated=0;
+    impPending.teachers.forEach(function(tc){
+      var exist=(state.teachers||[]).filter(function(x){return x.name===tc.name;})[0];
+      if(exist){ if(tc.subject) exist.subject=tc.subject; exist.enabled=true; exist.pendingActivation=false; updated++; return; }
+      var free=(state.teachers||[]).filter(function(x){return !x.name;}).sort(function(a,b){return a.code<b.code?-1:1;})[0];
+      if(free){ free.name=tc.name; free.subject=tc.subject||""; free.enabled=true; free.pendingActivation=false; }
+      else{ var used={},k=36; state.teachers.forEach(function(x){used[normCode(x.code)]=1;});
+        while(used["T"+k]) k++;
+        state.teachers.push({id:"tch-T"+k,code:"T"+k,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]}); }
+      added++;
+    });
+    impPending={students:[],teachers:[],unknown:[]};
+    $("pasteTeacherNames").value=""; $("pasteTeacherSubjects").value=""; $("pastePreview").innerHTML="";
+    audit("حفظ معلمين باللصق","حُفظ "+n+" معلماً بتخصصاتهم محلياً على الجهاز — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). يبقون بعد إغلاق الصفحة وفتحها، ويمكنك تعديلهم من القائمة أسفل.");
+    return;
+  }
+  if(pasteMode!=="students") return;
+  var cls=pasteSelectedCls();
+  if(!$("pasteNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء "+pasteClassLabel(cls)+" أولاً، ثم اضغط «حفظ أسماء الصف المختار»."); return; }
+  pasteParseStudents($("pasteNames").value);
+  /* كل الأسماء الملصقة هنا تخص الصف المختار وحده مهما ورد في النص */
+  var names=[],seenN={};
+  impPending.students.forEach(function(r){ if(!seenN[r.name]){seenN[r.name]=1;names.push(r.name);} });
+  if(!names.length){ feedback($("importFeedback"),"err","لم أجد أسماء طلاب صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والصف."); return; }
+  var oldInCls=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);});
+  var byName={}; oldInCls.forEach(function(x){byName[x.name]=x;});
+  var usedIds={}; state.students.forEach(function(x){ if(canonicalClass(x.cls)!==canonicalClass(cls)) usedIds[x.id]=1; });
+  var grade=(cls.match(/\d+/)||["5"])[0],sec=sectionOf(cls);
+  var incoming=names.map(function(name,i){
+    var prev=byName[name];
+    var id=prev?prev.id:(grade+(sec>1?("-"+sec):"")+"-"+String(i+1).padStart(2,"0"));
+    var base=id,k=1; while(usedIds[id]){k++;id=base+"-"+k;}
+    usedIds[id]=1;
+    var o=prev?Object.assign({},prev):{}; o.id=id; o.name=name; o.cls=cls; o.seat=String(i+1); return o;
+  });
+  var keepIds={}; incoming.forEach(function(x){keepIds[x.id]=1;});
+  state.students=state.students.filter(function(x){return canonicalClass(x.cls)!==canonicalClass(cls);}).concat(incoming);
+  (state.groups||[]).forEach(function(g){ g.members=(g.members||[]).filter(function(id){return byId(id);}); });
+  Object.keys(state.studentPins||{}).forEach(function(id){ if(!byId(id)) delete state.studentPins[id]; });
+  state.extraClasses=classesOfStudents(state.students);
+  if(state.extraClasses.indexOf(cls)<0) state.extraClasses.push(cls);
+  state.extraClasses.sort(classSort); state.isDemo=false;
+  impPending={students:[],teachers:[],unknown:[]};
+  $("pasteNames").value=""; $("pastePreview").innerHTML="";
+  audit("حفظ كشف صف باللصق","حُفظ "+incoming.length+" طالباً في صف "+cls+" محلياً على الجهاز — بلا أسماء في سجل التدقيق");
+  pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": "+incoming.length+" طالباً على هذا الجهاز. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده.");
+}
+$("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
+/* تبديل الصف: تُمسح خانة اللصق والمعاينة حتى لا تظهر أسماء الصف السابق، وتُعرض قائمة الصف المختار وحده */
+function pasteClassChanged(){
+  $("pasteNames").value=""; $("pastePreview").innerHTML="";
+  impPending={students:[],teachers:[],unknown:[]};
+  renderPasteSaved();
+  if(pasteMode==="students"){
+    var cls=pasteSelectedCls();
+    var n=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length;
+    feedback($("importFeedback"),"ok",pasteClassLabel(cls)+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء هذا الصف ثم اضغط «حفظ أسماء الصف المختار»."));
+  }
+}
+$("pasteStudentClass").addEventListener("change",pasteClassChanged);
+if($("pasteStudentSection")) $("pasteStudentSection").addEventListener("change",pasteClassChanged);
+/* تعديل وحذف وترحيل من القائمة المحفوظة */
+$("pasteSavedList").addEventListener("click",function(ev){
+  var b=ev.target.closest("button"); if(!b) return;
+  if(!isManager()){ feedback($("importFeedback"),"err","التعديل للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
+  var id;
+  if(b.id==="pasteAddOneBtn"){
+    var cls=pasteSelectedCls(),name=impCleanName($("pasteAddOneName").value);
+    if(!impIsName(name)){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً من كلمتين على الأقل."); return; }
+    if(state.students.some(function(x){return x.name===name&&canonicalClass(x.cls)===canonicalClass(cls);})){
+      feedback($("importFeedback"),"err","هذا الاسم محفوظ أصلاً في "+pasteClassLabel(cls)+"."); return; }
+    var grade=(cls.match(/\d+/)||["5"])[0],sec=sectionOf(cls),used={},k=1;
+    state.students.forEach(function(x){used[x.id]=1;});
+    var nid=grade+(sec>1?("-"+sec):"")+"-"+String(state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+1).padStart(2,"0");
+    var base=nid; while(used[nid]){k++;nid=base+"-"+k;}
+    state.students.push({id:nid,name:name,cls:cls,seat:String(state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+1)});
+    state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
+    audit("إضافة طالب","أُضيف طالب إلى صف "+cls+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ أُضيف الاسم وحُفظ في "+pasteClassLabel(cls)+" — الآن "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+" طالباً.");
+    return;
+  }
+  if((id=b.getAttribute("data-saved-student-edit"))){
+    var st=byId(id),inp=document.querySelector('[data-saved-student-name="'+id+'"]');
+    var nm=impCleanName(inp?inp.value:"");
+    if(!st||!impIsName(nm)){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً من كلمتين على الأقل."); return; }
+    st.name=nm; audit("تعديل اسم طالب","رقم "+id+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُفظ تعديل الاسم في "+pasteClassLabel(st.cls)+"."); return;
+  }
+  if((id=b.getAttribute("data-saved-student-del"))){
+    var st2=byId(id); if(!st2) return;
+    if(!confirm("حذف هذا الطالب من "+pasteClassLabel(st2.cls)+"؟")) return;
+    state.students=state.students.filter(function(x){return x.id!==id;});
+    (state.groups||[]).forEach(function(g){ g.members=(g.members||[]).filter(function(m){return m!==id;}); });
+    if(state.studentPins) delete state.studentPins[id];
+    state.extraClasses=classesOfStudents(state.students);
+    audit("حذف طالب من الكشف","رقم "+id+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُذف الطالب من "+pasteClassLabel(st2.cls)+" وبقي "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(st2.cls);}).length+" طالباً."); return;
+  }
+  if((id=b.getAttribute("data-saved-student-move"))){
+    var st3=byId(id),sel=document.querySelector('[data-saved-student-to="'+id+'"]');
+    if(!st3||!sel) return;
+    var to=sel.value;
+    if(canonicalClass(to)===canonicalClass(st3.cls)){ feedback($("importFeedback"),"err","الطالب في هذا الصف أصلاً — اختر صفاً آخر للترحيل."); return; }
+    var from=st3.cls; st3.cls=to;
+    state.extraClasses=classesOfStudents(state.students);
+    audit("ترحيل طالب","رقم "+id+" من صف "+from+" إلى صف "+to+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ رُحّل الطالب من "+pasteClassLabel(from)+" إلى "+pasteClassLabel(to)+" وحُفظ."); return;
+  }
+  if((id=b.getAttribute("data-saved-teacher-edit"))){
+    var t=teacherById(id);
+    var ni=document.querySelector('[data-saved-teacher-name="'+id+'"]'),si=document.querySelector('[data-saved-teacher-subject="'+id+'"]');
+    var tn=impCleanName(ni?ni.value:"");
+    if(!t||!impIsName(tn)){ feedback($("importFeedback"),"err","اكتب اسم معلم صحيحاً من كلمتين على الأقل."); return; }
+    t.name=tn; t.subject=impNorm(si?si.value:""); t.enabled=true; t.pendingActivation=false;
+    audit("تعديل معلم","كود "+t.code+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُفظ تعديل المعلم وتخصصه على هذا الجهاز."); return;
+  }
+  if((id=b.getAttribute("data-saved-teacher-del"))){
+    var t2=teacherById(id); if(!t2) return;
+    if(!confirm("حذف هذا المعلم وتخصصه من الكشف؟ يبقى كوده مقفولاً لإعادة الربط.")) return;
+    t2.name=""; t2.subject=""; t2.pin=""; t2.enabled=false; t2.pendingActivation=true; t2.classes=[]; t2.sessions=[];
+    audit("حذف معلم من الكشف","كود "+t2.code+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُذف المعلم من الكشف وبقي كوده مقفولاً."); return;
+  }
+});
 $("pastePreviewBtn").addEventListener("click",function(){
   var text=pasteMode==="teachers"?$("pasteTeacherNames").value:$("pasteNames").value;
   if(!text.trim()){ feedback($("importFeedback"),"err",pasteMode==="teachers"?"الصق أسماء المعلمين كاملة في القسم الأول، والمواد في القسم الثاني بنفس الترتيب.":"الصق الأسماء أولاً: حدّدها في Word أو Excel وانسخها ثم الصقها في الخانة."); return; }
