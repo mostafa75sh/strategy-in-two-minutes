@@ -493,6 +493,13 @@
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style id="noMotion">
+html{scroll-behavior:auto!important}
+*,*::before,*::after{animation:none!important;transition:none!important}
+.btn:active,.floatnav button:active,.stu:hover,.stu:active,#studentGrid .stu:hover,#studentGrid .stu:active{transform:none!important}
+.classroom-map #studentGrid .stu{animation:none!important}
+.toast{transition:none!important}
+</style>
 </head>
 <body class="role-teacher no-teacher-identity">
 <script>/* صفحة المعلم منفصلة تماماً: ?role=teacher — لا إعداد ولا أدوار أخرى ولا طالب */
@@ -966,43 +973,41 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   <!-- ======= الاستيراد: تبويب ظاهر مستقل ======= -->
   <section class="panel" id="panel-import">
     <div class="card" id="sec-import">
-      <h2>الاستيراد — كشوف الطلاب والمعلمين</h2>
+      <h2>إدخال الأسماء</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
       <div class="card" style="margin:14px 0;border:2px solid var(--brand)">
-        <h3 style="margin:4px 0">لصق مباشرة من Word أو Excel — مجموعة أسماء مرة واحدة</h3>
-        <p class="hint">حدّد مجموعة الأسماء في <b>Word</b> أو <b>Excel</b> وانسخها، ثم الصقها هنا مرة واحدة — بجدولها أو بلا جدول، وبعناوين أعمدة أو بدونها. اللصق يُقرأ <b>محلياً على هذا الجهاز فقط</b> ولا يخرج أي اسم لأي خادم أو ذكاء اصطناعي، وتظهر <b>معاينة قابلة للتصحيح قبل الاعتماد</b>. اختر نوع الأسماء أولاً:</p>
         <div class="btnrow" role="group" aria-label="نوع الأسماء الملصقة">
           <button class="btn" type="button" data-paste-mode="students" aria-pressed="true" style="flex:1 1 140px">أسماء الطلاب</button>
           <button class="btn secondary" type="button" data-paste-mode="teachers" aria-pressed="false" style="flex:1 1 140px">أسماء المعلمين</button>
           <button class="btn secondary" type="button" data-paste-mode="elective" aria-pressed="false" style="flex:1 1 180px">طلاب المواد الاختيارية وموادهم</button>
         </div>
         <div class="grid2" style="margin-top:10px">
-          <div class="field" id="pasteStudentField"><label for="pasteStudentClass">صف الأسماء الملصقة — انسخ صفاً واحداً في كل مرة من الخامس إلى الثاني عشر</label>
+          <div class="field" id="pasteStudentField"><label for="pasteStudentClass">الصف</label>
             <select id="pasteStudentClass">
               <option value="5">الصف الخامس (5)</option><option value="6">الصف السادس (6)</option>
               <option value="7">الصف السابع (7)</option><option value="8">الصف الثامن (8)</option>
               <option value="9">الصف التاسع (9)</option><option value="10">الصف العاشر (10)</option>
               <option value="11">الصف الحادي عشر (11)</option><option value="12">الصف الثاني عشر (12)</option>
             </select></div>
-          <div class="field" id="pasteStudentSectionField"><label for="pasteStudentSection">شعبة إضافية داخل الصف (اختياري — اتركها فارغة للصف أحادي الشعبة)</label>
+          <div class="field" id="pasteStudentSectionField"><label for="pasteStudentSection">شعبة إضافية (اختياري)</label>
             <input type="number" id="pasteStudentSection" value="" min="2" max="20" placeholder="فارغة = الصف وحده"></div>
-          <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية إن لصقت أسماء المعلمين وحدها</label>
+          <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية (اختياري)</label>
             <input type="text" id="pasteTeacherSubject" placeholder="مثال: الرياضيات"></div>
           <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">صف المواد الاختيارية</label>
             <select id="pasteElecGrade"><option value="10">العاشر (10)</option><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select></div>
-          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة إن كانت الأسماء لمادة واحدة بلا مواد بجانبها</label>
+          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة</label>
             <input type="text" id="pasteElecSubject" placeholder="مثال: الفيزياء"></div>
         </div>
         <div class="field" style="margin-top:10px" id="pasteNamesField"><label for="pasteNames" id="pasteNamesLabel">الصق أسماء الطلاب هنا</label>
           <textarea id="pasteNames" class="rtl" rows="8" style="width:100%"></textarea>
         </div>
         <div class="grid2" id="pasteTeacherPair" style="display:none;margin-top:10px">
-          <div class="field"><label for="pasteTeacherNames">القسم الأول: الصق أسماء المعلمين كاملة — اسم في كل سطر</label>
+          <div class="field"><label for="pasteTeacherNames">أسماء المعلمين</label>
             <textarea id="pasteTeacherNames" class="rtl" rows="8" style="width:100%" placeholder="اسم المعلم الأول كاملاً&#10;اسم المعلم الثاني كاملاً"></textarea></div>
-          <div class="field"><label for="pasteTeacherSubjects">القسم الثاني: الصق المادة التي يدرّسها كل معلم — مادة في كل سطر بنفس الترتيب</label>
+          <div class="field"><label for="pasteTeacherSubjects">تخصصاتهم بنفس الترتيب</label>
             <textarea id="pasteTeacherSubjects" class="rtl" rows="8" style="width:100%" placeholder="الرياضيات&#10;اللغة العربية"></textarea></div>
         </div>
-        <p class="hint" id="pastePairHint" style="display:none">الاقتران تلقائي بالترتيب: <b>الاسم الأول للمادة الأولى، والاسم الثاني للمادة الثانية</b>، وهكذا. إن اختلف عدد الأسماء عن عدد المواد ستظهر ملاحظة في المعاينة ولا يُقترن إلا بقدر الأقل.</p>
+        <p id="pastePairHint" style="display:none"></p>
         <p class="hint" id="pasteNamesHint"></p>
         <div class="btnrow">
           <button class="btn accent" type="button" id="pasteSaveBtn" style="flex:2 1 220px">💾 حفظ أسماء الصف المختار</button>
@@ -1012,28 +1017,32 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         </div>
         <div id="pastePreview"></div>
         <div id="pasteSavedList" style="margin-top:12px"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button class="btn" type="button" id="exportBackupBtn2" style="flex:1 1 180px">تصدير نسخة احتياطية</button>
+          <button class="btn secondary" type="button" id="importBackupBtn2" style="flex:1 1 180px">استيراد نسخة احتياطية</button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">بياناتك محفوظة على هذا الجهاز وفي هذا التطبيق نفسه ولا تضيع بالقفل. فتح الرابط في متصفح أو تطبيق آخر يظهر فارغاً لأنه تخزين مختلف — انقل بياناتك إليه بتصدير نسخة من هنا واستيرادها هناك.</p>
       </div>
-      <p class="hint"><b>ملف Word بأي تنسيق (طلاب أو معلمون):</b> اختر ملف <b>.docx</b> (جداول أو فقرات أو قوائم، بأي ترتيب أعمدة) — يستخرج البرنامج محلياً على هذا الجهاز الأسماء والصفوف للطلاب، والأسماء والمواد للمعلمين، ويرتب الطلاب بحسب الصف ثم الاسم والمعلمين بحسب المادة ثم الاسم. تظهر معاينة قابلة للتصحيح والتصنيف قبل أي اعتماد، ولا يُرفع الملف لأي خادم أو ذكاء اصطناعي.</p>
+      <h3 style="margin:18px 0 6px">ملف Word</h3>
       <div class="btnrow">
         <button type="button" class="btn file-pick" style="flex:1 1 220px" data-file-target="wordInput">اختيار ملف Word — طلاب / معلمون</button>
         <input type="file" id="wordInput" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
       </div>
       <div id="wordPreview"></div>
-      <h3 style="margin:18px 0 6px">طلاب المواد الاختيارية — العاشر والحادي عشر والثاني عشر</h3>
-      <p class="hint">الصق أسماء طلاب كل مادة اختيارية من <b>Word أو Excel</b> — أو استخدم زر «طلاب المواد الاختيارية وموادهم» أعلى هذه الصفحة. اختر الصف (10 أو 11 أو 12) والمادة، والصق الأسماء اسماً في كل سطر، فتظهر <b>معاينة قابلة للتصحيح</b> تُطابَق فيها الأسماء محلياً مع كشف الصف قبل الاعتماد، وعند الاعتماد تُنشأ مجموعة المادة بطلابها فقط. كرر ذلك لكل مادة ولكل صف.</p>
+      <h3 style="margin:18px 0 6px">المواد الاختيارية</h3>
       <div class="grid2">
         <div class="field"><label for="elecSubject">المادة الاختيارية</label><input type="text" id="elecSubject" placeholder="مثال: فيزياء"></div>
-        <div class="field"><label for="elecLabel">اسم المجموعة (اختياري)</label><input type="text" id="elecLabel" placeholder="مثال: مجموعة 1"></div>
+        <div class="field"><label for="elecLabel">المجموعة (اختياري)</label><input type="text" id="elecLabel" placeholder="مثال: مجموعة 1"></div>
         <div class="field"><label for="elecGrade">الصف</label>
           <select id="elecGrade"><option value="10">العاشر (10)</option><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
         </div>
       </div>
-      <div class="field" style="margin-top:10px"><label for="elecPaste">الصق أسماء طلاب المادة هنا — اسم في كل سطر (أو الاسم ومواده: «الاسم: الفيزياء، الكيمياء»)</label>
+      <div class="field" style="margin-top:10px"><label for="elecPaste">أسماء طلاب المادة</label>
         <textarea id="elecPaste" rows="5" style="width:100%" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني"></textarea>
       </div>
       <div class="btnrow"><button class="btn secondary" type="button" id="elecPasteBtn">معاينة الأسماء الملصقة</button></div>
       <div id="elecPreview"></div>
-      <p class="hint">أو ملف CSV من جهازك بأعمدة: <b>الرقم، الاسم، الصف</b> (أو id, name, class). يُقرأ محلياً في المتصفح ويُعتمد محلياً فوراً.</p>
+      <h3 style="margin:18px 0 6px">ملف CSV</h3>
       <div class="btnrow">
         <button type="button" class="btn secondary file-pick" style="flex:1 1 170px" data-file-target="csvInput">اختيار ملف الكشف CSV</button>
         <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
@@ -1139,8 +1148,8 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       <p class="hint">سجل كامل لكل الطلاب بحالتهم في وقت التسجيل المختار، أو <b>نسخة احتياطية كاملة</b> (حسابات المعلمين وأكوادها وربط الأسماء المحلي + الكشوف + كل السجلات والتأكيدات والصلاحيات وإعداد المزامنة وسجل التدقيق وطابور الإرسال) لاستعادتها بعد Format أو على هاتف/كمبيوتر جديد كما كانت تماماً.</p>
       <div class="btnrow">
         <button class="btn" id="exportCsvBtn">تصدير تقرير اليوم CSV</button>
-        <button class="btn secondary" id="backupBtn">تنزيل نسخة احتياطية كاملة</button>
-        <button type="button" class="btn secondary file-pick" data-file-target="backupInput">استعادة النسخة الكاملة</button>
+        <button class="btn secondary" id="backupBtn">تصدير نسخة احتياطية</button>
+        <button type="button" class="btn secondary file-pick" data-file-target="backupInput">استيراد نسخة احتياطية</button>
         <input type="file" id="backupInput" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -1788,13 +1797,22 @@ function persistedState(){
     reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
-function saveState(){
+function idbMirror(json,savedAt){
+  try{
+    var req=indexedDB.open("hudur-bila-waraq-db",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess=function(){ try{ var tx=req.result.transaction("kv","readwrite"); tx.objectStore("kv").put({savedAt:savedAt,json:json},"state"); }catch(_){} };
+  }catch(_){}
+}
+function saveState(force){
   if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
   try{
     var data=persistedState(), json=JSON.stringify(data);
-    if(json===lastSavedJson) return;
+    if(json===lastSavedJson&&!force) return;
     data.savedAt=nowStamp();
-    localStorage.setItem(LS_KEY,JSON.stringify(data));
+    var full=JSON.stringify(data);
+    localStorage.setItem(LS_KEY,full);
+    idbMirror(full,data.savedAt);
     lastSavedJson=json;
   }catch(e){
     if(!saveWarned){ saveWarned=true;
@@ -1802,10 +1820,7 @@ function saveState(){
     }
   }
 }
-function scheduleSave(){
-  if(saveTimer) clearTimeout(saveTimer);
-  saveTimer=setTimeout(function(){ saveTimer=null; saveState(); },350);
-}
+function scheduleSave(){ saveState(); } /* حفظ فوري بلا تأجيل: الخروج المفاجئ لا يفقد شيئاً */
 function isPlainObj(x){ return !!x&&typeof x==="object"&&!Array.isArray(x); }
 function objArray(x){ return Array.isArray(x)?x.filter(isPlainObj):null; }
 /* دمج آمن مع القيم الافتراضية: كل حقل يُقبل فقط إن كان بنوعه الصحيح،
@@ -1929,9 +1944,35 @@ function loadState(){
   lastSavedJson=JSON.stringify(persistedState());
 }
 loadState();
+/* استعادة من النسخة المزدوجة IndexedDB إن كانت أحدث أو إن فُقد localStorage */
+(function(){
+  try{
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+    var req=indexedDB.open("hudur-bila-waraq-db",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess=function(){
+      try{
+        var get=req.result.transaction("kv","readonly").objectStore("kv").get("state");
+        get.onsuccess=function(){
+          var rec=get.result; if(!rec||!rec.json) return;
+          var cur=null; try{ cur=JSON.parse(localStorage.getItem(LS_KEY)||"null"); }catch(_){}
+          if(cur&&cur.savedAt&&rec.savedAt&&String(cur.savedAt)>=String(rec.savedAt)) return;
+          try{
+            var data=JSON.parse(rec.json);
+            applyPersisted(data);
+            localStorage.setItem(LS_KEY,rec.json);
+            lastSavedJson=JSON.stringify(persistedState());
+            if(typeof render==="function") render();
+            if(typeof renderPasteSaved==="function") renderPasteSaved();
+          }catch(_){}
+        };
+      }catch(_){}
+    };
+  }catch(_){}
+})();
 /* مسح بيانات الجهاز والبدء من جديد — للمدير فقط، وبتأكيد داخل الصفحة */
 function clearDeviceData(){
-  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY+"-corrupt"); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY+"-corrupt"); indexedDB.deleteDatabase("hudur-bila-waraq-db"); }catch(e){}
   applyPersisted(JSON.parse(DEFAULT_STATE_JSON));
   unlockedRoles={}; reserveActive=null;
   if($("reserveCheck")) $("reserveCheck").checked=false;
@@ -2470,16 +2511,16 @@ $("tabBar").addEventListener("click",function(e){
   window.scrollTo({top:0});
 });
 $("backBtn").addEventListener("click",function(){
-  if(panelHistory.length<2){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if(panelHistory.length<2){ window.scrollTo({top:0,behavior:"auto"}); return; }
   panelHistory.pop();
   panelBackNav=true;
   var prev=panelHistory[panelHistory.length-1];
   var btn=document.querySelector('button[data-panel="'+prev+'"]');
   if(btn) btn.click(); else { panelBackNav=false; syncBackBtn(); }
 });
-$("topBtn").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+$("topBtn").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"auto"}); });
 $("bottomBtn").addEventListener("click",function(){
-  window.scrollTo({top:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight),behavior:"smooth"});
+  window.scrollTo({top:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight),behavior:"auto"});
 });
 syncBackBtn();
 
@@ -2749,7 +2790,7 @@ $("finishScanBtn").addEventListener("click",function(){
     +(pending.length?("و"+pending.length+" طالباً لم يُمسحوا احتياطياً — هذا لا يعني غيابهم، فقد لا بطاقة معهم أصلاً. "):"")
     +'الخطوة الأخيرة إلزامية: راجع خريطة المقاعد بعينيك، المس الغائب فقط، ثم أكّد التسجيل هناك.</div>'
     +'<button class="btn big" id="gotoSeatFromScanBtn">فتح خريطة المقاعد للمراجعة والتأكيد</button>';
-  box.scrollIntoView({behavior:"smooth"});
+  box.scrollIntoView({behavior:"auto"});
   $("gotoSeatFromScanBtn").addEventListener("click",function(){
     document.querySelector('button[data-panel="panel-class"]').click();
   });
@@ -2850,13 +2891,13 @@ function requireConfirmed(actionName){
   if(confirmationState().state==="confirmed") return true;
   toast("راجع الاستثناءات واضغط «تأكيد التسجيل» أولاً، ثم "+actionName+".");
   $("confirmAttendanceBtn").focus();
-  $("confirmBar").scrollIntoView({behavior:"smooth",block:"center"});
+  $("confirmBar").scrollIntoView({behavior:"auto",block:"center"});
   return false;
 }
 $("confirmTransferBtn").addEventListener("click",function(){
   if(!requireConfirmed("انقل النتيجة للإدارة")) return;
   document.querySelector('button[data-panel="panel-data"]').click();
-  setTimeout(function(){ $("sec-transfer").scrollIntoView({behavior:"smooth"}); $("genTransferBtn").click(); },80);
+  setTimeout(function(){ $("sec-transfer").scrollIntoView({behavior:"auto"}); $("genTransferBtn").click(); },80);
 });
 $("confirmShareBtn").addEventListener("click",function(){
   if(!requireConfirmed("شارك الملخص")) return;
@@ -2864,7 +2905,7 @@ $("confirmShareBtn").addEventListener("click",function(){
 });
 $("confirmReportBtn").addEventListener("click",function(){
   document.querySelector('button[data-panel="panel-data"]').click();
-  setTimeout(function(){ $("sec-reports").scrollIntoView({behavior:"smooth"}); },80);
+  setTimeout(function(){ $("sec-reports").scrollIntoView({behavior:"auto"}); },80);
 });
 $("gotoSeatMapBtn").addEventListener("click",function(){
   document.querySelector('button[data-panel="panel-class"]').click();
@@ -3327,9 +3368,9 @@ function impApply(previewEl,replaceStudents,replaceAll){
 /* ---------- لصق مجموعة أسماء مباشرة من Word/Excel مرة واحدة (محلياً) ---------- */
 var pasteMode="students";
 var pasteHints={
-  students:"انسخ أسماء صف واحد في كل مرة من Word أو Excel: اختر الصف أعلاه (الخامس ثم السادس حتى الثاني عشر) والشعبة، والصق الأسماء اسماً في كل سطر، ثم عاين واعتمد بالدمج، وكرر للصف التالي. يقبل أيضاً جدولاً فيه الاسم والصف. عناوين الأعمدة والأرقام التسلسلية تُتجاهل، ويأخذ كل طالب كوده الداخلي عند الاعتماد.",
-  teachers:"قسمان: الصق أسماء المعلمين كاملة في القسم الأول (اسم في كل سطر)، والمادة التي يدرّسها كل معلم في القسم الثاني (مادة في كل سطر بنفس الترتيب) — يقترن الاسم الأول بالمادة الأولى والثاني بالثانية تلقائياً. عند الاعتماد يُربط كل معلم بحساب من الـ35 وبكود فريد يظهر في المعاينة.",
-  elective:"كل سطر طالب ومواده التي اختارها: «الاسم: الفيزياء، الكيمياء»، أو جدول Excel ترويسته أسماء المواد وعلامة X أو ✓ في خانة المادة المختارة، أو أسماء مادة واحدة فقط (اكتب المادة أعلاه). اختر الصف 10 أو 11 أو 12، وتُطابَق الأسماء مع كشف الصف المستورد."
+  students:"",
+  teachers:"",
+  elective:"الاسم: المادة، المادة"
 };
 var pasteExamples={
   students:"الصق أسماء الصف المختار هنا — اسم في كل سطر",
@@ -3466,7 +3507,7 @@ function renderPasteSaved(){
   if(pasteMode==="teachers"){
     var named=(state.teachers||[]).filter(function(t){return t.name;});
     var html='<div class="card" style="margin:0"><h3 style="margin:4px 0">المعلمون المحفوظون على هذا الجهاز ('+named.length+')</h3>';
-    if(!named.length) html+='<p class="hint">لا معلمين محفوظين بعد — الصق الأسماء والتخصصات ثم اضغط «حفظ المعلمين وتخصصاتهم».</p>';
+    if(!named.length) html+='';
     named.forEach(function(t){
       html+='<div class="btnrow" style="align-items:center;margin:6px 0">'
         +'<input data-saved-teacher-name="'+esc(t.id)+'" value="'+esc(t.name)+'" style="flex:2 1 160px" aria-label="اسم المعلم">'
@@ -3480,8 +3521,8 @@ function renderPasteSaved(){
   var list=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);});
   var opts=""; for(var g=5;g<=12;g++) opts+='<option value="'+g+'"'+(String(g)===String(cls)?" selected":"")+">صف "+g+"</option>";
   var html2='<div class="card" style="margin:0"><h3 style="margin:4px 0">أسماء '+pasteClassLabel(cls)+' المحفوظة على هذا الجهاز ('+list.length+')</h3>'
-    +'<p class="hint">هذه قائمة هذا الصف وحده. تبديل الصف من القائمة أعلاه يعرض أسماء الصف المختار فقط، ولا تختلط أسماء صف بآخر.</p>';
-  if(!list.length) html2+='<p class="hint">لا أسماء محفوظة لهذا الصف بعد — الصق أسماءه كلهم مرة واحدة ثم اضغط «حفظ أسماء الصف المختار».</p>';
+    ;
+  if(!list.length) html2+='';
   list.forEach(function(st,i){
     html2+='<div class="btnrow" style="align-items:center;margin:6px 0"><b>'+(i+1)+'</b>'
       +'<input data-saved-student-name="'+esc(st.id)+'" value="'+esc(st.name)+'" style="flex:2 1 160px" aria-label="اسم الطالب">'
@@ -3642,7 +3683,7 @@ $("pastePreviewBtn").addEventListener("click",function(){
     var p=pasteParseElectiveGrid(text,grade)||elecParseMarkedText(text,grade);
     if(!p.rows.length){ feedback($("importFeedback"),"err","لم أجد أسماء صالحة في الملصق — كل سطر طالب ومواده، أو جدول ترويسته المواد وعلامة X في خانة المادة المختارة."); return; }
     elecMarkedPreview(p.rows,p.cols,grade,text);
-    $("elecPreview").scrollIntoView({behavior:"smooth",block:"start"});
+    $("elecPreview").scrollIntoView({behavior:"auto",block:"start"});
     return;
   }
   var n=pasteMode==="students"?pasteParseStudents(text):pasteParseTeachers($("pasteTeacherNames").value,$("pasteTeacherSubjects").value);
@@ -3654,7 +3695,7 @@ $("pastePreviewBtn").addEventListener("click",function(){
   }
   impRenderPreview("pastePreview",pasteMode==="students"?"أسماء الطلاب الملصقة من Word/Excel":"أسماء المعلمين الملصقة من Word/Excel");
   feedback($("importFeedback"),"ok","قُرئ الملصق محلياً: "+n+(pasteMode==="students"?" طالباً":" معلماً اقتُرن كل اسم بمادته بالترتيب")+". راجع المعاينة وصحّح ثم اعتمد — لم يُحفظ شيء بعد."+(pasteMode==="teachers"&&pastePairMismatch?" ⚠ "+pastePairMismatch:""));
-  $("pastePreview").scrollIntoView({behavior:"smooth",block:"start"});
+  $("pastePreview").scrollIntoView({behavior:"auto",block:"start"});
 });
 pasteSetMode("students");
 
@@ -4015,7 +4056,8 @@ $("backupInput").addEventListener("change",function(){
   reader.onload=function(){
     try{
       var data=JSON.parse(String(reader.result));
-      if(!data||!Array.isArray(data.students)||!data.students.length) throw new Error("bad");
+      if(!data||!Array.isArray(data.students)) throw new Error("bad");
+      if(!confirm("تحذير: استيراد النسخة الاحتياطية سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً). هل تريد الاستيراد؟")){ toast("أُلغي الاستيراد — بياناتك الحالية كما هي."); return; }
       var wasManager=isManager()&&unlockedRoles.manager;
       applyPersisted(data);
       reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
@@ -4032,6 +4074,9 @@ $("backupInput").addEventListener("change",function(){
   reader.readAsText(f,"utf-8");
   this.value="";
 });
+
+$("exportBackupBtn2").addEventListener("click",function(){ $("backupBtn").disabled=false; $("backupBtn").click(); });
+$("importBackupBtn2").addEventListener("click",function(){ if(!isManager()){ toast("استيراد النسخة الاحتياطية للمدير فقط — ادخل لوحة المدير أولاً."); return; } $("backupInput").disabled=false; $("backupInput").click(); });
 
 /* ---------- ملخص الإدارة ---------- */
 function summaryText(){
@@ -4434,7 +4479,7 @@ $("adminList").addEventListener("click",function(e){
     var s=byId(ed.dataset.edit); if(!s) return;
     $("fId").value=s.id; $("fName").value=s.name; $("fClass").value=s.cls; $("fSeat").value=s.seat||"";
     $("fEditId").value=s.id; $("stuSaveBtn").textContent="حفظ التعديل / النقل";
-    $("sec-admin").scrollIntoView({behavior:"smooth"});
+    $("sec-admin").scrollIntoView({behavior:"auto"});
     feedback($("adminFeedback"),"ok","تعديل "+s.name+" — غيّر الرقم أو الاسم أو الصف (للنقل) ثم احفظ.");
   }
   if(del){
@@ -4479,7 +4524,7 @@ function renderElecLessonBoard(){
       if($("subjectInput")) $("subjectInput").value=g.subject;
       if($("sessionSelect")&&$("sessionSelect").value.indexOf("الحصة")!==0) $("sessionSelect").value="الحصة الأولى";
       render();
-      var grid=$("studentGrid"); if(grid) grid.scrollIntoView({behavior:"smooth",block:"start"});
+      var grid=$("studentGrid"); if(grid) grid.scrollIntoView({behavior:"auto",block:"start"});
       toast("حصة "+g.subject+" — الصف "+g.grade+": المس الغائب فقط من طلاب المادة.");
     });
   });
@@ -4555,7 +4600,7 @@ $("groupList").addEventListener("click",function(e){
     groupDraft.members={};
     g.members.forEach(function(id){groupDraft.members[id]=true;});
     renderGroupPicker();
-    $("sec-electives").scrollIntoView({behavior:"smooth"});
+    $("sec-electives").scrollIntoView({behavior:"auto"});
     feedback($("groupFeedback"),"ok","تعديل «"+groupName(g)+"» — غيّر المادة أو الأعضاء ثم احفظ.");
   }
   if(del){
@@ -4942,7 +4987,7 @@ function renderExamSession(){
 }
 $("examList").addEventListener("click",function(e){
   var open=e.target.closest("button[data-exam]"), del=e.target.closest("button[data-exdel]");
-  if(open){ state.currentExam=open.dataset.exam; renderExams(); $("examSession").scrollIntoView({behavior:"smooth"}); }
+  if(open){ state.currentExam=open.dataset.exam; renderExams(); $("examSession").scrollIntoView({behavior:"auto"}); }
   if(del){
     if(del.dataset.armed){
       state.exams=state.exams.filter(function(x){return x.id!==del.dataset.exdel;});
@@ -4998,6 +5043,7 @@ function clearSessionInputs(){
   if($("setupFeedback")) feedback($("setupFeedback"),"","");
 }
 function logoutToLogin(nextRole){
+  saveState(true); /* حفظ قسري قبل أي خروج أو تبديل دور */
   var wasTeacherOnly=document.body.classList.contains("teacher-only");
   unlockedRoles={}; ownerSession=false; pendingRole=null; pendingFirstChange=null;
   state.currentTeacherId=null; state.currentStudentId=null; reserveActive=null;
@@ -5057,7 +5103,7 @@ $("roleBar").addEventListener("click",function(e){
     $("pinInput").placeholder="رمز الدعم الفني";
     $("pinInput").focus();
     feedback($("pinFeedback"),"warn","دخول دعم فني — مصطفى شعبان: صلاحية كاملة — نفس لوحة المدير وتقاريره وكل إعداداته. تغيير كلمة السر اختياري من الداخل.");
-    $("pinBox").scrollIntoView({behavior:"smooth"}); return;
+    $("pinBox").scrollIntoView({behavior:"auto"}); return;
   }
   if(cfg&&!cfg.enabled){ toast("دور «"+cfg.label+"» معطَّل من المسؤول."); return; }
   if(role==="teacher"){
@@ -5072,7 +5118,7 @@ $("roleBar").addEventListener("click",function(e){
     $("pinInput").value=""; $("pinInput").placeholder="PIN إضافي إن عيّنه المدير — اتركه فارغاً غالباً";
     if(!document.body.classList.contains("teacher-only")) $("teacherCodeInput").focus(); /* صفحة المعلم تبدأ من الأعلى حيث زر التثبيت */
     feedback($("pinFeedback"),"warn","دخول المعلم بكوده الفريد فقط — بلا جدول وبلا اختيار اسم. كودك مفتاحك: لا تشاركه.");
-    if(!document.body.classList.contains("teacher-only")) $("pinBox").scrollIntoView({behavior:"smooth"});
+    if(!document.body.classList.contains("teacher-only")) $("pinBox").scrollIntoView({behavior:"auto"});
     return;
   }
   if(role==="student"){ unlockedRoles={}; ownerSession=false; showRole("student"); return; } /* لا رمز مشتركاً للطالب: رقمه الداخلي وحده */
@@ -5180,11 +5226,11 @@ function renderDashboards(){
     $("dashScanBtn").addEventListener("click",function(){document.querySelector('button[data-panel="panel-scan"]').click();});
     $("dashSyncBtn").addEventListener("click",function(){
       document.querySelector('button[data-panel="panel-data"]').click();
-      setTimeout(function(){$("sec-sync").scrollIntoView({behavior:"smooth"});},80);
+      setTimeout(function(){$("sec-sync").scrollIntoView({behavior:"auto"});},80);
     });
     $("dashTransferBtn").addEventListener("click",function(){
       document.querySelector('button[data-panel="panel-data"]').click();
-      setTimeout(function(){$("sec-transfer").scrollIntoView({behavior:"smooth"});$("genTransferBtn").click();},80);
+      setTimeout(function(){$("sec-transfer").scrollIntoView({behavior:"auto"});$("genTransferBtn").click();},80);
     });
     if(me) $("dashTeacherOutBtn").addEventListener("click",function(){ logoutToLogin("teacher"); });
   }
@@ -5806,7 +5852,7 @@ function renderManager(){
   document.querySelectorAll("[data-mgr-go]").forEach(function(b){
     b.addEventListener("click",function(){
       document.querySelector('button[data-panel="panel-data"]').click();
-      setTimeout(function(){var el=$(b.dataset.mgrGo); if(el) el.scrollIntoView({behavior:"smooth"});},80);
+      setTimeout(function(){var el=$(b.dataset.mgrGo); if(el) el.scrollIntoView({behavior:"auto"});},80);
     });
   });
   if($("mgrBackupBtn")) $("mgrBackupBtn").addEventListener("click",function(){$("backupBtn").click();});
@@ -6133,7 +6179,7 @@ document.addEventListener("click",function(e){
     $("tCode").value=t.code||""; $("tName").value=t.name||""; $("tSubject").value=t.subject||"";
     $("tPin").value=""; $("tEnabled").checked=t.enabled!==false;
     $("tEditId").value=t.id; $("tSaveBtn").textContent="حفظ تعديل الحساب "+(t.code||"");
-    $("teacherForm").scrollIntoView({behavior:"smooth"});
+    $("teacherForm").scrollIntoView({behavior:"auto"});
     feedback($("teacherFeedback"),"ok","تعديل حساب "+t.code+" — اربطه باسم صاحبه محلياً عندك، أو غيّر الكود لرمز مادة+رقم، واترك PIN فارغاً ليبقى كما هو.");
   }
   if(tg){
@@ -6468,7 +6514,7 @@ function myRoleKey(){ return ownerSession?"owner":state.currentRole; }
 $("myPinBtn").addEventListener("click",function(){
   var card=$("myPinCard"); if(!card) return;
   card.style.display=card.style.display==="none"?"block":"none";
-  if(card.style.display==="block"){ card.scrollIntoView({behavior:"smooth"}); $("myPinNew").focus(); }
+  if(card.style.display==="block"){ card.scrollIntoView({behavior:"auto"}); $("myPinNew").focus(); }
 });
 $("myPinCancelBtn").addEventListener("click",function(){
   $("myPinCard").style.display="none"; $("myPinNew").value=""; $("myPinConfirm").value="";
@@ -7057,7 +7103,7 @@ function smartRenderPreview(){
     : "";
   $("smartApproveBtn").disabled=!a.entries.length||!canEditData();
   $("smartApproveBtn").style.opacity=$("smartApproveBtn").disabled?".5":"1";
-  $("smartPreview").scrollIntoView({behavior:"smooth",block:"start"});
+  $("smartPreview").scrollIntoView({behavior:"auto",block:"start"});
 }
 function smartAnalyze(rows,source,opts){
   opts=opts||{};
@@ -7318,7 +7364,7 @@ $("smartApproveBtn").addEventListener("click",function(){
       :'<p class="small">لم تُولَّد رموز جديدة — كل المعلمين موجودون أصلاً ورموزهم كما هي.</p>');
   $("smartApproveBtn").disabled=true;
   $("smartApproveBtn").style.opacity=".5";
-  $("smartResult").scrollIntoView({behavior:"smooth",block:"start"});
+  $("smartResult").scrollIntoView({behavior:"auto",block:"start"});
 });
 document.addEventListener("click",function(e){
   if(e.target.id==="smartPrintCardsBtn"){
@@ -7477,9 +7523,9 @@ document.querySelectorAll("button[data-mode]").forEach(function(b){ b.classList.
 if(!document.body.classList.contains("teacher-only")) $("setupOverlay").style.display=""; /* البداية دخول مدير فقط */
 /* حفظ عند كل تفاعل يغيّر شيئاً، وحفظ فوري قبل إغلاق الصفحة أو إخفائها */
 ["click","change","input","submit"].forEach(function(ev){ document.addEventListener(ev,scheduleSave); });
-window.addEventListener("beforeunload",saveState);
-window.addEventListener("pagehide",saveState);
-document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") saveState(); });
+window.addEventListener("beforeunload",function(){saveState(true);});
+window.addEventListener("pagehide",function(){saveState(true);});
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") saveState(true); });
 render();
 if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(false);
 console.log("%cحضور بلا ورق — الملكية الفكرية والتصميم والمحتوى: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)، محافظة مسندم. جميع الحقوق محفوظة.","font-weight:bold");
@@ -8630,133 +8676,7 @@ header.top .principle b{text-decoration:none;color:#ffe9d6}
 
 
 <!-- WOW-LAYER-V1: طبقة الجاذبية والابتكار — جمال يشدّ المستخدم لا صعوبة تحبسه -->
-<style id="wowStyle">
-#wowOrbs{position:fixed;inset:0;pointer-events:none;z-index:2147483638;overflow:hidden}
-#wowOrbs i{position:absolute;border-radius:50%;filter:blur(46px);opacity:.34;animation:wowDrift 16s ease-in-out infinite alternate}
-#wowOrbs i:nth-child(1){width:300px;height:300px;background:#E0A9A6;top:-110px;left:-80px}
-#wowOrbs i:nth-child(2){width:260px;height:260px;background:#f3c98b;bottom:-100px;right:-70px;animation-delay:-6s}
-#wowOrbs i:nth-child(3){width:180px;height:180px;background:#9fd8cb;top:42%;left:-90px;animation-delay:-11s;opacity:.26}
-@keyframes wowDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(56px,34px) scale(1.14)}}
-#wowSpark{position:fixed;inset:0;pointer-events:none;z-index:2147483639}
-.wow-reveal{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .65s cubic-bezier(.2,.8,.25,1),transform .65s cubic-bezier(.2,.8,.25,1)}
-.wow-reveal.wow-in{opacity:1;transform:none}
-.wow-tilt{transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
-.wow-ripple{position:relative;overflow:hidden}
-.wow-ripple b.wow-rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(224,169,166,.25) 60%,transparent 70%);pointer-events:none;transform:translate(-50%,-50%);animation:wowRip .65s ease-out forwards;z-index:3}
-@keyframes wowRip{from{width:8px;height:8px;opacity:1}to{width:280px;height:280px;opacity:0}}
-.wow-glow{animation:wowGlow 1.5s ease-in-out 3;outline:3px solid #A2717C!important;outline-offset:3px}
-@keyframes wowGlow{0%,100%{box-shadow:0 0 0 0 rgba(162,113,124,.0)}50%{box-shadow:0 0 0 14px rgba(224,169,166,.45)}}
-#wowFab{position:fixed;bottom:150px;inset-inline-end:16px;z-index:2147483640;width:60px;height:60px;border:none;border-radius:50%;cursor:pointer;color:#fff;font-size:26px;background:conic-gradient(from 210deg,#76565C,#A2717C,#E0A9A6,#e9b872,#76565C);box-shadow:0 12px 30px rgba(118,86,92,.45),inset 0 2px 6px rgba(255,255,255,.5);animation:wowPulse 2.6s ease-in-out infinite}
-#wowFab:hover{transform:scale(1.08) rotate(-6deg)}
-@keyframes wowPulse{0%,100%{box-shadow:0 12px 30px rgba(118,86,92,.45),0 0 0 0 rgba(224,169,166,.55)}50%{box-shadow:0 12px 30px rgba(118,86,92,.45),0 0 0 15px rgba(224,169,166,0)}}
-#wowFab .wow-ring{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#A2717C calc(var(--p,0)*1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-#wowPanel{position:fixed;bottom:222px;inset-inline-end:16px;z-index:2147483641;width:min(320px,calc(100vw - 32px));background:linear-gradient(160deg,rgba(255,251,248,.97),rgba(237,215,218,.96));border:1.5px solid #E0A9A6;border-radius:26px;padding:18px;box-shadow:0 24px 60px rgba(118,86,92,.35);font-family:inherit;color:#3d2b30;transform:translateY(18px) scale(.96);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.3,1.2)}
-#wowPanel.open{transform:none;opacity:1;pointer-events:auto}
-#wowPanel h3{margin:0 0 4px;font-size:1.15rem}
-#wowPanel .wow-sub{font-size:.86rem;color:#76565C;margin-bottom:12px;line-height:1.6}
-#wowPanel .wow-bar{height:12px;border-radius:99px;background:#fff;border:1px solid #EDD7DA;overflow:hidden;margin:8px 0 4px}
-#wowPanel .wow-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#A2717C,#E0A9A6,#e9b872);transition:width .7s cubic-bezier(.2,.8,.25,1)}
-#wowPanel .wow-meta{display:flex;justify-content:space-between;font-size:.8rem;color:#76565C;margin-bottom:12px}
-#wowPanel .wow-tip{background:#fff;border:1.5px dashed #E0A9A6;border-radius:16px;padding:11px 13px;font-size:.92rem;line-height:1.75;margin-bottom:12px}
-#wowPanel .wow-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#wowPanel button{border:none;cursor:pointer;border-radius:15px;padding:12px 8px;font-family:inherit;font-weight:800;font-size:.92rem;color:#fff;background:linear-gradient(135deg,#76565C,#A2717C);box-shadow:0 8px 18px rgba(118,86,92,.3);transition:.2s}
-#wowPanel button:hover{transform:translateY(-2px) scale(1.02)}
-#wowPanel button.alt{background:linear-gradient(135deg,#c98a5e,#e9b872);color:#4a2f18}
-#wowToast{position:fixed;top:18px;left:50%;transform:translate(-50%,-90px);z-index:2147483642;background:linear-gradient(135deg,#76565C,#A2717C);color:#fff;font-weight:800;padding:13px 24px;border-radius:99px;box-shadow:0 16px 40px rgba(118,86,92,.45);transition:.45s cubic-bezier(.2,.9,.3,1.25);font-size:.98rem;max-width:92vw;text-align:center}
-#wowToast.show{transform:translate(-50%,0)}
-body.wow-big{font-size:112.5%}
-@media (prefers-reduced-motion:reduce){#wowOrbs i,#wowFab{animation:none}.wow-reveal{opacity:1;transform:none;transition:none}}
-#wowFab{top:33%;bottom:auto;width:54px;height:54px}#wowPanel{top:calc(33% + 66px);bottom:auto}
-@media print{#wowFab,#wowPanel,#wowOrbs,#wowSpark,#wowToast{display:none!important}}
-</style>
-<script id="wowScript">
-(function(){'use strict';var CFG={"pos": "#wowFab{top:33%;bottom:auto;width:54px;height:54px}#wowPanel{top:calc(33% + 66px);bottom:auto}", "key": "attendance", "icon": "🌿", "fabTitle": "نبض اليوم", "title": "🌿 نبض اليوم", "sub": "يومك المدرسي أجمل وأخف: نقاط، اكتشاف، واحتفال بكل خطوة منجزة.", "welcome": "🌿 أهلاً بك في حضور بلا ورق — يومٌ خفيف بلا ورق!", "tips": ["جرّب خريطة المقاعد ثلاثية الأبعاد لتسجيل الغياب بلمسات سريعة.", "المتأخر والمستأذن بإذن فئتان مستقلتان — سجّلهما بدقة واكتب سبب الإذن ليبقى التقرير عادلاً.", "تقرير المدير PDF جاهز للمشاركة عبر واتساب بضغطة واحدة.", "بدّل دورك من الشاشة نفسها دون إغلاق التطبيق."], "discover": ".card,.stat", "reveal": ".card,.stat", "tilt": ".card,.stat", "celebrate": ["حفظ", "إرسال", "اعتماد", "تسجيل الغياب", "مشاركة"]};
-if(document.getElementById('wowFab'))return;
-var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var KEY='wow_'+CFG.key,state={xp:0,days:[]};
-try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-state.xp=state.xp||0;state.days=state.days||[];
-var today=new Date().toISOString().slice(0,10);
-if(state.days.indexOf(today)<0){state.days.push(today);state.xp+=15;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-save();
-var orbs=document.createElement('div');orbs.id='wowOrbs';orbs.innerHTML='<i></i><i></i><i></i>';document.body.appendChild(orbs);
-var cv=document.createElement('canvas');cv.id='wowSpark';document.body.appendChild(cv);
-var ctx=cv.getContext('2d'),parts=[],W,H;
-function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
-var COLORS=['#E0A9A6','#A2717C','#e9b872','#9fd8cb','#ffffff'];
-function burst(x,y,n){if(reduced)return;for(var i=0;i<(n||36);i++){var a=Math.random()*6.283,s=1.6+Math.random()*4.6;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2.2,r:2+Math.random()*3.6,c:COLORS[i%COLORS.length],life:1});}}
-function confettiRain(){for(var i=0;i<70;i++)burst(Math.random()*W,-10,1);}
-(function loop(){ctx.clearRect(0,0,W,H);parts=parts.filter(function(p){return p.life>0});
-parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.11;p.vx*=.985;p.life-=.012;ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();});
-ctx.globalAlpha=1;requestAnimationFrame(loop);})();
-var fab=document.createElement('button');fab.id='wowFab';fab.type='button';fab.title=CFG.fabTitle;fab.setAttribute('aria-label',CFG.fabTitle);
-fab.innerHTML='<span class="wow-ring"></span>'+CFG.icon;document.body.appendChild(fab);
-var panel=document.createElement('div');panel.id='wowPanel';panel.setAttribute('role','dialog');
-var tip=CFG.tips[new Date().getDate()%CFG.tips.length];
-panel.innerHTML='<h3>'+CFG.title+'</h3><div class="wow-sub">'+CFG.sub+'</div>'+
-'<div class="wow-bar"><i id="wowBarFill"></i></div><div class="wow-meta"><span id="wowLevel"></span><span id="wowStreak"></span></div>'+
-'<div class="wow-tip">💡 <b>اكتشاف اليوم:</b> '+tip+'</div>'+
-'<div class="wow-grid"><button type="button" id="wowDiscover">🎲 اكتشف شيئاً جديداً</button>'+
-'<button type="button" id="wowCelebrate" class="alt">🎉 احتفل</button>'+
-'<button type="button" id="wowFont">🔎 خط أكبر</button>'+
-'<button type="button" id="wowTop" class="alt">⬆ للأعلى</button></div>';
-document.body.appendChild(panel);
-var toast=document.createElement('div');toast.id='wowToast';document.body.appendChild(toast);
-var toastT;function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove('show')},2600);}
-var LEVELS=[[0,'🌱 بداية جميلة'],[60,'✨ مستكشف'],[150,'🌟 نجم المنصة'],[300,'🏆 بطل الإنجاز'],[600,'👑 أسطورة المنصة']];
-function level(){var cur=LEVELS[0],next=null;LEVELS.forEach(function(l){if(state.xp>=l[0])cur=l;else if(!next)next=l;});return{cur:cur,next:next};}
-function render(){var L=level(),pct=L.next?Math.min(100,Math.round((state.xp-L.cur[0])/(L.next[0]-L.cur[0])*100)):100;
-document.getElementById('wowBarFill').style.width=pct+'%';
-document.getElementById('wowLevel').textContent=L.cur[1]+' • '+state.xp+' نقطة';
-document.getElementById('wowStreak').textContent='🔥 '+state.days.length+' يوم زيارة';}
-function addXp(n,msg){var before=level().cur[1];state.xp+=n;save();render();
-if(level().cur[1]!==before){confettiRain();say('🎉 مستوى جديد: '+level().cur[1]);}else if(msg)say(msg);}
-render();
-fab.addEventListener('click',function(){panel.classList.toggle('open');render();
-var r=fab.getBoundingClientRect();burst(r.left+r.width/2,r.top,22);});
-document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target!==fab&&!fab.contains(e.target))panel.classList.remove('open');});
-document.getElementById('wowCelebrate').addEventListener('click',function(){confettiRain();addXp(5,'🎉 أحسنت! +5 نقاط');});
-document.getElementById('wowFont').addEventListener('click',function(){document.body.classList.toggle('wow-big');say(document.body.classList.contains('wow-big')?'🔎 خط أكبر لراحة عينيك':'↩ عاد الخط الطبيعي');});
-document.getElementById('wowTop').addEventListener('click',function(){scrollTo({top:0,behavior:reduced?'auto':'smooth'});panel.classList.remove('open');});
-document.getElementById('wowDiscover').addEventListener('click',function(){
-var els=[].slice.call(document.querySelectorAll(CFG.discover)).filter(function(el){return el.offsetParent!==null&&el.getBoundingClientRect().height>40;});
-if(!els.length){say('جرّب التنقّل بين الأقسام أولاً 🌿');return;}
-var el=els[Math.floor(Math.random()*els.length)];panel.classList.remove('open');
-el.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
-setTimeout(function(){el.classList.add('wow-glow');var r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30);
-setTimeout(function(){el.classList.remove('wow-glow')},4600);},reduced?50:650);
-addXp(10,'🎲 اكتشاف جديد! +10 نقاط');});
-/* تموّج عند الضغط + نقاط استكشاف + احتفال عند الإنجاز */
-var seen=new WeakSet();
-document.addEventListener('click',function(e){
-var t=e.target.closest?e.target.closest('button,a,.card,.stat,[role="button"]'):null;if(!t||t.id==='wowFab'||panel.contains(t))return;
-if(!reduced){t.classList.add('wow-ripple');var r=t.getBoundingClientRect(),b=document.createElement('b');b.className='wow-rip';
-b.style.left=(e.clientX-r.left)+'px';b.style.top=(e.clientY-r.top)+'px';t.appendChild(b);setTimeout(function(){b.remove()},700);}
-if(!seen.has(t)){seen.add(t);addXp(2);}
-var txt=(t.textContent||'').trim();
-if(CFG.celebrate.some(function(w){return txt.indexOf(w)>-1})){var r2=t.getBoundingClientRect();burst(r2.left+r2.width/2,r2.top,44);addXp(8,'✅ خطوة منجزة! +8 نقاط');}
-},true);
-/* ظهور متدرّج للبطاقات */
-if('IntersectionObserver' in window&&!reduced){
-var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('wow-in');io.unobserve(en.target);}})},{threshold:.06});
-var scan=function(){document.querySelectorAll(CFG.reveal).forEach(function(el){if(!el.dataset.wowSeen){el.dataset.wowSeen=1;el.classList.add('wow-reveal');io.observe(el);}});};
-scan();var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(scan,400);}).observe(document.body,{childList:true,subtree:true});
-}
-/* ميلان ثلاثي خفيف للبطاقات عند مرور الفأرة */
-if(matchMedia('(hover:hover)').matches&&!reduced){
-document.addEventListener('mousemove',function(e){var c=e.target.closest?e.target.closest(CFG.tilt):null;
-document.querySelectorAll('.wow-tilt').forEach(function(el){if(el!==c){el.style.transform='';el.classList.remove('wow-tilt');}});
-if(!c)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-c.classList.add('wow-tilt');c.style.transform='perspective(800px) rotateY('+(x*5)+'deg) rotateX('+(-y*5)+'deg) translateY(-2px)';});
-}
-/* حلقة تقدم القراءة حول الزر */
-addEventListener('scroll',function(){var h=document.documentElement,max=h.scrollHeight-innerHeight;
-fab.style.setProperty('--p',max>0?Math.round(scrollY/max*100):0);},{passive:true});
-setTimeout(function(){say(CFG.welcome);},900);
-})();
-</script>
-<!-- /WOW-LAYER-V1 -->
+
 </body>
 
 </html>
