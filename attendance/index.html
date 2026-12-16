@@ -993,10 +993,16 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
             <input type="number" id="pasteStudentSection" value="" min="2" max="20" placeholder="فارغة = الصف وحده"></div>
           <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية (اختياري)</label>
             <input type="text" id="pasteTeacherSubject" placeholder="مثال: الرياضيات"></div>
-          <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">صف المواد الاختيارية</label>
-            <select id="pasteElecGrade"><option value="10">العاشر (10)</option><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select></div>
-          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة</label>
-            <input type="text" id="pasteElecSubject" placeholder="مثال: الفيزياء"></div>
+          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة الاختيارية</label>
+            <select id="pasteElecSubject"></select></div>
+          <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">صف المادة (حادي عشر / ثاني عشر)</label>
+            <select id="pasteElecGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select></div>
+          <div class="field" id="pasteElecNewSubjectField" style="display:none"><label for="pasteElecNewSubject">مادة جديدة للقائمة</label>
+            <div class="btnrow" style="margin:0">
+              <input type="text" id="pasteElecNewSubject" placeholder="اسم المادة" style="flex:2 1 140px">
+              <button class="btn secondary" type="button" id="pasteElecAddSubjectBtn">إضافة المادة</button>
+              <button class="btn danger" type="button" id="pasteElecDelSubjectBtn">حذف المادة المختارة</button>
+            </div></div>
         </div>
         <div class="field" style="margin-top:10px" id="pasteNamesField"><label for="pasteNames" id="pasteNamesLabel">الصق أسماء الطلاب هنا</label>
           <textarea id="pasteNames" class="rtl" rows="8" style="width:100%"></textarea>
@@ -1034,7 +1040,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <div class="field"><label for="elecSubject">المادة الاختيارية</label><input type="text" id="elecSubject" placeholder="مثال: فيزياء"></div>
         <div class="field"><label for="elecLabel">المجموعة (اختياري)</label><input type="text" id="elecLabel" placeholder="مثال: مجموعة 1"></div>
         <div class="field"><label for="elecGrade">الصف</label>
-          <select id="elecGrade"><option value="10">العاشر (10)</option><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
+          <select id="elecGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
         </div>
       </div>
       <div class="field" style="margin-top:10px"><label for="elecPaste">أسماء طلاب المادة</label>
@@ -1438,7 +1444,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
     </div>
 
     <div class="card" id="sec-electives">
-      <h2>المواد الاختيارية — العاشر والحادي عشر والثاني عشر</h2>
+      <h2>المواد الاختيارية — الحادي عشر والثاني عشر</h2>
       <div class="lock-note" data-lock="data">التعديل للمدير/المسؤول فقط بحسب الصلاحيات — ادخل لوحة المدير برمزه، أو اطلب من المسؤول منح دورك صلاحية «تعديل البيانات».</div>
       <p class="hint"><b>الأسرع:</b> الصق أسماء طلاب كل مادة من تبويب «الاستيراد» (زر «طلاب المواد الاختيارية وموادهم») فيُنشئ المجموعة بطلابها بعد معاينة المطابقة. أو أنشئ مجموعة يدوياً هنا باختيار الصف 10 أو 11 أو 12 والمادة ثم لمس أسماء طلابها. أنشئ مجموعة لكل مادة اختيارية تضم <b>بعض طلاب الصف فقط</b> (من شعبة واحدة أو أكثر)، ويمكن للطالب الواحد أن يكون في أكثر من مجموعة اختيارية. عند اختيار المجموعة في حصة، يقتصر التسجيل بخريطة المقاعد والعدّاد والغائبون وتقرير الحصة على طلاب المجموعة وحدها — ولا يُحتسب بقية طلاب الصف غائبين عن حصة ليست لهم.</p>
       <form id="groupForm">
@@ -1446,7 +1452,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
           <div class="field"><label for="gSubject">المادة الاختيارية</label><input type="text" id="gSubject" required placeholder="مثال: فيزياء"></div>
           <div class="field"><label for="gLabel">اسم المجموعة</label><input type="text" id="gLabel" placeholder="مثال: مجموعة 1"></div>
           <div class="field"><label for="gGrade">الصف</label>
-            <select id="gGrade"><option value="10">العاشر (10)</option><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
+            <select id="gGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select>
           </div>
           <div class="field"><label for="gSearch">بحث في طلاب الصف</label><input type="search" id="gSearch" placeholder="ابحث بالاسم أو الرقم…"></div>
         </div>
@@ -1718,6 +1724,7 @@ var state = {
   records: {},          /* "date|session|scope" -> { studentId: {status, time, method} } scope: all | cls:.. | grp:.. */
   mode: "absent",
   extraClasses: [], /* لا صفوف افتراضية: تُنشأ فقط من كشف مستورد أو إضافة المدير */
+  electiveSubjects: null, /* قائمة مواد اختيارية مخصصة عند تعديلها — null تعني القائمة الجاهزة */
   groups: [], /* لا مجموعات اختيارية افتراضية — تُستورد كشوفها كاملة أو تُنشأ يدوياً */ /* مجموعات المواد الاختيارية 11/12: {id,subject,label,grade,members:[ids]} */
   year: "", term: "الفصل الأول",
   holidays: [],         /* {date,label} */
@@ -1788,7 +1795,7 @@ var lastSavedJson=null, saveTimer=null, saveWarned=false;
 function persistedState(){
   return {v:1,
     students:state.students, isDemo:state.isDemo, records:state.records, mode:state.mode,
-    extraClasses:state.extraClasses, groups:state.groups, year:state.year, term:state.term,
+    extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, year:state.year, term:state.term,
     holidays:state.holidays, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
@@ -1840,6 +1847,7 @@ function applyPersisted(data){
   if(data.mode==="absent"||data.mode==="late"||data.mode==="present") state.mode=data.mode;
   if(Array.isArray(data.extraClasses)) state.extraClasses=data.extraClasses.map(function(c){return String(c);});
   var g=objArray(data.groups); if(g) state.groups=g;
+  state.electiveSubjects=Array.isArray(data.electiveSubjects)?data.electiveSubjects.map(function(x){return String(x);}).filter(Boolean):null;
   if(typeof data.year==="string") state.year=data.year;
   if(data.term==="الفصل الأول"||data.term==="الفصل الثاني") state.term=data.term;
   var h=objArray(data.holidays); if(h) state.holidays=h;
@@ -2052,7 +2060,7 @@ function visibleClasses(){
 }
 function visibleStudents(){
   if(state.currentRole==="teacher"&&!currentTeacher()) return [];
-  return state.students;
+  return state.students.filter(function(x){return !x.electiveOnly;});
 }
 function visibleGroups(){
   if(state.currentRole==="teacher"&&!currentTeacher()) return [];
@@ -2106,9 +2114,9 @@ function scopeStudents(){
   if(isReserveOn()){
     /* الاحتياط: نطاقه صف/مجموعة الاحتياط وحدها — لا تنفتح بيانات أخرى */
     if(g) return groupMembers(g);
-    return state.students.filter(function(s){return s.cls===reserveActive.cls;});
+    return state.students.filter(function(s){return s.cls===reserveActive.cls&&!s.electiveOnly;});
   }
-  if(g) return groupMembers(g).filter(function(s){return ids[s.id];});
+  if(g) return groupMembers(g);
   return isClassSession()?vis.filter(function(s){return s.cls===$("classSelect").value;}):vis;
 }
 /* خريطة المقاعد: نطاق التأكيد هو الصف المعروض نفسه حتى قبل الطابور وفي الطابور،
@@ -2601,9 +2609,9 @@ function render(){
   if(grp){
     $("classTable").innerHTML="<tr><td><b>اختياري: "+esc(groupName(grp))+"</b></td><td>"+st.total+"</td><td>"+st.present+"</td><td>"+st.absentNoExcuse+"</td><td>"+st.authorized+"</td><td>"+st.late+"</td><td>"+(st.total?Math.round(st.present/st.total*100)+"٪":"—")+"</td></tr>";
   } else {
-    var scopeCls=isClassSession()?[$("classSelect").value]:visibleClasses().filter(function(c){return state.students.some(function(x){return x.cls===c;});});
+    var scopeCls=isClassSession()?[$("classSelect").value]:visibleClasses().filter(function(c){return state.students.some(function(x){return canonicalClass(x.cls)===canonicalClass(c)&&!x.electiveOnly;});});
     $("classTable").innerHTML=scopeCls.map(function(c){
-      var s=statsFor(isClassSession()?all:visibleStudents().filter(function(x){return x.cls===c;}));
+      var s=statsFor(isClassSession()?all:visibleStudents().filter(function(x){return canonicalClass(x.cls)===canonicalClass(c);}));
       return "<tr><td><b>"+esc(c)+"</b></td><td>"+s.total+"</td><td>"+s.present+"</td><td>"+s.absentNoExcuse+"</td><td>"+s.authorized+"</td><td>"+s.late+"</td><td>"+(s.total?Math.round(s.present/s.total*100)+"٪":"—")+"</td></tr>";
     }).join("")||'<tr><td colspan="7" class="empty">لا طلاب بعد — استورد الكشف أو أضف الطلاب.</td></tr>';
   }
@@ -3370,12 +3378,12 @@ var pasteMode="students";
 var pasteHints={
   students:"",
   teachers:"",
-  elective:"الاسم: المادة، المادة"
+  elective:""
 };
 var pasteExamples={
   students:"الصق أسماء الصف المختار هنا — اسم في كل سطر",
   teachers:"",
-  elective:"الصق أسماء طلاب المادة وموادهم هنا"
+  elective:"الصق أسماء طلاب المادة المختارة هنا — اسم في كل سطر"
 };
 function pasteSetMode(mode){
   pasteMode=mode;
@@ -3388,16 +3396,18 @@ function pasteSetMode(mode){
   $("pasteTeacherField").style.display=mode==="teachers"?"":"none";
   $("pasteElecGradeField").style.display=mode==="elective"?"":"none";
   $("pasteElecSubjectField").style.display=mode==="elective"?"":"none";
+  if($("pasteElecNewSubjectField")) $("pasteElecNewSubjectField").style.display=mode==="elective"?"":"none";
+  if(mode==="elective") fillElectiveSubjectSelect();
   $("pasteNamesField").style.display=mode==="teachers"?"none":"";
   $("pasteTeacherPair").style.display=mode==="teachers"?"":"none";
   $("pastePairHint").style.display=mode==="teachers"?"":"none";
   $("pasteNamesLabel").textContent=mode==="students"?"الصق أسماء الطلاب هنا — من Word أو Excel مرة واحدة"
-    :"الصق أسماء طلاب المواد الاختيارية وموادهم هنا — من Word أو Excel مرة واحدة";
+    :"الصق أسماء طلاب المادة المختارة هنا — اسم في كل سطر";
   $("pasteNames").placeholder=pasteExamples[mode];
   $("pasteNamesHint").textContent=pasteHints[mode];
   var sb=$("pasteSaveBtn");
-  if(sb){ sb.style.display=mode==="elective"?"none":"";
-    sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":"💾 حفظ أسماء الصف المختار"; }
+  if(sb){ sb.style.display="";
+    sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":mode==="elective"?"💾 حفظ أسماء المادة المختارة":"💾 حفظ أسماء الصف المختار"; }
   if(typeof renderPasteSaved==="function") renderPasteSaved();
 }
 document.querySelectorAll("[data-paste-mode]").forEach(function(b){
@@ -3501,9 +3511,78 @@ function pasteClassLabel(cls){
   var g=String(cls).match(/\d+/); g=g?g[0]:"";
   return "الصف "+(names[g]||cls)+" ("+cls+")";
 }
+
+/* ---------- المواد الاختيارية: قائمة مواد منسدلة وحفظ لكل مادة وحدها ---------- */
+var electiveSubjectDefaults=["الفيزياء","الكيمياء","الأحياء","الرياضيات البحتة","الرياضيات التطبيقية","اللغة الإنجليزية","اللغة العربية","التربية الإسلامية","الدراسات الاجتماعية","تقنية المعلومات","الجغرافيا","التاريخ","علم النفس","الاقتصاد","المحاسبة","إدارة الأعمال","الفنون التشكيلية","الرياضة المدرسية","المهارات الحياتية","الفرنسية"];
+function electiveSubjectList(){
+  var base=Array.isArray(state.electiveSubjects)?state.electiveSubjects.slice():electiveSubjectDefaults.slice();
+  (state.groups||[]).forEach(function(g){ if(g.subject&&base.indexOf(g.subject)<0) base.push(g.subject); });
+  return base;
+}
+function fillElectiveSubjectSelect(keep){
+  var sel=$("pasteElecSubject"); if(!sel) return;
+  var cur=keep||sel.value;
+  var list=electiveSubjectList();
+  sel.innerHTML=list.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join("");
+  if(cur&&list.indexOf(cur)>-1) sel.value=cur;
+}
+function electiveGroup(subject,grade,create){
+  var g=(state.groups||[]).filter(function(x){return x.subject===subject&&String(x.grade)===String(grade)&&!(x.label||"");})[0];
+  if(!g&&create){
+    g={id:"grp"+Date.now()+Math.floor(Math.random()*99999),subject:subject,label:"",grade:String(grade),members:[]};
+    state.groups.push(g);
+  }
+  return g||null;
+}
+function electiveMembers(subject,grade){
+  var g=electiveGroup(subject,grade,false);
+  return g?groupMembers(g):[];
+}
+/* كل سطر ملصق اسمٌ يُحفظ ويُعدّ: لا حذف صامت لأي سطر، والمكرر حرفياً يبقى ويُنبَّه عنه */
+function pasteParseNamesKeepAll(text){
+  var names=[],skipped=[];
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    if(!line.trim()) return;
+    var cells=(line.indexOf("\t")>-1?line.split("\t"):line.split(/\s*[|;]\s*/)).map(impNorm).filter(Boolean);
+    var joined=cells.join(" ");
+    if(/^(اسم الطالب|أسماء الطلاب|الاسم|م|مسلسل|الرقم)(\s|$)/.test(joined)&&/(الصف|الشعبة|المادة|اسم الطالب)/.test(joined)){ skipped.push(line.trim()); return; }
+    var name="";
+    if(cells.length>1){
+      var cands=cells.filter(function(c){return /[؀-ۿ]/.test(c)&&!impClassOf(c)&&impSubjects.indexOf(c)<0&&!/^(عماني|عُماني|مصري|سوري|أردني|هندي|ذكر|أنثى)$/.test(c);})
+        .sort(function(a,b){return b.length-a.length;});
+      name=cands.length?impCleanName(cands[0]):"";
+    } else {
+      name=impCleanName(cells[0]||"");
+    }
+    if(!name||!/[؀-ۿ]/.test(name)){ skipped.push(line.trim()); return; }
+    names.push(name);
+  });
+  var seen={},dups=0;
+  names.forEach(function(n){ if(seen[n]) dups++; seen[n]=1; });
+  return {names:names,skipped:skipped,duplicates:dups};
+}
 function renderPasteSaved(){
   var box=$("pasteSavedList"); if(!box) return;
-  if(pasteMode==="elective"){ box.innerHTML=""; return; }
+  if(pasteMode==="elective"){
+    fillElectiveSubjectSelect();
+    var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
+    var mem=electiveMembers(subject,grade);
+    var others=electiveSubjectList().filter(function(x){return x!==subject;});
+    var eh='<div class="card" style="margin:0"><h3 style="margin:4px 0">أسماء «'+esc(subject)+'» — الصف '+esc(grade)+' المحفوظة على هذا الجهاز ('+mem.length+')</h3>';
+    mem.forEach(function(st,i){
+      var opts=others.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join("");
+      eh+='<div class="btnrow" style="align-items:center;margin:6px 0"><b>'+(i+1)+'</b>'
+        +'<input data-elec-student-name="'+esc(st.id)+'" value="'+esc(st.name)+'" style="flex:2 1 160px" aria-label="اسم الطالب">'
+        +'<button class="btn secondary" type="button" data-elec-student-edit="'+esc(st.id)+'">حفظ التعديل</button>'
+        +'<select data-elec-student-to="'+esc(st.id)+'" aria-label="ترحيل إلى مادة">'+opts+'</select>'
+        +'<button class="btn secondary" type="button" data-elec-student-move="'+esc(st.id)+'">ترحيل</button>'
+        +'<button class="btn danger" type="button" data-elec-student-del="'+esc(st.id)+'">حذف من المادة</button></div>';
+    });
+    eh+='<div class="btnrow" style="align-items:center;margin-top:10px">'
+      +'<input id="elecAddOneName" placeholder="إضافة اسم واحد إلى «'+esc(subject)+'»" style="flex:2 1 180px">'
+      +'<button class="btn" type="button" id="elecAddOneBtn">إضافة وحفظ</button></div>';
+    box.innerHTML=eh+"</div>"; return;
+  }
   if(pasteMode==="teachers"){
     var named=(state.teachers||[]).filter(function(t){return t.name;});
     var html='<div class="card" style="margin:0"><h3 style="margin:4px 0">المعلمون المحفوظون على هذا الجهاز ('+named.length+')</h3>';
@@ -3518,7 +3597,7 @@ function renderPasteSaved(){
     box.innerHTML=html+"</div>"; return;
   }
   var cls=pasteSelectedCls();
-  var list=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);});
+  var list=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls)&&!x.electiveOnly;});
   var opts=""; for(var g=5;g<=12;g++) opts+='<option value="'+g+'"'+(String(g)===String(cls)?" selected":"")+">صف "+g+"</option>";
   var html2='<div class="card" style="margin:0"><h3 style="margin:4px 0">أسماء '+pasteClassLabel(cls)+' المحفوظة على هذا الجهاز ('+list.length+')</h3>'
     ;
@@ -3564,27 +3643,51 @@ function pasteSaveDirect(){
     pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). يبقون بعد إغلاق الصفحة وفتحها، ويمكنك تعديلهم من القائمة أسفل.");
     return;
   }
+  if(pasteMode==="elective"){
+    var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
+    if(!subject){ feedback($("importFeedback"),"err","اختر المادة الاختيارية من القائمة أولاً."); return; }
+    if(!$("pasteNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء طلاب «"+subject+"» أولاً، ثم اضغط «حفظ أسماء المادة المختارة»."); return; }
+    var parsed=pasteParseNamesKeepAll($("pasteNames").value);
+    if(!parsed.names.length){ feedback($("importFeedback"),"err","لم أجد أسماء في الملصق — الصق الاسم في كل سطر."); return; }
+    var usedE={}; state.students.forEach(function(x){usedE[x.id]=1;});
+    var ids=parsed.names.map(function(name){
+      var ex=state.students.filter(function(x){return x.name===name&&gradeOf(x.cls)===String(grade);})[0];
+      if(ex) return ex.id;
+      var k=1,nid; do{ nid=grade+"-E"+String(k).padStart(2,"0"); k++; }while(usedE[nid]);
+      usedE[nid]=1;
+      state.students.push({id:nid,name:name,cls:String(grade),seat:"",electiveOnly:true}); /* لا يختلط بكشف الصف العادي */
+      return nid;
+    });
+    var grp=electiveGroup(subject,grade,true);
+    grp.members=ids.slice();
+    state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
+    $("pasteNames").value=""; $("pastePreview").innerHTML="";
+    audit("حفظ أسماء مادة اختيارية","حُفظ "+ids.length+" طالباً في «"+subject+"» صف "+grade+" محلياً — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُفظت أسماء «"+subject+"» — الصف "+grade+": "+ids.length+" طالباً على هذا الجهاز. بقية المواد لم تتغير، وتبقى القائمة بعد إغلاق التطبيق وفتحه."
+      +(parsed.duplicates?" تنبيه: "+parsed.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
+      +(parsed.skipped.length?" وتُرك "+parsed.skipped.length+" سطراً لا يحمل اسماً (ترويسة أو فارغ).":""));
+    return;
+  }
   if(pasteMode!=="students") return;
   var cls=pasteSelectedCls();
   if(!$("pasteNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء "+pasteClassLabel(cls)+" أولاً، ثم اضغط «حفظ أسماء الصف المختار»."); return; }
-  pasteParseStudents($("pasteNames").value);
-  /* كل الأسماء الملصقة هنا تخص الصف المختار وحده مهما ورد في النص */
-  var names=[],seenN={};
-  impPending.students.forEach(function(r){ if(!seenN[r.name]){seenN[r.name]=1;names.push(r.name);} });
-  if(!names.length){ feedback($("importFeedback"),"err","لم أجد أسماء طلاب صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والصف."); return; }
+  /* كل سطر ملصق اسمٌ يُحفظ ويُعدّ في الصف المختار وحده: لا حذف للمكرر ولا رفض صامت */
+  var parsedCls=pasteParseNamesKeepAll($("pasteNames").value);
+  var names=parsedCls.names;
+  if(!names.length){ feedback($("importFeedback"),"err","لم أجد أسماء في الملصق — الصق الاسم في كل سطر."); return; }
   var oldInCls=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);});
   var byName={}; oldInCls.forEach(function(x){byName[x.name]=x;});
   var usedIds={}; state.students.forEach(function(x){ if(canonicalClass(x.cls)!==canonicalClass(cls)) usedIds[x.id]=1; });
   var grade=(cls.match(/\d+/)||["5"])[0],sec=sectionOf(cls);
   var incoming=names.map(function(name,i){
-    var prev=byName[name];
+    var prev=byName[name]; if(prev) delete byName[name];
     var id=prev?prev.id:(grade+(sec>1?("-"+sec):"")+"-"+String(i+1).padStart(2,"0"));
     var base=id,k=1; while(usedIds[id]){k++;id=base+"-"+k;}
     usedIds[id]=1;
-    var o=prev?Object.assign({},prev):{}; o.id=id; o.name=name; o.cls=cls; o.seat=String(i+1); return o;
+    var o=prev?Object.assign({},prev):{}; o.id=id; o.name=name; o.cls=cls; o.seat=String(i+1); delete o.electiveOnly; return o;
   });
   var keepIds={}; incoming.forEach(function(x){keepIds[x.id]=1;});
-  state.students=state.students.filter(function(x){return canonicalClass(x.cls)!==canonicalClass(cls);}).concat(incoming);
+  state.students=state.students.filter(function(x){return canonicalClass(x.cls)!==canonicalClass(cls)||x.electiveOnly;}).filter(function(x){return !keepIds[x.id];}).concat(incoming);
   (state.groups||[]).forEach(function(g){ g.members=(g.members||[]).filter(function(id){return byId(id);}); });
   Object.keys(state.studentPins||{}).forEach(function(id){ if(!byId(id)) delete state.studentPins[id]; });
   state.extraClasses=classesOfStudents(state.students);
@@ -3593,7 +3696,9 @@ function pasteSaveDirect(){
   impPending={students:[],teachers:[],unknown:[]};
   $("pasteNames").value=""; $("pastePreview").innerHTML="";
   audit("حفظ كشف صف باللصق","حُفظ "+incoming.length+" طالباً في صف "+cls+" محلياً على الجهاز — بلا أسماء في سجل التدقيق");
-  pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": "+incoming.length+" طالباً على هذا الجهاز. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده.");
+  pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": "+incoming.length+" طالباً على هذا الجهاز. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده."
+    +(parsedCls.duplicates?" تنبيه: "+parsedCls.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
+    +(parsedCls.skipped.length?" وتُرك "+parsedCls.skipped.length+" سطراً لا يحمل اسماً (ترويسة أو فارغ).":""));
 }
 $("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
 /* تبديل الصف: تُمسح خانة اللصق والمعاينة حتى لا تظهر أسماء الصف السابق، وتُعرض قائمة الصف المختار وحده */
@@ -3607,6 +3712,40 @@ function pasteClassChanged(){
     feedback($("importFeedback"),"ok",pasteClassLabel(cls)+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء هذا الصف ثم اضغط «حفظ أسماء الصف المختار»."));
   }
 }
+
+function pasteElectiveChanged(){
+  $("pasteNames").value=""; $("pastePreview").innerHTML="";
+  renderPasteSaved();
+  var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
+  var n=electiveMembers(subject,grade).length;
+  feedback($("importFeedback"),"ok","«"+subject+"» — الصف "+grade+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء طلاب هذه المادة ثم اضغط «حفظ أسماء المادة المختارة»."));
+}
+$("pasteElecSubject").addEventListener("change",pasteElectiveChanged);
+$("pasteElecGrade").addEventListener("change",pasteElectiveChanged);
+$("pasteElecAddSubjectBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("importFeedback"),"err","إضافة مادة للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
+  var v=impNorm($("pasteElecNewSubject").value);
+  if(!v){ feedback($("importFeedback"),"err","اكتب اسم المادة الجديدة أولاً."); return; }
+  if(electiveSubjectList().indexOf(v)>-1){ feedback($("importFeedback"),"err","«"+v+"» موجودة في القائمة أصلاً."); return; }
+  if(!Array.isArray(state.electiveSubjects)) state.electiveSubjects=electiveSubjectDefaults.slice();
+  state.electiveSubjects.push(v);
+  $("pasteElecNewSubject").value="";
+  fillElectiveSubjectSelect(v); saveState(); renderPasteSaved();
+  feedback($("importFeedback"),"ok","✓ أُضيفت «"+v+"» إلى قائمة المواد الاختيارية وحُفظت على هذا الجهاز. الصق أسماء طلابها ثم احفظ.");
+});
+$("pasteElecDelSubjectBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("importFeedback"),"err","حذف مادة للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
+  var subject=$("pasteElecSubject").value; if(!subject) return;
+  var gs=(state.groups||[]).filter(function(g){return g.subject===subject;});
+  var total=gs.reduce(function(a,g){return a+(g.members||[]).length;},0);
+  if(!confirm("حذف «"+subject+"» من قائمة المواد الاختيارية؟"+(total?"\n\nلها "+total+" طالباً محفوظاً وستُحذف قوائمها معها.":""))) return;
+  if(!Array.isArray(state.electiveSubjects)) state.electiveSubjects=electiveSubjectDefaults.slice();
+  state.electiveSubjects=state.electiveSubjects.filter(function(x){return x!==subject;});
+  state.groups=(state.groups||[]).filter(function(g){return g.subject!==subject;});
+  audit("حذف مادة اختيارية","حُذفت «"+subject+"» وقوائمها من هذا الجهاز");
+  fillElectiveSubjectSelect(); saveState(); render(); renderPasteSaved();
+  feedback($("importFeedback"),"ok","✓ حُذفت «"+subject+"» من قائمة المواد الاختيارية.");
+});
 $("pasteStudentClass").addEventListener("change",pasteClassChanged);
 if($("pasteStudentSection")) $("pasteStudentSection").addEventListener("change",pasteClassChanged);
 /* تعديل وحذف وترحيل من القائمة المحفوظة */
@@ -3614,11 +3753,52 @@ $("pasteSavedList").addEventListener("click",function(ev){
   var b=ev.target.closest("button"); if(!b) return;
   if(!isManager()){ feedback($("importFeedback"),"err","التعديل للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
   var id;
+  if(b.id==="elecAddOneBtn"){
+    var subject2=$("pasteElecSubject").value, grade2=$("pasteElecGrade").value;
+    var nm2=impCleanName($("elecAddOneName").value);
+    if(!nm2||!/[؀-ۿ]/.test(nm2)){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً."); return; }
+    var ex2=state.students.filter(function(x){return x.name===nm2&&gradeOf(x.cls)===String(grade2);})[0];
+    var sid2;
+    if(ex2) sid2=ex2.id;
+    else{ var used2={},k2=1; state.students.forEach(function(x){used2[x.id]=1;});
+      do{ sid2=grade2+"-E"+String(k2).padStart(2,"0"); k2++; }while(used2[sid2]);
+      state.students.push({id:sid2,name:nm2,cls:String(grade2),seat:"",electiveOnly:true}); }
+    var g2=electiveGroup(subject2,grade2,true);
+    var dup2=g2.members.indexOf(sid2)>-1;
+    if(!dup2) g2.members.push(sid2);
+    state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
+    audit("إضافة طالب لمادة اختيارية","أُضيف طالب إلى «"+subject2+"» صف "+grade2+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave(dup2?"هذا الاسم محفوظ أصلاً في «"+subject2+"» — لم يتغير شيء.":"✓ أُضيف الاسم وحُفظ في «"+subject2+"» — الصف "+grade2+" — الآن "+g2.members.length+" طالباً.");
+    return;
+  }
+  if((id=b.getAttribute("data-elec-student-edit"))){
+    var ste=byId(id),inpe=document.querySelector('[data-elec-student-name="'+id+'"]');
+    var nme=impCleanName(inpe?inpe.value:"");
+    if(!ste||!nme){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً."); return; }
+    ste.name=nme; audit("تعديل اسم طالب مادة اختيارية","رقم "+id+" — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُفظ تعديل الاسم في «"+$("pasteElecSubject").value+"»."); return;
+  }
+  if((id=b.getAttribute("data-elec-student-del"))){
+    var gd=electiveGroup($("pasteElecSubject").value,$("pasteElecGrade").value,false); if(!gd) return;
+    if(!confirm("حذف هذا الطالب من «"+gd.subject+"»؟ يبقى في كشف صفه.")) return;
+    gd.members=gd.members.filter(function(m){return m!==id;});
+    audit("حذف طالب من مادة اختيارية","رقم "+id+" من «"+gd.subject+"» — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُذف الطالب من «"+gd.subject+"» وبقي "+gd.members.length+" طالباً."); return;
+  }
+  if((id=b.getAttribute("data-elec-student-move"))){
+    var gm=electiveGroup($("pasteElecSubject").value,$("pasteElecGrade").value,false);
+    var selm=document.querySelector('[data-elec-student-to="'+id+'"]');
+    if(!gm||!selm||!selm.value) return;
+    var gt=electiveGroup(selm.value,$("pasteElecGrade").value,true);
+    gm.members=gm.members.filter(function(m){return m!==id;});
+    if(gt.members.indexOf(id)<0) gt.members.push(id);
+    audit("ترحيل طالب بين مواد اختيارية","رقم "+id+" من «"+gm.subject+"» إلى «"+gt.subject+"» — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ رُحّل الطالب من «"+gm.subject+"» إلى «"+gt.subject+"» وحُفظ."); return;
+  }
   if(b.id==="pasteAddOneBtn"){
     var cls=pasteSelectedCls(),name=impCleanName($("pasteAddOneName").value);
     if(!impIsName(name)){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً من كلمتين على الأقل."); return; }
-    if(state.students.some(function(x){return x.name===name&&canonicalClass(x.cls)===canonicalClass(cls);})){
-      feedback($("importFeedback"),"err","هذا الاسم محفوظ أصلاً في "+pasteClassLabel(cls)+"."); return; }
+    var dupOne=state.students.some(function(x){return x.name===name&&canonicalClass(x.cls)===canonicalClass(cls);});
     var grade=(cls.match(/\d+/)||["5"])[0],sec=sectionOf(cls),used={},k=1;
     state.students.forEach(function(x){used[x.id]=1;});
     var nid=grade+(sec>1?("-"+sec):"")+"-"+String(state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+1).padStart(2,"0");
@@ -3626,7 +3806,7 @@ $("pasteSavedList").addEventListener("click",function(ev){
     state.students.push({id:nid,name:name,cls:cls,seat:String(state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+1)});
     state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
     audit("إضافة طالب","أُضيف طالب إلى صف "+cls+" — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ أُضيف الاسم وحُفظ في "+pasteClassLabel(cls)+" — الآن "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+" طالباً.");
+    pasteAfterSave("✓ أُضيف الاسم وحُفظ في "+pasteClassLabel(cls)+" — الآن "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+" طالباً."+(dupOne?" تنبيه: الاسم مكرر حرفياً مع اسم محفوظ وحُفظ كما هو.":""));
     return;
   }
   if((id=b.getAttribute("data-saved-student-edit"))){
@@ -5363,7 +5543,7 @@ function applyEditGates(){
       /* أزرار نوع اللصق وحقول اللصق والمعاينة تعمل دائماً محلياً — الاعتماد وحده للمدير داخل معالج الاعتماد */
       if(el.type==="file"||el.classList.contains("file-pick")||el.hasAttribute("data-paste-mode")||
          ["pasteNames","pasteTeacherNames","pasteTeacherSubjects","pasteStudentClass","pasteStudentSection",
-          "pasteTeacherSubject","pasteElecGrade","pasteElecSubject","pastePreviewBtn","pasteExampleBtn","pasteClearBtn",
+          "pasteTeacherSubject","pasteElecGrade","pasteElecSubject","pasteElecNewSubject","pasteElecAddSubjectBtn","pasteElecDelSubjectBtn","pastePreviewBtn","pasteExampleBtn","pasteClearBtn",
           "elecSubject","elecLabel","elecGrade","elecPaste","elecPasteBtn"].indexOf(el.id)>-1){ el.disabled=false; return; }
       el.disabled=!allowed;
     });
@@ -7531,9 +7711,9 @@ if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(
 console.log("%cحضور بلا ورق — الملكية الفكرية والتصميم والمحتوى: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)، محافظة مسندم. جميع الحقوق محفوظة.","font-weight:bold");
 /* ===== الفصلان: لقطات ونقل ومقارنة وتقارير ===== */
 function semClone(x){return JSON.parse(JSON.stringify(x==null?null:x));}
-function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
+function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),electiveSubjects:semClone(state.electiveSubjects),extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
 function semSaveCurrent(){ if(!state.semesters)state.semesters={"الفصل الأول":null,"الفصل الثاني":null}; state.semesters[state.term]=semSnapshot(); }
-function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year;} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
+function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.electiveSubjects=Array.isArray(snap.electiveSubjects)?snap.electiveSubjects:null;state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year;} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
 function semSwitchTo(term){ if(term===state.term)return; semSaveCurrent(); var snap=state.semesters[term]; if(snap){semLoad(term,snap);}else{/* فصل جديد: نفس الكشوف قابلة للتعديل، سجل غياب نظيف */ var keep={students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses)}; state.records={};state.confirmations={};state.exams=[];state.examRecords={};state.term=term; semSaveCurrent();} render(); toast("الفصل الحالي: "+term+" — بيانات الفصل الآخر محفوظة منفصلة."); }
 function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0,sessions:0,byClass:{}}; if(!snap)return st; st.students=(snap.students||[]).length; st.teachers=(snap.teachers||[]).filter(function(t){return t.name;}).length; var cls={}; (snap.students||[]).forEach(function(x){cls[x.id]=x.cls; if(!st.byClass[x.cls])st.byClass[x.cls]={absent:0,late:0,present:0,students:0}; st.byClass[x.cls].students++;}); Object.keys(snap.records||{}).forEach(function(k){st.sessions++; Object.keys(snap.records[k]).forEach(function(id){var v=snap.records[k][id]; if(v.status==="absent")st.absent++; else if(v.status==="late")st.late++; else if(v.status==="present")st.present++; var c=cls[id]||"غير معروف"; if(!st.byClass[c])st.byClass[c]={absent:0,late:0,present:0,students:0}; if(v.status==="absent")st.byClass[c].absent++; else if(v.status==="late")st.byClass[c].late++; else if(v.status==="present")st.byClass[c].present++;});}); return st; }
 function semBoth(){ semSaveCurrent(); return {"الفصل الأول":state.semesters["الفصل الأول"],"الفصل الثاني":state.semesters["الفصل الثاني"]}; }
