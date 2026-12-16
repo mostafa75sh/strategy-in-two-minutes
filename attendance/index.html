@@ -525,6 +525,13 @@ body.teacher-only #boardTitle::after{content:"دخول المعلم بكوده";
 body.teacher-only #switchRoleBtn{display:none}
 body.no-teacher-identity #sessionSwitchBar{display:none}
 @media print{#pwaTopBtns,.pwaInstallClone,#teacherPageHead,#sessionSwitchBar{display:none!important}}
+@media print{
+  body.printing-cards header.top,body.printing-cards nav.tabs,body.printing-cards .floatnav,body.printing-cards .print-head,body.printing-cards .toast{display:none!important}
+  body.printing-cards section.panel{display:none!important}
+  body.printing-cards #panel-cards{display:block!important}
+  body.printing-cards #panel-cards .no-print{display:none!important}
+  body.printing-cards .wrap{padding:0!important;margin:0!important;max-width:none!important}
+}
 </style>
 
 <!-- ======= شاشة البداية: دخول المدير فقط — كل الإعدادات داخل التطبيق بعد الدخول ======= -->
@@ -756,6 +763,33 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <button class="btn secondary" type="button" id="myPinCancelBtn">إلغاء — أبقى على كلمتي الحالية</button></div>
       </form>
     </div>
+    <div class="card no-print" id="mgrQuickActions" hidden>
+      <div class="btnrow" style="margin:0">
+        <button class="btn big" type="button" id="activateAllCodesBtn" style="flex:1 1 240px">✅ تفعيل كل أكواد المعلمين الآن</button>
+        <button class="btn big" type="button" id="quickTeacherAccountsBtn" style="flex:1 1 240px">🔑 حسابات المعلمين وأكوادهم</button>
+        <button class="btn accent big" type="button" id="quickCardsBtn" style="flex:1 1 240px">🪪 بطاقات المعلمين والطلاب وطباعتها</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px;align-items:center">
+        <input id="testTeacherCode" type="text" placeholder="اكتب كود معلم للتجربة" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1 1 160px;direction:ltr;text-align:center;font-size:1.1rem;padding:10px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink)">
+        <button class="btn secondary big" type="button" id="testTeacherLoginBtn" style="flex:1 1 200px">🧪 اختبار دخول معلم</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn big" type="button" id="simpleImportBtn" style="flex:1 1 220px">✏️ إدخال الأسماء وحفظها</button>
+        <button class="btn secondary big" type="button" id="simpleCountsBtn" style="flex:1 1 200px">🔎 مراجعة الأعداد</button>
+        <button class="btn secondary big" type="button" id="simpleBackupBtn" style="flex:1 1 200px">💾 نسخة احتياطية</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn accent big" type="button" id="newGrade5Btn" style="flex:1 1 220px">🌱 إضافة الصف الخامس الجديد</button>
+        <button class="btn secondary big" type="button" id="newTermBtn" style="flex:1 1 200px">📘 بدء فصل دراسي جديد</button>
+        <button class="btn secondary big" type="button" id="newYearBtn" style="flex:1 1 200px">🗓️ بدء سنة جديدة</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px;align-items:center">
+        <input id="studentCodeLookup" type="text" placeholder="كود طالب لجلب غيابه الحالي والماضي" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1 1 200px;direction:ltr;text-align:center;font-size:1.05rem;padding:10px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink)">
+        <button class="btn secondary big" type="button" id="studentCodeLookupBtn" style="flex:1 1 200px">🧾 جلب غياب طالب بكوده</button>
+      </div>
+      <div class="feedback" id="activateAllFeedback" role="status"></div>
+      </div>
+    </div>
     <div class="stats">
       <div class="stat"><div class="n" id="stTotal">0</div><div class="t">إجمالي الطلاب</div></div>
       <div class="stat present"><div class="n" id="stPresent">0</div><div class="t">حاضر</div></div>
@@ -770,6 +804,8 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <thead><tr><th>الصف</th><th>الطلاب</th><th>حاضر</th><th>غائب بلا عذر</th><th>مستأذنون بإذن</th><th>متأخر</th><th>النسبة</th></tr></thead>
         <tbody id="classTable"></tbody>
       </table></div>
+      <div class="btnrow no-print" style="margin-top:12px"><button class="btn secondary" type="button" id="countsReviewBtn">🔎 مراجعة الأعداد</button></div>
+      <div id="countsReview" hidden></div>
     </div>
     <div class="card">
       <h2>الغائبون بلا عذر معروف</h2>
@@ -948,11 +984,11 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   <!-- ======= بطاقات اختيارية: معلمون، وطالب احتياطي فقط ======= -->
   <section class="panel" id="panel-cards">
     <div class="card no-print">
-      <h2>بطاقات اختيارية — لا حاجة لبطاقة طالب</h2>
-      <p class="hint"><b>التسجيل الأساسي لا يحتاج أي بطاقة طالب:</b> خريطة المقاعد على هاتف المعلم تكفي. هنا بطاقات <b>المعلمين</b> (الكود الفريد كبيراً، والاسم إن ربطه المدير محلياً) لمن يريدها، وبطاقات طلاب <b>اختيارية احتياطية فقط</b> إن قررت المدرسة إبقاءها — عدم طباعتها أو ضياعها لا يؤثر في التسجيل إطلاقاً. تُطبع من هذا الجهاز المحلي فقط ثم تُقصّ على الخطوط المتقطعة بعلامة ✂. بطاقات المعلمين تحمل أكوادهم الفريدة فلا يولّدها إلا المدير (أو المعلم بطاقته هو فقط) وتُسلَّم لكل معلم بيده ولا تُشارك.</p>
+      <h2>المعلمون والطلاب وبطاقاتهم — جاهزة تلقائياً عند الحفظ</h2>
+      <p class="hint">لا توليد يدوياً: مجرد ما تضغط «حفظ المعلمين» أو «حفظ أسماء الصف» تظهر البطاقات هنا مباشرة جاهزة للطباعة، ويدخل كل معلم بكوده فوراً. عدّل اسم المعلم أو كوده أو أضف بطاقة جديدة من الشاشة نفسها أسفل، ثم احفظ فينعكس فوراً على البطاقة والدخول.</p>
       <div class="grid2">
         <div class="field"><label for="cardType">نوع البطاقات</label>
-          <select id="cardType"><option value="teacher">بطاقات المعلمين</option><option value="student">بطاقات طلاب اختيارية احتياطية فقط</option></select>
+          <select id="cardType"><option value="teacher">بطاقات المعلمين</option><option value="student">بطاقات الطلاب</option></select>
         </div>
         <div class="field"><label for="cardScope">الصف أو المجموعة أو المعلم</label><select id="cardScope"></select></div>
         <div class="field"><label for="cardPerPage">عدد البطاقات في الصفحة الواحدة</label>
@@ -960,13 +996,18 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         </div>
       </div>
       <div class="btnrow">
-        <button class="btn" id="genCardsBtn">توليد البطاقات المختارة</button>
-        <button class="btn secondary" id="genAllCardsBtn">توليد الكل</button>
+        <button class="btn accent big" type="button" id="printCardsBtn">🖨️ طباعة البطاقات</button>
+        <button class="btn big" type="button" id="addTeacherCardBtn">➕ إضافة بطاقة معلم جديدة</button>
       </div>
       <p class="small" id="cardNote"></p>
     </div>
+    <div class="card no-print" id="teacherEditScreen">
+      <h2>تعديل المعلمين وبطاقاتهم</h2>
+      <p class="hint">عدّل اسم المعلم أو مادته أو كود بطاقته/كود دخوله نفسه، أو أضف بطاقة جديدة، ثم احفظ — تنعكس البطاقة والدخول فوراً، ولا رسالة «حساب مقفل» لأي معلم محفوظ أبداً.</p>
+      <div id="teacherEditMount"></div>
+    </div>
     <div class="card">
-      <div class="sheet" id="cardSheet"><div class="empty">اختر النوع والصف أو المجموعة وعدد البطاقات في الصفحة، ثم اضغط «توليد البطاقات المختارة» لعرض صفحات جاهزة للطباعة والقص والتوزيع.</div></div>
+      <div class="sheet" id="cardSheet"><div class="empty">احفظ المعلمين أو أسماء صف من «إدخال الأسماء» وستظهر البطاقات هنا مباشرة جاهزة للطباعة والقص والتوزيع — بلا أي زر توليد.</div></div>
     </div>
   </section>
 
@@ -1029,6 +1070,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         </div>
         <p class="hint" style="margin:8px 0 0">بياناتك محفوظة على هذا الجهاز وفي هذا التطبيق نفسه ولا تضيع بالقفل. فتح الرابط في متصفح أو تطبيق آخر يظهر فارغاً لأنه تخزين مختلف — انقل بياناتك إليه بتصدير نسخة من هنا واستيرادها هناك.</p>
       </div>
+      <details class="no-print" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer;padding:8px 0">المزيد — ملف Word وCSV ومواد اختيارية إضافية</summary>
       <h3 style="margin:18px 0 6px">ملف Word</h3>
       <div class="btnrow">
         <button type="button" class="btn file-pick" style="flex:1 1 220px" data-file-target="wordInput">اختيار ملف Word — طلاب / معلمون</button>
@@ -1054,6 +1096,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
         <button class="btn secondary" id="templateBtn">تنزيل نموذج فارغ</button>
       </div>
+      </details>
       <div class="feedback" id="importFeedback" role="status"></div>
     </div>
 
@@ -1061,6 +1104,12 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
 
   <!-- ======= البيانات والتقرير ======= -->
   <section class="panel" id="panel-data">
+    <div class="card">
+      <h2>الإعدادات ببساطة</h2>
+      <p class="hint" style="margin:0">كل ما تحتاجه يومياً في لوحة المدير بأزرار كبيرة: إدخال الأسماء وحفظها مع توليد الأكواد تلقائياً، تفعيل أكواد المعلمين وبطاقاتهم، مراجعة الأعداد، بدء سنة أو فصل جديد، والنسخة الاحتياطية. البيانات محفوظة على جهاز المدير فقط. ما عداها مطوي في «إعدادات متقدمة» أسفل ولا يظهر إلا إن فتحته.</p>
+    </div>
+    <details id="advancedSettings" class="card">
+      <summary style="font-size:1.15rem;font-weight:800;cursor:pointer;padding:8px 0">⚙️ إعدادات متقدمة — افتحها عند الحاجة فقط</summary>
     <div class="card">
       <div class="privacy">
         <svg viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -1160,6 +1209,22 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       </div>
     </div>
 
+    <div class="card" id="sec-transfer-manager">
+      <h2>🔐 نقل كل شيء للمدير — مرة واحدة بأمان</h2>
+      <p class="hint"><b>الخطوات ببساطة:</b> ١) عند مصطفى (دعم فني): اكتب كلمة سر تختارها واضغط «نقل كل شيء للمدير» فيُنزَّل ملف واحد مشفر فيه كل البيانات والأكواد والبطاقات. ٢) أرسل الملف للمدير بأي وسيلة، وكلمة السر له وحده بوسيلة أخرى. ٣) عند المدير على هاتفه: اضغط «استلام بيانات المدرسة»، اختر الملف واكتب كلمة السر نفسها، فتصبح المنصة عنده كاملة كما عند مصطفى: اللوحة والتقارير والغياب والبطاقات، والبيانات محلية على هاتفه. لا يمر أي اسم على ذكاء اصطناعي أو خادم، والتشفير حقيقي داخل المتصفح، وكلمة سر خاطئة لا تفتح الملف.</p>
+      <div class="grid2">
+        <div class="field"><label for="transferPass">كلمة سر النقل (يختارها مصطفى)</label>
+          <input type="password" id="transferPass" autocomplete="new-password" placeholder="كلمة سر قوية لا تُنسى"></div>
+        <div class="field"><label for="transferPass2">تأكيد كلمة السر عند التصدير</label>
+          <input type="password" id="transferPass2" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn accent big" type="button" id="transferExportBtn" style="flex:1 1 220px">🔐 نقل كل شيء للمدير</button>
+        <button class="btn big" type="button" id="transferImportBtn" style="flex:1 1 220px">📥 استلام بيانات المدرسة</button>
+        <input type="file" id="transferInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="feedback" id="transferFeedback" role="status"></div>
+    </div>
     <div class="card" id="sec-drive-export">
       <h2>الحفظ في Google Drive — تقارير ونسخة احتياطية</h2>
       <p class="hint">البرنامج <b>لا يدخل حساب Google ولا يرفع شيئاً من تلقاء نفسه</b>: يجهّز لك ملفاً جاهزاً باسمه وتاريخه، وأنت تحفظه بنفسك في مجلدك الخاص على Drive. على الهاتف قد تفتح قائمة المشاركة فاختر منها <b>Drive</b> ثم مجلدك؛ وعلى الكمبيوتر يُنزَّل الملف ثم ارفعه أنت إلى مجلدك. <b>النسخة الكاملة خاصة بالمدير وحده</b> وفيها أكواد المعلمين وربط الأسماء المحلي ورموز PIN — احفظها في مجلد خاص لا يشاركه أحد ولا ترسل رابطها لأي شخص أو ذكاء اصطناعي. تقرير الحضور CSV يفتح في Google Sheets بعد رفعه.</p>
@@ -1276,23 +1341,23 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       <button class="btn big" id="savePermBtn" style="margin-top:12px">حفظ صلاحيات الأدوار</button>
       <div class="feedback" id="permFeedback" role="status"></div>
 
-      <h3 style="margin:20px 0 6px;font-size:1.15rem">حسابات المعلمين بالأكواد — ٣٥ حساباً جاهزاً، والربط بالاسم عند المدير وحده</h3>
-      <p class="hint">توجد <b>٣٥ حساباً افتراضياً بأكواد T01 إلى T35 مقفلة حتى تفعّلها أنت</b> بلا أسماء حقيقية في البرنامج — فلا دخول بكود متسلسل معروف قبل ربطك وتأكيدك. أنت وحدك أيها المدير تربط كل كود باسم صاحبه <b>محلياً على جهازك فقط</b> (لا تُدخل الأسماء في أي ذكاء اصطناعي)، أو تغيّر الكود إلى رمز له معنى عندك مثل رمز مادة+رقم (مثال: MATH-03)، وتضيف حسابات أو تحذف أو تعطّل أو تعدّل كما تشاء. المعلم يدخل <b>بكوده فقط</b> — بلا جدول وبلا اختيار اسم — ويسجّل أي صف/شعبة/حصة/مادة أو احتياطي فيظهر التسجيل بكوده عندك. الكود مفتاح دخول: سلّمه لصاحبه بيده ولا تنشره، ويمكنك إضافة PIN إضافي اختياري لأي معلم.</p>
+      <h3 id="teacherAccountsHead" style="margin:20px 0 6px;font-size:1.15rem">المعلمون وأكوادهم وبطاقاتهم</h3>
+      <p class="hint">احفظ أسماء المعلمين من «إدخال الأسماء» فيُولّد لكل معلم كود عشوائي وبطاقة مباشرة ويدخل بكوده فوراً بلا تفعيل وبلا قفل. من هنا تعدّل الاسم أو المادة أو الكود نفسه أو تضيف معلماً جديداً ثم تحفظ. الأسماء على جهاز المدير فقط.</p>
       <div id="teacherCountBox"></div>
-      <div class="btnrow no-print" style="margin-bottom:12px"><button class="btn secondary" type="button" id="seedTeachersBtn">استكمال الأكواد T01…T35 الناقصة (مقفلة)</button><button class="btn accent" type="button" id="genSecretCodesBtn">توليد لاحقة سرية عشوائية محلياً لكل كود</button><button class="btn" type="button" id="activateTeachersBtn">تفعيل كل الحسابات بعد ربطها وتسليم أكوادها</button><button class="btn secondary" type="button" id="teacherCodesCsvBtn">تنزيل قائمة الأكواد والربط للمدير CSV</button></div>
+      <div class="btnrow no-print" style="margin-bottom:12px"><button class="btn secondary" type="button" id="teacherCodesCsvBtn">تنزيل قائمة الأكواد للمدير CSV</button></div>
       <div id="teacherAdminBox">
       <form id="teacherForm">
         <div class="grid2">
-          <div class="field"><label for="tCode">كود الدخول الفريد السهل (إلزامي)</label><input type="text" id="tCode" class="code-input" required placeholder="T07 أو MATH-03" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+          <div class="field"><label for="tCode">كود البطاقة / كود الدخول (اتركه فارغاً فيُولّد عشوائياً عند الحفظ)</label><input type="text" id="tCode" class="code-input" placeholder="فارغ = كود عشوائي تلقائي" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
           <div class="field"><label for="tName">اسم المعلم — ربط محلي عند المدير فقط (اختياري)</label><input type="text" id="tName" placeholder="يُحفظ على هذا الجهاز فقط ولا يُرسل لأي مكان"></div>
           <div class="field"><label for="tSubject">مادته (اختيارية — لمعنى الكود عندك)</label><input type="text" id="tSubject" placeholder="مثال: رياضيات"></div>
           <div class="field"><label for="tPin">PIN إضافي اختياري فوق الكود</label><input type="password" id="tPin" inputmode="numeric" autocomplete="new-password" placeholder="اتركه فارغاً للدخول بالكود فقط — 4–8 أرقام إن أردته"></div>
         </div>
         <div class="field" hidden><div class="pick-grid" id="tClasses"></div><div class="pick-grid" id="tSessions"></div></div>
-        <label class="checkline"><input type="checkbox" id="tEnabled" checked> الحساب مفعَّل (يستطيع الدخول بكوده)</label>
+        <label class="checkline" hidden><input type="checkbox" id="tEnabled" checked> الحساب مفعَّل</label>
         <input type="hidden" id="tEditId">
         <div class="btnrow">
-          <button class="btn" type="submit" id="tSaveBtn">إضافة حساب بكود جديد</button>
+          <button class="btn" type="submit" id="tSaveBtn">💾 حفظ المعلم وبطاقته</button>
           <button class="btn secondary" type="button" id="tCancelBtn">إلغاء التعديل</button>
         </div>
       </form>
@@ -1613,6 +1678,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       </ol>
       <p class="hint"><b>الخصوصية:</b> الكشوف والأسماء وربط الأكواد بالأسماء تبقى محلياً على أجهزة المدرسة فقط، ولا تُرسل إلى ذكاء اصطناعي. المزامنة ورمز النقل يحملان أكواد المعلمين وأرقام الطلاب الداخلية فقط بلا أسماء.</p>
     </div>
+    </details>
   </section>
 
   <footer>
@@ -1627,6 +1693,29 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   </footer>
 </main>
 
+<button id="sideMenuBtn" class="no-print" type="button" aria-label="قائمة المدير">☰ قائمة المدير</button>
+<div id="sideMenuOverlay" class="no-print" hidden></div>
+<aside id="sideMenu" class="no-print" aria-label="قائمة المدير الجانبية" hidden>
+  <div class="side-head"><b>قائمة المدير</b><button type="button" id="sideMenuClose" aria-label="إغلاق القائمة">✕</button></div>
+  <button type="button" data-side="board">📊 اللوحة</button>
+  <button type="button" data-side="import">✏️ إدخال الأسماء</button>
+  <button type="button" data-side="teachers">🪪 المعلمون وبطاقاتهم</button>
+  <button type="button" data-side="students">🎒 الطلاب وبطاقاتهم</button>
+  <button type="button" data-side="elective">📚 المواد الاختيارية</button>
+  <button type="button" data-side="reports">📄 التقارير</button>
+  <button type="button" data-side="backup">💾 النسخة الاحتياطية</button>
+  <button type="button" data-side="term">🗓️ بدء فصل / سنة جديدة</button>
+  <button type="button" data-side="settings">⚙️ الإعدادات</button>
+</aside>
+<style>
+#sideMenuBtn{position:fixed;top:10px;inset-inline-start:10px;z-index:1200;background:var(--brand,#b4552d);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#sideMenuOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1201}
+#sideMenu{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(300px,86vw);background:#fff;z-index:1202;padding:14px;overflow:auto;box-shadow:0 0 30px rgba(0,0,0,.25)}
+#sideMenu .side-head{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem;margin-bottom:12px}
+#sideMenu .side-head button{border:0;background:none;font-size:1.3rem;cursor:pointer}
+#sideMenu>button{display:block;width:100%;text-align:right;background:var(--surface,#faf3ee);border:1.5px solid var(--line,#e5d5cc);border-radius:12px;padding:14px;margin:8px 0;font-weight:900;font-size:1.05rem;cursor:pointer;color:var(--ink,#222)}
+@media print{#sideMenuBtn,#sideMenu,#sideMenuOverlay{display:none!important}}
+</style>
 <nav class="tabs" id="tabBar">
   <button data-panel="panel-board" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
@@ -1643,14 +1732,6 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   <button data-panel="panel-data">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
     التقارير والبيانات
-  </button>
-  <button data-panel="panel-scan">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/></svg>
-    QR احتياطي
-  </button>
-  <button data-panel="panel-cards">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>
-    بطاقات اختيارية
   </button>
 </nav>
 
@@ -1692,8 +1773,83 @@ function defaultTeachers(){
   return out;
 }
 function normCode(x){
+  /* مطابقة الكود تتجاهل المسافات وحالة الأحرف وعلامات الترقيم:
+     T34 وT 34 وt-34 كلها الكود نفسه */
   return String(x||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
-    .replace(/\s+/g,"").toUpperCase();
+    .replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+    .toUpperCase().replace(/[^A-Z0-9\u0600-\u06FF]/g,"");
+}
+/* كود معلم عشوائي سهل الكتابة وفريد: حرفان واضحان + 3 أرقام،
+   بلا حروف ملتبسة (O/I) وبلا تسلسل T01. لا يُعاد استخدام كود متقاعد أبداً. */
+function newTeacherCode(){
+  var used={};
+  (state.teachers||[]).forEach(function(t){ if(t.code) used[normCode(t.code)]=1; });
+  (state.retiredTeacherCodes||[]).forEach(function(c){ used[normCode(c)]=1; });
+  var L="ABCDEFGHJKMNPQRSTUVWXYZ", D="23456789", code="";
+  function rnd(n){ if(window.crypto&&crypto.getRandomValues){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; } return Math.floor(Math.random()*n); }
+  do{ code=L[rnd(L.length)]+L[rnd(L.length)]+D[rnd(D.length)]+String(rnd(10))+String(rnd(10)); }while(used[normCode(code)]);
+  return code;
+}
+function isSequentialTeacherCode(code){ return /^T\d+$/.test(normCode(code)); }
+/* كود طالب ثابت يولّد عند الحفظ ويرحل معه ولا يتغير أبداً، وسجل غيابه مرتبط به */
+function newStudentCode(used){
+  var L="ABCDEFGHJKMNPQRSTUVWXYZ",D="23456789",code="";
+  function rnd(n){ if(window.crypto&&crypto.getRandomValues){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; } return Math.floor(Math.random()*n); }
+  do{ code="S"+L[rnd(L.length)]+L[rnd(L.length)]+D[rnd(D.length)]+String(rnd(10))+String(rnd(10)); }while(used[normCode(code)]);
+  used[normCode(code)]=1; return code;
+}
+function ensureStudentCodes(){
+  var used={},added=0;
+  (state.students||[]).forEach(function(st){ if(st.code&&!used[normCode(st.code)]) used[normCode(st.code)]=1; });
+  (state.yearArchives||[]).forEach(function(a){ (a.students||[]).forEach(function(st){ if(st.code) used[normCode(st.code)]=1; }); });
+  var seen={};
+  (state.students||[]).forEach(function(st){
+    if(!st.code||seen[normCode(st.code)]){ st.code=newStudentCode(used); added++; }
+    seen[normCode(st.code)]=1;
+  });
+  return added;
+}
+function studentByCode(code){
+  var c=normCode(code);
+  return (state.students||[]).filter(function(st){return normCode(st.code)===c;})[0]||null;
+}
+function absenceCounts(records,studentId){
+  var out={absent:0,excused:0,late:0,days:{}};
+  Object.keys(records||{}).forEach(function(k){
+    var r=(records[k]||{})[studentId]; if(!r) return;
+    if(r.status==="absent"||r.status==="excused"||r.status==="late"){ out[r.status]++; out.days[k.split("|")[0]]=r.status; }
+  });
+  out.dayCount=Object.keys(out.days).length;
+  return out;
+}
+function archiveCurrentPeriod(kind){
+  ensureStudentCodes();
+  state.yearArchives=state.yearArchives||[];
+  var label=(kind==="year"?"سنة ":"")+ (state.year||"الحالية")+" — "+(state.term||"الفصل الأول");
+  state.yearArchives.push({kind:kind,label:label,year:state.year||"",term:state.term||"الفصل الأول",savedAt:nowStamp(),
+    students:(state.students||[]).map(function(st){return {code:st.code,id:st.id,name:st.name,cls:st.cls};}),
+    records:JSON.parse(JSON.stringify(state.records||{})),
+    confirmations:JSON.parse(JSON.stringify(state.confirmations||{}))});
+  return label;
+}
+/* الحفظ نفسه يولّد الكود ويفعّله فوراً: معلم جديد أو كود متسلسل قديم لم يعمل
+   يأخذ كوداً عشوائياً، ومن له كود عشوائي يبقى كوده كما هو لا يتغير أبداً */
+function ensureRandomTeacherCode(t){
+  if(!t.code||isSequentialTeacherCode(t.code)){
+    if(t.code){ state.retiredTeacherCodes=state.retiredTeacherCodes||[]; if(state.retiredTeacherCodes.indexOf(normCode(t.code))<0) state.retiredTeacherCodes.push(normCode(t.code)); }
+    t.code=newTeacherCode();
+  }
+  t.enabled=true; t.pendingActivation=false;
+  return t.code;
+}
+function activateAllTeacherCodes(){
+  ensureTeacherCodes();
+  var named=0,unnamed=0;
+  (state.teachers||[]).forEach(function(t){
+    ensureRandomTeacherCode(t);
+    if(t.name) named++; else unnamed++;
+  });
+  return {named:named,unnamed:unnamed,total:(state.teachers||[]).length};
 }
 function teacherLabel(tc){
   if(!tc) return "";
@@ -1799,10 +1955,10 @@ function persistedState(){
     extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true, year:state.year, term:state.term,
     holidays:state.holidays, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
-    teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false,
+    teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false, retiredTeacherCodes:state.retiredTeacherCodes||[],
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
     studentPins:state.studentPins, setupDone:true, managerPinHash:state.managerPinHash||DEFAULT_MANAGER_PIN_HASH, managerPinPlain:state.managerPinPlain||"", ownerPinHash:state.ownerPinHash||"", ownerPinPlain:state.ownerPinPlain||"", rolePinMustChange:state.rolePinMustChange||{}, roleCodesV2:state.roleCodesV2===true, timetable:state.timetable,
-    reserveEnabled:state.reserveEnabled!==false, auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
+    reserveEnabled:state.reserveEnabled!==false, yearArchives:state.yearArchives||[], auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
 function idbMirror(json,savedAt){
@@ -1959,6 +2115,8 @@ function applyPersisted(data){
   else if(data.teachersSeeded===true&&tc){ state.teachers=tc; } /* حذف المدير كل الحسابات قصداً */
   else { state.teachers=defaultTeachers(); } /* نسخة قديمة/جديدة بلا حسابات: ٣٥ كوداً جاهزاً */
   state.teachersSeeded=true;
+  state.retiredTeacherCodes=Array.isArray(data.retiredTeacherCodes)?data.retiredTeacherCodes.map(String):[];
+  state.yearArchives=Array.isArray(data.yearArchives)?data.yearArchives:[];
   /* ترقية من ٢٧ إلى ٣٥: جهاز/نسخة قديمة فيها حسابات أصلاً تُضاف لها الأكواد
      الجديدة T28..T35 مقفلة مرة واحدة فقط — بلا إعادة أي كود حذفه المدير قصداً،
      وبلا أسماء: يربطها المدير محلياً ويفعّلها كالبقية. */
@@ -1969,11 +2127,7 @@ function applyPersisted(data){
   }
   state.teachers35Seeded=true;
   ensureTeacherCodes();
-  state.teachers.forEach(function(tc){
-    if(/^T\d{2}$/.test(tc.code)&&!tc.name&&!tc.pin&&tc.enabled!==false){
-      tc.enabled=false; tc.pendingActivation=true;
-    }
-  });
+  /* لا إعادة قفل عند الفتح أبداً: من فُعّل أو حُفظ بكوده يبقى يدخل به */
   if(isPlainObj(data.sync)) state.sync={endpoint:String(data.sync.endpoint||(data.sync.endpointCleared?"":"https://hamza-attendance-sync.remosh137.workers.dev")),token:String(data.sync.token||""),
     auto:data.sync.auto!==false,lastOkAt:String(data.sync.lastOkAt||""),lastError:String(data.sync.lastError||""),
     endpointCleared:data.sync.endpointCleared===true};
@@ -2617,6 +2771,8 @@ $("tabBar").addEventListener("click",function(e){
   panelBackNav=false;
   syncBackBtn();
   window.scrollTo({top:0});
+  if(b.dataset.panel==="panel-import") focusSection("panel-import","sec-import");
+  if(b.dataset.panel==="panel-data"){ var adv2=$("advancedSettings"); if(adv2) adv2.open=false; clearFocus("panel-data"); }
 });
 $("backBtn").addEventListener("click",function(){
   if(panelHistory.length<2){ window.scrollTo({top:0,behavior:"auto"}); return; }
@@ -2624,7 +2780,7 @@ $("backBtn").addEventListener("click",function(){
   panelBackNav=true;
   var prev=panelHistory[panelHistory.length-1];
   var btn=document.querySelector('button[data-panel="'+prev+'"]');
-  if(btn) btn.click(); else { panelBackNav=false; syncBackBtn(); }
+  if(btn) btn.click(); else { showPanel(prev); panelBackNav=false; syncBackBtn(); }
 });
 $("topBtn").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"auto"}); });
 $("bottomBtn").addEventListener("click",function(){
@@ -2686,7 +2842,34 @@ function nameRows(list,emptyMsg){
       return "<tr><td>"+esc(s.name)+"</td><td>"+esc(s.id)+"</td><td>"+esc(s.cls)+'</td><td><span class="pill '+st+'">'+label+(r&&r.time?" "+esc(r.time):"")+"</span>"+(rsn?' <span class="pill reason">السبب: '+esc(rsn)+"</span>":"")+"</td></tr>";
     }).join("")+"</tbody></table></div>";
 }
+/* مراجعة الأعداد: عدد كل صف محفوظاً ومكرراته، حتى يرى المدير أين النقص بنفسه دون إرسال أي اسم */
+function countsReviewData(){
+  var rows=[],seenCls={},total=0,totalDup=0;
+  var order=[]; for(var g=5;g<=12;g++) order.push(String(g));
+  state.students.forEach(function(x){ if(x.electiveOnly) return; var c=canonicalClass(x.cls)||"بدون صف"; if(order.indexOf(c)<0) order.push(c); });
+  order.sort(classSort);
+  order.forEach(function(c){
+    var list=state.students.filter(function(x){return !x.electiveOnly&&canonicalClass(x.cls)===c;});
+    var seen={},dup=0; list.forEach(function(x){ if(seen[x.name]) dup++; seen[x.name]=1; });
+    rows.push({cls:c,n:list.length,dup:dup}); total+=list.length; totalDup+=dup;
+  });
+  var elec=state.students.filter(function(x){return x.electiveOnly;}).length;
+  return {rows:rows,total:total,totalDup:totalDup,electiveOnly:elec};
+}
+function renderCountsReview(){
+  var box=$("countsReview"); if(!box||box.hidden) return;
+  var d=countsReviewData();
+  var html='<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>الصف</th><th>العدد المحفوظ</th><th>أسماء مكررة حرفياً محفوظة</th></tr></thead><tbody>'
+    +d.rows.map(function(r){return "<tr><td><b>"+esc(r.cls)+"</b></td><td>"+r.n+"</td><td>"+(r.dup?("⚠ "+r.dup+" مكرراً محفوظاً كما هو ولم يُحذف"):"0")+"</td></tr>";}).join("")
+    +'<tr><td><b>المجموع في اللوحة</b></td><td><b>'+d.total+'</b></td><td><b>'+d.totalDup+'</b></td></tr>'
+    +(d.electiveOnly?'<tr><td>طلاب مواد اختيارية فقط (لا يدخلون مجموع اللوحة)</td><td>'+d.electiveOnly+'</td><td>—</td></tr>':"")
+    +"</tbody></table></div>"
+    +(d.totalDup?'<p class="hint">⚠ تنبيه: '+d.totalDup+' اسم مكرر حرفياً محفوظ كما هو ولم يُحذف — المكرر لم يعد يُحذف أبداً، راجعه في قائمة صفه إن كان خطأ.</p>':"")
+    +'<p class="hint">إن نقص المجموع عن عدد طلابك الحقيقي، أعد لصق كشف الصف الناقص كاملاً من تبويب «الاستيراد» واضغط «💾 حفظ أسماء الصف المختار» فيُستبدل كشف ذلك الصف وحده بعدده الكامل، ورسالة الحفظ تذكر عدد الأسطر الملصقة والعدد المحفوظ وسبب أي فرق.</p>';
+  box.innerHTML=html;
+}
 function render(){
+  if(ensureStudentCodes()) saveState(); /* أكواد الطلاب تُولّد تلقائياً لمن لا كود له */
   fillClasses();
   $("demoBanner").hidden=!(state.isDemo||!state.students.length);
   var all=scopeStudents(), st=statsFor(all), grp=activeGroup();
@@ -2718,7 +2901,8 @@ function render(){
   $("absentList").innerHTML=nameRows(all.filter(function(s){return absenceCategory(curRec()[s.id])==="absent";}),"لا غائبين بلا عذر معروف حتى الآن في "+scopeLabel()+".");
   if($("excusedList")) $("excusedList").innerHTML=nameRows(all.filter(function(s){var c=absenceCategory(curRec()[s.id]);return c==="excused"||c==="competition";}),"لا مستأذنين بإذن حتى الآن في "+scopeLabel()+".");
   $("lateList").innerHTML=nameRows(all.filter(function(s){return statusOf(s)==="late";}),"لا متأخرين فعلاً حتى الآن في "+scopeLabel()+".");
-  renderPending(); renderClass(); renderHistory();
+  renderPending(); renderClass(); renderHistory(); renderCountsReview();
+  if($("mgrQuickActions")) $("mgrQuickActions").hidden=!(isManager()||ownerSession);
   var wa=$("waBtn"); if(wa) wa.href="https://wa.me/?text="+encodeURIComponent(summaryText());
   if(window.__renderExtra) window.__renderExtra();
   scheduleSave();
@@ -3124,10 +3308,74 @@ $("camBtn").addEventListener("click",function(){
   });
 });
 
+
+/* ===== v47: بطاقات تلقائية عند الحفظ + قائمة جانبية للمدير + لا قفل لمعلم محفوظ ===== */
+function showPanel(panelId){
+  document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("active",p.id===panelId);});
+  document.querySelectorAll("nav.tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.panel===panelId);});
+  document.body.dataset.panel=panelId;
+  if(panelHistory[panelHistory.length-1]!==panelId) panelHistory.push(panelId);
+  syncBackBtn(); window.scrollTo({top:0});
+}
+function clearFocus(panelId){
+  var panel=$(panelId); if(!panel) return;
+  Array.prototype.forEach.call(panel.querySelectorAll("[data-focus-hidden]"),function(el){el.style.display="";el.removeAttribute("data-focus-hidden");});
+}
+function focusSection(panelId,elId){
+  showPanel(panelId);
+  var panel=$(panelId), target=elId?$(elId):null;
+  clearFocus(panelId);
+  if(!panel||!target) return;
+  var node=target;
+  while(node&&node!==panel){
+    var parent=node.parentElement; if(!parent) break;
+    Array.prototype.forEach.call(parent.children,function(ch){
+      if(ch===node||ch.contains(target)) return;
+      if(ch.classList&&(ch.classList.contains("card")||ch.tagName==="DETAILS")){
+        ch.setAttribute("data-focus-hidden","1"); ch.style.display="none";
+      }
+    });
+    node=parent;
+  }
+  var adv=$("advancedSettings");
+  if(adv&&adv.contains(target)) adv.open=true;
+  setTimeout(function(){ target.scrollIntoView(); },60);
+}
+function unlockSavedTeachers(){
+  (state.teachers||[]).forEach(function(t){
+    if(t.name&&String(t.name).trim()){ t.enabled=true; t.pendingActivation=false; }
+  });
+}
+function ensureMustafaTeacher(){
+  var ts=state.teachers||(state.teachers=[]);
+  var mine=ts.filter(function(t){return /مصطفى\s+شعبان/.test(String(t.name||""));})[0];
+  if(!mine){
+    var free=ts.filter(function(t){return !t.name;})[0];
+    if(free){ mine=free; mine.name="مصطفى شعبان عبدالسلام"; mine.subject=mine.subject||"تقنية المعلومات"; mine.pin=""; mine.code=""; }
+    else{ mine={id:"tch-mustafa-teacher",code:"",name:"مصطفى شعبان عبدالسلام",subject:"تقنية المعلومات",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]}; ts.push(mine); }
+  }
+  if(mine.name!=="مصطفى شعبان عبدالسلام") mine.name="مصطفى شعبان عبدالسلام";
+  ensureRandomTeacherCode(mine);
+  return mine;
+}
+function autoShowCards(type,scope,go){
+  var typeEl=$("cardType"); if(!typeEl) return;
+  typeEl.value=type;
+  renderCardScopes();
+  if(scope){ var vals=Array.prototype.map.call($("cardScope").options,function(o){return o.value;});
+    if(vals.indexOf(scope)>-1) $("cardScope").value=scope; }
+  genCards(cardListFor($("cardScope").value),true);
+  if(go!==false) showPanel("panel-cards");
+}
 /* ---------- البطاقات القابلة للطباعة والقص والتوزيع ---------- */
+/* بطاقة الدعم الفني ثابتة أول البطاقات: مصطفى شعبان عبدالسلام — لا تُحذف عند توليد بطاقات المعلمين */
+function mustafaCard(){
+  return {id:"owner-mustafa",name:"مصطفى شعبان عبدالسلام",subject:"دعم فني",code:state.ownerPinPlain||"الكود الأولي للدعم الفني",pin:"",isOwnerCard:true};
+}
 function cardTeachers(){
-  if(isManager()) return (state.teachers||[]).slice(); /* المدير يطبع حتى المقفلة لتسليمها ثم يفعّلها */
-  var ts=(state.teachers||[]).filter(function(t){return t.enabled!==false;});
+  if(isManager()||ownerSession){ ensureMustafaTeacher(); unlockSavedTeachers();
+    return [mustafaCard()].concat((state.teachers||[]).filter(function(t){return t.name&&String(t.name).trim();})); }
+  var ts=(state.teachers||[]).filter(function(t){return t.name&&String(t.name).trim();});
   var me=currentTeacher();
   return me?ts.filter(function(t){return t.id===me.id;}):[];
 }
@@ -3137,11 +3385,11 @@ function renderCardScopes(){
   var type=typeEl.value, prev=scopeEl.value, opts="";
   if(type==="teacher"){
     var ts=cardTeachers();
-    opts='<option value="teacher:all">'+(isManager()?"كل المعلمين":"بطاقتي أنا فقط")+" ("+ts.length+")</option>"+
-      ts.map(function(t){return '<option value="teacher:'+esc(t.id)+'">'+esc(t.code)+(t.name?" — "+esc(t.name):"")+"</option>";}).join("");
-    $("cardNote").textContent=isManager()
-      ? "بطاقة كل معلم تحمل كوده الفريد كبيراً (والاسم إن ربطته محلياً) — اطبعها وقصّها وسلّم كل بطاقة لصاحبها بيده ولا تنشر الأكواد."
-      : "كمعلم تولّد بطاقتك أنت فقط بكودك. بطاقات بقية المعلمين يولّدها المدير وحده.";
+    opts='<option value="teacher:all">'+(isManager()||ownerSession?"كل المعلمين + بطاقتا مصطفى (دعم فني ومعلم)":"بطاقتي أنا فقط")+" ("+ts.length+")</option>"+
+      ts.map(function(t){return '<option value="teacher:'+esc(t.id)+'">'+(t.isOwnerCard?"🛠️ "+esc(t.name)+" — دعم فني وحده":esc(t.code)+(t.name?" — "+esc(t.name):""))+"</option>";}).join("");
+    $("cardNote").textContent=(isManager()||ownerSession)
+      ? "بطاقتا مصطفى شعبان عبدالسلام معاً: دعم فني بكود الدعم الفني، ومعلم بكود معلم عشوائي، وكل بطاقة تدخله بدورها. وتليهما بطاقات المعلمين بأكوادهم — اطبعها بزر «🖨️ طباعة البطاقات» وقصّها وسلّم كل بطاقة لصاحبها بيده."
+      : "بطاقتك أنت فقط بكودك. بطاقات بقية المعلمين عند المدير وحده.";
   } else {
     opts='<option value="all">كل الطلاب الظاهرين لي ('+visibleStudents().length+")</option>"+
       visibleClasses().map(function(c){
@@ -3153,12 +3401,11 @@ function renderCardScopes(){
         var n=groupMembers(g).filter(function(m){return ids[m.id];}).length;
         return '<option value="grp:'+esc(g.id)+'">مجموعة اختيارية: '+esc(groupName(g))+" ("+n+" طالباً)</option>";
       }).join("");
-    $("cardNote").textContent="بطاقة كل طالب: اسمه وصفه ورقمه الداخلي ورمز QR بالرقم فقط. اختر صفاً أو مجموعة اختيارية وعدد البطاقات في الصفحة، ثم اطبع من قائمة المتصفح وقصّ على الخطوط المتقطعة ✂ ووزّع.";
+    $("cardNote").textContent="بطاقة كل طالب: اسمه وصفه ورقمه وكوده ورمز QR داخل البطاقة فقط. تظهر تلقائياً بعد حفظ أسماء الصف — اطبعها وقصّ على الخطوط المتقطعة ✂ ووزّع.";
   }
   scopeEl.innerHTML=opts;
   var vals=Array.prototype.map.call(scopeEl.options,function(o){return o.value;});
   scopeEl.value=vals.indexOf(prev)>-1?prev:vals[0];
-  $("genAllCardsBtn").textContent=type==="teacher"?(isManager()?"توليد بطاقات كل المعلمين":"توليد بطاقتي"):"توليد بطاقات كل الطلاب";
 }
 function cardListFor(scope){
   var type=$("cardType").value;
@@ -3177,13 +3424,13 @@ function cardListFor(scope){
   }
   return vis;
 }
-function genCards(list){
+function genCards(list,silent){
   var sheet=$("cardSheet"), type=$("cardType").value;
   var per=parseInt($("cardPerPage").value,10)||8;
   if(!list.length){
     sheet.innerHTML='<div class="empty">'+(type==="teacher"
-      ? "لا معلمين مفعَّلين بعد — استكمل الأكواد T01…T35 من «حسابات المعلمين بالأكواد» في تبويب البيانات، ثم عد لطباعة بطاقاتهم."
-      : "لا طلاب في هذا الاختيار — اختر صفاً أو مجموعة فيها طلاب.")+"</div>";
+      ? "لا معلمين محفوظين بعد — احفظ أسماء المعلمين من «إدخال الأسماء» وستظهر بطاقاتهم هنا مباشرة."
+      : "لا طلاب في هذا الاختيار — احفظ أسماء صف من «إدخال الأسماء» وستظهر بطاقاتهم هنا مباشرة.")+"</div>";
     return;
   }
   var layouts={4:[2,2],6:[2,3],8:[2,4],9:[3,3],12:[3,4]}, lay=layouts[per]||[2,4];
@@ -3196,16 +3443,16 @@ function genCards(list){
         if(type==="teacher"){
           var t=item;
           return '<div class="qrcard teacher-card"><div class="logos"><img class="school" src="school-logo.jpg" alt=""><img class="vision" src="vision-logo.jpg" alt=""></div>'+
-            '<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="kind">بطاقة معلم — «حضور بلا ورق»</div>'+
+            '<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="kind">'+(t.isOwnerCard?'مصطفى شعبان عبدالسلام — دعم فني':(/مصطفى\s+شعبان/.test(String(t.name||""))?'مصطفى شعبان عبدالسلام — معلم':'بطاقة معلم — «حضور بلا ورق»'))+'</div>'+
             '<div class="nm" style="font-size:1.12rem">'+esc(t.name||"يُربط بالاسم عند المدير")+'</div>'+
-            (t.subject?'<div class="meta-lines">المادة: '+esc(t.subject)+'</div>':"")+
-            '<div class="pinbox"><div class="meta-lines">كود الدخول الفريد — لا يشاركه مع أحد</div><div class="pin" dir="ltr">'+esc(t.code)+'</div>'+
+            (t.isOwnerCard?'<div class="meta-lines">الدور: دعم فني</div>':(t.subject?'<div class="meta-lines">المادة: '+esc(t.subject)+'</div>':""))+
+            '<div class="pinbox"><div class="meta-lines">'+(t.isOwnerCard?'كود الدعم الفني — لا يشاركه مع أحد':'كود الدخول الفريد — لا يشاركه مع أحد')+'</div><div class="pin"'+(t.isOwnerCard&&!state.ownerPinPlain?' style="font-size:1rem"':' dir="ltr"')+'>'+esc(t.code)+'</div>'+
             (t.pin?'<div class="meta-lines">PIN إضافي: <b dir="ltr">'+esc(t.pin)+'</b></div>':"")+'</div>'+
-            (per>=8?'':'<div class="qr" id="qr-'+idx+'"></div>')+'<div class="cls">يدخل بكوده فقط — أي صف وحصة ومادة أو احتياطي، بلا جدول</div></div>';
+            (per>=8?'':'<div class="qr" id="qr-'+idx+'"></div>')+'<div class="cls">'+(t.isOwnerCard?'صلاحية كاملة لضبط النظام ومساندة المدير':'يدخل بكوده فقط — أي صف وحصة ومادة أو احتياطي، بلا جدول')+'</div></div>';
         }
         var st=item;
         return '<div class="qrcard"><div class="logos"><img class="school" src="school-logo.jpg" alt=""><img class="vision" src="vision-logo.jpg" alt=""></div>'+
-          '<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="kind">بطاقة طالب اختيارية احتياطية — «حضور بلا ورق»</div>'+
+          '<div class="school">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="kind">بطاقة طالب — «حضور بلا ورق»</div>'+
           '<div class="qr" id="qr-'+idx+'"></div><div class="nm">'+esc(st.name)+'</div><div class="id">'+esc(st.id)+'</div><div class="cls">صف '+esc(st.cls)+'</div></div>';
       }).join("")+"</div>";
   }).join("");
@@ -3215,14 +3462,136 @@ function genCards(list){
     if(window.QRCode){ new QRCode(el,{text:text,width:112,height:112,correctLevel:QRCode.CorrectLevel.M}); }
     else el.innerHTML='<div style="font-family:Cairo,system-ui,sans-serif;font-weight:900;font-size:1.2rem;padding:22px 0">'+esc(type==="teacher"?item.code:item.id)+"</div>";
   });
-  toast("وُلّدت "+list.length+" بطاقة في "+pages.length+" صفحة ("+per+" في الصفحة) — اطبع من قائمة المتصفح، ثم قصّ على الخطوط المتقطعة ووزّع.");
+  if(!silent) toast(list.length+" بطاقة جاهزة في "+pages.length+" صفحة — اضغط «🖨️ طباعة البطاقات» للطباعة، ثم قصّ على الخطوط المتقطعة ووزّع.");
 }
-$("cardType").addEventListener("change",renderCardScopes);
-$("genCardsBtn").addEventListener("click",function(){ genCards(cardListFor($("cardScope").value)); });
-$("genAllCardsBtn").addEventListener("click",function(){
-  genCards(cardListFor($("cardType").value==="teacher"?"teacher:all":"all"));
+$("cardType").addEventListener("change",function(){ autoShowCards($("cardType").value,null,false); });
+$("cardScope").addEventListener("change",function(){ genCards(cardListFor($("cardScope").value),true); });
+$("cardPerPage").addEventListener("change",function(){ genCards(cardListFor($("cardScope").value),true); });
+if($("addTeacherCardBtn")) $("addTeacherCardBtn").addEventListener("click",function(){
+  $("tEditId").value=""; $("teacherForm").reset(); $("tEnabled").checked=true;
+  $("tSaveBtn").textContent="💾 حفظ المعلم وبطاقته";
+  $("teacherEditScreen").scrollIntoView();
+  var n=$("tName"); if(n) n.focus();
+  feedback($("teacherFeedback"),"ok","اكتب اسم المعلم ومادته، واترك الكود فارغاً فيُولّد عشوائياً، ثم اضغط «حفظ المعلم وبطاقته» فتظهر بطاقته مباشرة.");
+});
+if($("quickTeacherAccountsBtn")) $("quickTeacherAccountsBtn").addEventListener("click",function(){ autoShowCards("teacher","teacher:all"); });
+if($("quickCardsBtn")) $("quickCardsBtn").addEventListener("click",function(){ autoShowCards("teacher","teacher:all"); });
+if($("activateAllCodesBtn")) $("activateAllCodesBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("activateAllFeedback"),"err","تفعيل الأكواد للمدير وحده."); return; }
+  if(!confirm("تفعيل كل أكواد المعلمين الآن؟ من له كود عشوائي يبقى كوده كما هو، ومن كان كوده متسلسلاً قديماً يأخذ كوداً عشوائياً جديداً يظهر بجانب اسمه.")) return;
+  var r=activateAllTeacherCodes();
+  audit("تفعيل كل أكواد المعلمين بضغطة واحدة","فُعّل "+r.total+" حساباً ("+r.named+" باسم معلم) — بلا أسماء في سجل التدقيق","","مفعَّلة","");
+  saveState(); render();
+  var list=(state.teachers||[]).filter(function(t){return t.name;}).map(function(t){return t.name+" — "+t.code;}).join(" • ");
+  feedback($("activateAllFeedback"),"ok","✓ فُعّلت كل الأكواد الآن: "+r.named+" معلماً يدخل كلٌّ منهم بكوده فوراً"+(r.unnamed?"، و"+r.unnamed+" حساباً بلا اسم بعد بأكواد عشوائية جاهزة في حسابات المعلمين":"")+"."+(list?" الأكواد: "+list:""));
+});
+if($("testTeacherLoginBtn")) $("testTeacherLoginBtn").addEventListener("click",function(){
+  var code=normCode($("testTeacherCode").value);
+  if(!code){ feedback($("activateAllFeedback"),"err","اكتب كود المعلم أولاً ثم اضغط اختبار دخول معلم."); return; }
+  var t=(state.teachers||[]).filter(function(x){return normCode(x.code)===code;})[0];
+  if(!t){ feedback($("activateAllFeedback"),"err","هذا الكود غير موجود في حسابات المعلمين — تأكد من الكود بجانب اسم المعلم في القائمة، أو احفظ المعلم أولاً فيُولّد كوده."); return; }
+  if(t.enabled===false&&!(t.name&&String(t.name).trim())){ feedback($("activateAllFeedback"),"err","هذا الكود بلا اسم معلم محفوظ بعد — احفظ اسم صاحبه في «المعلمون وبطاقاتهم» فيدخل فوراً."); return; }
+  feedback($("activateAllFeedback"),"ok","✓ الكود صحيح ومفعَّل"+(t.name?" لصاحبه المسجل عندك":" (حساب بلا اسم بعد)")+" — يدخل به المعلم فوراً"+(t.pin?" مع PIN الإضافي الذي عيّنته له.":"."));
+});
+function simpleGo(panel,elId){ if(elId) focusSection(panel,elId); else showPanel(panel); }
+if($("simpleImportBtn")) $("simpleImportBtn").addEventListener("click",function(){ simpleGo("panel-import","sec-import"); });
+if($("simpleCountsBtn")) $("simpleCountsBtn").addEventListener("click",function(){ var b=$("countsReviewBtn"); if(b&&$("countsReview").hidden) b.click(); setTimeout(function(){ var el=$("countsReview"); if(el) el.scrollIntoView(); },60); });
+if($("simpleBackupBtn")) $("simpleBackupBtn").addEventListener("click",function(){ if($("exportBackupBtn2")) $("exportBackupBtn2").click(); });
+if($("newGrade5Btn")) $("newGrade5Btn").addEventListener("click",function(){
+  simpleGo("panel-import","sec-import");
+  setTimeout(function(){ if(typeof pasteSetMode==="function") pasteSetMode("students");
+    var sel=$("pasteStudentClass"); if(sel){ sel.value="5"; sel.dispatchEvent(new Event("change")); }
+    var f=$("pasteNames"); if(f) f.focus();
+    feedback($("importFeedback"),"ok","الصق أسماء الصف الخامس الجديد مرة واحدة واضغط «حفظ أسماء الصف المختار» — تُولّد أكوادهم تلقائياً وتظهر بجانب أسمائهم."); },120);
+});
+if($("newTermBtn")) $("newTermBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("activateAllFeedback"),"err","بدء فصل جديد للمدير وحده."); return; }
+  var next=state.term==="الفصل الثاني"?"الفصل الأول":"الفصل الثاني";
+  if(!confirm("بدء "+next+"؟ غياب "+state.term+" الحالي يُحفظ في الأرشيف ويُسترجع بكود الطالب، ويبدأ حساب الغياب من الصفر في الفصل الجديد. الأسماء والأكواد والصفوف كما هي.")) return;
+  var label=archiveCurrentPeriod("term");
+  state.records={}; state.confirmations={}; state.exams=[]; state.examRecords={}; state.term=next;
+  audit("بدء فصل دراسي جديد","أُرشف "+label+" وبدأ "+next+" بغياب من الصفر — بلا أسماء في سجل التدقيق","","","");
+  saveState(); render();
+  feedback($("activateAllFeedback"),"ok","✓ بدأ "+next+": حساب الغياب من الصفر، وغياب "+label+" محفوظ ويُجلب بكود الطالب من زر «جلب غياب طالب بكوده».");
+});
+if($("newYearBtn")) $("newYearBtn").addEventListener("click",function(){
+  if(!isManager()){ feedback($("activateAllFeedback"),"err","بدء سنة جديدة للمدير وحده."); return; }
+  if(!confirm("بدء سنة جديدة؟ غياب السنة الحالية يُحفظ في الأرشيف ويُسترجع بكود الطالب، وكل طالب يصعد صفاً واحداً بكوده نفسه، وطلاب الثاني عشر يخرجون من الكشف الحالي وبياناتهم محفوظة في الأرشيف، ويبدأ الغياب من الصفر. بعدها أضف الصف الخامس الجديد مرة واحدة.")) return;
+  var label=archiveCurrentPeriod("year");
+  var promoted=0,graduated=0;
+  state.students=(state.students||[]).filter(function(st){
+    var g=parseInt((String(st.cls).match(/\d+/)||["0"])[0],10);
+    if(st.electiveOnly) return false;
+    if(g>=12){ graduated++; return false; }
+    if(g>=5){ st.cls=String(g+1); promoted++; }
+    return true;
+  });
+  state.groups=[]; state.records={}; state.confirmations={}; state.exams=[]; state.examRecords={};
+  state.term="الفصل الأول";
+  var y=parseInt(String(state.year||"").match(/\d{4}/),10); if(y) state.year=String(y+1);
+  state.extraClasses=classesOfStudents(state.students);
+  audit("بدء سنة جديدة","أُرشفت "+label+"، صعد "+promoted+" طالباً بكودهم نفسه، وخرج "+graduated+" من الثاني عشر للأرشيف — بلا أسماء في سجل التدقيق","","","");
+  saveState(); render();
+  feedback($("activateAllFeedback"),"ok","✓ بدأت السنة الجديدة: صعد "+promoted+" طالباً صفاً واحداً بأكوادهم نفسها، والغياب من الصفر، وغياب "+label+" محفوظ ويُجلب بكود الطالب. الآن اضغط «إضافة الصف الخامس الجديد» والصق أسماءهم مرة واحدة فتُولّد أكوادهم.");
+});
+if($("studentCodeLookupBtn")) $("studentCodeLookupBtn").addEventListener("click",function(){
+  ensureStudentCodes();
+  var code=normCode($("studentCodeLookup").value);
+  if(!code){ feedback($("activateAllFeedback"),"err","اكتب كود الطالب أولاً."); return; }
+  var cur=studentByCode(code), lines=[];
+  if(cur){ var c=absenceCounts(state.records,cur.id);
+    lines.push("الحالي ("+(state.year||"السنة الحالية")+" — "+state.term+"، صف "+cur.cls+"): غائب بلا عذر "+c.absent+"، مستأذن بإذن "+c.excused+"، متأخر "+c.late+"."); }
+  (state.yearArchives||[]).slice().reverse().forEach(function(a){
+    var st=(a.students||[]).filter(function(x){return normCode(x.code)===code;})[0]; if(!st) return;
+    var c=absenceCounts(a.records,st.id);
+    lines.push(a.label+" (صف "+st.cls+"): غائب بلا عذر "+c.absent+"، مستأذن بإذن "+c.excused+"، متأخر "+c.late+".");
+  });
+  if(!lines.length){ feedback($("activateAllFeedback"),"err","هذا الكود غير موجود — تأكد من كود الطالب بجانب اسمه في قائمة صفه."); return; }
+  feedback($("activateAllFeedback"),"ok","🧾 غياب صاحب الكود "+code+": "+lines.join(" "));
+});
+if($("countsReviewBtn")) $("countsReviewBtn").addEventListener("click",function(){
+  var box=$("countsReview"); box.hidden=!box.hidden;
+  this.textContent=box.hidden?"🔎 مراجعة الأعداد":"🔎 إخفاء مراجعة الأعداد";
+  renderCountsReview();
+});
+$("printCardsBtn").addEventListener("click",function(){
+  if(!$("cardSheet").querySelector(".print-page")){ genCards(cardListFor($("cardScope").value)); }
+  if(!$("cardSheet").querySelector(".print-page")){ toast("احفظ المعلمين أو أسماء صف أولاً وستظهر البطاقات مباشرة ثم اطبعها."); return; }
+  document.body.classList.add("printing-cards");
+  var done=function(){ document.body.classList.remove("printing-cards"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  setTimeout(function(){ window.print(); setTimeout(done,800); },60);
 });
 
+
+(function(){
+  var mount=$("teacherEditMount"), box=$("teacherAdminBox");
+  if(mount&&box) mount.appendChild(box);
+  var head=$("teacherAccountsHead"); if(head) head.style.display="none";
+})();
+function sideGo(key){
+  var menu=$("sideMenu"), ov=$("sideMenuOverlay");
+  if(menu) menu.hidden=true; if(ov) ov.hidden=true;
+  if(key==="board"){ clearFocus("panel-board"); showPanel("panel-board"); }
+  else if(key==="import"){ focusSection("panel-import","sec-import"); if(typeof pasteSetMode==="function") pasteSetMode("students"); }
+  else if(key==="teachers"){ autoShowCards("teacher","teacher:all"); }
+  else if(key==="students"){ autoShowCards("student","all"); }
+  else if(key==="elective"){ focusSection("panel-import","sec-import"); if(typeof pasteSetMode==="function") pasteSetMode("elective"); }
+  else if(key==="reports"){ focusSection("panel-data","sec-reports"); }
+  else if(key==="backup"){ focusSection("panel-data","sec-transfer-manager"); }
+  else if(key==="term"){ showPanel("panel-board"); setTimeout(function(){ var el=$("mgrQuickActions"); if(el) el.scrollIntoView(); },60); }
+  else if(key==="settings"){ focusSection("panel-data","advancedSettings"); }
+}
+if($("sideMenuBtn")) $("sideMenuBtn").addEventListener("click",function(){
+  var menu=$("sideMenu"), ov=$("sideMenuOverlay");
+  var open=menu.hidden; menu.hidden=!open; ov.hidden=!open;
+});
+if($("sideMenuClose")) $("sideMenuClose").addEventListener("click",function(){ $("sideMenu").hidden=true; $("sideMenuOverlay").hidden=true; });
+if($("sideMenuOverlay")) $("sideMenuOverlay").addEventListener("click",function(){ $("sideMenu").hidden=true; $("sideMenuOverlay").hidden=true; });
+document.querySelectorAll("#sideMenu button[data-side]").forEach(function(b){
+  b.addEventListener("click",function(){ sideGo(b.dataset.side); });
+});
+try{ ensureMustafaTeacher(); unlockSavedTeachers(); }catch(e){}
 /* ---------- الاستيراد والتصدير ---------- */
 function parseCSV(text){
   var rows=[],row=[],cell="",inQ=false,i,c;
@@ -3456,13 +3825,11 @@ function impApply(previewEl,replaceStudents,replaceAll){
   }
   teachers.forEach(function(tc){
     var exist=(state.teachers||[]).filter(function(x){return x.name===tc.name;})[0];
-    if(exist){ if(tc.subject) exist.subject=tc.subject; skippedT++; return; }
-    var free=(state.teachers||[]).filter(function(x){return !x.name;}).sort(function(a,b){return a.code<b.code?-1:1;})[0];
-    if(free){ free.name=tc.name; free.subject=tc.subject||free.subject||""; free.enabled=true; free.pendingActivation=false; }
-    else{
-      var used={},k=36; state.teachers.forEach(function(x){used[normCode(x.code)]=1;});
-      while(used["T"+k]) k++;
-      state.teachers.push({id:"tch-T"+k,code:"T"+k,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]});
+    if(exist){ if(tc.subject) exist.subject=tc.subject; ensureRandomTeacherCode(exist); skippedT++; return; }
+    var free=(state.teachers||[]).filter(function(x){return !x.name;})[0];
+    if(free){ free.name=tc.name; free.subject=tc.subject||""; free.pin=""; free.code=""; ensureRandomTeacherCode(free); }
+    else{ var nc2=newTeacherCode();
+      state.teachers.push({id:"tch-"+nc2,code:nc2,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]});
     }
     addedT++;
   });
@@ -3676,6 +4043,7 @@ function renderPasteSaved(){
       var opts=others.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join("");
       eh+='<div class="btnrow" style="align-items:center;margin:6px 0"><b>'+(i+1)+'</b>'
         +'<input data-elec-student-name="'+esc(st.id)+'" value="'+esc(st.name)+'" style="flex:2 1 160px" aria-label="اسم الطالب">'
+        +'<b dir="ltr" style="letter-spacing:1px;padding:6px 10px;border:2px solid var(--brand,#b3541e);border-radius:10px" title="كود الطالب الثابت">'+esc(st.code||"")+'</b>'
         +'<button class="btn secondary" type="button" data-elec-student-edit="'+esc(st.id)+'">حفظ التعديل</button>'
         +'<select data-elec-student-to="'+esc(st.id)+'" aria-label="ترحيل إلى مادة">'+opts+'</select>'
         +'<button class="btn secondary" type="button" data-elec-student-move="'+esc(st.id)+'">ترحيل</button>'
@@ -3694,6 +4062,7 @@ function renderPasteSaved(){
       html+='<div class="btnrow" style="align-items:center;margin:6px 0">'
         +'<input data-saved-teacher-name="'+esc(t.id)+'" value="'+esc(t.name)+'" style="flex:2 1 160px" aria-label="اسم المعلم">'
         +'<input data-saved-teacher-subject="'+esc(t.id)+'" value="'+esc(t.subject||"")+'" placeholder="التخصص" style="flex:1 1 120px" aria-label="التخصص">'
+        +'<b dir="ltr" style="font-size:1.15rem;letter-spacing:1px;padding:6px 12px;border:2px solid var(--brand,#b3541e);border-radius:10px" title="كود دخول المعلم">'+esc(t.code||"")+'</b>'
         +'<button class="btn secondary" type="button" data-saved-teacher-edit="'+esc(t.id)+'">حفظ التعديل</button>'
         +'<button class="btn danger" type="button" data-saved-teacher-del="'+esc(t.id)+'">حذف</button></div>';
     });
@@ -3708,6 +4077,7 @@ function renderPasteSaved(){
   list.forEach(function(st,i){
     html2+='<div class="btnrow" style="align-items:center;margin:6px 0"><b>'+(i+1)+'</b>'
       +'<input data-saved-student-name="'+esc(st.id)+'" value="'+esc(st.name)+'" style="flex:2 1 160px" aria-label="اسم الطالب">'
+      +'<b dir="ltr" style="letter-spacing:1px;padding:6px 10px;border:2px solid var(--brand,#b3541e);border-radius:10px" title="كود الطالب الثابت">'+esc(st.code||"")+'</b>'
       +'<button class="btn secondary" type="button" data-saved-student-edit="'+esc(st.id)+'">حفظ التعديل</button>'
       +'<select data-saved-student-to="'+esc(st.id)+'" aria-label="ترحيل إلى صف">'+opts+'</select>'
       +'<button class="btn secondary" type="button" data-saved-student-move="'+esc(st.id)+'">ترحيل</button>'
@@ -3718,10 +4088,12 @@ function renderPasteSaved(){
     +'<button class="btn" type="button" id="pasteAddOneBtn">إضافة وحفظ</button></div>';
   box.innerHTML=html2+"</div>";
 }
-function pasteAfterSave(msg){
+function pasteAfterSave(msg,cardType,cardScope){
+  ensureStudentCodes(); unlockSavedTeachers();
   saveState(); render(); renderPasteSaved();
   feedback($("importFeedback"),"ok",msg);
   toast(msg);
+  if(cardType) autoShowCards(cardType,cardScope);
 }
 function pasteSaveDirect(){
   if(!isManager()){ feedback($("importFeedback"),"err","الحفظ للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
@@ -3732,18 +4104,18 @@ function pasteSaveDirect(){
     var added=0,updated=0;
     impPending.teachers.forEach(function(tc){
       var exist=(state.teachers||[]).filter(function(x){return x.name===tc.name;})[0];
-      if(exist){ if(tc.subject) exist.subject=tc.subject; exist.enabled=true; exist.pendingActivation=false; updated++; return; }
-      var free=(state.teachers||[]).filter(function(x){return !x.name;}).sort(function(a,b){return a.code<b.code?-1:1;})[0];
-      if(free){ free.name=tc.name; free.subject=tc.subject||""; free.enabled=true; free.pendingActivation=false; }
-      else{ var used={},k=36; state.teachers.forEach(function(x){used[normCode(x.code)]=1;});
-        while(used["T"+k]) k++;
-        state.teachers.push({id:"tch-T"+k,code:"T"+k,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]}); }
+      if(exist){ if(tc.subject) exist.subject=tc.subject; ensureRandomTeacherCode(exist); updated++; return; }
+      /* معلم جديد: كود عشوائي جديد له وحده فوراً عند الحفظ، مفعّلاً بلا خطوة أخرى */
+      var free=(state.teachers||[]).filter(function(x){return !x.name;})[0];
+      if(free){ free.name=tc.name; free.subject=tc.subject||""; free.pin=""; free.code=""; ensureRandomTeacherCode(free); }
+      else{ var nc=newTeacherCode();
+        state.teachers.push({id:"tch-"+nc,code:nc,name:tc.name,subject:tc.subject||"",pin:"",enabled:true,pendingActivation:false,classes:[],sessions:[]}); }
       added++;
     });
     impPending={students:[],teachers:[],unknown:[]};
     $("pasteTeacherNames").value=""; $("pasteTeacherSubjects").value=""; $("pastePreview").innerHTML="";
     audit("حفظ معلمين باللصق","حُفظ "+n+" معلماً بتخصصاتهم محلياً على الجهاز — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). يبقون بعد إغلاق الصفحة وفتحها، ويمكنك تعديلهم من القائمة أسفل.");
+    pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). بطاقاتهم جاهزة أمامك الآن، ويدخل كل معلم بكوده فوراً بلا تفعيل وبلا قفل. أكواد من كانوا محفوظين لم تتغير.","teacher","teacher:all");
     return;
   }
   if(pasteMode==="elective"){
@@ -3766,9 +4138,9 @@ function pasteSaveDirect(){
     state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
     $("pasteNames").value=""; $("pastePreview").innerHTML="";
     audit("حفظ أسماء مادة اختيارية","حُفظ "+ids.length+" طالباً في «"+subject+"» صف "+grade+" محلياً — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ حُفظت أسماء «"+subject+"» — الصف "+grade+": "+ids.length+" طالباً على هذا الجهاز. بقية المواد لم تتغير، وتبقى القائمة بعد إغلاق التطبيق وفتحه."
+    pasteAfterSave("✓ حُفظت أسماء «"+subject+"» — الصف "+grade+": لصقت "+(parsed.names.length+parsed.skipped.length)+" سطراً وحُفظ "+ids.length+" اسماً على هذا الجهاز. بقية المواد لم تتغير، وتبقى القائمة بعد إغلاق التطبيق وفتحه."
       +(parsed.duplicates?" تنبيه: "+parsed.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
-      +(parsed.skipped.length?" وتُرك "+parsed.skipped.length+" سطراً لا يحمل اسماً (ترويسة أو فارغ).":""));
+      +(parsed.skipped.length?" الفرق "+parsed.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ."),"student","grp:"+grp.id);
     return;
   }
   if(pasteMode!=="students") return;
@@ -3799,9 +4171,9 @@ function pasteSaveDirect(){
   impPending={students:[],teachers:[],unknown:[]};
   $("pasteNames").value=""; $("pastePreview").innerHTML="";
   audit("حفظ كشف صف باللصق","حُفظ "+incoming.length+" طالباً في صف "+cls+" محلياً على الجهاز — بلا أسماء في سجل التدقيق");
-  pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": "+incoming.length+" طالباً على هذا الجهاز. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده."
+  pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": لصقت "+(names.length+parsedCls.skipped.length)+" سطراً وحُفظ "+incoming.length+" اسماً على هذا الجهاز، واستُبدل كشف هذا الصف وحده. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده."
     +(parsedCls.duplicates?" تنبيه: "+parsedCls.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
-    +(parsedCls.skipped.length?" وتُرك "+parsedCls.skipped.length+" سطراً لا يحمل اسماً (ترويسة أو فارغ).":""));
+    +(parsedCls.skipped.length?" الفرق "+parsedCls.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ.")+" بطاقات طلاب هذا الصف جاهزة أمامك الآن.","student","cls:"+cls);
 }
 $("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
 /* تبديل الصف: تُمسح خانة اللصق والمعاينة حتى لا تظهر أسماء الصف السابق، وتُعرض قائمة الصف المختار وحده */
@@ -3937,7 +4309,7 @@ $("pasteSavedList").addEventListener("click",function(ev){
     var from=st3.cls; st3.cls=to;
     state.extraClasses=classesOfStudents(state.students);
     audit("ترحيل طالب","رقم "+id+" من صف "+from+" إلى صف "+to+" — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ رُحّل الطالب من "+pasteClassLabel(from)+" إلى "+pasteClassLabel(to)+" وحُفظ."); return;
+    pasteAfterSave("✓ رُحّل الطالب من "+pasteClassLabel(from)+" إلى "+pasteClassLabel(to)+" وحُفظ، وكوده "+(st3.code||"")+" رحل معه كما هو وسجل غيابه مرتبط به."); return;
   }
   if((id=b.getAttribute("data-saved-teacher-edit"))){
     var t=teacherById(id);
@@ -3950,10 +4322,12 @@ $("pasteSavedList").addEventListener("click",function(ev){
   }
   if((id=b.getAttribute("data-saved-teacher-del"))){
     var t2=teacherById(id); if(!t2) return;
-    if(!confirm("حذف هذا المعلم وتخصصه من الكشف؟ يبقى كوده مقفولاً لإعادة الربط.")) return;
-    t2.name=""; t2.subject=""; t2.pin=""; t2.enabled=false; t2.pendingActivation=true; t2.classes=[]; t2.sessions=[];
-    audit("حذف معلم من الكشف","كود "+t2.code+" — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ حُذف المعلم من الكشف وبقي كوده مقفولاً."); return;
+    if(!confirm("حذف هذا المعلم وتخصصه من الكشف؟ كوده يتقاعد ولا يُعطى لغيره، وأكواد بقية المعلمين لا تتغير.")) return;
+    state.retiredTeacherCodes=state.retiredTeacherCodes||[];
+    if(t2.code&&state.retiredTeacherCodes.indexOf(normCode(t2.code))<0) state.retiredTeacherCodes.push(normCode(t2.code));
+    t2.name=""; t2.subject=""; t2.pin=""; t2.code=""; t2.enabled=false; t2.pendingActivation=true; t2.classes=[]; t2.sessions=[];
+    audit("حذف معلم من الكشف","تقاعد كوده ولا يُعاد استخدامه — بلا أسماء في سجل التدقيق");
+    pasteAfterSave("✓ حُذف المعلم من الكشف وتقاعد كوده. عند إضافة معلم جديد وحفظه يُولّد له كود عشوائي جديد وحده، وأكواد الباقين كما هي."); return;
   }
 });
 $("pastePreviewBtn").addEventListener("click",function(){
@@ -4360,6 +4734,71 @@ $("backupInput").addEventListener("change",function(){
   this.value="";
 });
 
+
+/* ===== نقل كل شيء للمدير: ملف واحد مشفر AES-GCM بكلمة سر، داخل المتصفح فقط ===== */
+function b64enc(buf){ var b=new Uint8Array(buf),out=""; for(var i=0;i<b.length;i+=8192) out+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); return btoa(out); }
+function b64dec(str){ var bin=atob(str),b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b.buffer; }
+function transferKey(pass,salt){
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:210000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  });
+}
+if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",function(){
+  if(!isManager()&&!ownerSession){ feedback($("transferFeedback"),"err","النقل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  var pass=$("transferPass").value, pass2=$("transferPass2").value;
+  if(!pass||pass.length<6){ feedback($("transferFeedback"),"err","اكتب كلمة سر من 6 أحرف على الأقل تختارها أنت، وأخبر بها المدير وحده بوسيلة أخرى."); return; }
+  if(pass!==pass2){ feedback($("transferFeedback"),"err","كلمتا السر غير متطابقتين — اكتبهما كما هما تماماً."); return; }
+  ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
+  var plain=fullBackupFile().content;
+  var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  transferKey(pass,salt.buffer).then(function(key){
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
+  }).then(function(cipher){
+    var out={app:"حضور بلا ورق",kind:"نقل مشفر للمدير",encrypted:true,alg:"AES-GCM",kdf:"PBKDF2-SHA256-210000",
+      salt:b64enc(salt.buffer),iv:b64enc(iv.buffer),data:b64enc(cipher),exportedAt:nowStamp()};
+    var stamp=todayStr()+"-"+nowTime().replace(":","");
+    download("حضور-بلا-ورق-نقل-للمدير-مشفر-"+stamp+".json",JSON.stringify(out,null,1),"application/json;charset=utf-8");
+    audit("نقل كل شيء للمدير مشفراً","ملف واحد مشفر بكلمة سر فيه كل البيانات والأكواد والبطاقات — بلا أسماء في سجل التدقيق","","ملف مشفر","");
+    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً بالبيانات والأكواد والبطاقات. أرسله للمدير، وكلمة السر له وحده بوسيلة أخرى، وعنده يضغط «استلام بيانات المدرسة».");
+    toast("✓ ملف النقل المشفر للمدير جاهز — كلمة السر للمدير وحده بوسيلة أخرى.");
+  }).catch(function(){ feedback($("transferFeedback"),"err","تعذّر التشفير في هذا المتصفح — جرّب متصفحاً حديثاً."); });
+});
+if($("transferImportBtn")) $("transferImportBtn").addEventListener("click",function(){
+  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("transferFeedback"),"err","استلام بيانات المدرسة للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!$("transferPass").value){ feedback($("transferFeedback"),"err","اكتب كلمة سر النقل أولاً كما أخبرك بها مصطفى، ثم اضغط «استلام بيانات المدرسة» واختر الملف."); return; }
+  $("transferInput").disabled=false; $("transferInput").click();
+});
+if($("transferInput")) $("transferInput").addEventListener("change",function(){
+  var f=this.files[0]; this.value=""; if(!f) return;
+  var pass=$("transferPass").value;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var pack;
+    try{ pack=JSON.parse(String(reader.result)); }catch(e){ feedback($("transferFeedback"),"err","هذا الملف ليس ملف نقل من «حضور بلا ورق»."); return; }
+    if(!pack||pack.encrypted!==true||!pack.data){ feedback($("transferFeedback"),"err","هذا الملف غير مشفر أو ليس ملف نقل للمدير — اختر الملف المشفر الذي أرسله مصطفى."); return; }
+    transferKey(pass,b64dec(pack.salt)).then(function(key){
+      return crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(b64dec(pack.iv))},key,b64dec(pack.data));
+    }).then(function(plainBuf){
+      var data=JSON.parse(new TextDecoder().decode(plainBuf));
+      if(!data||!Array.isArray(data.students)) throw new Error("bad");
+      if(!confirm("استلام بيانات المدرسة سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً) بكل الأكواد والبطاقات. هل تريد الاستلام؟")){
+        feedback($("transferFeedback"),"warn","أُلغي الاستلام — بياناتك الحالية كما هي."); return; }
+      var wasManager=isManager()&&unlockedRoles.manager;
+      applyPersisted(data);
+      ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
+      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
+      if($("reserveCheck")) $("reserveCheck").checked=false;
+      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
+      audit("استلام بيانات المدرسة مشفرة","استُلمت كل البيانات والأكواد والبطاقات بملف مشفر بكلمة سر — بلا أسماء في سجل التدقيق","","","");
+      $("yearInput").value=state.year||""; $("termSelect").value=state.term;
+      saveState(); render(); if(wasManager) showRole("manager");
+      feedback($("transferFeedback"),"ok","✓ استلمت بيانات المدرسة كاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وبطاقاتهم. اللوحة والتقارير والغياب عندك الآن، والبيانات محلية على هاتفك.");
+      toast("✓ بيانات المدرسة كاملة عندك الآن بالبطاقات والأكواد.");
+      showPanel("panel-board");
+    }).catch(function(){ feedback($("transferFeedback"),"err","كلمة السر خاطئة أو الملف تالف — لم يُفتح الملف ولم تتغير بياناتك. تأكد من كلمة السر كما أخبرك بها مصطفى."); });
+  };
+  reader.readAsText(f,"utf-8");
+});
 $("exportBackupBtn2").addEventListener("click",function(){ $("backupBtn").disabled=false; $("backupBtn").click(); });
 $("importBackupBtn2").addEventListener("click",function(){ if(!isManager()){ toast("استيراد النسخة الاحتياطية للمدير فقط — ادخل لوحة المدير أولاً."); return; } $("backupInput").disabled=false; $("backupInput").click(); });
 
@@ -5429,17 +5868,20 @@ $("pinForm").addEventListener("submit",function(e){
       beep(false); feedback($("pinFeedback"),"err","محاولات كثيرة غير صحيحة — انتظر دقيقة ثم حاول بكودك كما سلّمه لك المدير."); return; }
     var code=normCode($("teacherCodeInput").value);
     var found=(state.teachers||[]).filter(function(x){return normCode(x.code)===code;})[0];
+    if(found&&found.name&&String(found.name).trim()){ found.enabled=true; found.pendingActivation=false; }
     var t=found&&found.enabled!==false?found:null;
     if(!code||!t){
       window.__codeFails=(window.__codeFails||0)+1;
       if(window.__codeFails>=8){ window.__codeLockUntil=Date.now()+60000; window.__codeFails=0; }
       beep(false);
-      feedback($("pinFeedback"),"err",found
-        ? "هذا الحساب مقفل بانتظار تفعيل المدير — اطلب من المدير ربط كودك وتفعيله وتسليمه لك."
-        : "الكود غير معروف — تأكد من كودك الفريد كما سلّمه لك المدير.");
+      feedback($("pinFeedback"),"err",!code
+        ? "اكتب كودك أولاً ثم اضغط دخول."
+        : found
+        ? "هذا الكود لم يُحفظ باسم معلم بعد — اطلب من المدير حفظ اسمك في «المعلمون وبطاقاتهم» ثم ادخل بكودك فوراً."
+        : "هذا الكود غير موجود — تأكد من الكود بجانب اسمك كما سلّمه لك المدير، واكتبه كما هو.");
       return; }
     window.__codeFails=0;
-    if(t.pin&&$("pinInput").value!==t.pin){ beep(false); feedback($("pinFeedback"),"err","كودك صحيح لكن PIN الإضافي الذي عيّنه المدير غير صحيح."); return; }
+    if(t.pin&&$("pinInput").value!==t.pin){ beep(false); feedback($("pinFeedback"),"err","كودك صحيح ومفعَّل، لكن PIN الإضافي خطأ — اكتبه كما عيّنه لك المدير، أو اطلب منه إلغاءه من حسابك."); return; }
     state.currentTeacherId=t.id;
     if(t.subject&&$("subjectInput")&&!$("subjectInput").value) $("subjectInput").value=t.subject;
     showRole("teacher");
@@ -5508,7 +5950,7 @@ function renderDashboards(){
       '<div class="btnrow"><button class="btn" id="dashSyncBtn">حالة النقل للمدير وطابور الإرسال</button><button class="btn secondary" id="dashTransferBtn">رمز QR / ملف نقل احتياطي</button><button class="btn secondary" id="dashScanBtn">QR احتياطي اختياري</button>'+
       (me?'<button class="btn secondary" id="dashTeacherOutBtn">تسجيل خروج المعلم</button>':"")+"</div>";
     $("dashSeatBtn").addEventListener("click",function(){document.querySelector('button[data-panel="panel-class"]').click();});
-    $("dashScanBtn").addEventListener("click",function(){document.querySelector('button[data-panel="panel-scan"]').click();});
+    $("dashScanBtn").addEventListener("click",function(){showPanel("panel-scan");});
     $("dashSyncBtn").addEventListener("click",function(){
       document.querySelector('button[data-panel="panel-data"]').click();
       setTimeout(function(){$("sec-sync").scrollIntoView({behavior:"auto"});},80);
@@ -5621,7 +6063,7 @@ $("noteForm").addEventListener("submit",function(e){
   $("noteText").value=""; render();
   toast("حُفظت ملاحظة المتابعة محلياً على هذا الجهاز.");
 });
-var VIEW_LABELS={board:"اللوحة",class:"خريطة المقاعد",data:"التقارير والبيانات",scan:"QR احتياطي اختياري",cards:"بطاقات اختيارية"};
+var VIEW_LABELS={board:"اللوحة",class:"خريطة المقاعد",data:"التقارير والبيانات",scan:"مسح QR داخل بطاقة الطالب",cards:"المعلمون والطلاب وبطاقاتهم"};
 var PANEL_VIEW={"panel-board":"board","panel-scan":"scan","panel-class":"class","panel-cards":"cards","panel-data":"data"};
 function applyRoleViews(){
   var views=roleCfg().views||{};
@@ -6363,28 +6805,22 @@ function renderTeacherAdmin(){
     Array.prototype.forEach.call(b.children,function(ch){ ch.style.display=""; });
   });
   ensureTeacherCodes();
-  var ts=(state.teachers||[]).slice().sort(function(a,b){return a.code<b.code?-1:1;});
+  ensureMustafaTeacher(); unlockSavedTeachers(); var ts=(state.teachers||[]).filter(function(x){return x.name&&String(x.name).trim();}).slice().sort(function(a,b){return a.code<b.code?-1:1;});
   var linked=ts.filter(function(x){return x.name;}).length;
   var pending=ts.filter(function(x){return x.enabled===false;}).length;
   var cb=$("teacherCountBox");
-  if(cb) cb.innerHTML='<div class="sync-status'+(pending?"":" ok")+'">حسابات المعلمين الآن: <b>'+ts.length+'</b> حساباً بأكواد فريدة — رُبط <b>'+linked+'</b> منها باسم محلياً عندك، و<b>'+pending+'</b> حساباً مقفلاً بانتظار تفعيلك. الأكواد الافتراضية T01…T35 لا تعمل قبل تفعيلك: اربطها أو غيّرها أو ولّد لها لاحقة سرية عشوائية، ثم فعّل وسلّم كل كود لصاحبه بيده.</div>';
+  if(cb) cb.innerHTML='<div class="sync-status ok">المعلمون المحفوظون: <b>'+linked+'</b> — بطاقاتهم جاهزة أسفل ويدخل كلٌّ منهم بكوده فوراً بلا تفعيل وبلا قفل. عدّل الاسم أو الكود هنا ثم احفظ.</div>';
   $("teacherList").innerHTML=ts.length?ts.map(function(tc){
     return '<div class="hist-item"><div><span class="teacher-code">'+esc(tc.code)+'</span> '+
       (tc.name?'<b>'+esc(tc.name)+'</b>':'<span class="pill pending">لم يُربط باسم بعد</span>')+" "+
-      (tc.enabled===false?'<span class="pill late">مقفل — بانتظار تفعيل المدير</span>':'<span class="pill present">مفعَّل</span>')+
+      (tc.name?'<span class="pill present">يدخل بكوده فوراً</span>':'<span class="pill pending">بلا اسم بعد</span>')+
       '<br><span class="small">'+(tc.subject?"المادة: "+esc(tc.subject)+" — ":"")+
       (tc.pin?"PIN إضافي مضبوط فوق الكود":"الدخول بالكود فقط")+
       " — يسجّل أي صف/حصة/مادة أو احتياطي بكوده، بلا جدول</span></div>"+
       '<span style="white-space:nowrap"><button class="btn secondary" data-tedit="'+esc(tc.id)+'" style="padding:6px 12px;min-height:38px">تعديل / ربط الاسم</button> '+
-      '<button class="btn secondary" data-ttoggle="'+esc(tc.id)+'" style="padding:6px 12px;min-height:38px">'+(tc.enabled===false?"تفعيل":"تعطيل")+'</button> '+
+
       '<button class="btn danger" data-tdel="'+esc(tc.id)+'" style="padding:6px 12px;min-height:38px">حذف</button></span></div>';
-  }).join(""):'<div class="empty">لا حسابات معلمين — اضغط «استكمال الأكواد T01…T35 الناقصة» لإنشاء ٣٥ حساباً جاهزاً، ثم اربط كل كود باسمه محلياً عندك.</div>';
-  var codeEl=$("tCode");
-  if(codeEl&&!$("tEditId").value&&document.activeElement!==codeEl&&!codeEl.value){
-    var used={}; ts.forEach(function(x){used[x.code]=1;});
-    var nn=1; while(used["T"+String(nn).padStart(2,"0")]) nn++;
-    codeEl.value="T"+String(nn).padStart(2,"0");
-  }
+  }).join(""):'<div class="empty">لا معلمين محفوظين بعد — احفظ أسماءهم من «إدخال الأسماء» أو أضف بطاقة جديدة من النموذج أعلاه.</div>';
 }
 function renderStudentPinAdmin(){
   if(!isManager()||!$("spStudent")) return;
@@ -6413,9 +6849,11 @@ document.addEventListener("submit",function(e){
     ensureTeacherCodes();
     var code=normCode($("tCode").value), name=$("tName").value.trim(),
         subject=$("tSubject").value.trim(), pin=$("tPin").value.trim(), editId=$("tEditId").value;
-    var enabled=$("tEnabled").checked;
-    if(!/^[A-Z0-9\u0600-\u06FF-]{2,12}$/.test(code)){
-      feedback($("teacherFeedback"),"err","الكود إلزامي وسهل وفريد: من حرفين إلى 12 حرفاً/رقماً وشرطة، مثل T07 أو MATH-03."); return; }
+    var enabled=true;
+    if(!name){ feedback($("teacherFeedback"),"err","اكتب اسم المعلم أولاً ثم احفظ — بطاقته تظهر مباشرة."); return; }
+    if(code&&!/^[A-Z0-9\u0600-\u06FF-]{2,12}$/.test(code)){
+      feedback($("teacherFeedback"),"err","الكود من حرفين إلى 12 حرفاً/رقماً، أو اتركه فارغاً فيُولّد عشوائياً عند الحفظ."); return; }
+    if(!code){ var ex0=editId?teacherById(editId):null; code=(ex0&&ex0.code&&!isSequentialTeacherCode(ex0.code))?normCode(ex0.code):newTeacherCode(); }
     var dup=(state.teachers||[]).filter(function(x){return x.id!==editId&&normCode(x.code)===code;})[0];
     if(dup){ feedback($("teacherFeedback"),"err","الكود "+code+" مستخدم لحساب آخر — لكل معلم كود فريد وحده، اختر كوداً آخر."); return; }
     if(pin&&!/^\d{4,8}$/.test(pin)){ feedback($("teacherFeedback"),"err","PIN الإضافي اختياري: اتركه فارغاً للدخول بالكود فقط، أو اكتب 4–8 أرقام."); return; }
@@ -6436,11 +6874,11 @@ document.addEventListener("submit",function(e){
       state.teachers.push(nt); state.teachersSeeded=true;
       audit("إضافة حساب معلم بالكود","ربط الاسم محلي على جهاز المدير فقط ولا يُرسل لأي مكان","",
         code+(name?" — "+name:" — بلا ربط اسم")+(subject?" — "+subject:""),"");
-      feedback($("teacherFeedback"),"ok","✓ أُضيف الحساب "+code+" — سلّم الكود لصاحبه بيده أو اطبع بطاقته من تبويب «بطاقات اختيارية».");
+      feedback($("teacherFeedback"),"ok","✓ حُفظ المعلم وبطاقته جاهزة أسفل بكوده "+code+" — يدخل به فوراً بلا تفعيل وبلا قفل.");
     }
-    $("tEditId").value=""; $("tSaveBtn").textContent="إضافة حساب بكود جديد";
+    $("tEditId").value=""; $("tSaveBtn").textContent="💾 حفظ المعلم وبطاقته";
     e.target.reset(); $("tEnabled").checked=true;
-    render();
+    saveState(); render(); autoShowCards("teacher","teacher:all",false);
   }
   if(e.target.id==="studentPinForm"){
     e.preventDefault();
@@ -6465,7 +6903,7 @@ document.addEventListener("click",function(e){
     $("tPin").value=""; $("tEnabled").checked=t.enabled!==false;
     $("tEditId").value=t.id; $("tSaveBtn").textContent="حفظ تعديل الحساب "+(t.code||"");
     $("teacherForm").scrollIntoView({behavior:"auto"});
-    feedback($("teacherFeedback"),"ok","تعديل حساب "+t.code+" — اربطه باسم صاحبه محلياً عندك، أو غيّر الكود لرمز مادة+رقم، واترك PIN فارغاً ليبقى كما هو.");
+    feedback($("teacherFeedback"),"ok","تعديل بطاقة "+t.code+" — عدّل الاسم أو المادة أو الكود نفسه ثم احفظ فينعكس فوراً على البطاقة والدخول.");
   }
   if(tg){
     var t2=teacherById(tg.dataset.ttoggle); if(!t2||!isManager()) return;
@@ -6479,6 +6917,8 @@ document.addEventListener("click",function(e){
     var t3=teacherById(del.dataset.tdel); if(!t3||!isManager()) return;
     if(del.dataset.armed){
       audit("حذف حساب معلم","تسجيلاته السابقة باقية بكوده في السجلات وسجل التدقيق",teacherLabel(t3),"محذوف","");
+      state.retiredTeacherCodes=state.retiredTeacherCodes||[];
+      if(t3.code&&state.retiredTeacherCodes.indexOf(normCode(t3.code))<0) state.retiredTeacherCodes.push(normCode(t3.code));
       state.teachers=state.teachers.filter(function(x){return x.id!==t3.id;});
       if(state.currentTeacherId===t3.id) state.currentTeacherId=null;
       render();
@@ -6489,7 +6929,7 @@ document.addEventListener("click",function(e){
     }
   }
   if(e.target.id==="tCancelBtn"){
-    $("tEditId").value=""; $("tSaveBtn").textContent="إضافة حساب بكود جديد";
+    $("tEditId").value=""; $("tSaveBtn").textContent="💾 حفظ المعلم وبطاقته";
     $("teacherForm").reset(); $("tEnabled").checked=true; renderTeacherAdmin();
   }
   if(e.target.id==="spClearBtn"){
@@ -6584,16 +7024,13 @@ document.addEventListener("click",function(e){
     feedback($("teacherFeedback"),"ok",changed?("✓ وُلّدت لاحقة سرية عشوائية محلياً لـ"+changed+" كوداً (مثل T07-4829) — نزّل قائمة الأكواد أو اطبع البطاقات وسلّم كل كود لصاحبه بيده، ثم فعّل الحسابات."):"كل الأكواد لها لاحقة سرية أصلاً — لم يتغيّر شيء.");
   }
   if(e.target.id==="activateTeachersBtn"){
-    if(!isManager()){ feedback($("teacherFeedback"),"err","تفعيل الحسابات للمدير وحده."); return; }
-    var btnA=e.target;
-    if(!btnA.dataset.armed){ btnA.dataset.armed="1"; btnA.textContent="تأكيد: ربطتُ الأكواد وسلّمتها لأصحابها — فعّل الكل";
-      setTimeout(function(){if(btnA.isConnected){btnA.dataset.armed="";btnA.textContent="تفعيل كل الحسابات بعد ربطها وتسليم أكوادها";}},5000); return; }
-    btnA.dataset.armed=""; btnA.textContent="تفعيل كل الحسابات بعد ربطها وتسليم أكوادها";
-    var act=0;
-    state.teachers.forEach(function(x){ if(x.enabled===false){x.enabled=true;act++;} x.pendingActivation=false; });
-    audit("تفعيل حسابات المعلمين (المدير)","فعّل المدير "+act+" حساباً بعد ربط الأكواد وتسليمها","","مفعَّلة","");
-    render();
-    feedback($("teacherFeedback"),"ok","✓ فُعّلت "+act+" حساباً — يدخل كل معلم بكوده الفريد فقط ويسجّل أي صف/حصة/مادة أو احتياطي.");
+    if(!isManager()){ feedback($("teacherFeedback"),"err","تفعيل الأكواد للمدير وحده."); return; }
+    if(!confirm("تفعيل كل أكواد المعلمين الآن؟ من له كود عشوائي يبقى كوده كما هو.")) return;
+    var rA=activateAllTeacherCodes();
+    audit("تفعيل كل أكواد المعلمين بضغطة واحدة","فُعّل "+rA.total+" حساباً ("+rA.named+" باسم معلم)","","مفعَّلة","");
+    saveState(); render();
+    var listA=(state.teachers||[]).filter(function(t){return t.name;}).map(function(t){return t.name+" — "+t.code;}).join(" • ");
+    feedback($("teacherFeedback"),"ok","✓ فُعّلت كل الأكواد الآن: "+rA.named+" معلماً يدخل كلٌّ منهم بكوده فوراً."+(listA?" الأكواد: "+listA:""));
   }
   if(e.target.id==="seedTeachersBtn"){
     if(!isManager()){ feedback($("teacherFeedback"),"err","استكمال الأكواد للمدير وحده."); return; }
@@ -7657,7 +8094,7 @@ document.addEventListener("click",function(e){
     renderCardScopes();
     $("cardScope").value="teacher:all";
     genCards(cardListFor("teacher:all"));
-    document.querySelector('button[data-panel="panel-cards"]').click();
+    showPanel("panel-cards");
     toast("بطاقات المعلمين جاهزة — اطبع من قائمة المتصفح، قصّ على الخطوط المتقطعة ✂، وسلّم كل بطاقة لصاحبها.");
   }
   if(e.target.id==="smartPinCsvBtn"){
