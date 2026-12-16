@@ -676,6 +676,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   <section class="panel active" id="panel-board">
     <div class="card">
       <h2 id="boardTitle">لوحات المتابعة</h2>
+      <div id="currentPeriodBanner" role="status" style="margin:8px 0;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;font-size:1.05rem"></div>
       <p class="hint" id="boardHint">اختر اللوحة بحسب المستخدم — الأسماء وربط الأكواد بها محلية على أجهزة المدرسة فقط؛ وإن ضبط المدير نقطة نهاية مزامنة تُرسل إليها أكواد المعلمين وأرقام الطلاب الداخلية فقط بلا أسماء.</p>
       <div class="modes" id="roleBar" style="flex-wrap:wrap">
         <button data-role="teacher" class="active" style="flex:1 1 30%">لوحة المعلم</button>
@@ -777,6 +778,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <button class="btn big" type="button" id="simpleImportBtn" style="flex:1 1 220px">✏️ إدخال الأسماء وحفظها</button>
         <button class="btn secondary big" type="button" id="simpleCountsBtn" style="flex:1 1 200px">🔎 مراجعة الأعداد</button>
         <button class="btn secondary big" type="button" id="simpleBackupBtn" style="flex:1 1 200px">💾 نسخة احتياطية</button>
+        <button class="btn danger big" type="button" id="freshStartBtn" style="flex:1 1 220px">🧹 بدء جديد — مسح كل البيانات</button>
       </div>
       <div class="btnrow" style="margin-top:10px">
         <button class="btn accent big" type="button" id="newGrade5Btn" style="flex:1 1 220px">🌱 إضافة الصف الخامس الجديد</button>
@@ -1581,7 +1583,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       <h2>السنة الدراسية والفصل والعطل</h2>
       <p class="hint">فصل أول وفصل ثانٍ، وتحديد أيام العطل والإجازات والمناسبات فلا تُحسب أيام غياب في التقارير، وأرشفة كل فصل بسجلاته والرجوع إليها، وبدء فصل جديد بكشوف محدثة دون فقد القديم.</p>
       <div class="grid2">
-        <div class="field"><label for="yearInput">السنة الدراسية</label><input type="text" id="yearInput" placeholder="مثال: 2026 / 2027"></div>
+        <div class="field"><label for="yearInput">السنة الدراسية</label><input type="text" id="yearInput" placeholder="مثال: 2026-2027"></div>
         <div class="field"><label for="termSelect">الفصل الدراسي</label>
           <select id="termSelect"><option>الفصل الأول</option><option>الفصل الثاني</option></select>
         </div>
@@ -1751,6 +1753,22 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
 </div>
 
 <div class="toast" id="toast"></div>
+<div id="periodStartModal" hidden role="dialog" aria-modal="true" aria-labelledby="periodStartTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+ <div class="card" style="max-width:520px;width:100%;margin:0">
+  <h2 id="periodStartTitle">بدء فصل دراسي جديد</h2>
+  <p class="hint" id="periodStartHint"></p>
+  <div class="field"><label for="periodYearSelect">السنة الدراسية</label>
+   <select id="periodYearSelect"><option>2025-2026</option><option selected>2026-2027</option><option>2027-2028</option><option value="custom">سنة أخرى أكتبها بنفسي</option></select></div>
+  <div class="field" id="periodYearCustomWrap" hidden><label for="periodYearCustom">اكتب السنة بصيغة 2026-2027</label>
+   <input id="periodYearCustom" type="text" inputmode="numeric" placeholder="2026-2027" autocomplete="off"></div>
+  <div class="field"><label for="periodTermSelect">الفصل الدراسي</label>
+   <select id="periodTermSelect"><option>الفصل الأول</option><option selected>الفصل الثاني</option></select></div>
+  <div class="feedback" id="periodStartFeedback" role="status"></div>
+  <div class="btnrow"><button class="btn accent big" type="button" id="periodStartConfirm">✅ تأكيد البدء</button>
+  <button class="btn secondary big" type="button" id="periodStartCancel">إلغاء</button></div>
+ </div>
+</div>
+
 
 <script>
 /* حضور بلا ورق — الملكية الفكرية والتصميم: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12). جميع الحقوق محفوظة. */
@@ -2859,12 +2877,11 @@ function countsReviewData(){
 function renderCountsReview(){
   var box=$("countsReview"); if(!box||box.hidden) return;
   var d=countsReviewData();
-  var html='<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>الصف</th><th>العدد المحفوظ</th><th>أسماء مكررة حرفياً محفوظة</th></tr></thead><tbody>'
-    +d.rows.map(function(r){return "<tr><td><b>"+esc(r.cls)+"</b></td><td>"+r.n+"</td><td>"+(r.dup?("⚠ "+r.dup+" مكرراً محفوظاً كما هو ولم يُحذف"):"0")+"</td></tr>";}).join("")
-    +'<tr><td><b>المجموع في اللوحة</b></td><td><b>'+d.total+'</b></td><td><b>'+d.totalDup+'</b></td></tr>'
-    +(d.electiveOnly?'<tr><td>طلاب مواد اختيارية فقط (لا يدخلون مجموع اللوحة)</td><td>'+d.electiveOnly+'</td><td>—</td></tr>':"")
+  var html='<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>الصف</th><th>العدد المحفوظ</th></tr></thead><tbody>'
+    +d.rows.map(function(r){return "<tr><td><b>"+esc(r.cls)+"</b></td><td>"+r.n+"</td></tr>";}).join("")
+    +'<tr><td><b>المجموع في اللوحة</b></td><td><b>'+d.total+'</b></td></tr>'
+    +(d.electiveOnly?'<tr><td>طلاب مواد اختيارية فقط (لا يدخلون مجموع اللوحة)</td><td>'+d.electiveOnly+'</td></tr>':"")
     +"</tbody></table></div>"
-    +(d.totalDup?'<p class="hint">⚠ تنبيه: '+d.totalDup+' اسم مكرر حرفياً محفوظ كما هو ولم يُحذف — المكرر لم يعد يُحذف أبداً، راجعه في قائمة صفه إن كان خطأ.</p>':"")
     +'<p class="hint">إن نقص المجموع عن عدد طلابك الحقيقي، أعد لصق كشف الصف الناقص كاملاً من تبويب «الاستيراد» واضغط «💾 حفظ أسماء الصف المختار» فيُستبدل كشف ذلك الصف وحده بعدده الكامل، ورسالة الحفظ تذكر عدد الأسطر الملصقة والعدد المحفوظ وسبب أي فرق.</p>';
   box.innerHTML=html;
 }
@@ -4139,7 +4156,7 @@ function pasteSaveDirect(){
     $("pasteNames").value=""; $("pastePreview").innerHTML="";
     audit("حفظ أسماء مادة اختيارية","حُفظ "+ids.length+" طالباً في «"+subject+"» صف "+grade+" محلياً — بلا أسماء في سجل التدقيق");
     pasteAfterSave("✓ حُفظت أسماء «"+subject+"» — الصف "+grade+": لصقت "+(parsed.names.length+parsed.skipped.length)+" سطراً وحُفظ "+ids.length+" اسماً على هذا الجهاز. بقية المواد لم تتغير، وتبقى القائمة بعد إغلاق التطبيق وفتحه."
-      +(parsed.duplicates?" تنبيه: "+parsed.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
+      
       +(parsed.skipped.length?" الفرق "+parsed.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ."),"student","grp:"+grp.id);
     return;
   }
@@ -4172,7 +4189,7 @@ function pasteSaveDirect(){
   $("pasteNames").value=""; $("pastePreview").innerHTML="";
   audit("حفظ كشف صف باللصق","حُفظ "+incoming.length+" طالباً في صف "+cls+" محلياً على الجهاز — بلا أسماء في سجل التدقيق");
   pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": لصقت "+(names.length+parsedCls.skipped.length)+" سطراً وحُفظ "+incoming.length+" اسماً على هذا الجهاز، واستُبدل كشف هذا الصف وحده. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده."
-    +(parsedCls.duplicates?" تنبيه: "+parsedCls.duplicates+" اسم مكرر حرفياً في الملصق حُفظ كما هو ولم يُحذف — راجعه إن كان خطأ.":"")
+    
     +(parsedCls.skipped.length?" الفرق "+parsedCls.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ.")+" بطاقات طلاب هذا الصف جاهزة أمامك الآن.","student","cls:"+cls);
 }
 $("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
@@ -4281,7 +4298,7 @@ $("pasteSavedList").addEventListener("click",function(ev){
     state.students.push({id:nid,name:name,cls:cls,seat:String(state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+1)});
     state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
     audit("إضافة طالب","أُضيف طالب إلى صف "+cls+" — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ أُضيف الاسم وحُفظ في "+pasteClassLabel(cls)+" — الآن "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+" طالباً."+(dupOne?" تنبيه: الاسم مكرر حرفياً مع اسم محفوظ وحُفظ كما هو.":""));
+    pasteAfterSave("✓ أُضيف الاسم وحُفظ في "+pasteClassLabel(cls)+" — الآن "+state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length+" طالباً.");
     return;
   }
   if((id=b.getAttribute("data-saved-student-edit"))){
@@ -5491,7 +5508,7 @@ function reasonsText(ps){
 function genReport(){
   var agg=aggregate(), cls=$("repClass").value;
   var pool=cls==="__all"?visibleStudents():visibleStudents().filter(function(s){return s.cls===cls;});
-  var lines=["تقرير الحضور "+agg.range.label+" — مدرسة حمزة بن عبد المطلب للبنين (5-12)",
+  var lines=["تقرير الحضور "+agg.range.label+" — مدرسة حمزة بن عبد المطلب للبنين (5-12)","السنة الدراسية: "+(state.year||"غير محددة")+" — "+(state.term||"الفصل الأول"),
     "أيام التسجيل المحسوبة: "+agg.days.length+" (العطل مستثناة)"+(cls==="__all"?"":" — صف "+cls),""];
   var csv=["الرقم,الاسم,الصف,أيام الغياب,أيام التأخر,أسباب الغياب"];
   /* نسب الصفوف */
@@ -5577,7 +5594,7 @@ function genReport(){
   lines.push("","مبادرة: مصطفى شعبان");
   lastReportText=lines.join("\n"); lastReportCsv="\uFEFF"+csv.join("\n");
   $("reportOut").innerHTML=
-    '<div class="report-head"><img class="school" src="school-logo.jpg" alt="شعار المدرسة"><div><div class="nm">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="sb">«حضور بلا ورق» — تقرير الحضور والغياب</div></div><img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040"></div>'+
+    '<div class="report-head"><img class="school" src="school-logo.jpg" alt="شعار المدرسة"><div><div class="nm">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div><div class="sb">«حضور بلا ورق» — tقرير الحضور والغياب — '+esc(state.year||"")+' — '+esc(state.term||"الفصل الأول")+'</div></div><img class="vision" src="vision-logo.jpg" alt="شعار رؤية عُمان 2040"></div>'+
     stuHtml+
     "<h3>تقرير "+esc(agg.range.label)+"</h3><p class='small'>أيام التسجيل المحسوبة: "+agg.days.length+" — العطل مستثناة تلقائياً.</p>"+
     '<div class="tablewrap"><table><thead><tr><th>الصف</th><th>الطلاب</th><th>أيام الغياب</th><th>مرات التأخر</th><th>نسبة الحضور</th></tr></thead><tbody>'+classRows+"</tbody></table></div>"+
@@ -8261,7 +8278,7 @@ function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0
 function semBoth(){ semSaveCurrent(); return {"الفصل الأول":state.semesters["الفصل الأول"],"الفصل الثاني":state.semesters["الفصل الثاني"]}; }
 function rdLogo(cls){ var im=document.querySelector(".print-head img."+cls)||document.querySelector("img."+cls); return im?im.src:""; }
 function rdRate(st){ var t=st.present+st.late+st.absent; return t?Math.round((st.present+st.late)/t*1000)/10:null; }
-function rdHead(title,sub){ var yr=state.year?("السنة الدراسية: "+esc(state.year)):""; var dt=new Date(); var ds=dt.getFullYear()+"/"+(dt.getMonth()+1)+"/"+dt.getDate();
+function rdHead(title,sub){ var yr="السنة الدراسية: "+esc(state.year||"غير محددة")+" — "+esc(state.term||"الفصل الأول"); var dt=new Date(); var ds=dt.getFullYear()+"/"+(dt.getMonth()+1)+"/"+dt.getDate();
  return '<div class="rd-head"><img class="school" src="'+rdLogo("school")+'" alt="شعار المدرسة"><div class="rd-id"><div class="ministry">وزارة التعليم – سلطنة عُمان</div><div class="directorate">المديرية العامة للتعليم لمحافظة مسندم</div><div class="school-name">مدرسة حمزة بن عبد المطلب للبنين (5-12)</div></div><img class="vision" src="'+rdLogo("vision")+'" alt="شعار رؤية عُمان 2040"></div>'
  +'<div class="rd-title"><h2>'+esc(title)+'</h2><div class="rd-sub">مبادرة «حضور بلا ورق» — سجل غياب الطلاب</div></div>'
  +'<div class="rd-meta">'+(yr?'<span>'+yr+'</span>':"")+'<span>'+esc(sub)+'</span><span>تاريخ إصدار التقرير: '+ds+'</span></div>'; }
@@ -8324,6 +8341,89 @@ document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(
  else if(id==="semRep1Btn") semReport("1");
  else if(id==="semRep2Btn") semReport("2");
  else if(id==="semRepYearBtn") semReport("year"); });
+(function(){
+function normYear(y){ y=String(y||"").trim().replace(/\s*\/\s*/g,"-").replace(/\s+/g,""); var m=y.match(/(\d{4})-(\d{4})/); if(m)return m[1]+"-"+m[2]; m=y.match(/^(\d{4})$/); if(m)return m[1]+"-"+(parseInt(m[1],10)+1); return y; }
+function shiftYear(y,d){ var m=normYear(y).match(/(\d{4})-(\d{4})/); return m?(parseInt(m[1],10)+d)+"-"+(parseInt(m[2],10)+d):y; }
+function periodLabel(){ return "السنة الدراسية "+(normYear(state.year)||"غير محددة")+" — "+(state.term||"الفصل الأول"); }
+function updateBanner(){ var b=document.getElementById("currentPeriodBanner"); if(b)b.textContent="📅 "+periodLabel(); var y=document.getElementById("yearInput"); if(y&&document.activeElement!==y)y.value=normYear(state.year); var t=document.getElementById("termSelect"); if(t)t.value=state.term||"الفصل الأول"; }
+if(state.year)state.year=normYear(state.year);
+setInterval(updateBanner,1000);
+var mode="term";
+function openModal(m){
+ if(typeof isManager==="function"&&!isManager()){ feedback(document.getElementById("activateAllFeedback"),"err","بدء سنة أو فصل جديد للمدير وحده."); return; }
+ mode=m;
+ var curYear=normYear(state.year)||"2026-2027";
+ var defYear=m==="year"?shiftYear(curYear,1):curYear;
+ var defTerm=m==="year"?"الفصل الأول":(state.term==="الفصل الثاني"?"الفصل الأول":"الفصل الثاني");
+ document.getElementById("periodStartTitle").textContent=m==="year"?"🗓️ بدء سنة جديدة":"📘 بدء فصل دراسي جديد";
+ document.getElementById("periodStartHint").textContent=m==="year"
+  ?"اختر السنة والفصل. غياب الفترة الحالية يُحفظ في الأرشيف باسمه وسنته وفصله، وكل طالب يصعد صفاً واحداً بكوده نفسه، ويبدأ الغياب من الصفر."
+  :"اختر السنة والفصل. غياب الفترة الحالية يُحفظ في الأرشيف باسمه وسنته وفصله، ولا يصعد الطلاب صفاً، ويبدأ الغياب من الصفر.";
+ var sel=document.getElementById("periodYearSelect");
+ if([].some.call(sel.options,function(o){return o.value===defYear||o.text===defYear;})){sel.value=defYear;document.getElementById("periodYearCustomWrap").hidden=true;}
+ else{sel.value="custom";document.getElementById("periodYearCustomWrap").hidden=false;document.getElementById("periodYearCustom").value=defYear;}
+ document.getElementById("periodTermSelect").value=defTerm;
+ var modal=document.getElementById("periodStartModal"); modal.hidden=false; modal.style.display="flex";
+}
+function closeModal(){ var modal=document.getElementById("periodStartModal"); modal.hidden=true; modal.style.display="none"; }
+["newTermBtn","archiveTermBtn"].forEach(function(id){ var b=document.getElementById(id); if(b)b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openModal("term");},true); });
+var yb=document.getElementById("newYearBtn"); if(yb)yb.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openModal("year");},true);
+document.getElementById("periodYearSelect").addEventListener("change",function(){document.getElementById("periodYearCustomWrap").hidden=this.value!=="custom";});
+document.getElementById("periodStartCancel").addEventListener("click",closeModal);
+document.getElementById("periodStartConfirm").addEventListener("click",function(){
+ var sel=document.getElementById("periodYearSelect");
+ var year=normYear(sel.value==="custom"?document.getElementById("periodYearCustom").value:sel.value);
+ var term=document.getElementById("periodTermSelect").value;
+ if(!/^\d{4}-\d{4}$/.test(year)||parseInt(year.slice(5),10)!==parseInt(year.slice(0,4),10)+1){
+   feedback(document.getElementById("periodStartFeedback"),"err","اكتب السنة بصيغة صحيحة مثل 2026-2027."); return; }
+ /* الفترة المؤرشفة: الحالية إن كانت مسماة، وإلا الفترة السابقة للاختيار */
+ var prevYear=normYear(state.year), prevTerm=state.term||"الفصل الأول";
+ if(!prevYear){ if(term==="الفصل الثاني"){prevYear=year;prevTerm="الفصل الأول";}else{prevYear=shiftYear(year,-1);prevTerm="الفصل الثاني";} }
+ if(typeof semSaveCurrent==="function")semSaveCurrent();
+ if(typeof ensureStudentCodes==="function")ensureStudentCodes();
+ state.yearArchives=state.yearArchives||[]; state.archives=state.archives||[];
+ var label=prevYear+" — "+prevTerm;
+ var arch={kind:mode,label:label,year:prevYear,term:prevTerm,savedAt:(typeof nowStamp==="function"?nowStamp():new Date().toISOString()),
+   students:(state.students||[]).map(function(st){return {code:st.code,id:st.id,name:st.name,cls:st.cls};}),
+   records:JSON.parse(JSON.stringify(state.records||{})),confirmations:JSON.parse(JSON.stringify(state.confirmations||{})),
+   holidays:JSON.parse(JSON.stringify(state.holidays||[])),exams:JSON.parse(JSON.stringify(state.exams||[])),examRecords:JSON.parse(JSON.stringify(state.examRecords||{}))};
+ state.yearArchives.push(arch); state.archives.push(arch);
+ var promoted=0,graduated=0;
+ if(mode==="year"){
+   state.students=(state.students||[]).filter(function(st){
+     var g=parseInt((String(st.cls).match(/\d+/)||["0"])[0],10);
+     if(st.electiveOnly)return false;
+     if(g>=12){graduated++;return false;}
+     if(g>=5){st.cls=String(g+1);promoted++;}
+     return true;});
+   state.groups=[]; state.extraClasses=(typeof classesOfStudents==="function")?classesOfStudents(state.students):state.extraClasses;
+ }
+ state.records={}; state.confirmations={}; state.exams=[]; state.examRecords={};
+ state.year=year; state.term=term;
+ state.semesters={"الفصل الأول":null,"الفصل الثاني":null};
+ if(typeof semSaveCurrent==="function")semSaveCurrent();
+ if(typeof audit==="function")audit(mode==="year"?"بدء سنة جديدة":"بدء فصل دراسي جديد","أُرشف "+label+" وبدأ "+year+" — "+term+(mode==="year"?("، صعد "+promoted+" طالباً وخرج "+graduated+" من الثاني عشر للأرشيف"):" دون تصعيد صفوف")+" — بلا أسماء في سجل التدقيق","","","");
+ closeModal(); saveState(true); render(); updateBanner();
+ feedback(document.getElementById("activateAllFeedback"),"ok","✓ بدأ "+year+" — "+term+": الغياب من الصفر"+(mode==="year"?("، صعد "+promoted+" طالباً بأكوادهم نفسها"):"، والصفوف كما هي")+"، وغياب "+label+" محفوظ في الأرشيف ويُجلب بكود الطالب.");
+});
+
+var freshBtn=document.getElementById("freshStartBtn");
+if(freshBtn)freshBtn.addEventListener("click",function(){
+ if(typeof isManager==="function"&&!isManager()){feedback(document.getElementById("activateAllFeedback"),"err","البدء الجديد للمدير وحده.");return;}
+ if(!confirm("بدء جديد — مسح كل البيانات من هذا الجهاز؟ سيُمسح الطلاب والمعلمون وطلاب المواد الاختيارية والغياب والأرشيف والبطاقات، وتبدأ المنصة فارغة تماماً. يبقى رمز دخول المدير والدعم الفني فقط حتى لا تُقفل المنصة. لا يمكن التراجع بعد المسح."))return;
+ var word=prompt("للتأكيد الصريح اكتب كلمة: مسح");
+ if(String(word||"").trim()!=="مسح"){feedback(document.getElementById("activateAllFeedback"),"warn","لم يُمسح شيء — التأكيد لم يكتمل.");return;}
+ state.students=[];state.teachers=[];state.groups=[];state.records={};state.confirmations={};
+ state.archives=[];state.yearArchives=[];state.semesters={"الفصل الأول":null,"الفصل الثاني":null};
+ state.holidays=[];state.exams=[];state.examRecords={};state.auditLog=[];state.socialNotes={};
+ state.syncQueue=[];state.appliedSyncIds=[];state.undoStack=[];state.studentPins={};state.extraClasses=[];
+ state.retiredTeacherCodes=[];state.isDemo=false;state.year="2026-2027";state.term="الفصل الثاني";
+ try{localStorage.removeItem(LS_KEY+"-corrupt");}catch(_){}
+ saveState(true);render();updateBanner();
+ feedback(document.getElementById("activateAllFeedback"),"ok","✓ بدء جديد: مُسحت كل البيانات من هذا الجهاز والمنصة فارغة تماماً. أضف الطلاب وطلاب المواد الاختيارية والمعلمين من البداية.");
+});
+updateBanner();
+})();
 })();
 </script>
 
@@ -9408,6 +9508,22 @@ nav.tabs#tabBar button svg{flex:0 0 auto}
 @media(max-width:560px){
   nav.tabs#tabBar button{font-size:.68rem;margin:5px 1px;padding:7px 0 5px;min-height:56px}
   nav.tabs#tabBar button svg{width:20px;height:20px}
+}
+</style>
+
+
+<style id="student-cards-compact">
+@media screen and (max-width:640px){
+ #cardSheet .print-page{grid-template-columns:repeat(4,1fr)!important;gap:6px;padding:6px;margin-bottom:8px}
+ #cardSheet .qrcard:not(.teacher-card){padding:5px 3px;border-radius:12px;text-align:center;overflow:hidden}
+ #cardSheet .qrcard:not(.teacher-card) .logos,#cardSheet .qrcard:not(.teacher-card) .school,#cardSheet .qrcard:not(.teacher-card) .kind{display:none}
+ #cardSheet .qrcard:not(.teacher-card) .qr{margin:2px 0}
+ #cardSheet .qrcard:not(.teacher-card) .qr img,#cardSheet .qrcard:not(.teacher-card) .qr canvas{width:38px;height:38px}
+ #cardSheet .qrcard:not(.teacher-card) .nm{font-size:.72rem;line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cardSheet .qrcard:not(.teacher-card) .id,#cardSheet .qrcard:not(.teacher-card) .cls{font-size:.66rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media screen and (min-width:641px){
+ #cardSheet .qrcard:not(.teacher-card) .nm{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
 </body>
