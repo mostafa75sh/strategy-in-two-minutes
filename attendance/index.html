@@ -8961,7 +8961,18 @@ header.top .principle b{text-decoration:none;color:#ffe9d6}
 
 
 <!-- WOW-LAYER-V1: طبقة الجاذبية والابتكار — جمال يشدّ المستخدم لا صعوبة تحبسه -->
-
+<style id="tabs-fit-fix">
+/* التبويبات الستة كاملة داخل الشاشة دائماً: تتقاسم العرض بالتساوي وتنكمش،
+   والأسماء الطويلة تلتف على سطرين بدل دفع آخر تبويب خارج الشاشة */
+nav.tabs#tabBar{left:0;right:0;width:100%;max-width:100vw;box-sizing:border-box;overflow:hidden}
+nav.tabs#tabBar button{flex:1 1 0;min-width:0;max-width:100%;margin:6px 1px;padding:8px 1px 6px;
+  font-size:.85rem;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word}
+nav.tabs#tabBar button svg{flex:0 0 auto}
+@media(max-width:560px){
+  nav.tabs#tabBar button{font-size:.68rem;margin:5px 1px;padding:7px 0 5px;min-height:56px}
+  nav.tabs#tabBar button svg{width:20px;height:20px}
+}
+</style>
 </body>
 
 </html>
