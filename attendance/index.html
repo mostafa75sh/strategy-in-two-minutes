@@ -1243,10 +1243,10 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
     </div>
 
     <div class="card" id="sec-transfer-manager">
-      <h2>🔐 نقل كل شيء بين المدير والدعم الفني — في الاتجاهين بأمان</h2>
-      <p class="hint"><b>صلاحيات متساوية:</b> المدير والدعم الفني (مصطفى شعبان) لهما نفس صلاحيات النقل كاملة، والإرسال يعمل <b>في الاتجاهين</b>: من الدعم الفني إلى هاتف المدير أو كمبيوتره، ومن المدير (هاتفه أو كمبيوتره) إلى الدعم الفني، بنفس الملف المشفر وكلمة السر. <b>الخطوات:</b> ١) المُرسل (مديراً كان أو دعماً فنياً): اكتب كلمة سر تختارها واضغط «تصدير ملف النقل المشفر» فيُنزَّل ملف واحد مشفر فيه كل البيانات والأكواد والبطاقات. ٢) أرسل الملف للطرف الآخر بأي وسيلة، وكلمة السر له وحده بوسيلة أخرى. ٣) المستلم على هاتفه أو كمبيوتره: اكتب كلمة سر النقل أولاً ثم اضغط «استلام بيانات المدرسة» واختر الملف، فتصبح المنصة عنده كاملة كما عند المُرسل. <b>الاستلام يستبدل بيانات هذا الجهاز كاملة</b> ببيانات الملف، فلا تعدّل على جهازين في وقت واحد ثم تستلم على أحدهما. لا يمر أي اسم على ذكاء اصطناعي أو خادم، والتشفير حقيقي داخل المتصفح، وكلمة سر خاطئة لا تفتح الملف.</p>
+      <h2>🔐 نقل البيانات</h2>
+      <p class="hint">الملف كامل بكل البيانات. أرسله، وكلمة السر بوسيلة أخرى. عند الاستلام اكتب كلمة السر أولاً ثم اضغط «استلام بيانات المدرسة».</p>
       <div class="grid2">
-        <div class="field"><label for="transferPass">كلمة سر النقل (يختارها المُرسل: المدير أو الدعم الفني)</label>
+        <div class="field"><label for="transferPass">كلمة سر النقل</label>
           <input type="password" id="transferPass" autocomplete="new-password" placeholder="كلمة سر قوية لا تُنسى"></div>
         <div class="field"><label for="transferPass2">تأكيد كلمة السر عند التصدير</label>
           <input type="password" id="transferPass2" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
@@ -1258,8 +1258,8 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       </div>
       <div class="feedback" id="transferFeedback" role="status"></div>
       <hr style="border:0;border-top:1.5px dashed var(--line);margin:16px 0">
-      <h3 style="margin:0 0 6px">نسخة JSON كاملة بين المدير والدعم الفني — خيار ثانوي</h3>
-      <p class="hint" style="background:#fdf0d5;border:1.5px solid #e3b341;border-radius:12px;padding:10px 12px"><b>⚠️ تحذير واضح:</b> ملف JSON العادي <b>غير مشفر</b>، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي، فمن يفتحه يقرأ كل شيء. <b>لا ترسله واتساب ولا بريداً</b> ولا لأي ذكاء اصطناعي أو خادم؛ سلّمه للطرف الآخر (المدير أو الدعم الفني) يداً بيد على جهازه فقط. <b>النقل الآمن هو الملف المشفر بكلمة سر</b> في الأعلى، وهو الافتراضي. التصدير والاستيراد هنا محليان على الجهاز فقط.</p>
+      <h3 style="margin:0 0 6px">نسخة JSON كاملة — خيار ثانوي</h3>
+      <p class="hint" style="background:#fdf0d5;border:1.5px solid #e3b341;border-radius:12px;padding:10px 12px"><b>⚠️ تحذير:</b> غير مشفر وفيه كل البيانات والأسماء والأكواد. لا ترسله واتساب ولا بريداً؛ سلّمه يداً بيد فقط.</p>
       <div class="btnrow">
         <button class="btn secondary" type="button" id="jsonExportBtn" style="flex:1 1 220px">تصدير JSON كامل (غير مشفر)</button>
         <button class="btn secondary" type="button" id="jsonImportBtn" style="flex:1 1 220px">استيراد JSON كامل</button>
@@ -5120,7 +5120,7 @@ function transferKey(pass,salt){
   });
 }
 if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",function(){
-  if(!isManager()&&!ownerSession){ feedback($("transferFeedback"),"err","النقل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!isManager()&&!ownerSession){ feedback($("transferFeedback"),"err","ادخل بدورك أولاً."); return; }
   var pass=$("transferPass").value, pass2=$("transferPass2").value;
   if(!pass||pass.length<6){ feedback($("transferFeedback"),"err","اكتب كلمة سر من 6 أحرف على الأقل تختارها أنت، وأخبر بها الطرف الآخر وحده بوسيلة أخرى."); return; }
   if(pass!==pass2){ feedback($("transferFeedback"),"err","كلمتا السر غير متطابقتين — اكتبهما كما هما تماماً."); return; }
@@ -5130,17 +5130,17 @@ if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",funct
   transferKey(pass,salt.buffer).then(function(key){
     return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
   }).then(function(cipher){
-    var out={app:"حضور بلا ورق",kind:"نقل مشفر بين المدير والدعم الفني",encrypted:true,alg:"AES-GCM",kdf:"PBKDF2-SHA256-210000",
+    var out={app:"حضور بلا ورق",kind:"نقل مشفر",encrypted:true,alg:"AES-GCM",kdf:"PBKDF2-SHA256-210000",
       salt:b64enc(salt.buffer),iv:b64enc(iv.buffer),data:b64enc(cipher),exportedAt:nowStamp()};
     var stamp=todayStr()+"-"+nowTime().replace(":","");
     download("حضور-بلا-ورق-نقل-مشفر-"+stamp+".json",JSON.stringify(out,null,1),"application/json;charset=utf-8");
     audit("تصدير ملف نقل مشفر","ملف واحد مشفر بكلمة سر فيه كل البيانات والأكواد والبطاقات — بلا أسماء في سجل التدقيق","","ملف مشفر","");
-    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً بالبيانات والأكواد والبطاقات. أرسله للطرف الآخر (هاتف المدير أو كمبيوتره أو الدعم الفني)، وكلمة السر له وحده بوسيلة أخرى، وعنده يكتب كلمة السر أولاً ثم يضغط «استلام بيانات المدرسة».");
+    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً. أرسله، وكلمة السر بوسيلة أخرى.");
     toast("✓ ملف النقل المشفر جاهز — كلمة السر للطرف الآخر وحده بوسيلة أخرى.");
   }).catch(function(){ feedback($("transferFeedback"),"err","تعذّر التشفير في هذا المتصفح — جرّب متصفحاً حديثاً."); });
 });
 if($("transferImportBtn")) $("transferImportBtn").addEventListener("click",function(){
-  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("transferFeedback"),"err","استلام بيانات المدرسة للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("transferFeedback"),"err","ادخل بدورك أولاً."); return; }
   if(!$("transferPass").value){ feedback($("transferFeedback"),"err","اكتب كلمة سر النقل أولاً كما أخبرك بها المُرسل، ثم اضغط «استلام بيانات المدرسة» واختر الملف."); return; }
   $("transferInput").disabled=false; $("transferInput").click();
 });
@@ -5178,7 +5178,7 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
 
 /* ===== نسخة JSON كاملة للمدير: خيار ثانوي غير مشفر، محلي على الجهاز فقط ===== */
 if($("jsonExportBtn")) $("jsonExportBtn").addEventListener("click",function(){
-  if(!isManager()&&!ownerSession){ feedback($("jsonFeedback"),"err","تصدير JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!isManager()&&!ownerSession){ feedback($("jsonFeedback"),"err","ادخل بدورك أولاً."); return; }
   if(!confirm("⚠️ تحذير: ملف JSON العادي غير مشفر، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي. لا ترسله واتساب ولا بريداً؛ سلّمه للطرف الآخر يداً بيد فقط. النقل الآمن هو الملف المشفر بكلمة سر في الأعلى. هل تريد تصدير JSON غير المشفر الآن؟")){
     feedback($("jsonFeedback"),"warn","أُلغي تصدير JSON — استخدم الملف المشفر بكلمة سر في الأعلى للنقل الآمن."); return; }
   ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
@@ -5187,10 +5187,10 @@ if($("jsonExportBtn")) $("jsonExportBtn").addEventListener("click",function(){
   download(name,file.content,file.type);
   audit("تصدير JSON كامل للمدير","ملف JSON غير مشفر فيه كل البيانات والأكواد والأسماء — بلا أسماء في سجل التدقيق","","ملف JSON غير مشفر","");
   feedback($("jsonFeedback"),"ok","✓ نُزّل ملف JSON الكامل غير المشفر: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات. سلّمه للطرف الآخر يداً بيد، ولا ترسله واتساب ولا بريداً.");
-  toast("✓ JSON الكامل جاهز — غير مشفر، يداً بيد بين المدير والدعم الفني فقط.");
+  toast("✓ JSON الكامل جاهز — غير مشفر، يداً بيد فقط.");
 });
 if($("jsonImportBtn")) $("jsonImportBtn").addEventListener("click",function(){
-  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("jsonFeedback"),"err","استيراد JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("jsonFeedback"),"err","ادخل بدورك أولاً."); return; }
   $("jsonInput").disabled=false; $("jsonInput").click();
 });
 if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
