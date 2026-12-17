@@ -572,7 +572,7 @@ body.no-teacher-identity #sessionSwitchBar{display:none}
       <div class="feedback" id="setupFeedback" role="status"></div>
       <button class="btn big" type="submit" id="managerLoginBtn">دخول المدير</button>
     </form>
-    <p class="hint" style="text-align:center;margin-top:10px">المسافات الزائدة وحالة الأحرف والأرقام العربية أو الإنجليزية لا تمنع الدخول. إن رُفض الرمز رغم كتابته كما هو فقد يكون تغيّر بعد استيراد أو نقل بيانات: ادخل كمدير ثم من الإعدادات اعرض كلمة سر الدعم الفني أو أعدها للكود الأولي — دون فقدان أي بيانات.</p>
+    <p class="hint" style="text-align:center;margin-top:10px">المسافات الزائدة وحالة الأحرف والأرقام العربية أو الإنجليزية لا تمنع الدخول. رمز هذا الجهاز ثابت لا يتغير بأي استيراد أو نقل أو تحديث، ولا قفل بعد المحاولات الخاطئة. إن نسيت رمز الدعم الفني فادخل كمدير ثم من الإعدادات اعرضه أو أعده للكود الأولي — دون فقدان أي بيانات.</p>
     <div class="btnrow" id="loginOtherRow" style="margin-top:14px;justify-content:center">
       <a class="btn secondary" href="?role=teacher" style="text-decoration:none">صفحة المعلم — بكوده الفريد</a>
       <button class="btn secondary" type="button" data-login-role="student">الطالب — برقمه الداخلي</button>
@@ -1060,16 +1060,8 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
             <input type="number" id="pasteStudentSection" value="" min="2" max="20" placeholder="فارغة = الصف وحده"></div>
           <div class="field" id="pasteTeacherField" style="display:none"><label for="pasteTeacherSubject">المادة الافتراضية (اختياري)</label>
             <input type="text" id="pasteTeacherSubject" placeholder="مثال: الرياضيات"></div>
-          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة الاختيارية</label>
-            <select id="pasteElecSubject"></select></div>
           <div class="field" id="pasteElecGradeField" style="display:none"><label for="pasteElecGrade">الصف</label>
             <select id="pasteElecGrade"><option value="11">الحادي عشر (11)</option><option value="12">الثاني عشر (12)</option></select></div>
-          <div class="field" id="pasteElecNewSubjectField" style="display:none"><label for="pasteElecNewSubject">مادة جديدة للقائمة</label>
-            <div class="btnrow" style="margin:0">
-              <input type="text" id="pasteElecNewSubject" placeholder="اسم المادة" style="flex:2 1 140px">
-              <button class="btn secondary" type="button" id="pasteElecAddSubjectBtn">إضافة المادة</button>
-              <button class="btn danger" type="button" id="pasteElecDelSubjectBtn">حذف المادة المختارة</button>
-            </div></div>
         </div>
         <div class="field" style="margin-top:10px" id="pasteNamesField"><label for="pasteNames" id="pasteNamesLabel">الصق أسماء الطلاب هنا</label>
           <textarea id="pasteNames" class="rtl" rows="12" style="width:100%;min-height:260px;font-size:1.05rem;line-height:1.9"></textarea>
@@ -1078,6 +1070,16 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
           <summary style="font-weight:800;cursor:pointer;padding:8px 0">خيار ثانوي: إدخال مادة واحدة فقط بالأسماء</summary>
           <p class="hint">لا تحتاجه في الإدخال الكلي أعلاه. افتحه فقط إن أردت لصق أسماء مادة واحدة اسماً في كل سطر بعد اختيارها.</p>
           <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pasteElecSingleToggle"> أريد إدخال مادة واحدة فقط</label>
+          <div class="grid2" style="margin-top:10px">
+          <div class="field" id="pasteElecSubjectField" style="display:none"><label for="pasteElecSubject">المادة الاختيارية</label>
+            <select id="pasteElecSubject"></select></div>
+          <div class="field" id="pasteElecNewSubjectField" style="display:none"><label for="pasteElecNewSubject">مادة جديدة للقائمة</label>
+            <div class="btnrow" style="margin:0">
+              <input type="text" id="pasteElecNewSubject" placeholder="اسم المادة" style="flex:2 1 140px">
+              <button class="btn secondary" type="button" id="pasteElecAddSubjectBtn">إضافة المادة</button>
+              <button class="btn danger" type="button" id="pasteElecDelSubjectBtn">حذف المادة المختارة</button>
+            </div></div>
+          </div>
         </details>
         <div class="grid2" id="pasteTeacherPair" style="display:none;margin-top:10px">
           <div class="field"><label for="pasteTeacherNames">أسماء المعلمين</label>
@@ -2008,6 +2010,59 @@ function normPinDigits(v){return String(v==null?"":v).replace(/[\s\u00A0\u200B-\
 function pinVariants(v){var n=normPinDigits(v),out=[n,n.toLowerCase(),n.toUpperCase()];return out.filter(function(x,i){return out.indexOf(x)===i;});}
 function managerHash(v){v=normPinDigits(v);var h=5381,str="hudur-manager:"+v;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "m"+h.toString(36)+":"+v.length;}
 function managerPinOk(v){ var target=state.managerPinHash||DEFAULT_MANAGER_PIN_HASH; return pinVariants(v).some(function(x){return managerHash(x)===target;}); }
+/* ===== v54: خزنة رموز الجهاز — علاج جذري لرفض رمز الدعم الفني =====
+   رمز المدير ورمز الدعم الفني ملك هذا الجهاز وحده، محفوظان في مفتاح
+   محلي منفصل تماماً عن بيانات المدرسة. لا استيراد ولا نقل مشفر ولا
+   JSON ولا نسخة احتياطية ولا تحديث ولا بدء فصل/سنة يمسّهما أو
+   يستبدلهما، ولا يخرجان في أي ملف منقول. لا يتغيران إلا بفعل صريح
+   مؤكد من المدير أو صاحب الدور من داخل الإعدادات. */
+var DEVICE_VAULT_KEY="hudur-bila-waraq-device-vault-v1";
+function readDeviceVault(){
+  try{ var v=JSON.parse(localStorage.getItem(DEVICE_VAULT_KEY)||"null");
+    return (v&&typeof v==="object"&&v.v===1)?v:null; }catch(e){ return null; }
+}
+function writeDeviceVault(v){
+  try{ localStorage.setItem(DEVICE_VAULT_KEY,JSON.stringify(v)); }catch(e){}
+  try{ var req=indexedDB.open("hudur-bila-waraq-db",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess=function(){ try{ req.result.transaction("kv","readwrite").objectStore("kv").put(v,"deviceVault"); }catch(_){} };
+  }catch(e){}
+}
+function vaultFromPins(mp,mh,op,oh){
+  return {v:1,managerPinPlain:mp||"",managerPinHash:mh||DEFAULT_MANAGER_PIN_HASH,
+    ownerPinPlain:op||"",ownerPinHash:oh||"",updatedAt:nowStamp()};
+}
+function enforceDevicePins(){
+  var v=readDeviceVault(); if(!v) return false;
+  state.managerPinPlain=v.managerPinPlain||"";
+  state.managerPinHash=v.managerPinHash||DEFAULT_MANAGER_PIN_HASH;
+  state.ownerPinPlain=v.ownerPinPlain||"";
+  state.ownerPinHash=v.ownerPinHash||"";
+  if(state.roles&&state.roles.manager) state.roles.manager.pin="";
+  return true;
+}
+/* يُستدعى فقط بعد تغيير صريح مؤكد من المدير/صاحب الدور */
+function commitDevicePinsExplicit(){
+  writeDeviceVault(vaultFromPins(state.managerPinPlain,state.managerPinHash,state.ownerPinPlain,state.ownerPinHash));
+}
+/* ترحيل مرة واحدة: جهاز قديم بلا خزنة يأخذ رمزيه الحاليين كما هما
+   فيثبتان من الآن؛ وبعد وجود الخزنة لا يُنظر لرموز أي ملف وارد أبداً */
+function seedDeviceVaultOnce(data){
+  if(readDeviceVault()) return;
+  var mp="",mh=DEFAULT_MANAGER_PIN_HASH,op="",oh="";
+  if(data&&typeof data==="object"){
+    if(typeof data.managerPinPlain==="string") mp=data.managerPinPlain;
+    if(typeof data.managerPinHash==="string"&&data.managerPinHash) mh=data.managerPinHash;
+    if(typeof data.ownerPinPlain==="string") op=data.ownerPinPlain;
+    if(typeof data.ownerPinHash==="string") oh=data.ownerPinHash;
+    if(mp) mh=managerHash(mp);
+    if(op) oh=ownerHash(op);
+    if(data.roleCodesV2!==true&&(mp||op||oh)){ /* ملف قديم جداً برموز إعداد ملغاة: لا تُبذر */
+      mp=""; mh=DEFAULT_MANAGER_PIN_HASH; op=""; oh="";
+    }
+  }
+  writeDeviceVault(vaultFromPins(mp,mh,op,oh));
+}
 /* وضع الاحتياط: حالة جلسة فقط — معلم مسجّل باسمه ورمزه يغطي صفاً/حصة ليست له */
 var reserveActive=null; /* {teacherId,cls,session,subject,groupId} */
 function isReserveOn(){
@@ -2034,7 +2089,7 @@ function persistedState(){
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false, retiredTeacherCodes:state.retiredTeacherCodes||[],
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
-    studentPins:state.studentPins, setupDone:true, managerPinHash:state.managerPinHash||DEFAULT_MANAGER_PIN_HASH, managerPinPlain:state.managerPinPlain||"", ownerPinHash:state.ownerPinHash||"", ownerPinPlain:state.ownerPinPlain||"", rolePinMustChange:state.rolePinMustChange||{}, roleCodesV2:state.roleCodesV2===true, timetable:state.timetable,
+    studentPins:state.studentPins, setupDone:true, managerPinHash:"", managerPinPlain:"", ownerPinHash:"", ownerPinPlain:"", devicePinsIsolated:true, rolePinMustChange:state.rolePinMustChange||{}, roleCodesV2:true, timetable:state.timetable,
     reserveEnabled:state.reserveEnabled!==false, yearArchives:state.yearArchives||[], auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
@@ -2046,6 +2101,7 @@ function idbMirror(json,savedAt){
   }catch(_){}
 }
 function saveState(force){
+  enforceDevicePins(); /* أي رمز وارد من ملف لا يُحفظ فوق رمز الجهاز أبداً */
   if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
   try{
     var data=persistedState(), json=JSON.stringify(data);
@@ -2164,6 +2220,8 @@ function migrateMathSubjectNames(box){
    فاختلاف نسخة البرنامج لا يكسر البيانات المحفوظة ولا يفقدها */
 function applyPersisted(data){
   if(!isPlainObj(data)) return;
+  seedDeviceVaultOnce(data); /* أول مرة فقط من بيانات الجهاز القديمة */
+  enforceDevicePins();
   if(Array.isArray(data.students)){
     state.students=data.students.filter(function(s){return isPlainObj(s)&&s.id!=null&&s.name!=null&&s.cls!=null;})
       .map(function(s){ var o={}; Object.keys(s).forEach(function(k){o[k]=s[k];});
@@ -2214,24 +2272,13 @@ function applyPersisted(data){
   var us=objArray(data.undoStack); state.undoStack=(us||[]).slice(-20);
   if(isPlainObj(data.studentPins)) state.studentPins=data.studentPins;
   state.setupDone=true; /* لا شاشة إعداد أولى بعد اليوم — دخول مدير فقط */
-  if(typeof data.managerPinHash==="string"&&data.managerPinHash) state.managerPinHash=data.managerPinHash;
-  else if(state.roles.manager&&state.roles.manager.pin){ state.managerPinHash=managerHash(state.roles.manager.pin); } /* ترحيل رمز مدير قديم مضبوط سابقاً إلى بصمة */
-  else state.managerPinHash=DEFAULT_MANAGER_PIN_HASH;
-  if(state.roles.manager) state.roles.manager.pin=""; /* رمز المدير بصمة فقط ولا يُحفظ صريحاً */
-  if(typeof data.ownerPinHash==="string") state.ownerPinHash=data.ownerPinHash;
-  state.managerPinPlain=typeof data.managerPinPlain==="string"?data.managerPinPlain:"";
-  state.ownerPinPlain=typeof data.ownerPinPlain==="string"?data.ownerPinPlain:"";
-  if(state.managerPinPlain) state.managerPinHash=managerHash(state.managerPinPlain);
-  if(state.ownerPinPlain) state.ownerPinHash=ownerHash(state.ownerPinPlain);
+  /* v54: رمزا المدير والدعم الفني من خزنة الجهاز وحدهما — رموز أي
+     ملف وارد (استيراد/نقل/JSON/نسخة قديمة) تُتجاهل كاملة ولا
+     تستبدل رمز هذا الجهاز مهما كان محتوى الملف أو عمره. */
+  enforceDevicePins();
   if(data.roleCodesV2!==true){
-    /* ترحيل مرة واحدة لأكواد الأدوار الأولية الحالية لجميع الأدوار:
-       رموز مضبوطة في شاشة الإعداد القديمة كانت تطغى على الكود الأولي
-       فيُرفض الرمز الصحيح — تُلغى هنا فيعمل الكود الأولي لكل دور،
-       ومن غيّر كلمة سره بعد هذا الترحيل تبقى كلمته كما هي. */
     if(state.roles.coordinator) state.roles.coordinator.pin="";
     if(state.roles.social) state.roles.social.pin="";
-    state.managerPinHash=DEFAULT_MANAGER_PIN_HASH; state.managerPinPlain="";
-    state.ownerPinHash=""; state.ownerPinPlain="";
   }
   state.roleCodesV2=true;
   state.rolePinMustChange={manager:false,coordinator:false,social:false,owner:false}; /* التغيير اختياري — لا إجبار أبداً */
@@ -2320,6 +2367,15 @@ function loadState(){
 }
 loadState();
 if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
+/* خزنة الجهاز من IndexedDB إن فُقدت من localStorage وحده */
+(function(){ if(readDeviceVault()) return;
+  try{ var req=indexedDB.open("hudur-bila-waraq-db",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess=function(){ try{ var g=req.result.transaction("kv","readonly").objectStore("kv").get("deviceVault");
+      g.onsuccess=function(){ if(g.result&&g.result.v===1&&!readDeviceVault()){ writeDeviceVault(g.result); enforceDevicePins(); } };
+    }catch(_){} };
+  }catch(e){}
+})();
 /* استعادة من النسخة المزدوجة IndexedDB إن كانت أحدث أو إن فُقد localStorage */
 (function(){
   try{
@@ -2348,7 +2404,10 @@ if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
 })();
 /* مسح بيانات الجهاز والبدء من جديد — للمدير فقط، وبتأكيد داخل الصفحة */
 function clearDeviceData(){
-  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY+"-corrupt"); indexedDB.deleteDatabase("hudur-bila-waraq-db"); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY+"-corrupt");
+    var _req=indexedDB.open("hudur-bila-waraq-db",1);
+    _req.onsuccess=function(){ try{ _req.result.transaction("kv","readwrite").objectStore("kv").delete("state"); }catch(_){} };
+  }catch(e){} /* خزنة رموز الجهاز تبقى عمداً حتى لا يُقفل مصطفى خارج منصته */
   applyPersisted(JSON.parse(DEFAULT_STATE_JSON));
   unlockedRoles={}; reserveActive=null;
   if($("reserveCheck")) $("reserveCheck").checked=false;
@@ -2359,7 +2418,8 @@ function clearDeviceData(){
   ownerSession=false;
   showRole("teacher");
   $("setupOverlay").style.display="";
-  toast("مُسحت بيانات هذا الجهاز بالكامل — ادخل الآن بنظام المدير برمزه الثابت، وغيّره من داخل الإعدادات إن شئت.");
+  enforceDevicePins();
+  toast("مُسحت بيانات المدرسة من هذا الجهاز — بقي رمز المدير ورمز الدعم الفني كما هما حتى لا تُقفل المنصة، وادخل بهما كالمعتاد.");
 }
 function mgrClear(kind){
   if(!isManager()){ feedback($("mgrClearFeedback"),"err","الإلغاء والاستبدال للمدير وحده — ادخل لوحة المدير برمزه أولاً."); return; }
@@ -3073,6 +3133,32 @@ function renderPending(){
   if($("scanDoneCount")) $("scanDoneCount").textContent=done;
   if($("scanLeftCount")) $("scanLeftCount").textContent=pending.length;
 }
+/* تصغير خط الاسم تلقائياً حتى يبقى كاملاً في سطر واحد واضح */
+function fitStudentNames(){
+  document.querySelectorAll("#studentGrid .stu .nm").forEach(function(n){
+    n.style.fontSize="";
+    var cs=getComputedStyle(n);
+    var size=parseFloat(cs.fontSize)||16;
+    var avail=n.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    var before=getComputedStyle(n,"::before");
+    if(before.display!=="none") avail-=parseFloat(before.width)+6;
+    if(avail<40) return;
+    var probe=document.createElement("span");
+    probe.textContent=n.textContent||"";
+    probe.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;pointer-events:none;"+
+      "font-family:"+cs.fontFamily+";font-weight:"+cs.fontWeight+";font-size:"+size+"px;letter-spacing:"+cs.letterSpacing;
+    document.body.appendChild(probe);
+    var w=probe.getBoundingClientRect().width;
+    probe.remove();
+    if(w>avail) size=Math.max(8.5,size*avail/w*0.98);
+    n.style.fontSize=size+"px";
+  });
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){fitStudentNames();});
+var _fitNamesTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(_fitNamesTimer); _fitNamesTimer=setTimeout(fitStudentNames,120);
+});
 function renderClass(){
   var cls=$("classSelect").value, grp=activeGroup();
   $("classTitle").textContent=(grp?("مقاعد المجموعة الاختيارية: "+groupName(grp)):("مقاعد صف "+cls))+" — "+sessionLabel();
@@ -3101,6 +3187,7 @@ function renderClass(){
       +'<span class="meta"><span>'+rowLabel+'</span><span>'+esc(s.id)+'</span></span>'
       +'<span class="chair-back" aria-hidden="true"></span></button>';
   }).join(""):'<div class="empty">لا مقعد مطابقاً للبحث — امسح البحث لعرض كل المقاعد.</div>';
+  fitStudentNames();
   var s=statsFor(pool), conf=confirmationState();
   $("classSummary").textContent=(grp?("المجموعة الاختيارية «"+groupName(grp)+"»"):("صف "+cls))+": "+s.present+" حاضراً من "+s.total+" — غائب بلا عذر "+s.absentNoExcuse+"، مستأذنون بإذن "+s.authorized+"، متأخر فعلاً "+s.late+"."
     +(q?" البحث يعرض "+list.length+" مقعداً فقط، وأرقام المقاعد ثابتة كما في الكشف.":"")
@@ -3998,9 +4085,19 @@ var pasteExamples={
   teachers:"",
   elective:"اسم الطالب: مادة، مادة، مادة\nاسم طالب آخر: مادة، مادة، مادة"
 };
-function pasteSetMode(mode){
+function pasteSetMode(mode,keepSingle){
   pasteMode=mode;
-  if($("pasteElecSingleToggle")) $("pasteElecSingleToggle").addEventListener("change",function(){ pasteSetMode(pasteMode); });
+  /* v54: فتح المواد الاختيارية يعرض اللصق الكبير والصف فقط دائماً؛
+     قائمة المادة وحقل المادة الجديدة وحذف المادة داخل الخيار
+     الثانوي المطوي وحده، ويُصفَّر تفعيله عند كل فتح جديد. */
+  if(!keepSingle){
+    if($("pasteElecSingleToggle")) $("pasteElecSingleToggle").checked=false;
+    if($("pasteElecSingleWrap")) $("pasteElecSingleWrap").open=false;
+  }
+  if($("pasteElecSingleToggle")&&!$("pasteElecSingleToggle").dataset.bound){
+    $("pasteElecSingleToggle").dataset.bound="1";
+    $("pasteElecSingleToggle").addEventListener("change",function(){ pasteSetMode(pasteMode,true); });
+  }
 document.querySelectorAll("[data-paste-mode]").forEach(function(b){
     var on=b.getAttribute("data-paste-mode")===mode;
     b.classList.toggle("secondary",!on); b.setAttribute("aria-pressed",on?"true":"false");
@@ -4010,8 +4107,8 @@ document.querySelectorAll("[data-paste-mode]").forEach(function(b){
   $("pasteTeacherField").style.display=mode==="teachers"?"":"none";
   $("pasteElecGradeField").style.display=mode==="elective"?"":"none";
   var singleOn=!!($("pasteElecSingleToggle")&&$("pasteElecSingleToggle").checked);
-  $("pasteElecSubjectField").style.display=(mode==="elective"&&singleOn)?"":"none";
-  if($("pasteElecNewSubjectField")) $("pasteElecNewSubjectField").style.display=(mode==="elective"&&singleOn)?"":"none";
+  $("pasteElecSubjectField").style.setProperty("display",(mode==="elective"&&singleOn)?"block":"none","important");
+  if($("pasteElecNewSubjectField")) $("pasteElecNewSubjectField").style.setProperty("display",(mode==="elective"&&singleOn)?"block":"none","important");
   if($("pasteElecSingleWrap")) $("pasteElecSingleWrap").style.display=mode==="elective"?"":"none";
   if(mode==="elective") fillElectiveSubjectSelect();
   $("pasteNamesField").style.display=mode==="teachers"?"none":"";
@@ -4184,7 +4281,18 @@ function renderPasteSaved(){
   var box=$("pasteSavedList"); if(!box) return;
   if(pasteMode==="elective"){
     fillElectiveSubjectSelect();
-    var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
+    var grade=$("pasteElecGrade").value;
+    if(!($("pasteElecSingleToggle")&&$("pasteElecSingleToggle").checked)){
+      /* وضع اللصق الكلي: ملخص كل المواد للصف، بلا مادة مختارة مسبقاً */
+      var rows=electiveSubjectList().map(function(sb){
+        return {sb:sb,n:electiveMembers(sb,grade).length};
+      }).filter(function(r){return r.n>0;});
+      var bh='<div class="card" style="margin:0"><h3 style="margin:4px 0">المواد الاختيارية المحفوظة للصف '+esc(grade)+' على هذا الجهاز</h3>';
+      if(!rows.length) bh+='<p class="hint" style="margin:6px 0">لا مواد اختيارية محفوظة لهذا الصف بعد — الصق كل الطلاب بموادهم أعلاه واحفظ دفعة واحدة.</p>';
+      rows.forEach(function(r){ bh+='<div class="btnrow" style="align-items:center;margin:6px 0"><b style="flex:2 1 160px">'+esc(r.sb)+'</b><span>'+r.n+' طالباً</span></div>'; });
+      box.innerHTML=bh+"</div>"; return;
+    }
+    var subject=$("pasteElecSubject").value;
     var mem=electiveMembers(subject,grade);
     var others=electiveSubjectList().filter(function(x){return x!==subject;});
     var eh='<div class="card" style="margin:0"><h3 style="margin:4px 0">أسماء «'+esc(subject)+'» — الصف '+esc(grade)+' المحفوظة على هذا الجهاز ('+mem.length+')</h3>';
@@ -6234,6 +6342,18 @@ $("pinForm").addEventListener("submit",function(e){
   if(!pendingRole) return;
   if(pendingRole==="teacher"){
     ensureTeacherCodes();
+    /* بطاقة الدعم الفني لمصطفى تدخله مباشرة: كود البطاقة أو نص QR
+       الخاص بها في خانة الكود يفتح الدعم الفني فوراً، بلا قفل محاولات
+       وبلا تأثر بأي استيراد أو تحديث لأن الرمز من خزنة الجهاز. */
+    var _cardRaw=String($("teacherCodeInput").value||"").replace(/^\s*HBW-TEACHER\s*:\s*/i,"");
+    if(_cardRaw&&rolePinOk("owner",_cardRaw)){
+      window.__codeFails=0; window.__codeLockUntil=0;
+      $("setupOverlay").style.display="none";
+      ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true};
+      showRole("manager");
+      toast("🛠️ مرحباً مصطفى — دخلت ببطاقة الدعم الفني مباشرة بصلاحية كاملة.");
+      return;
+    }
     if(window.__codeLockUntil&&Date.now()<window.__codeLockUntil){
       beep(false); feedback($("pinFeedback"),"err","محاولات كثيرة غير صحيحة — انتظر دقيقة ثم حاول بكودك كما سلّمه لك المدير."); return; }
     var code=normCode($("teacherCodeInput").value);
@@ -6260,7 +6380,7 @@ $("pinForm").addEventListener("submit",function(e){
   }
   if(pendingRole==="owner"){
     var ov=$("pinInput").value.trim();
-    if(!rolePinOk("owner",ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح — المسافات وحالة الأحرف والأرقام العربية مقبولة، فتأكد أنك في دور الدعم الفني. إن كنت كتبته كما هو فقد يكون تغيّر بعد استيراد أو نقل بيانات: ادخل كمدير ثم من الإعدادات اعرض كلمة سر الدعم الفني أو أعدها للكود الأولي دون فقدان البيانات."); return; }
+    if(!rolePinOk("owner",ov)){ beep(false); feedback($("pinFeedback"),"err","رمز الدعم الفني غير صحيح — المسافات والعلامات الخفية وحالة الأحرف والأرقام العربية مقبولة كلها، ورمز هذا الجهاز ثابت لا يتغير بأي استيراد أو نقل أو تحديث، ولا قفل بعد المحاولات. تأكد أنك في دور الدعم الفني، وإن نسيته فادخل كمدير ثم من الإعدادات اعرضه أو أعده للكود الأولي دون فقدان البيانات."); return; }
     $("setupOverlay").style.display="none";
     ownerSession=true; unlockedRoles={manager:true,coordinator:true,social:true};
     showRole("manager");
@@ -6542,6 +6662,9 @@ $("savePermBtn").addEventListener("click",function(){
     if(v&&isInitialCode(v)) badPin=state.roles[key].label+" (لا تستخدم كوداً أولياً كلمة سر جديدة)";
   });
   if(badPin){ feedback($("permFeedback"),"err","رمز «"+badPin+"» يجب أن يكون من 4 إلى 8 أرقام — لم يُحفظ شيء."); return; }
+  var _mgrPinInp=document.querySelector('[data-perm-pin="manager"]');
+  var _mgrNew=_mgrPinInp?_mgrPinInp.value.trim():"";
+  if(_mgrNew&&managerHash(_mgrNew)!==state.managerPinHash&&!confirm("تأكيد صريح: سيتغير رمز المدير على هذا الجهاز وحده، وبه تدخل من الآن. هل أنت متأكد؟")) return;
   var changes=[];
   Object.keys(state.roles).forEach(function(key){
     var r=state.roles[key];
@@ -6559,7 +6682,7 @@ $("savePermBtn").addEventListener("click",function(){
     if(key==="manager"){
       if(newPin&&managerHash(newPin)!==state.managerPinHash){
         changes.push(r.label+": تغيّرت كلمة السر");
-        state.managerPinHash=managerHash(newPin); state.managerPinPlain=newPin; r.pin="";
+        state.managerPinHash=managerHash(newPin); state.managerPinPlain=newPin; r.pin=""; commitDevicePinsExplicit();
         if(state.rolePinMustChange)state.rolePinMustChange.manager=false;
       }
     } else if(clearPin&&clearPin.checked){
@@ -7790,13 +7913,11 @@ function renderRoleButtons(){
 $("setupRestoreBtn").addEventListener("click",function(){ $("backupInput").disabled=false; $("backupInput").click(); });
 $("setupForm").addEventListener("submit",function(e){
   e.preventDefault();
-  if(Date.now()<loginLockUntil){ beep(false); feedback($("setupFeedback"),"err","محاولات كثيرة غير صحيحة — انتظر دقيقة ثم حاول من جديد."); return; }
   var v=$("managerLoginPin").value.trim();
   if(!rolePinOk(loginRole,v)){
-    loginFails++;
-    if(loginFails>=8){ loginLockUntil=Date.now()+60000; loginFails=0; }
+    /* لا قفل أبداً على المدير/الدعم الفني مهما تكررت المحاولات */
     beep(false);
-    feedback($("setupFeedback"),"err","رمز «"+roleLabel(loginRole)+"» غير صحيح — المسافات وحالة الأحرف والأرقام العربية مقبولة، فتأكد من الدور المختار. إن كتبته كما هو فقد يكون تغيّر بعد استيراد أو نقل بيانات: ادخل كمدير ثم من الإعدادات اعرضه أو أعده للكود الأولي دون فقدان البيانات.");
+    feedback($("setupFeedback"),"err","رمز «"+roleLabel(loginRole)+"» غير صحيح — المسافات والعلامات الخفية وحالة الأحرف والأرقام العربية مقبولة كلها، ورمز هذا الجهاز لا يتغير بأي استيراد أو نقل أو تحديث، ولا قفل بعد المحاولات. تأكد من الدور المختار، وإن نسيته فادخل كمدير ثم من الإعدادات اعرض رمز الدعم الفني أو أعده للكود الأولي دون فقدان أي بيانات.");
     $("managerLoginPin").select();
     return;
   }
@@ -7823,8 +7944,10 @@ $("firstChangeForm").addEventListener("submit",function(e){
   if(others.indexOf(a)>-1||(state.teachers||[]).some(function(t){return t.pin===a;})){
     feedback($("firstChangeFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر كلمة مختلفة."); return;
   }
+  if(!confirm("تأكيد صريح: سيتغير رمز "+roleLabel(role)+" على هذا الجهاز وحده، وبه تدخل من الآن. هل أنت متأكد؟")) return;
   if(role==="manager"){ state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin=""; }
   else if(role==="owner"){ state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a; }
+  if(role==="manager"||role==="owner") commitDevicePinsExplicit();
   else state.roles[role].pin=a;
   if(state.rolePinMustChange)state.rolePinMustChange[role]=false;
   $("firstPinNew").value=""; $("firstPinConfirm").value="";
@@ -7848,7 +7971,8 @@ $("mgrPinChangeBtn").addEventListener("click",function(){
   if(["coordinator","social"].some(function(k){return state.roles[k].pin===a;})){ feedback($("mgrPinFeedback"),"err","هذا الرمز مستخدم لدور آخر — اختر رمزاً مختلفاً."); return; }
   if(state.ownerPinHash&&ownerHash(a)===state.ownerPinHash){ feedback($("mgrPinFeedback"),"err","هذا الرمز هو رمز الدعم الفني — اختر رمزاً مختلفاً."); return; }
   if(isInitialCode(a)){ feedback($("mgrPinFeedback"),"err","اختر رمزاً مختلفاً عن الكود الأولي."); return; }
-  state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin="";
+  if(!confirm("تأكيد صريح: سيتغير رمز المدير على هذا الجهاز وحده، وبه تدخل من الآن. هل أنت متأكد؟")) return;
+  state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin=""; commitDevicePinsExplicit();
   if(state.rolePinMustChange)state.rolePinMustChange.manager=false;
   $("mgrPinNew").value=""; $("mgrPinConfirm").value="";
   audit("تغيير رمز دخول المدير","غيّر المدير رمز دخوله من داخل الإعدادات — الرمز نفسه لا يُكتب في أي سجل","","","");
@@ -7866,7 +7990,8 @@ $("ownerPinChangeBtn").addEventListener("click",function(){
   if(a===state.managerPinPlain||a===state.roles.coordinator.pin||a===state.roles.social.pin||(state.teachers||[]).some(function(t){return t.pin===a;})){
     feedback($("ownerPinFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر مختلفة."); return;
   }
-  state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a;
+  if(!confirm("تأكيد صريح: سيتغير رمز الدعم الفني على هذا الجهاز وحده، وبه يدخل مصطفى من الآن. هل أنت متأكد؟")) return;
+  state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a; commitDevicePinsExplicit();
   if(state.rolePinMustChange)state.rolePinMustChange.owner=false; /* يدخل بها مباشرة — وإن غيّرها بنفسه ظهرت الجديدة عند المدير */
   $("ownerPinNew").value=""; $("ownerPinConfirm").value="";
   audit("تغيير كلمة سر الدعم الفني بواسطة المدير","غيّرها المدير من الإعدادات — يدخل بها صاحبها مباشرة، والكلمة لا تُكتب في سجل التدقيق","","","");
@@ -7875,7 +8000,8 @@ $("ownerPinChangeBtn").addEventListener("click",function(){
 });
 $("ownerPinResetBtn").addEventListener("click",function(){
   if(!isManager()){ feedback($("ownerPinFeedback"),"err","التحكم في كلمات سر الأدوار للمدير وحده."); return; }
-  state.ownerPinHash=""; state.ownerPinPlain="";
+  if(!confirm("تأكيد صريح: سيعود رمز الدعم الفني على هذا الجهاز إلى كوده الأولي. هل أنت متأكد؟")) return;
+  state.ownerPinHash=""; state.ownerPinPlain=""; commitDevicePinsExplicit();
   if(state.rolePinMustChange)state.rolePinMustChange.owner=false;
   audit("إعادة الدعم الفني للكود الأولي","أعاده المدير للكود الأولي الخاص به — يدخل به مباشرة، وتغييره اختياري","","","");
   saveState(); render();
@@ -7906,8 +8032,10 @@ $("myPinForm").addEventListener("submit",function(e){
   if(a!==mine&&(used.indexOf(a)>-1||(state.teachers||[]).some(function(t){return t.pin===a;}))){
     feedback($("myPinFeedback"),"err","هذه الكلمة مستخدمة لدور أو معلم آخر — اختر كلمة مختلفة."); return;
   }
+  if(!confirm("تأكيد صريح: سيتغير رمز "+roleLabel(role)+" على هذا الجهاز وحده، وبه تدخل من الآن. هل أنت متأكد؟")) return;
   if(role==="manager"){ state.managerPinHash=managerHash(a); state.managerPinPlain=a; state.roles.manager.pin=""; }
   else if(role==="owner"){ state.ownerPinHash=ownerHash(a); state.ownerPinPlain=a; }
+  if(role==="manager"||role==="owner") commitDevicePinsExplicit();
   else state.roles[role].pin=a;
   if(state.rolePinMustChange)state.rolePinMustChange[role]=false;
   $("myPinNew").value=""; $("myPinConfirm").value="";
@@ -10158,6 +10286,38 @@ nav.tabs#tabBar button svg{flex:0 0 auto}
 }
 @media screen and (min-width:641px){
  #cardSheet .qrcard:not(.teacher-card) .nm{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ===== v54: بطاقات طلاب أصغر بكثير — الفصل كله داخل الشاشة =====
+   نفس التنسيق والألوان والظلال، بحجم مدمج، والاسم كاملاً في سطر
+   واحد واضح لا ينكسر أبداً (يُصغَّر خطه تلقائياً عند طوله). */
+#studentGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;padding:2px!important}
+#studentGrid .stu{min-height:64px!important;padding:7px 8px!important;border-radius:14px!important;gap:2px!important}
+#studentGrid .stu .seat-top{gap:5px}
+#studentGrid .seat-no{min-width:26px;height:26px;font-size:.95rem;padding:0 6px}
+#studentGrid .stu .pill{font-size:.72rem;padding:2px 7px;white-space:nowrap}
+#studentGrid .stu .nm{display:block!important;text-align:right;font-size:1rem;line-height:1.3;white-space:nowrap;overflow:hidden}
+#studentGrid .stu .nm::before{width:24px;height:24px;font-size:.85rem;margin-inline-end:5px;border-width:2px;flex:0 0 auto}
+#studentGrid .stu .meta{font-size:.72rem;white-space:nowrap;overflow:hidden}
+@media(max-width:820px){#studentGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#studentGrid .stu .nm{margin-top:3px!important;padding:3px 4px!important;font-weight:800!important;letter-spacing:0!important;gap:4px!important;border-radius:10px}
+#studentGrid .stu .meta{margin-top:2px!important}
+#studentGrid .chair-back{height:7px;margin:4px 10px -3px}
+#studentGrid .desk-lamp{width:9px;height:9px;top:6px;inset-inline-end:7px}
+#studentGrid .stu{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"top meta" "name name";align-items:center;column-gap:6px}
+#studentGrid .stu .seat-top{grid-area:top}
+#studentGrid .stu .meta{grid-area:meta;justify-content:flex-end;gap:8px}
+#studentGrid .stu .nm{grid-area:name}
+#studentGrid .chair-back{display:none}
+@media(max-width:560px){
+  body[data-panel="panel-class"] .wrap{padding:0 6px!important}
+  #studentGrid .stu .meta span:first-child{display:none}
+  .classroom-map{padding:6px!important}
+  #panel-class .card{padding:8px!important}
+  #studentGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #studentGrid .stu{min-height:56px!important;padding:5px 6px!important}
+  #studentGrid .stu .nm{font-size:.98rem}
+  #studentGrid .stu .nm::before{display:none}
 }
 </style>
 
