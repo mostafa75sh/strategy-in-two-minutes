@@ -1101,6 +1101,9 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
           <button class="btn" type="button" id="exportBackupBtn2" style="flex:1 1 180px">تصدير نسخة احتياطية</button>
           <button class="btn secondary" type="button" id="importBackupBtn2" style="flex:1 1 180px">استيراد نسخة احتياطية</button>
         </div>
+        <div class="card" style="margin:12px 0 0"><h3 style="margin:4px 0">نسخ احتياطية محلية تلقائية — استرداد بضغطة</h3>
+        <p class="hint" style="margin:0">تُنشأ وحدها على هذا الجهاز قبل أي استيراد أو استلام أو ترحيل (آخر ٣ نسخ). إن اختفى أي اسم استرد آخر نسخة هنا دون فقدان.</p>
+        <div id="autoBackupList"></div></div>
         <p class="hint" style="margin:8px 0 0">بياناتك محفوظة على هذا الجهاز وفي هذا التطبيق نفسه ولا تضيع بالقفل. فتح الرابط في متصفح أو تطبيق آخر يظهر فارغاً لأنه تخزين مختلف — انقل بياناتك إليه بتصدير نسخة من هنا واستيرادها هناك.</p>
       </div>
       <details class="no-print" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer;padding:8px 0">المزيد — ملف Word وCSV ومواد اختيارية إضافية</summary>
@@ -2081,8 +2084,9 @@ function reserveTag(){
    ============================================================ */
 var LS_KEY="hudur-bila-waraq-state-v1";
 var lastSavedJson=null, saveTimer=null, saveWarned=false;
+var stateRev=0, allowEmptyReplace=false; /* v56: رقم مراجعة الحفظ — نافذة قديمة لا تكتب فوق بيانات أحدث أبداً */
 function persistedState(){
-  return {v:1,
+  return {v:1, rev:stateRev,
     students:state.students, isDemo:state.isDemo, records:state.records, mode:state.mode,
     extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true, year:state.year, term:state.term,
     holidays:state.holidays, officialHolidays2026Seeded:state.officialHolidays2026Seeded===true, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
@@ -2093,28 +2097,125 @@ function persistedState(){
     reserveEnabled:state.reserveEnabled!==false, yearArchives:state.yearArchives||[], auditLog:state.auditLog, socialNotes:state.socialNotes, confirmations:state.confirmations, semesters:state.semesters};
 }
 var DEFAULT_STATE_JSON=JSON.stringify(persistedState());
-function idbMirror(json,savedAt){
-  try{
-    var req=indexedDB.open("hudur-bila-waraq-db",1);
-    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
-    req.onsuccess=function(){ try{ var tx=req.result.transaction("kv","readwrite"); tx.objectStore("kv").put({savedAt:savedAt,json:json},"state"); }catch(_){} };
+var idbDbPromise=null, idbQueue=Promise.resolve();
+function idbOpen(){
+  if(!idbDbPromise) idbDbPromise=new Promise(function(resolve,reject){
+    try{
+      var req=indexedDB.open("hudur-bila-waraq-db",1);
+      req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+      req.onsuccess=function(){ resolve(req.result); };
+      req.onerror=function(){ reject(req.error); };
+    }catch(e){ reject(e); }
+  });
+  return idbDbPromise;
+}
+function idbMirror(json,savedAt,rev){
+  /* كتابات IndexedDB متسلسلة بترتيب الحفظ نفسه: نسخة أقدم لا تصل متأخرة فتغطي الأحدث */
+  idbQueue=idbQueue.then(function(){ return idbOpen(); }).then(function(db){
+    return new Promise(function(resolve){
+      try{
+        var tx=db.transaction("kv","readwrite");
+        tx.objectStore("kv").put({savedAt:savedAt,rev:rev||0,json:json},"state");
+        tx.oncomplete=function(){ resolve(); }; tx.onerror=function(){ resolve(); }; tx.onabort=function(){ resolve(); };
+      }catch(_){ resolve(); }
+    });
+  }).catch(function(){});
+}
+/* v56: نسخ احتياطية محلية تلقائية (آخر ٣) قبل أي استيراد/استلام/ترحيل/مسح،
+   واسترداد بضغطة من داخل التطبيق — كلها على هذا الجهاز فقط بلا خادم */
+var BACKUP_KEY=LS_KEY+"-auto-backups";
+function countsOf(data){
+  if(!data||typeof data!=="object") return {students:0,teachers:0};
+  var seenS={},nS=0;
+  (Array.isArray(data.students)?data.students:[]).forEach(function(x){
+    if(!x||x.electiveOnly||!x.name||!String(x.name).trim()) return;
+    var k=String(x.id||x.name); if(seenS[k]) return; seenS[k]=1; nS++;
+  });
+  return {students:nS,
+    teachers:Array.isArray(data.teachers)?data.teachers.filter(function(t){return t&&t.name&&String(t.name).trim();}).length:0};
+}
+function readBackups(){ try{ var a=JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+function pruneBackups(keep){
+  try{ var l=readBackups().slice(0,keep||0);
+    if(l.length) localStorage.setItem(BACKUP_KEY,JSON.stringify(l)); else localStorage.removeItem(BACKUP_KEY);
   }catch(_){}
 }
-function saveState(force){
+function backupNow(reason){
+  try{
+    var raw=null; try{ raw=localStorage.getItem(LS_KEY); }catch(_){}
+    if(!raw) raw=JSON.stringify(persistedState());
+    var data=JSON.parse(raw), c=countsOf(data), list=readBackups();
+    if(list.length&&list[0].json===raw) return true;
+    list.unshift({at:nowStamp(),atMs:Date.now(),rev:(typeof data.rev==="number"?data.rev:stateRev),
+      reason:String(reason||""),students:c.students,teachers:c.teachers,json:raw});
+    list=list.slice(0,3);
+    try{ localStorage.setItem(BACKUP_KEY,JSON.stringify(list)); }
+    catch(e){ list=list.slice(0,1); localStorage.setItem(BACKUP_KEY,JSON.stringify(list)); }
+    renderAutoBackups();
+    return true;
+  }catch(_){ return false; }
+}
+function renderAutoBackups(){
+  var el=document.getElementById("autoBackupList"); if(!el) return;
+  var list=readBackups();
+  if(!list.length){ el.innerHTML='<p class="hint" style="margin:6px 0">لا نسخ احتياطية محلية تلقائية بعد — تُنشأ وحدها قبل أي استيراد أو استلام أو ترحيل.</p>'; return; }
+  el.innerHTML=list.map(function(b,i){
+    return '<div class="btnrow" style="align-items:center;margin:6px 0"><span style="flex:2 1 200px">'
+      +esc(b.at||"")+(b.reason?" — "+esc(b.reason):"")+" — "+(b.teachers||0)+" معلماً و"+(b.students||0)+' طالباً</span>'
+      +'<button class="btn secondary" type="button" data-auto-restore="'+i+'">استرداد هذه النسخة</button></div>';
+  }).join("");
+}
+function restoreAutoBackup(i){
+  if(!(isManager()||ownerSession)){ toast("الاسترداد للمدير والدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  var list=readBackups(), b=list[i]; if(!b) return;
+  var cur=countsOf(persistedState());
+  if(!confirm("استرداد النسخة الاحتياطية المحلية بتاريخ "+(b.at||"")+" ("+(b.teachers||0)+" معلماً و"+(b.students||0)+" طالباً) بدل البيانات الحالية ("+cur.teachers+" معلماً و"+cur.students+" طالباً)؟ ستُحفظ نسخة من الحالية أولاً فلا يضيع شيء.")) return;
+  backupNow("قبل الاسترداد");
+  try{
+    var data=JSON.parse(b.json);
+    applyPersisted(data);
+    ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
+    saveState(true,true); render(); renderPasteSaved(); renderAutoBackups();
+    var c=countsOf(persistedState());
+    toast("✓ استُردت النسخة الاحتياطية المحلية: "+c.teachers+" معلماً و"+c.students+" طالباً محفوظين الآن على هذا الجهاز.");
+  }catch(_){ toast("تعذّر استرداد هذه النسخة — بياناتك الحالية كما هي."); }
+}
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("[data-auto-restore]"):null;
+  if(b) restoreAutoBackup(parseInt(b.getAttribute("data-auto-restore"),10));
+});
+function saveState(force,replace){
   enforceDevicePins(); /* أي رمز وارد من ملف لا يُحفظ فوق رمز الجهاز أبداً */
   if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
   try{
     var data=persistedState(), json=JSON.stringify(data);
-    if(json===lastSavedJson&&!force) return;
-    data.savedAt=nowStamp();
+    if(json===lastSavedJson&&!force) return true;
+    /* v56 علاج جذري: إن حفظت نافذة/تبويب آخر بيانات أحدث على هذا الجهاز،
+       فهذه النافذة القديمة لا تكتب فوقها أبداً — تُعرض الأحدث بدلاً من محوها.
+       هذا كان يمحو المعلمين المستوردين ويبقي مصطفى وحده. */
+    var cur=null;
+    try{ var curRaw=localStorage.getItem(LS_KEY); if(curRaw) cur=JSON.parse(curRaw); }catch(_){}
+    var curRev=(cur&&typeof cur.rev==="number")?cur.rev:0;
+    if(!replace&&cur&&curRev>stateRev){
+      applyPersisted(cur);
+      lastSavedJson=JSON.stringify(persistedState());
+      try{ render(); renderPasteSaved(); if(typeof fillSavedIntoPaste==="function") fillSavedIntoPaste(); }catch(_){}
+      try{ toast("تنبيه: وُجدت بيانات أحدث محفوظة من نافذة أخرى على هذا الجهاز فلم تُستبدل — عُرضت الأحدث الآن حتى لا تضيع أي أسماء."); }catch(_){}
+      return false;
+    }
+    stateRev=Math.max(stateRev,curRev)+1;
+    data=persistedState(); data.rev=stateRev; data.savedAt=nowStamp(); data.savedAtMs=Date.now();
     var full=JSON.stringify(data);
-    localStorage.setItem(LS_KEY,full);
-    idbMirror(full,data.savedAt);
-    lastSavedJson=json;
+    try{ localStorage.setItem(LS_KEY,full); }
+    catch(e1){ pruneBackups(1); localStorage.setItem(LS_KEY,full); }
+    idbMirror(full,data.savedAt,stateRev);
+    lastSavedJson=JSON.stringify(persistedState());
+    return true;
   }catch(e){
     if(!saveWarned){ saveWarned=true;
       try{ toast("تنبيه: تعذّر الحفظ التلقائي على هذا الجهاز (مساحة التخزين ممتلئة أو محظورة) — نزّل نسخة احتياطية شاملة الآن حتى لا تضيع بياناتك."); }catch(_){}
     }
+    return false;
   }
 }
 function scheduleSave(){ saveState(); } /* حفظ فوري بلا تأجيل: الخروج المفاجئ لا يفقد شيئاً */
@@ -2220,15 +2321,25 @@ function migrateMathSubjectNames(box){
    فاختلاف نسخة البرنامج لا يكسر البيانات المحفوظة ولا يفقدها */
 function applyPersisted(data){
   if(!isPlainObj(data)) return;
+  /* جلسة الدخول الحالية لا تُمسّ بأي استيراد/استعادة/تبنّي بيانات أحدث:
+     إعادة الدور لمعلم هنا كانت تُخرج المدير من جلسته صامتاً فيُرفض حفظه وتصديره */
+  var _sessRole=state.currentRole,_sessTeacher=state.currentTeacherId,_sessStudent=state.currentStudentId;
+  if(typeof data.rev==="number"&&data.rev>stateRev) stateRev=data.rev;
   seedDeviceVaultOnce(data); /* أول مرة فقط من بيانات الجهاز القديمة */
   enforceDevicePins();
   if(Array.isArray(data.students)){
-    state.students=data.students.filter(function(s){return isPlainObj(s)&&s.id!=null&&s.name!=null&&s.cls!=null;})
-      .map(function(s){ var o={}; Object.keys(s).forEach(function(k){o[k]=s[k];});
-        o.id=String(s.id); o.name=String(s.name); o.cls=String(s.cls); return o; });
+    /* v56: لا حذف صامت لأي طالب في أي ترحيل — الناقص يُستكمل ولا يُرمى */
+    var incomingStudents=data.students.filter(isPlainObj)
+      .map(function(s,i){ var o={}; Object.keys(s).forEach(function(k){o[k]=s[k];});
+        o.id=String(s.id!=null?s.id:("stu-restored-"+i)); o.name=String(s.name==null?"":s.name);
+        o.cls=String(s.cls==null?"":s.cls); return o; });
+    if(!incomingStudents.length&&(state.students||[]).length&&!allowEmptyReplace){
+      /* ملف أقدم/فارغ لا يمحو طلاباً محفوظين على هذا الجهاز أبداً */
+    } else state.students=incomingStudents;
   }
   if(typeof data.isDemo==="boolean") state.isDemo=data.isDemo;
-  if(data.isDemo===true){ /* جهاز قديم بالبيانات التجريبية: بداية فارغة كما طلب مصطفى */
+  if(data.isDemo===true&&!(state.students||[]).length&&!countsOf(data).teachers){
+    /* بيانات تجريبية قديمة بلا أي أسماء حقيقية فقط — لا مسح إن وُجدت بيانات فعلية */
     state.students=[]; state.extraClasses=[]; state.groups=[]; state.records={}; state.confirmations={}; state.isDemo=false;
   }
   if(isPlainObj(data.records)) state.records=data.records;
@@ -2247,7 +2358,13 @@ function applyPersisted(data){
   state.currentExam=(typeof data.currentExam==="string"&&state.exams.some(function(e){return e.id===data.currentExam;}))?data.currentExam:null;
   if(isPlainObj(data.roles)) state.roles=normalizeRoles(data.roles);
   var tc=objArray(data.teachers);
-  if(tc&&tc.length){ state.teachers=tc; }
+  var curNamedTeachers=(state.teachers||[]).filter(function(t){return t&&t.name&&String(t.name).trim();}).length;
+  var incNamedTeachers=(tc||[]).filter(function(t){return t&&t.name&&String(t.name).trim();}).length;
+  if(tc&&tc.length&&incNamedTeachers){ state.teachers=tc; }
+  else if(curNamedTeachers&&!allowEmptyReplace){
+    /* v56: ملف أقدم بلا معلمين مسمّين لا يمحو معلمين محفوظين على هذا الجهاز أبداً */
+  }
+  else if(tc&&tc.length){ state.teachers=tc; }
   else if(data.teachersSeeded===true&&tc){ state.teachers=tc; } /* حذف المدير كل الحسابات قصداً */
   else { state.teachers=defaultTeachers(); } /* نسخة قديمة/جديدة بلا حسابات: ٣٥ كوداً جاهزاً */
   state.teachersSeeded=true;
@@ -2289,13 +2406,10 @@ function applyPersisted(data){
   state.confirmations=isPlainObj(data.confirmations)?data.confirmations:{};
   state.semesters=isPlainObj(data.semesters)?data.semesters:{"الفصل الأول":null,"الفصل الثاني":null};
   /* تنظيف أي أسماء جاهزة/تجريبية قديمة وتوحيد الصف أحادي الشعبة (5/1 تصبح 5) */
-  var _demoRe=/^(طالب|معلم)\s+(تجريبي|وهمي)/;
-  state.students=(state.students||[]).filter(function(x){return !_demoRe.test(String(x.name||"").trim());});
+  /* v56: لا حذف ولا تفريغ صامت لأي اسم في أي ترحيل — ما حُفظ يبقى كما هو */
   state.students.forEach(function(x){x.cls=canonicalClass(x.cls);});
   state.extraClasses=Array.from(new Set((state.extraClasses||[]).map(canonicalClass).filter(Boolean)));
-  state.groups=(state.groups||[]).filter(function(g){return String(g.id||"").indexOf("grp-demo")!==0;});
   (state.teachers||[]).forEach(function(tc){
-    if(_demoRe.test(String(tc.name||"").trim())){tc.name="";tc.subject="";tc.enabled=false;tc.pendingActivation=true;}
     if(Array.isArray(tc.classes)) tc.classes=Array.from(new Set(tc.classes.map(canonicalClass).filter(Boolean)));
   });
   ["records","confirmations"].forEach(function(field){
@@ -2314,8 +2428,11 @@ function applyPersisted(data){
   /* ترحيل اسمي مادتي الرياضيات مع كل بياناتهما، وحفظ فوري مزدوج إن تغيّر شيء */
   if(migrateMathSubjectNames(state)){ try{ saveState(true); }catch(_){} }
   if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
-  /* جلسة الدخول الحالية لا تُحفظ ولا تُستعاد: عند كل فتح يدخل كل مستخدم برمزه من جديد */
-  state.currentRole="teacher"; state.currentTeacherId=null; state.currentStudentId=null;
+  /* جلسة الدخول الحالية تبقى كما هي (لا تُحفظ في الملف ولا تُستعاد منه):
+     عند فتح جديد يبدأ الدور معلماً افتراضياً، وأثناء العمل لا يُخرج أي استيراد أو استعادة صاحب الجلسة */
+  state.currentRole=_sessRole||"teacher";
+  state.currentTeacherId=(_sessTeacher&&(state.teachers||[]).some(function(t){return t.id===_sessTeacher;}))?_sessTeacher:null;
+  state.currentStudentId=(_sessStudent&&(state.students||[]).some(function(x){return x.id===_sessStudent;}))?_sessStudent:null;
 }
 
 /* إجازات سلطنة عُمان الرسمية للعام الدراسي 2026-2027 — تُعلَّم تلقائياً مرة واحدة
@@ -2361,6 +2478,7 @@ function loadState(){
     try{ localStorage.setItem(LS_KEY+"-corrupt",raw); }catch(_){}
     return;
   }
+  if(typeof data.rev!=="number") backupNow("قبل ترحيل نسخة قديمة");
   applyPersisted(data);
   if(data.roleCodesV2!==true) saveState(); /* حفظ ترحيل أكواد الأدوار مرة واحدة */
   lastSavedJson=JSON.stringify(persistedState());
@@ -2388,7 +2506,11 @@ if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
         get.onsuccess=function(){
           var rec=get.result; if(!rec||!rec.json) return;
           var cur=null; try{ cur=JSON.parse(localStorage.getItem(LS_KEY)||"null"); }catch(_){}
-          if(cur&&cur.savedAt&&rec.savedAt&&String(cur.savedAt)>=String(rec.savedAt)) return;
+          /* v56: الاستعادة برقم المراجعة وعدد السجلات — الأقدم لا يستبدل الأحدث أبداً */
+          var curRev=(cur&&typeof cur.rev==="number")?cur.rev:0;
+          var recRev=(typeof rec.rev==="number")?rec.rev:0;
+          if(cur&&recRev<=curRev) return;
+          if(cur&&countsOf(JSON.parse(rec.json)).teachers<countsOf(cur).teachers&&recRev<=curRev) return;
           try{
             var data=JSON.parse(rec.json);
             applyPersisted(data); /* ترحيل اسمي الرياضيات هنا يحفظ فوراً بالنسخة المزدوجة */
@@ -2402,13 +2524,27 @@ if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
     };
   }catch(_){}
 })();
+/* نافذة أخرى حفظت أحدث على هذا الجهاز: تُعرض الأحدث هنا فوراً ولا تُكتب فوقها نسخة قديمة */
+window.addEventListener("storage",function(e){
+  if(e.key!==LS_KEY||!e.newValue) return;
+  try{
+    var data=JSON.parse(e.newValue);
+    if(typeof data.rev==="number"&&data.rev>stateRev){
+      applyPersisted(data);
+      lastSavedJson=JSON.stringify(persistedState());
+      try{ render(); renderPasteSaved(); if(typeof fillSavedIntoPaste==="function") fillSavedIntoPaste(); }catch(_){}
+      try{ toast("حُدّثت البيانات من نافذة أخرى على هذا الجهاز — المعروض الآن هو الأحدث المحفوظ."); }catch(_){}
+    }
+  }catch(_){}
+});
 /* مسح بيانات الجهاز والبدء من جديد — للمدير فقط، وبتأكيد داخل الصفحة */
 function clearDeviceData(){
+  backupNow("قبل مسح بيانات الجهاز");
   try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY+"-corrupt");
     var _req=indexedDB.open("hudur-bila-waraq-db",1);
     _req.onsuccess=function(){ try{ _req.result.transaction("kv","readwrite").objectStore("kv").delete("state"); }catch(_){} };
   }catch(e){} /* خزنة رموز الجهاز تبقى عمداً حتى لا يُقفل مصطفى خارج منصته */
-  applyPersisted(JSON.parse(DEFAULT_STATE_JSON));
+  allowEmptyReplace=true; applyPersisted(JSON.parse(DEFAULT_STATE_JSON)); allowEmptyReplace=false;
   unlockedRoles={}; reserveActive=null;
   if($("reserveCheck")) $("reserveCheck").checked=false;
   if($("subjectInput")) $("subjectInput").value="";
@@ -2427,6 +2563,7 @@ function mgrClear(kind){
     teachers:"إلغاء ربط أسماء المعلمين وبطاقاتهم؟ ستُفرَّغ الأسماء والمواد والرموز وتبقى الأكواد مقفلة لإعادة الربط.",
     records:"إلغاء سجلات وتقارير الغياب كلها؟ ستُحذف التسجيلات والتأكيدات وطابور الإرسال، وتبقى الكشوف كما هي."};
   if(!confirm(msgs[kind]+"\n\nاضغط «موافق» للإلغاء النهائي أو «إلغاء» للتراجع.")) return;
+  backupNow("قبل إلغاء بيانات سابقة");
   if(kind==="students"){ state.students=[]; state.groups=[]; state.studentPins={}; state.extraClasses=[]; state.currentStudentId=null; }
   if(kind==="teachers"){ (state.teachers||[]).forEach(function(x){ x.name=""; x.subject=""; x.pin=""; x.enabled=false; x.pendingActivation=true; x.classes=[]; x.sessions=[]; }); }
   if(kind==="records"){ state.records={}; state.confirmations={}; state.syncQueue=[]; }
@@ -2514,6 +2651,27 @@ function reserveInfo(){
 }
 function groupById(id){ var gs=state.groups||[]; for(var i=0;i<gs.length;i++) if(gs[i].id===id) return gs[i]; return null; }
 function groupName(g){ return g.subject+(g.label?" — "+g.label:"")+" (صف "+g.grade+")"; }
+function matchStudentInGrade(name,grade,pool){
+  /* مطابقة قوية: طالب الاختيارية هو طالب الصف نفسه ولو اختلفت كتابة اسمه قليلاً
+     (همزات/تاء مربوطة/اسم أوسط زائد أو ناقص) — حتى لا يُنشأ طالب مكرر يُعدّ زيادة */
+  var list=(pool||state.students||[]).filter(function(x){return x&&!x.electiveOnly&&gradeOf(x.cls)===String(grade);});
+  var nn=normSearch(name);
+  var exact=list.filter(function(x){return normSearch(x.name)===nn;});
+  if(exact.length) return exact[0];
+  var toks=nn.split(" ").filter(Boolean);
+  if(toks.length<2) return null;
+  var subset=list.filter(function(x){
+    var xt=normSearch(x.name).split(" ").filter(Boolean);
+    var small=toks.length<=xt.length?toks:xt, big=toks.length<=xt.length?xt:toks;
+    return small.length>=2&&small.every(function(t){return big.indexOf(t)>-1;});
+  });
+  if(subset.length===1) return subset[0];
+  var fl=list.filter(function(x){
+    var xt=normSearch(x.name).split(" ").filter(Boolean);
+    return xt.length>=2&&xt[0]===toks[0]&&xt[xt.length-1]===toks[toks.length-1];
+  });
+  return fl.length===1?fl[0]:null;
+}
 function normalizeElectiveStudents(){
   /* طالب المادة الاختيارية هو طالب الصف نفسه (11/12): لا يُحسب طالبين أبداً.
      نسخة قديمة electiveOnly تُدمج في طالب الصف الموجود بنفس الاسم والصف
@@ -2523,7 +2681,7 @@ function normalizeElectiveStudents(){
   (state.students||[]).slice().forEach(function(st){
     if(!st.electiveOnly) return;
     var grade=gradeOf(st.cls);
-    var orig=(state.students||[]).filter(function(x){return x!==st&&!x.electiveOnly&&x.name===st.name&&gradeOf(x.cls)===grade;})[0];
+    var orig=matchStudentInGrade(st.name,grade,(state.students||[]).filter(function(x){return x!==st;}));
     if(!orig){ delete st.electiveOnly; changed=true; return; }
     (state.groups||[]).forEach(function(g){
       g.members=(g.members||[]).map(function(id){return id===st.id?orig.id:id;})
@@ -3031,6 +3189,7 @@ function fillGroupSelects(){
   if(main){ if($("scanGroup")) $("scanGroup").value=main.value; if($("classGroup")) $("classGroup").value=main.value; }
 }
 function statsFor(list){
+  var seenId={}; list=(list||[]).filter(function(x){ if(!x||seenId[x.id]) return false; seenId[x.id]=1; return true; });
   var absent=0,late=0,excused=0,competition=0,absentNoExcuse=0;
   list.forEach(function(s){ var st=statusOf(s), r=curRec()[s.id];
     if(st==="absent"){ absent++; if(isExcusedAbsence(r))excused++; else if(r&&r.absenceReason==="competition")competition++; else absentNoExcuse++; }
@@ -3054,12 +3213,20 @@ function countsReviewData(){
   state.students.forEach(function(x){ if(x.electiveOnly) return; var c=canonicalClass(x.cls)||"بدون صف"; if(order.indexOf(c)<0) order.push(c); });
   order.sort(classSort);
   order.forEach(function(c){
-    var list=state.students.filter(function(x){return !x.electiveOnly&&canonicalClass(x.cls)===c;});
+    var _seenId={},list=state.students.filter(function(x){if(x.electiveOnly||canonicalClass(x.cls)!==c||_seenId[x.id])return false;_seenId[x.id]=1;return true;});
     var seen={},dup=0; list.forEach(function(x){ if(seen[x.name]) dup++; seen[x.name]=1; });
     rows.push({cls:c,n:list.length,dup:dup}); total+=list.length; totalDup+=dup;
   });
   var elec=state.students.filter(function(x){return x.electiveOnly;}).length;
-  return {rows:rows,total:total,totalDup:totalDup,electiveOnly:elec};
+  var byNorm={},crossDup=0,elecCreated=0;
+  state.students.forEach(function(x){
+    if(x.electiveOnly||!x.name) return;
+    if(/-E\d/.test(String(x.id))) elecCreated++;
+    var nk=normSearch(x.name);
+    if(byNorm[nk]&&byNorm[nk]!==canonicalClass(x.cls)) crossDup++;
+    byNorm[nk]=canonicalClass(x.cls);
+  });
+  return {rows:rows,total:total,totalDup:totalDup,electiveOnly:elec,crossDup:crossDup,elecCreated:elecCreated};
 }
 function renderCountsReview(){
   var box=$("countsReview"); if(!box||box.hidden) return;
@@ -3068,6 +3235,8 @@ function renderCountsReview(){
     +d.rows.map(function(r){return "<tr><td><b>"+esc(r.cls)+"</b></td><td>"+r.n+"</td></tr>";}).join("")
     +'<tr><td><b>المجموع في اللوحة</b></td><td><b>'+d.total+'</b></td></tr>'
     +(d.electiveOnly?'<tr><td>طلاب مواد اختيارية فقط (لا يدخلون مجموع اللوحة)</td><td>'+d.electiveOnly+'</td></tr>':"")
+    +(d.elecCreated?'<tr><td>أُنشئوا من إدخال المواد الاختيارية (راجعهم إن زاد العدد)</td><td>'+d.elecCreated+'</td></tr>':"")
+    +(d.crossDup?'<tr><td>نفس الاسم محفوظ في أكثر من صف (قد يكون تكراراً)</td><td>'+d.crossDup+'</td></tr>':"")
     +"</tbody></table></div>"
     +'<p class="hint">إن نقص المجموع عن عدد طلابك الحقيقي، أعد لصق كشف الصف الناقص كاملاً من تبويب «الاستيراد» واضغط «💾 حفظ أسماء الصف المختار» فيُستبدل كشف ذلك الصف وحده بعدده الكامل، ورسالة الحفظ تذكر عدد الأسطر الملصقة والعدد المحفوظ وسبب أي فرق.</p>';
   box.innerHTML=html;
@@ -4085,6 +4254,45 @@ var pasteExamples={
   teachers:"",
   elective:"اسم الطالب: مادة، مادة، مادة\nاسم طالب آخر: مادة، مادة، مادة"
 };
+/* v56 طلب مصطفى: المحفوظ يظهر داخل مكان اللصق نفسه ليراه ويعدّله ويحفظ —
+   طلاب الصف المختار، والمعلمون وتخصصاتهم بترتيبهما المترابط،
+   وطلاب المواد الاختيارية وموادهم بصيغة «الاسم: مادة، مادة». محلياً فقط. */
+function fillSavedIntoPaste(){
+  try{
+    if(pasteMode==="teachers"){
+      var named=(state.teachers||[]).filter(function(t){return t.name&&String(t.name).trim();});
+      $("pasteTeacherNames").value=named.map(function(t){return t.name;}).join("\n");
+      $("pasteTeacherSubjects").value=named.map(function(t){return t.subject||"بدون تخصص";}).join("\n");
+      return named.length;
+    }
+    if(pasteMode==="elective"){
+      var grade=$("pasteElecGrade").value;
+      var singleOn=!!($("pasteElecSingleToggle")&&$("pasteElecSingleToggle").checked);
+      if(singleOn){
+        var mem=electiveMembers($("pasteElecSubject").value,grade);
+        $("pasteNames").value=mem.map(function(x){return x.name;}).join("\n");
+        return mem.length;
+      }
+      var byStudent={};
+      (state.groups||[]).forEach(function(g){
+        if(String(g.grade)!==String(grade)||(g.label||"")) return;
+        (g.members||[]).forEach(function(id){
+          if(!byStudent[id]) byStudent[id]=[];
+          var sb=canonicalElectiveSubject(g.subject);
+          if(byStudent[id].indexOf(sb)<0) byStudent[id].push(sb);
+        });
+      });
+      var rows=(state.students||[]).filter(function(x){return byStudent[x.id]&&byStudent[x.id].length;})
+        .map(function(x){return x.name+": "+byStudent[x.id].join("، ");});
+      $("pasteNames").value=rows.join("\n");
+      return rows.length;
+    }
+    var cls=pasteSelectedCls();
+    var list=(state.students||[]).filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls)&&!x.electiveOnly;});
+    $("pasteNames").value=list.map(function(x){return x.name;}).join("\n");
+    return list.length;
+  }catch(_){ return 0; }
+}
 function pasteSetMode(mode,keepSingle){
   pasteMode=mode;
   /* v54: فتح المواد الاختيارية يعرض اللصق الكبير والصف فقط دائماً؛
@@ -4122,6 +4330,7 @@ document.querySelectorAll("[data-paste-mode]").forEach(function(b){
   if(sb){ sb.style.display="";
     sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":mode==="elective"?"💾 حفظ المواد الاختيارية دفعة واحدة":"💾 حفظ أسماء الصف المختار"; }
   if(typeof renderPasteSaved==="function") renderPasteSaved();
+  fillSavedIntoPaste(); /* المحفوظ ظاهر في مكان اللصق فور فتح الوضع */
 }
 document.querySelectorAll("[data-paste-mode]").forEach(function(b){
   b.addEventListener("click",function(){ pasteSetMode(b.getAttribute("data-paste-mode")); var f=b.getAttribute("data-paste-mode")==="teachers"?$("pasteTeacherNames"):$("pasteNames"); if(f) f.focus(); });
@@ -4179,7 +4388,8 @@ function pasteParseTeachers(namesText,subjectsText){
   }).filter(function(n){ return impIsName(n); });
   /* القسم الثاني: المادة سطراً لكل معلم بنفس الترتيب */
   var subjects=String(subjectsText||"").split(/\r?\n/).map(function(l){
-    l=impNorm(l); if(!l||/^(المادة|المواد|التخصص)$/.test(l)) return null;
+    l=impNorm(l); if(l==="بدون تخصص") return "";
+    if(!l||/^(المادة|المواد|التخصص)$/.test(l)) return null;
     return impSubjectOf(l)||(l.split(" ").length<=3?l:"");
   }).filter(function(x){ return x!==null; });
   if(subjects.length&&subjects.length!==names.length)
@@ -4408,26 +4618,47 @@ function pasteElectiveBulkPreview(){
 }
 function pasteAfterSave(msg,cardType,cardScope){
   ensureStudentCodes(); unlockSavedTeachers();
-  saveState(); render(); renderPasteSaved();
+  var okSave=saveState(true);
+  /* تنبيه صادق بعدد المحفوظ فعلاً مع قراءة تحقق من التخزين نفسه */
+  var cNow=countsOf(persistedState()), verified=false;
+  try{ var back=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    var cBack=countsOf(back);
+    verified=!!back&&cBack.teachers===cNow.teachers&&cBack.students===cNow.students;
+  }catch(_){}
+  msg=msg+" المحفوظ الآن على هذا الجهاز: "+cNow.teachers+" معلماً و"+cNow.students+" طالباً"
+    +(verified?" (تحققت من التخزين نفسه).":" ⚠ لم أستطع التحقق من التخزين — نزّل نسخة احتياطية الآن.");
+  if(!okSave) msg="⚠ تعذّر إثبات الحفظ على هذا الجهاز. "+msg;
+  render(); renderPasteSaved(); renderAutoBackups(); fillSavedIntoPaste();
   /* طلب مصطفى: البقاء في شاشة الاستيراد نفسها بعد كل حفظ لإدخال الصف التالي مباشرة — لا خروج لبطاقات أو غيرها */
   if(cardType) autoShowCards(cardType,cardScope,false); /* البطاقات تُجهّز في الخلفية فقط دون انتقال */
   showPanel("panel-import");
-  feedback($("importFeedback"),"ok",msg+" أنت ما تزال في شاشة الاستيراد — الصق التالي مباشرة ثم احفظ.");
+  feedback($("importFeedback"),"ok",msg+" أنت ما تزال في شاشة الاستيراد، والمحفوظ ظاهر في مكان اللصق أمامك — بدّل الصف أو الوضع لترى محفوظيه، أو عدّل واحفظ.");
   toast(msg);
   var nextFocus=pasteMode==="teachers"?$("pasteTeacherNames"):$("pasteNames");
   if(nextFocus) setTimeout(function(){ try{nextFocus.focus({preventScroll:true});}catch(e){nextFocus.focus();} },60);
 }
 function pasteSaveDirect(){
+  backupNow("قبل حفظ الاستيراد باللصق");
   normalizeElectiveStudents();
   if(!(isManager()||ownerSession)){ feedback($("importFeedback"),"err","الحفظ للمدير والدعم الفني بصلاحيات متساوية — ادخل بأحد الدورين أولاً."); return; }
   if(pasteMode==="teachers"){
     if(!$("pasteTeacherNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء المعلمين كاملة في القسم الأول، والمواد في القسم الثاني بنفس الترتيب."); return; }
     var n=pasteParseTeachers($("pasteTeacherNames").value,$("pasteTeacherSubjects").value);
     if(!n){ feedback($("importFeedback"),"err","لم أجد أسماء معلمين صالحة في الملصق — الصق الاسم في كل سطر، أو جدولاً فيه الاسم والمادة."); return; }
-    var added=0,updated=0;
+    var added=0,updated=0,subjectsGiven=!!$("pasteTeacherSubjects").value.trim();
+    var pastedNames={}; impPending.teachers.forEach(function(tc){pastedNames[tc.name]=1;});
+    var missingTeachers=(state.teachers||[]).filter(function(x){return x.name&&String(x.name).trim()&&!pastedNames[x.name]&&!/مصطفى\s+شعبان/.test(String(x.name));});
+    if(missingTeachers.length&&confirm("تنبيه: "+missingTeachers.length+" معلماً محفوظاً غير موجود في هذا اللصق:\n\n"
+      +missingTeachers.map(function(x){return "• "+x.name;}).join("\n")
+      +"\n\nاضغط «موافق» لحذفهم (إن حذفتهم قصداً من مكان اللصق)، أو «إلغاء» لإبقائهم كلهم وإضافة/تحديث الملصق فقط دون حذف أي معلم.")){
+      missingTeachers.forEach(function(x){
+        if(x.code){ state.retiredTeacherCodes=state.retiredTeacherCodes||[]; if(state.retiredTeacherCodes.indexOf(normCode(x.code))<0) state.retiredTeacherCodes.push(normCode(x.code)); }
+        x.name=""; x.subject=""; x.pin=""; x.code=""; x.enabled=false; x.pendingActivation=true; x.classes=[]; x.sessions=[];
+      });
+    }
     impPending.teachers.forEach(function(tc){
       var exist=(state.teachers||[]).filter(function(x){return x.name===tc.name;})[0];
-      if(exist){ if(tc.subject) exist.subject=tc.subject; ensureRandomTeacherCode(exist); updated++; return; }
+      if(exist){ if(tc.subject||subjectsGiven) exist.subject=tc.subject||""; ensureRandomTeacherCode(exist); updated++; return; }
       /* معلم جديد: كود عشوائي جديد له وحده فوراً عند الحفظ، مفعّلاً بلا خطوة أخرى */
       var free=(state.teachers||[]).filter(function(x){return !x.name;})[0];
       if(free){ free.name=tc.name; free.subject=tc.subject||""; free.pin=""; free.code=""; ensureRandomTeacherCode(free); }
@@ -4447,21 +4678,38 @@ function pasteSaveDirect(){
       /* دفعة واحدة: كل طلاب الصف بموادهم — النظام ينسّقها وحده محلياً */
       var bulk=pasteElectiveBulkParse($("pasteNames").value);
       if(!bulk.rows.length){ feedback($("importFeedback"),"err","لم أقرأ أي سطر بصيغة: اسم الطالب: مادة، مادة، مادة — صحّح اللصق ثم احفظ."); return; }
+      var rosterB=state.students.filter(function(x){return !x.electiveOnly&&gradeOf(x.cls)===String(grade);});
+      var unmatchedB=bulk.rows.filter(function(r){return !matchStudentInGrade(r.name,grade);});
+      if(rosterB.length&&unmatchedB.length&&!confirm("تنبيه قبل الحفظ: "+unmatchedB.length+" اسماً في لصق الاختيارية لم يطابق كشف الصف "+grade+" المحفوظ، وسيُنشأ كل منها طالباً جديداً يُعدّ في اللوحة:\n\n"
+        +unmatchedB.map(function(r){return "• "+r.name;}).join("\n")
+        +"\n\nإن كانوا نفس طلاب الصف بكتابة مختلفة فاضغط «إلغاء» وصحّح كتابة الاسم كما في كشف الصف ثم احفظ، حتى لا يتكرر الطالب ويزيد العدد. وإن كانوا طلاباً جدداً فعلاً فاضغط «موافق».")){
+        feedback($("importFeedback"),"err","أُلغي الحفظ قبل إنشاء أي طالب جديد — صحّح كتابة الأسماء غير المطابقة كما في كشف الصف "+grade+" ثم احفظ من جديد. لم يتغير شيء.");
+        return;
+      }
       var usedB={}; state.students.forEach(function(x){usedB[x.id]=1;});
       var existingB=0,newB=0,idByKey={};
       bulk.rows.forEach(function(r){
-        var ex=state.students.filter(function(x){return gradeOf(x.cls)===String(grade)&&normSearch(x.name)===normSearch(r.name);})[0];
+        var ex=matchStudentInGrade(r.name,grade);
         if(ex){ delete ex.electiveOnly; idByKey[normSearch(r.name)]=ex.id; existingB++; return; }
         var k=1,nid; do{ nid=grade+"-E"+String(k).padStart(2,"0"); k++; }while(usedB[nid]);
         usedB[nid]=1;
         state.students.push({id:nid,name:r.name,cls:String(grade),seat:""}); /* طالب الصف نفسه: يُعدّ مرة واحدة وبنفس كوده */
         idByKey[normSearch(r.name)]=nid; newB++;
       });
+      var missingSubjects=(state.groups||[]).filter(function(g){
+        return String(g.grade)===String(grade)&&!(g.label||"")&&(g.members||[]).length
+          &&bulk.subjects.indexOf(canonicalElectiveSubject(g.subject))<0;});
+      if(missingSubjects.length&&confirm("تنبيه: مواد اختيارية محفوظة للصف "+grade+" غير موجودة في هذا اللصق:\n\n"
+        +missingSubjects.map(function(g){return "• "+g.subject+" ("+(g.members||[]).length+" طالباً)";}).join("\n")
+        +"\n\nاضغط «موافق» لحذف قوائمها (إن حذفتها قصداً من مكان اللصق)، أو «إلغاء» لإبقائها كما هي وحفظ الملصق فقط دون حذف أي مادة.")){
+        missingSubjects.forEach(function(g){ g.members=[]; });
+      }
       var firstGrp=null;
       bulk.subjects.forEach(function(sb){
         var grp=electiveGroup(sb,grade,true);
         grp.members=bulk.rows.filter(function(r){return r.subjects.indexOf(sb)>-1;})
-          .map(function(r){return idByKey[normSearch(r.name)];});
+          .map(function(r){return idByKey[normSearch(r.name)];})
+          .filter(function(id,i,a){return id&&a.indexOf(id)===i;});
         if(!firstGrp) firstGrp=grp;
       });
       /* المواد الملصقة تدخل قائمة المواد حتى تظهر في القائمة المنسدلة بعد ذلك */
@@ -4485,9 +4733,17 @@ function pasteSaveDirect(){
     if(!$("pasteNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء طلاب «"+subject+"» أولاً، ثم اضغط «حفظ أسماء المادة المختارة»."); return; }
     var parsed=pasteParseNamesKeepAll($("pasteNames").value);
     if(!parsed.names.length){ feedback($("importFeedback"),"err","لم أجد أسماء في الملصق — الصق الاسم في كل سطر."); return; }
+    var rosterE=state.students.filter(function(x){return !x.electiveOnly&&gradeOf(x.cls)===String(grade);});
+    var unmatchedE=parsed.names.filter(function(name){return !matchStudentInGrade(name,grade);});
+    if(rosterE.length&&unmatchedE.length&&!confirm("تنبيه قبل الحفظ: "+unmatchedE.length+" اسماً لم يطابق كشف الصف "+grade+" المحفوظ، وسيُنشأ كل منها طالباً جديداً يُعدّ في اللوحة:\n\n"
+      +unmatchedE.map(function(n){return "• "+n;}).join("\n")
+      +"\n\nإن كانوا نفس طلاب الصف بكتابة مختلفة فاضغط «إلغاء» وصحّح الكتابة. وإن كانوا جدداً فعلاً فاضغط «موافق».")){
+      feedback($("importFeedback"),"err","أُلغي الحفظ قبل إنشاء أي طالب جديد — صحّح كتابة الأسماء غير المطابقة ثم احفظ. لم يتغير شيء.");
+      return;
+    }
     var usedE={}; state.students.forEach(function(x){usedE[x.id]=1;});
     var ids=parsed.names.map(function(name){
-      var ex=state.students.filter(function(x){return x.name===name&&gradeOf(x.cls)===String(grade);})[0];
+      var ex=matchStudentInGrade(name,grade);
       if(ex) return ex.id;
       var k=1,nid; do{ nid=grade+"-E"+String(k).padStart(2,"0"); k++; }while(usedE[nid]);
       usedE[nid]=1;
@@ -4539,27 +4795,31 @@ function pasteSaveDirect(){
 $("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
 /* تبديل الصف: تُمسح خانة اللصق والمعاينة حتى لا تظهر أسماء الصف السابق، وتُعرض قائمة الصف المختار وحده */
 function pasteClassChanged(){
-  $("pasteNames").value=""; $("pastePreview").innerHTML="";
+  $("pastePreview").innerHTML="";
   impPending={students:[],teachers:[],unknown:[]};
   renderPasteSaved();
+  fillSavedIntoPaste(); /* أسماء الصف المختار المحفوظة داخل مكان اللصق نفسه */
   if(pasteMode==="students"){
     var cls=pasteSelectedCls();
     var n=state.students.filter(function(x){return canonicalClass(x.cls)===canonicalClass(cls);}).length;
-    feedback($("importFeedback"),"ok",pasteClassLabel(cls)+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء هذا الصف ثم اضغط «حفظ أسماء الصف المختار»."));
+    feedback($("importFeedback"),"ok",pasteClassLabel(cls)+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة في مكان اللصق أعلاه للتعديل ثم الحفظ، وأسفل للتعديل والحذف والترحيل.":". الصق أسماء هذا الصف ثم اضغط «حفظ أسماء الصف المختار»."));
   }
 }
 
 function pasteElectiveChanged(){
-  $("pasteNames").value=""; $("pastePreview").innerHTML="";
+  $("pastePreview").innerHTML="";
   renderPasteSaved();
+  fillSavedIntoPaste(); /* طلاب المادة/الصف المحفوظون داخل مكان اللصق نفسه */
   var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
   var n=electiveMembers(subject,grade).length;
   feedback($("importFeedback"),"ok","«"+subject+"» — الصف "+grade+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء طلاب هذه المادة ثم اضغط «حفظ أسماء المادة المختارة»."));
 }
 $("pasteElecSubject").addEventListener("change",pasteElectiveChanged);
 $("pasteElecGrade").addEventListener("change",function(){
-  if(pasteMode==="elective"&&pasteIsElectiveBulk($("pasteNames").value)){ renderPasteSaved(); pasteElectiveBulkPreview(); return; }
-  pasteElectiveChanged();
+  /* تبديل الصف يعرض محفوظي الصف الجديد في مكان اللصق بصيغة الاسم ومواده */
+  $("pastePreview").innerHTML=""; renderPasteSaved(); fillSavedIntoPaste();
+  var n=fillSavedIntoPaste();
+  feedback($("importFeedback"),"ok","الصف "+$("pasteElecGrade").value+": "+n+" طالباً محفوظاً بمواده الاختيارية — ظاهرون في مكان اللصق أعلاه بصيغة: اسم الطالب: مادة، مادة. عدّل ثم احفظ، والحفظ دون تغيير يبقي الكل كما هو.");
 });
 /* معاينة فورية بعدد الطلاب والمواد أثناء اللصق — قبل الحفظ، محلياً فقط */
 $("pasteNames").addEventListener("input",function(){
@@ -4602,7 +4862,7 @@ $("pasteSavedList").addEventListener("click",function(ev){
     var subject2=$("pasteElecSubject").value, grade2=$("pasteElecGrade").value;
     var nm2=impCleanName($("elecAddOneName").value);
     if(!nm2||!/[؀-ۿ]/.test(nm2)){ feedback($("importFeedback"),"err","اكتب اسماً صحيحاً."); return; }
-    var ex2=state.students.filter(function(x){return x.name===nm2&&gradeOf(x.cls)===String(grade2);})[0];
+    var ex2=matchStudentInGrade(nm2,grade2);
     var sid2;
     if(ex2) sid2=ex2.id;
     else{ var used2={},k2=1; state.students.forEach(function(x){used2[x.id]=1;});
@@ -5093,6 +5353,7 @@ $("backupInput").addEventListener("change",function(){
       var data=JSON.parse(String(reader.result));
       if(!data||!Array.isArray(data.students)) throw new Error("bad");
       if(!confirm("تحذير: استيراد النسخة الاحتياطية سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً). هل تريد الاستيراد؟")){ toast("أُلغي الاستيراد — بياناتك الحالية كما هي."); return; }
+      backupNow("قبل استيراد نسخة احتياطية");
       var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
       reserveActive=null; unlockedRoles=(wasManager||wasOwner)?{manager:true,coordinator:true,social:true}:{}; ownerSession=wasOwner;
@@ -5101,7 +5362,7 @@ $("backupInput").addEventListener("change",function(){
       else { $("setupOverlay").style.display=""; }
       audit("استعادة نسخة احتياطية كاملة","استُعيدت حسابات المعلمين وأكوادها وربط الأسماء المحلي والكشوف والسجلات والتأكيدات والصلاحيات وإعداد المزامنة وطابور الإرسال وسجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(); render(); if(wasManager||wasOwner) showRole("manager");
+      saveState(true,true); render(); if(wasManager||wasOwner) showRole("manager");
       toast("استُعيدت النسخة الكاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم بأكوادها — كما كانت تماماً.");
       if(state.sync&&state.sync.auto!==false) flushSync(false);
     }catch(e){ toast("تعذّرت استعادة الملف — تأكد أنه نسخة احتياطية كاملة من هذا البرنامج."); }
@@ -5124,7 +5385,10 @@ if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",funct
   var pass=$("transferPass").value, pass2=$("transferPass2").value;
   if(!pass||pass.length<6){ feedback($("transferFeedback"),"err","اكتب كلمة سر من 6 أحرف على الأقل تختارها أنت، وأخبر بها الطرف الآخر وحده بوسيلة أخرى."); return; }
   if(pass!==pass2){ feedback($("transferFeedback"),"err","كلمتا السر غير متطابقتين — اكتبهما كما هما تماماً."); return; }
-  ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
+  ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState(true);
+  var cExp=countsOf(persistedState());
+  if(!confirm("قبل التصدير — المحفوظ الآن على هذا الجهاز وسيكون داخل الملف المشفر: "+cExp.teachers+" معلماً و"+cExp.students+" طالباً.\n\nإن كان العدد ناقصاً اضغط «إلغاء» وراجع الأسماء في مكان اللصق أولاً. هل تصدّر الآن؟")){
+    feedback($("transferFeedback"),"warn","أُلغي التصدير — راجع الأسماء المحفوظة في مكان اللصق ثم صدّر."); return; }
   var plain=fullBackupFile().content;
   var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
   transferKey(pass,salt.buffer).then(function(key){
@@ -5135,7 +5399,7 @@ if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",funct
     var stamp=todayStr()+"-"+nowTime().replace(":","");
     download("حضور-بلا-ورق-نقل-مشفر-"+stamp+".json",JSON.stringify(out,null,1),"application/json;charset=utf-8");
     audit("تصدير ملف نقل مشفر","ملف واحد مشفر بكلمة سر فيه كل البيانات والأكواد والبطاقات — بلا أسماء في سجل التدقيق","","ملف مشفر","");
-    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً. أرسله، وكلمة السر بوسيلة أخرى.");
+    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً وفيه "+cExp.teachers+" معلماً و"+cExp.students+" طالباً. أرسله، وكلمة السر بوسيلة أخرى.");
     toast("✓ ملف النقل المشفر جاهز — كلمة السر للطرف الآخر وحده بوسيلة أخرى.");
   }).catch(function(){ feedback($("transferFeedback"),"err","تعذّر التشفير في هذا المتصفح — جرّب متصفحاً حديثاً."); });
 });
@@ -5159,6 +5423,7 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
       if(!data||!Array.isArray(data.students)) throw new Error("bad");
       if(!confirm("استلام بيانات المدرسة سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً) بكل الأكواد والبطاقات. هل تريد الاستلام؟")){
         feedback($("transferFeedback"),"warn","أُلغي الاستلام — بياناتك الحالية كما هي."); return; }
+      backupNow("قبل استلام/استيراد ملف");
       var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
       ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
@@ -5167,7 +5432,7 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
       if(wasManager||wasOwner){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       audit("استلام بيانات المدرسة مشفرة","استُلمت كل البيانات والأكواد والبطاقات بملف مشفر بكلمة سر — بلا أسماء في سجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(); render(); if(wasManager||wasOwner) showRole("manager");
+      saveState(true,true); render(); if(wasManager||wasOwner) showRole("manager");
       feedback($("transferFeedback"),"ok","✓ استلمت بيانات المدرسة كاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وبطاقاتهم. اللوحة والتقارير والغياب عندك الآن، والبيانات محلية على هاتفك.");
       toast("✓ بيانات المدرسة كاملة عندك الآن بالبطاقات والأكواد.");
       showPanel("panel-board");
@@ -5203,6 +5468,7 @@ if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
       if(!data||!Array.isArray(data.students)||!Array.isArray(data.teachers)) throw new Error("bad");
       if(!confirm("⚠️ استيراد JSON الكامل سيستبدل بيانات هذا الجهاز كاملة ("+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم حالياً) ببيانات الملف ("+data.students.length+" طالباً و"+data.teachers.length+" حساب معلم) بكل الأكواد والأسماء والبطاقات والغياب. لا يمكن التراجع بعد الاستيراد. هل تريد الاستيراد؟")){
         feedback($("jsonFeedback"),"warn","أُلغي استيراد JSON — بياناتك الحالية كما هي."); return; }
+      backupNow("قبل استلام/استيراد ملف");
       var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
       ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
@@ -5211,7 +5477,7 @@ if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
       if(wasManager||wasOwner){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       audit("استيراد JSON كامل","استُوردت كل البيانات والأكواد والأسماء من ملف JSON محلي — بلا أسماء في سجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(true); render(); if(wasManager||wasOwner) showRole("manager");
+      saveState(true,true); render(); if(wasManager||wasOwner) showRole("manager");
       feedback($("jsonFeedback"),"ok","✓ استُورد JSON الكامل: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات، محلياً على هذا الجهاز.");
       toast("✓ استُورد JSON الكامل بكل الأكواد والأسماء.");
     }catch(e){ feedback($("jsonFeedback"),"err","تعذّر استيراد الملف — تأكد أنه ملف JSON كامل من «حضور بلا ورق». لم تتغير بياناتك."); }
@@ -9028,15 +9294,45 @@ window.addEventListener("beforeunload",function(){saveState(true);});
 window.addEventListener("pagehide",function(){saveState(true);});
 document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") saveState(true); });
 render();
+renderAutoBackups();
 if(state.sync&&state.sync.auto!==false&&(state.syncQueue||[]).length) flushSync(false);
 console.log("%cحضور بلا ورق — الملكية الفكرية والتصميم والمحتوى: مصطفى شعبان، مدرسة حمزة بن عبد المطلب للبنين (5-12)، محافظة مسندم. جميع الحقوق محفوظة.","font-weight:bold");
 /* ===== الفصلان: لقطات ونقل ومقارنة وتقارير ===== */
 function semClone(x){return JSON.parse(JSON.stringify(x==null?null:x));}
 function semSnapshot(){return {students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),electiveSubjects:semClone(state.electiveSubjects),musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true,extraClasses:semClone(state.extraClasses),records:semClone(state.records),confirmations:semClone(state.confirmations),holidays:semClone(state.holidays),exams:semClone(state.exams),examRecords:semClone(state.examRecords),year:state.year,savedAt:nowStamp()};}
 function semSaveCurrent(){ if(!state.semesters)state.semesters={"الفصل الأول":null,"الفصل الثاني":null}; state.semesters[state.term]=semSnapshot(); }
-function semLoad(term,snap){ state.term=term; if(snap){state.students=snap.students||[];state.teachers=snap.teachers||state.teachers;state.groups=snap.groups||[];state.electiveSubjects=Array.isArray(snap.electiveSubjects)?snap.electiveSubjects:null;state.musicSkillsSubjectAdded=snap.musicSkillsSubjectAdded===true;state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year; if(migrateMathSubjectNames(state)) saveState(true);} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
-function semSwitchTo(term){ if(term===state.term)return; semSaveCurrent(); var snap=state.semesters[term]; if(snap){semLoad(term,snap);}else{/* فصل جديد: نفس الكشوف قابلة للتعديل، سجل غياب نظيف */ var keep={students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses)}; state.records={};state.confirmations={};state.exams=[];state.examRecords={};state.term=term; semSaveCurrent();} render(); toast("الفصل الحالي: "+term+" — بيانات الفصل الآخر محفوظة منفصلة."); }
-function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0,sessions:0,byClass:{}}; if(!snap)return st; st.students=(snap.students||[]).length; st.teachers=(snap.teachers||[]).filter(function(t){return t.name;}).length; var cls={}; (snap.students||[]).forEach(function(x){cls[x.id]=x.cls; if(!st.byClass[x.cls])st.byClass[x.cls]={absent:0,late:0,present:0,students:0}; st.byClass[x.cls].students++;}); Object.keys(snap.records||{}).forEach(function(k){st.sessions++; Object.keys(snap.records[k]).forEach(function(id){var v=snap.records[k][id]; if(v.status==="absent")st.absent++; else if(v.status==="late")st.late++; else if(v.status==="present")st.present++; var c=cls[id]||"غير معروف"; if(!st.byClass[c])st.byClass[c]={absent:0,late:0,present:0,students:0}; if(v.status==="absent")st.byClass[c].absent++; else if(v.status==="late")st.byClass[c].late++; else if(v.status==="present")st.byClass[c].present++;});}); return st; }
+function semMergeRosters(snap){
+  /* v56: لقطة فصل أقدم لا تمحو قوائم أحدث — دمج بالمعرف/الكود، والمسمّى يغلب الفارغ */
+  var tBy={}, teachers=[];
+  (state.teachers||[]).concat(snap.teachers||[]).forEach(function(t){
+    if(!t) return;
+    var k=String(t.id||t.code||t.name||"");
+    if(!k){ teachers.push(t); return; }
+    if(!tBy[k]){ tBy[k]=t; teachers.push(t); return; }
+    if(!tBy[k].name&&t.name){ tBy[k].name=t.name; tBy[k].subject=t.subject||tBy[k].subject; tBy[k].code=t.code||tBy[k].code; }
+  });
+  var sBy={}, students=[];
+  (state.students||[]).concat(snap.students||[]).forEach(function(x){
+    if(!x) return;
+    var k=String(x.id||"");
+    /* التكرار بالمعرف وحده: اسمان متماثلان حرفياً في الصف نفسه طالبان يُحفظان ويُعدّان كلاهما */
+    if(k&&sBy["id:"+k]) return;
+    if(k) sBy["id:"+k]=1;
+    students.push(x);
+  });
+  var gBy={}, groups=[];
+  (state.groups||[]).concat(snap.groups||[]).forEach(function(g){
+    if(!g) return;
+    var k=String(g.id||"");
+    if(k&&gBy[k]) return;
+    if(k) gBy[k]=1;
+    groups.push(g);
+  });
+  state.teachers=teachers; state.students=students; state.groups=groups;
+}
+function semLoad(term,snap){ state.term=term; if(snap){semMergeRosters(snap);state.electiveSubjects=Array.isArray(snap.electiveSubjects)?snap.electiveSubjects:state.electiveSubjects;state.musicSkillsSubjectAdded=snap.musicSkillsSubjectAdded===true;state.extraClasses=snap.extraClasses||[];state.records=snap.records||{};state.confirmations=snap.confirmations||{};state.holidays=snap.holidays||[];state.exams=snap.exams||[];state.examRecords=snap.examRecords||{};if(snap.year)state.year=snap.year; if(migrateMathSubjectNames(state)) saveState(true);} var t=$("termSelect"); if(t)t.value=term; var y=$("yearInput"); if(y)y.value=state.year||""; }
+function semSwitchTo(term){ if(term===state.term)return; backupNow("قبل تبديل الفصل"); semSaveCurrent(); var snap=state.semesters[term]; if(snap){semLoad(term,snap);}else{/* فصل جديد: نفس الكشوف قابلة للتعديل، سجل غياب نظيف */ var keep={students:semClone(state.students),teachers:semClone(state.teachers),groups:semClone(state.groups),extraClasses:semClone(state.extraClasses)}; state.records={};state.confirmations={};state.exams=[];state.examRecords={};state.term=term; semSaveCurrent();} render(); toast("الفصل الحالي: "+term+" — بيانات الفصل الآخر محفوظة منفصلة."); }
+function semStats(snap){ var st={students:0,teachers:0,absent:0,late:0,present:0,sessions:0,byClass:{}}; if(!snap)return st; var _seenS={}; st.students=(snap.students||[]).filter(function(x){if(!x||x.electiveOnly||_seenS[x.id])return false;_seenS[x.id]=1;return true;}).length; st.teachers=(snap.teachers||[]).filter(function(t){return t.name;}).length; var cls={}; var _seenC={}; (snap.students||[]).forEach(function(x){if(!x||x.electiveOnly||_seenC[x.id])return;_seenC[x.id]=1;cls[x.id]=x.cls; if(!st.byClass[x.cls])st.byClass[x.cls]={absent:0,late:0,present:0,students:0}; st.byClass[x.cls].students++;}); Object.keys(snap.records||{}).forEach(function(k){st.sessions++; Object.keys(snap.records[k]).forEach(function(id){var v=snap.records[k][id]; if(v.status==="absent")st.absent++; else if(v.status==="late")st.late++; else if(v.status==="present")st.present++; var c=cls[id]||"غير معروف"; if(!st.byClass[c])st.byClass[c]={absent:0,late:0,present:0,students:0}; if(v.status==="absent")st.byClass[c].absent++; else if(v.status==="late")st.byClass[c].late++; else if(v.status==="present")st.byClass[c].present++;});}); return st; }
 function semBoth(){ semSaveCurrent(); return {"الفصل الأول":state.semesters["الفصل الأول"],"الفصل الثاني":state.semesters["الفصل الثاني"]}; }
 function rdLogo(cls){ var im=document.querySelector(".print-head img."+cls)||document.querySelector("img."+cls); return im?im.src:""; }
 function rdRate(st){ var t=st.present+st.late+st.absent; return t?Math.round((st.present+st.late)/t*1000)/10:null; }
@@ -9097,7 +9393,7 @@ function semReport(scope){ var b=semBoth(),a=semStats(b["الفصل الأول"]
   +'<h3 class="rd-h">تفصيل الصفوف</h3><div class="tablewrap"><table><thead><tr><th>الصف</th><th>الطلاب</th><th>الغياب</th><th>التأخر</th><th>نسبة الحضور</th></tr></thead><tbody>'
   +(rows.length?rows.map(function(r){return '<tr><td>صف '+esc(r.cls)+'</td><td>'+r.students+'</td><td>'+r.absent+'</td><td>'+r.late+'</td><td>'+r.rate+'</td></tr>';}).join(""):'<tr><td colspan="5">لا صفوف مستوردة بعد — استورد الكشف من تبويب «الاستيراد».</td></tr>')
   +'</tbody></table></div>'+rdFoot()+'</div>'+rdPrintBtn(); }
-document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(id==="semTransferBtn"){ semSaveCurrent(); var src=state.semesters["الفصل الأول"]; if(!src){toast("لا بيانات فصل أول بعد.");return;} var dst=semClone(src); dst.records={};dst.confirmations={};dst.exams=[];dst.examRecords={}; state.semesters["الفصل الثاني"]=dst; semLoad("الفصل الثاني",semClone(dst)); render(); toast("نُقلت بيانات الطلاب والمعلمين والمجموعات إلى الفصل الثاني — عدّل الموجود أو استورد جديداً من تبويب الاستيراد."); }
+document.addEventListener("click",function(e){ var id=e.target&&e.target.id; if(id==="semTransferBtn"){ backupNow("قبل نقل بيانات الفصل"); semSaveCurrent(); var src=state.semesters["الفصل الأول"]; if(!src){toast("لا بيانات فصل أول بعد.");return;} var dst=semClone(src); dst.records={};dst.confirmations={};dst.exams=[];dst.examRecords={}; state.semesters["الفصل الثاني"]=dst; semLoad("الفصل الثاني",semClone(dst)); render(); toast("نُقلت بيانات الطلاب والمعلمين والمجموعات إلى الفصل الثاني — عدّل الموجود أو استورد جديداً من تبويب الاستيراد."); }
  else if(id==="semSwitchBtn"){ semSwitchTo(state.term==="الفصل الأول"?"الفصل الثاني":"الفصل الأول"); }
  else if(id==="semCompareBtn") semCompare();
  else if(id==="semRep1Btn") semReport("1");
@@ -9413,13 +9709,15 @@ function byId(id){return state.students.filter(function(x){return x.id===id})[0]
 function classSort(a,b){return String(a).localeCompare(String(b),"ar",{numeric:true})}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayCounts(){loadState();
- var today=todayStr(),absent={},late={},perCls={},codes={};
+ var today=todayStr(),absent={},late={},perCls={},codes={},valid={},seenId={},total=0;
+ (state.students||[]).forEach(function(x){ if(!x||x.electiveOnly||!x.name||seenId[x.id])return; seenId[x.id]=1; valid[x.id]=x; total++; });
  Object.keys(state.records||{}).forEach(function(k){if(k.split("|")[0]!==today)return;
   Object.keys(state.records[k]).forEach(function(id){var r=state.records[k][id];if(r.teacherCode)codes[r.teacherCode]=1;
-   if(r.status==="absent"){absent[id]=1;var s=byId(id);if(s)perCls[s.cls]=(perCls[s.cls]||0)+1}
+   if(!valid[id])return;
+   if(r.status==="absent"){absent[id]=1;perCls[valid[id].cls]=(perCls[valid[id].cls]||0)+1}
    else if(r.status==="late")late[id]=1;});});
  var conf=Object.keys(state.confirmations||{}).filter(function(k){return k.split("|")[0]===today}).length;
- return {absent:Object.keys(absent).length,late:Object.keys(late).length,perCls:perCls,conf:conf,codes:Object.keys(codes).length,total:(state.students||[]).length};
+ return {absent:Object.keys(absent).length,late:Object.keys(late).length,perCls:perCls,conf:conf,codes:Object.keys(codes).length,total:total};
 }
 function trend7(){
  var out=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
