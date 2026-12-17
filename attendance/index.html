@@ -1226,6 +1226,15 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
         <input type="file" id="transferInput" accept=".json,application/json" hidden>
       </div>
       <div class="feedback" id="transferFeedback" role="status"></div>
+      <hr style="border:0;border-top:1.5px dashed var(--line);margin:16px 0">
+      <h3 style="margin:0 0 6px">نسخة JSON كاملة للمدير — خيار ثانوي</h3>
+      <p class="hint" style="background:#fdf0d5;border:1.5px solid #e3b341;border-radius:12px;padding:10px 12px"><b>⚠️ تحذير واضح:</b> ملف JSON العادي <b>غير مشفر</b>، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي، فمن يفتحه يقرأ كل شيء. <b>لا ترسله واتساب ولا بريداً</b> ولا لأي ذكاء اصطناعي أو خادم؛ سلّمه للمدير يداً بيد على جهازه فقط. <b>النقل الآمن هو الملف المشفر بكلمة سر</b> في الأعلى، وهو الافتراضي. التصدير والاستيراد هنا محليان على الجهاز فقط.</p>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" id="jsonExportBtn" style="flex:1 1 220px">تصدير JSON كامل (غير مشفر)</button>
+        <button class="btn secondary" type="button" id="jsonImportBtn" style="flex:1 1 220px">استيراد JSON كامل</button>
+        <input type="file" id="jsonInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="feedback" id="jsonFeedback" role="status"></div>
     </div>
     <div class="card" id="sec-drive-export">
       <h2>الحفظ في Google Drive — تقارير ونسخة احتياطية</h2>
@@ -1579,6 +1588,24 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
       <button class="btn secondary no-print" id="auditCsvBtn" style="margin-top:12px">تصدير سجل التدقيق CSV</button>
     </div>
 
+    <div class="card" id="sec-holidays">
+      <h2>🌙 الإجازات الرسمية — سلطنة عُمان 2026-2027</h2>
+      <p class="hint">الإجازات الرسمية للعام الدراسي <b>2026-2027</b> معلَّمة هنا <b>تلقائياً</b> دون إدخال منك، وتظهر في تقويم الشهر ولا تُحسب أيام غياب في التقارير. <b>رسمية مؤكدة</b> تعني معتمدة بقرار/إعلان رسمي، و<b>متوقعة برؤية الهلال</b> تعني أن تاريخها ينتظر إعلان رؤية الهلال وقد يتغير بيوم، فعدّلها هنا عند صدور الإعلان الرسمي. كل إجازة قابلة للتعديل والحذف، وتستطيع إضافة إجازة جديدة، ويُحفظ كل تعديل فوراً على هذا الجهاز ويبقى بعد الإغلاق والتحديث.</p>
+      <p class="hint"><b>المصدر:</b> التقويم الدراسي المعتمد من وزارة التعليم – سلطنة عُمان بالقرار الوزاري رقم 190/2026 (إجازة منتصف العام 24–28 يناير 2027، وبداية الفصل الثاني 31 يناير 2027، ونهاية العام 13 يوليو 2027)، وإعلانات الإجازات الرسمية (العيد الوطني 25–26 نوفمبر 2026، وإجازة يوم المعلم 25 فبراير 2027)، والمرسوم السلطاني 88/2022 للمناسبات الدينية المتوقعة برؤية الهلال.</p>
+      <div class="grid2">
+        <div class="field"><label for="offHolDate">تاريخ الإجازة</label><input type="date" id="offHolDate" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;font-family:inherit;background:var(--surface);color:var(--ink)"></div>
+        <div class="field"><label for="offHolLabel">اسم الإجازة / المناسبة</label><input type="text" id="offHolLabel" placeholder="مثال: إجازة رسمية"></div>
+      </div>
+      <div class="field"><label for="offHolKind">نوعها</label>
+        <select id="offHolKind"><option value="official">رسمية مؤكدة</option><option value="expected">متوقعة برؤية الهلال</option><option value="custom">إجازة أضيفها بنفسي</option></select>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="offHolSaveBtn">إضافة إجازة</button>
+        <button class="btn secondary" id="offHolCancelBtn" style="display:none">إلغاء التعديل</button>
+      </div>
+      <div id="officialHolList" style="margin-top:10px"></div>
+    </div>
+
     <div class="card" id="sec-term">
       <h2>السنة الدراسية والفصل والعطل</h2>
       <p class="hint">فصل أول وفصل ثانٍ، وتحديد أيام العطل والإجازات والمناسبات فلا تُحسب أيام غياب في التقارير، وأرشفة كل فصل بسجلاته والرجوع إليها، وبدء فصل جديد بكشوف محدثة دون فقد القديم.</p>
@@ -1706,6 +1733,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
   <button type="button" data-side="elective">📚 المواد الاختيارية</button>
   <button type="button" data-side="reports">📄 التقارير</button>
   <button type="button" data-side="backup">💾 النسخة الاحتياطية</button>
+  <button type="button" data-side="holidays">🌙 الإجازات الرسمية</button>
   <button type="button" data-side="term">🗓️ بدء فصل / سنة جديدة</button>
   <button type="button" data-side="settings">⚙️ الإعدادات</button>
 </aside>
@@ -1902,7 +1930,8 @@ var state = {
   musicSkillsSubjectAdded: false, /* أُضيفت «المهارات الموسيقية» مرة واحدة — حذفها لاحقاً قصداً لا يعيدها */
   groups: [], /* لا مجموعات اختيارية افتراضية — تُستورد كشوفها كاملة أو تُنشأ يدوياً */ /* مجموعات المواد الاختيارية 11/12: {id,subject,label,grade,members:[ids]} */
   year: "", term: "الفصل الأول",
-  holidays: [],         /* {date,label} */
+  holidays: [],         /* {date,label,kind,source} kind: official|expected|custom */
+  officialHolidays2026Seeded: false, /* بُذرت إجازات عُمان الرسمية 2026-2027 تلقائياً مرة واحدة — حذف المدير أياً منها قصداً لا يعيدها */
   archives: [],         /* {label, records, holidays} */
   exams: [],            /* {id,subject,date,period,hall,cls} */
   examRecords: {},      /* examId -> {studentId:{status,time}} */
@@ -1971,7 +2000,7 @@ function persistedState(){
   return {v:1,
     students:state.students, isDemo:state.isDemo, records:state.records, mode:state.mode,
     extraClasses:state.extraClasses, groups:state.groups, electiveSubjects:Array.isArray(state.electiveSubjects)?state.electiveSubjects:null, musicSkillsSubjectAdded:state.musicSkillsSubjectAdded===true, year:state.year, term:state.term,
-    holidays:state.holidays, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
+    holidays:state.holidays, officialHolidays2026Seeded:state.officialHolidays2026Seeded===true, archives:state.archives, exams:state.exams, examRecords:state.examRecords,
     currentExam:state.currentExam, roles:state.roles, teachers:state.teachers,
     teachersSeeded:state.teachersSeeded!==false, teachers35Seeded:state.teachers35Seeded!==false, retiredTeacherCodes:state.retiredTeacherCodes||[],
     sync:state.sync, syncQueue:state.syncQueue, appliedSyncIds:state.appliedSyncIds, undoStack:state.undoStack,
@@ -2123,6 +2152,7 @@ function applyPersisted(data){
   if(typeof data.year==="string") state.year=data.year;
   if(data.term==="الفصل الأول"||data.term==="الفصل الثاني") state.term=data.term;
   var h=objArray(data.holidays); if(h) state.holidays=h;
+  state.officialHolidays2026Seeded=data.officialHolidays2026Seeded===true;
   var ar=objArray(data.archives); if(ar) state.archives=ar;
   var ex=objArray(data.exams); if(ex) state.exams=ex;
   if(isPlainObj(data.examRecords)) state.examRecords=data.examRecords;
@@ -2206,8 +2236,43 @@ function applyPersisted(data){
   state.isDemo=false;
   /* ترحيل اسمي مادتي الرياضيات مع كل بياناتهما، وحفظ فوري مزدوج إن تغيّر شيء */
   if(migrateMathSubjectNames(state)){ try{ saveState(true); }catch(_){} }
+  if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
   /* جلسة الدخول الحالية لا تُحفظ ولا تُستعاد: عند كل فتح يدخل كل مستخدم برمزه من جديد */
   state.currentRole="teacher"; state.currentTeacherId=null; state.currentStudentId=null;
+}
+
+/* إجازات سلطنة عُمان الرسمية للعام الدراسي 2026-2027 — تُعلَّم تلقائياً مرة واحدة
+   عند أول فتح بعد هذا التحديث، دون إدخال من مصطفى/المدير، ودون مساس بأي بيانات.
+   المؤكدة: القرار الوزاري 190/2026 للتقويم الدراسي وإعلانات الإجازات الرسمية.
+   المتوقعة: مناسبات دينية بالمرسوم السلطاني 88/2022 تنتظر رؤية الهلال وقد تتغير بيوم.
+   كل إجازة قابلة للتعديل والحذف والإضافة من قسم «الإجازات الرسمية»، وحذف أي منها
+   قصداً لا يعيدها لأن علامة البذر تُحفظ مع البيانات. */
+var OFFICIAL_HOLIDAYS_2026_2027=[
+  ["2026-11-25","إجازة العيد الوطني","official"],["2026-11-26","إجازة العيد الوطني","official"],
+  ["2027-01-06","الإسراء والمعراج","expected"],
+  ["2027-01-11","ذكرى تولي جلالة السلطان مقاليد الحكم","expected"],
+  ["2027-01-24","إجازة منتصف العام الدراسي","official"],["2027-01-25","إجازة منتصف العام الدراسي","official"],
+  ["2027-01-26","إجازة منتصف العام الدراسي","official"],["2027-01-27","إجازة منتصف العام الدراسي","official"],
+  ["2027-01-28","إجازة منتصف العام الدراسي","official"],
+  ["2027-02-25","إجازة يوم المعلم العُماني","official"],
+  ["2027-03-08","إجازة عيد الفطر","expected"],["2027-03-09","إجازة عيد الفطر","expected"],
+  ["2027-03-10","إجازة عيد الفطر","expected"],["2027-03-11","إجازة عيد الفطر","expected"],
+  ["2027-05-16","إجازة عيد الأضحى","expected"],["2027-05-17","إجازة عيد الأضحى","expected"],
+  ["2027-05-18","إجازة عيد الأضحى","expected"],
+  ["2027-06-06","رأس السنة الهجرية","expected"]
+];
+function seedOfficialHolidays2026(){
+  if(state.officialHolidays2026Seeded) return false;
+  if(!Array.isArray(state.holidays)) state.holidays=[];
+  OFFICIAL_HOLIDAYS_2026_2027.forEach(function(row){
+    var ex=null;
+    for(var i=0;i<state.holidays.length;i++){ if(state.holidays[i].date===row[0]){ ex=state.holidays[i]; break; } }
+    if(ex){ if(!ex.kind){ ex.kind=row[2]; ex.source="oman-2026-2027"; } }
+    else state.holidays.push({date:row[0],label:row[1],kind:row[2],source:"oman-2026-2027"});
+  });
+  state.holidays.sort(function(a,b){return a.date<b.date?-1:1;});
+  state.officialHolidays2026Seeded=true;
+  return true;
 }
 function loadState(){
   var raw=null;
@@ -2224,6 +2289,7 @@ function loadState(){
   lastSavedJson=JSON.stringify(persistedState());
 }
 loadState();
+if(seedOfficialHolidays2026()){ try{ saveState(true); }catch(_){} }
 /* استعادة من النسخة المزدوجة IndexedDB إن كانت أحدث أو إن فُقد localStorage */
 (function(){
   try{
@@ -3596,6 +3662,7 @@ function sideGo(key){
   else if(key==="elective"){ focusSection("panel-import","sec-import"); if(typeof pasteSetMode==="function") pasteSetMode("elective"); }
   else if(key==="reports"){ focusSection("panel-data","sec-reports"); }
   else if(key==="backup"){ focusSection("panel-data","sec-transfer-manager"); }
+  else if(key==="holidays"){ focusSection("panel-data","sec-holidays"); }
   else if(key==="term"){ showPanel("panel-board"); setTimeout(function(){ var el=$("mgrQuickActions"); if(el) el.scrollIntoView(); },60); }
   else if(key==="settings"){ focusSection("panel-data","advancedSettings"); }
 }
@@ -4816,6 +4883,49 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
   };
   reader.readAsText(f,"utf-8");
 });
+
+/* ===== نسخة JSON كاملة للمدير: خيار ثانوي غير مشفر، محلي على الجهاز فقط ===== */
+if($("jsonExportBtn")) $("jsonExportBtn").addEventListener("click",function(){
+  if(!isManager()&&!ownerSession){ feedback($("jsonFeedback"),"err","تصدير JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  if(!confirm("⚠️ تحذير: ملف JSON العادي غير مشفر، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي. لا ترسله واتساب ولا بريداً؛ سلّمه للمدير يداً بيد فقط. النقل الآمن هو الملف المشفر بكلمة سر في الأعلى. هل تريد تصدير JSON غير المشفر الآن؟")){
+    feedback($("jsonFeedback"),"warn","أُلغي تصدير JSON — استخدم الملف المشفر بكلمة سر في الأعلى للنقل الآمن."); return; }
+  ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
+  var file=fullBackupFile();
+  var name=file.name.replace("نسخة-كاملة","JSON-كامل-للمدير-غير-مشفر");
+  download(name,file.content,file.type);
+  audit("تصدير JSON كامل للمدير","ملف JSON غير مشفر فيه كل البيانات والأكواد والأسماء — بلا أسماء في سجل التدقيق","","ملف JSON غير مشفر","");
+  feedback($("jsonFeedback"),"ok","✓ نُزّل ملف JSON الكامل غير المشفر: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات. سلّمه للمدير يداً بيد، ولا ترسله واتساب ولا بريداً.");
+  toast("✓ JSON الكامل جاهز — غير مشفر، يداً بيد للمدير فقط.");
+});
+if($("jsonImportBtn")) $("jsonImportBtn").addEventListener("click",function(){
+  if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("jsonFeedback"),"err","استيراد JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
+  $("jsonInput").disabled=false; $("jsonInput").click();
+});
+if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
+  var f=this.files[0]; this.value=""; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(String(reader.result));
+      if(data&&data.encrypted===true){ feedback($("jsonFeedback"),"err","هذا ملف مشفر — استلمه من «استلام بيانات المدرسة» في الأعلى بكلمة السر، لا من استيراد JSON."); return; }
+      if(!data||!Array.isArray(data.students)||!Array.isArray(data.teachers)) throw new Error("bad");
+      if(!confirm("⚠️ استيراد JSON الكامل سيستبدل بيانات هذا الجهاز كاملة ("+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم حالياً) ببيانات الملف ("+data.students.length+" طالباً و"+data.teachers.length+" حساب معلم) بكل الأكواد والأسماء والبطاقات والغياب. لا يمكن التراجع بعد الاستيراد. هل تريد الاستيراد؟")){
+        feedback($("jsonFeedback"),"warn","أُلغي استيراد JSON — بياناتك الحالية كما هي."); return; }
+      var wasManager=isManager()&&unlockedRoles.manager;
+      applyPersisted(data);
+      ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
+      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
+      if($("reserveCheck")) $("reserveCheck").checked=false;
+      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
+      audit("استيراد JSON كامل","استُوردت كل البيانات والأكواد والأسماء من ملف JSON محلي — بلا أسماء في سجل التدقيق","","","");
+      $("yearInput").value=state.year||""; $("termSelect").value=state.term;
+      saveState(true); render(); if(wasManager) showRole("manager");
+      feedback($("jsonFeedback"),"ok","✓ استُورد JSON الكامل: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات، محلياً على هذا الجهاز.");
+      toast("✓ استُورد JSON الكامل بكل الأكواد والأسماء.");
+    }catch(e){ feedback($("jsonFeedback"),"err","تعذّر استيراد الملف — تأكد أنه ملف JSON كامل من «حضور بلا ورق». لم تتغير بياناتك."); }
+  };
+  reader.readAsText(f,"utf-8");
+});
 $("exportBackupBtn2").addEventListener("click",function(){ $("backupBtn").disabled=false; $("backupBtn").click(); });
 $("importBackupBtn2").addEventListener("click",function(){ if(!isManager()){ toast("استيراد النسخة الاحتياطية للمدير فقط — ادخل لوحة المدير أولاً."); return; } $("backupInput").disabled=false; $("backupInput").click(); });
 
@@ -5367,16 +5477,76 @@ $("addHolBtn").addEventListener("click",function(){
   var d=$("holDate").value,label=$("holLabel").value.trim()||"عطلة";
   if(!d){ toast("اختر تاريخ العطلة أولاً."); return; }
   if(isHoliday(d)){ toast("هذا اليوم مسجَّل عطلة أصلاً."); return; }
-  state.holidays.push({date:d,label:label});
+  state.holidays.push({date:d,label:label,kind:"custom"});
   state.holidays.sort(function(a,b){return a.date<b.date?-1:1;});
   $("holLabel").value=""; render();
   toast("أُضيفت عطلة "+d+" — لن تُحسب في التقارير.");
 });
-$("holList").addEventListener("click",function(e){
-  var b=e.target.closest("button[data-hol]"); if(!b) return;
-  state.holidays=state.holidays.filter(function(h){return h.date!==b.dataset.hol;});
-  render();
+/* قسم الإجازات الرسمية: إضافة وتعديل وحذف، حفظ فوري على الجهاز */
+var offHolEditing=null;
+function offHolResetForm(){
+  offHolEditing=null;
+  if($("offHolDate")) $("offHolDate").value="";
+  if($("offHolLabel")) $("offHolLabel").value="";
+  if($("offHolKind")) $("offHolKind").value="official";
+  if($("offHolSaveBtn")) $("offHolSaveBtn").textContent="إضافة إجازة";
+  if($("offHolCancelBtn")) $("offHolCancelBtn").style.display="none";
+}
+if($("offHolCancelBtn")) $("offHolCancelBtn").addEventListener("click",offHolResetForm);
+if($("offHolSaveBtn")) $("offHolSaveBtn").addEventListener("click",function(){
+  var d=$("offHolDate").value,label=$("offHolLabel").value.trim(),kind=$("offHolKind").value;
+  if(!d){ toast("اختر تاريخ الإجازة أولاً."); return; }
+  if(!label){ toast("اكتب اسم الإجازة أولاً."); return; }
+  var clash=state.holidays.some(function(h){return h.date===d&&h.date!==offHolEditing;});
+  if(clash){ toast("هذا اليوم مسجَّل إجازة أصلاً — عدّل الإجازة الموجودة أو اختر تاريخاً آخر."); return; }
+  if(offHolEditing){
+    for(var i=0;i<state.holidays.length;i++){
+      if(state.holidays[i].date===offHolEditing){ state.holidays[i]={date:d,label:label,kind:kind,source:state.holidays[i].source||""}; break; }
+    }
+    toast("حُفظ تعديل الإجازة "+d+" — تبقى بعد الإغلاق والتحديث.");
+  } else {
+    state.holidays.push({date:d,label:label,kind:kind});
+    toast("أُضيفت إجازة "+d+" — لن تُحسب في التقارير.");
+  }
+  state.holidays.sort(function(a,b){return a.date<b.date?-1:1;});
+  offHolResetForm(); saveState(true); render();
 });
+function holListClick(e){
+  var del=e.target.closest("button[data-hol-del]");
+  if(del){
+    var dd=del.dataset.holDel;
+    state.holidays=state.holidays.filter(function(h){return h.date!==dd;});
+    if(offHolEditing===dd) offHolResetForm();
+    saveState(true); render();
+    toast("حُذفت إجازة "+dd+".");
+    return;
+  }
+  var ed=e.target.closest("button[data-hol-edit]");
+  if(ed){
+    var h=null;
+    for(var i=0;i<state.holidays.length;i++){ if(state.holidays[i].date===ed.dataset.holEdit){ h=state.holidays[i]; break; } }
+    if(!h) return;
+    offHolEditing=h.date;
+    $("offHolDate").value=h.date; $("offHolLabel").value=h.label||"";
+    $("offHolKind").value=(h.kind==="expected"||h.kind==="custom")?h.kind:"official";
+    $("offHolSaveBtn").textContent="حفظ تعديل الإجازة";
+    $("offHolCancelBtn").style.display="";
+    focusSection("panel-data","sec-holidays");
+    $("offHolLabel").focus();
+  }
+}
+$("holList").addEventListener("click",holListClick);
+if($("officialHolList")) $("officialHolList").addEventListener("click",holListClick);
+function holKindBadge(h){
+  if(h.kind==="expected") return ' <span class="small" style="background:#fdf0d5;color:#8a5a00;border:1px solid #e3b341;border-radius:999px;padding:1px 9px;font-weight:800">متوقعة برؤية الهلال</span>';
+  if(h.kind==="official") return ' <span class="small" style="background:#e2f2e4;color:#14632a;border:1px solid #57a773;border-radius:999px;padding:1px 9px;font-weight:800">رسمية مؤكدة</span>';
+  return ' <span class="small" style="background:#f3e7dd;color:#7a3b1e;border:1px solid #d9a679;border-radius:999px;padding:1px 9px;font-weight:800">أضفتها بنفسك</span>';
+}
+function holRowsHtml(){
+  return state.holidays.length?state.holidays.map(function(h){
+    return '<div class="hist-item"><div><b>'+esc(h.date)+"</b> — "+esc(h.label)+holKindBadge(h)+'</div><span style="display:flex;gap:6px"><button class="btn secondary" data-hol-edit="'+esc(h.date)+'" style="padding:6px 12px;min-height:38px">تعديل</button><button class="btn secondary" data-hol-del="'+esc(h.date)+'" style="padding:6px 12px;min-height:38px">حذف</button></span></div>';
+  }).join(""):'<div class="empty">لا إجازات مسجَّلة بعد.</div>';
+}
 $("archiveTermBtn").addEventListener("click",function(){
   if(this.dataset.armed){
     var label=(state.year||"سنة غير مسماة")+" — "+state.term;
@@ -5400,9 +5570,8 @@ $("archiveList").addEventListener("click",function(e){
   toast("«"+a.label+"»: "+days+" تسجيلاً، "+absent+" حالة غياب مؤرشفة — تُستعاد كاملة من النسخة الاحتياطية الشاملة.");
 });
 function renderTerm(){
-  $("holList").innerHTML=state.holidays.length?state.holidays.map(function(h){
-    return '<div class="hist-item"><div><b>'+esc(h.date)+"</b> — "+esc(h.label)+'</div><button class="btn secondary" data-hol="'+esc(h.date)+'" style="padding:6px 12px;min-height:38px">حذف</button></div>';
-  }).join(""):'<div class="empty">لا عطل مسجَّلة بعد.</div>';
+  $("holList").innerHTML=holRowsHtml();
+  if($("officialHolList")) $("officialHolList").innerHTML=holRowsHtml();
   $("archiveList").innerHTML=state.archives.length?state.archives.map(function(a,i){
     return '<div class="hist-item"><div><b>'+esc(a.label)+'</b><br><span class="small">'+Object.keys(a.records).length+' تسجيلاً مؤرشفاً</span></div><button class="btn secondary" data-arch="'+i+'">عرض ملخص</button></div>';
   }).join(""):'<div class="empty">لا فصول مؤرشفة بعد.</div>';
@@ -5419,7 +5588,7 @@ function renderTerm(){
     var cls=isHoliday(ds)?"hol":(recDays[ds]?"rec":"");
     if(ds===todayStr()) cls+=" today";
     var hol=state.holidays.filter(function(h){return h.date===ds;})[0];
-    html+='<div class="'+cls+'" title="'+esc(hol?hol.label:"")+'">'+d+"</div>";
+    html+='<div class="'+cls+'" title="'+esc(hol?(hol.label+(hol.kind==="expected"?" — متوقعة برؤية الهلال":hol.kind==="official"?" — رسمية مؤكدة":"")):"")+'">'+d+"</div>";
   }
   $("calendar").innerHTML=html;
 }
@@ -6659,7 +6828,7 @@ window.__renderExtra=function(){
   renderReserveUI(); renderSyncUI();
   renderCardScopes(); renderTeacherAdmin(); renderStudentPinAdmin();
   var hol=state.holidays.filter(function(h){return h.date===$("dateInput").value;})[0];
-  if(hol) $("boardContext").textContent+=" تنبيه: هذا اليوم عطلة مسجَّلة ("+hol.label+") — لا يُحسب في التقارير.";
+  if(hol) $("boardContext").textContent+=" تنبيه: هذا اليوم إجازة"+(hol.kind==="expected"?" متوقعة برؤية الهلال":hol.kind==="official"?" رسمية مؤكدة":"")+" ("+hol.label+") — لا يُحسب في التقارير.";
 };
 
 
@@ -8415,7 +8584,7 @@ if(freshBtn)freshBtn.addEventListener("click",function(){
  if(String(word||"").trim()!=="مسح"){feedback(document.getElementById("activateAllFeedback"),"warn","لم يُمسح شيء — التأكيد لم يكتمل.");return;}
  state.students=[];state.teachers=[];state.groups=[];state.records={};state.confirmations={};
  state.archives=[];state.yearArchives=[];state.semesters={"الفصل الأول":null,"الفصل الثاني":null};
- state.holidays=[];state.exams=[];state.examRecords={};state.auditLog=[];state.socialNotes={};
+ state.holidays=[];state.officialHolidays2026Seeded=false;seedOfficialHolidays2026();state.exams=[];state.examRecords={};state.auditLog=[];state.socialNotes={};
  state.syncQueue=[];state.appliedSyncIds=[];state.undoStack=[];state.studentPins={};state.extraClasses=[];
  state.retiredTeacherCodes=[];state.isDemo=false;state.year="2026-2027";state.term="الفصل الثاني";
  try{localStorage.removeItem(LS_KEY+"-corrupt");}catch(_){}
