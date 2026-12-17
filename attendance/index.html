@@ -1212,23 +1212,23 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
     </div>
 
     <div class="card" id="sec-transfer-manager">
-      <h2>🔐 نقل كل شيء للمدير — مرة واحدة بأمان</h2>
-      <p class="hint"><b>الخطوات ببساطة:</b> ١) عند مصطفى (دعم فني): اكتب كلمة سر تختارها واضغط «نقل كل شيء للمدير» فيُنزَّل ملف واحد مشفر فيه كل البيانات والأكواد والبطاقات. ٢) أرسل الملف للمدير بأي وسيلة، وكلمة السر له وحده بوسيلة أخرى. ٣) عند المدير على هاتفه: اضغط «استلام بيانات المدرسة»، اختر الملف واكتب كلمة السر نفسها، فتصبح المنصة عنده كاملة كما عند مصطفى: اللوحة والتقارير والغياب والبطاقات، والبيانات محلية على هاتفه. لا يمر أي اسم على ذكاء اصطناعي أو خادم، والتشفير حقيقي داخل المتصفح، وكلمة سر خاطئة لا تفتح الملف.</p>
+      <h2>🔐 نقل كل شيء بين المدير والدعم الفني — في الاتجاهين بأمان</h2>
+      <p class="hint"><b>صلاحيات متساوية:</b> المدير والدعم الفني (مصطفى شعبان) لهما نفس صلاحيات النقل كاملة، والإرسال يعمل <b>في الاتجاهين</b>: من الدعم الفني إلى هاتف المدير أو كمبيوتره، ومن المدير (هاتفه أو كمبيوتره) إلى الدعم الفني، بنفس الملف المشفر وكلمة السر. <b>الخطوات:</b> ١) المُرسل (مديراً كان أو دعماً فنياً): اكتب كلمة سر تختارها واضغط «تصدير ملف النقل المشفر» فيُنزَّل ملف واحد مشفر فيه كل البيانات والأكواد والبطاقات. ٢) أرسل الملف للطرف الآخر بأي وسيلة، وكلمة السر له وحده بوسيلة أخرى. ٣) المستلم على هاتفه أو كمبيوتره: اكتب كلمة سر النقل أولاً ثم اضغط «استلام بيانات المدرسة» واختر الملف، فتصبح المنصة عنده كاملة كما عند المُرسل. <b>الاستلام يستبدل بيانات هذا الجهاز كاملة</b> ببيانات الملف، فلا تعدّل على جهازين في وقت واحد ثم تستلم على أحدهما. لا يمر أي اسم على ذكاء اصطناعي أو خادم، والتشفير حقيقي داخل المتصفح، وكلمة سر خاطئة لا تفتح الملف.</p>
       <div class="grid2">
-        <div class="field"><label for="transferPass">كلمة سر النقل (يختارها مصطفى)</label>
+        <div class="field"><label for="transferPass">كلمة سر النقل (يختارها المُرسل: المدير أو الدعم الفني)</label>
           <input type="password" id="transferPass" autocomplete="new-password" placeholder="كلمة سر قوية لا تُنسى"></div>
         <div class="field"><label for="transferPass2">تأكيد كلمة السر عند التصدير</label>
           <input type="password" id="transferPass2" autocomplete="new-password" placeholder="اكتبها مرة أخرى"></div>
       </div>
       <div class="btnrow">
-        <button class="btn accent big" type="button" id="transferExportBtn" style="flex:1 1 220px">🔐 نقل كل شيء للمدير</button>
+        <button class="btn accent big" type="button" id="transferExportBtn" style="flex:1 1 220px">🔐 تصدير ملف النقل المشفر</button>
         <button class="btn big" type="button" id="transferImportBtn" style="flex:1 1 220px">📥 استلام بيانات المدرسة</button>
         <input type="file" id="transferInput" accept=".json,application/json" hidden>
       </div>
       <div class="feedback" id="transferFeedback" role="status"></div>
       <hr style="border:0;border-top:1.5px dashed var(--line);margin:16px 0">
-      <h3 style="margin:0 0 6px">نسخة JSON كاملة للمدير — خيار ثانوي</h3>
-      <p class="hint" style="background:#fdf0d5;border:1.5px solid #e3b341;border-radius:12px;padding:10px 12px"><b>⚠️ تحذير واضح:</b> ملف JSON العادي <b>غير مشفر</b>، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي، فمن يفتحه يقرأ كل شيء. <b>لا ترسله واتساب ولا بريداً</b> ولا لأي ذكاء اصطناعي أو خادم؛ سلّمه للمدير يداً بيد على جهازه فقط. <b>النقل الآمن هو الملف المشفر بكلمة سر</b> في الأعلى، وهو الافتراضي. التصدير والاستيراد هنا محليان على الجهاز فقط.</p>
+      <h3 style="margin:0 0 6px">نسخة JSON كاملة بين المدير والدعم الفني — خيار ثانوي</h3>
+      <p class="hint" style="background:#fdf0d5;border:1.5px solid #e3b341;border-radius:12px;padding:10px 12px"><b>⚠️ تحذير واضح:</b> ملف JSON العادي <b>غير مشفر</b>، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي، فمن يفتحه يقرأ كل شيء. <b>لا ترسله واتساب ولا بريداً</b> ولا لأي ذكاء اصطناعي أو خادم؛ سلّمه للطرف الآخر (المدير أو الدعم الفني) يداً بيد على جهازه فقط. <b>النقل الآمن هو الملف المشفر بكلمة سر</b> في الأعلى، وهو الافتراضي. التصدير والاستيراد هنا محليان على الجهاز فقط.</p>
       <div class="btnrow">
         <button class="btn secondary" type="button" id="jsonExportBtn" style="flex:1 1 220px">تصدير JSON كامل (غير مشفر)</button>
         <button class="btn secondary" type="button" id="jsonImportBtn" style="flex:1 1 220px">استيراد JSON كامل</button>
@@ -1238,7 +1238,7 @@ body.setup-open>*:not(#setupOverlay):not(#pwaModal):not(#toast):not(#wowFab):not
     </div>
     <div class="card" id="sec-drive-export">
       <h2>الحفظ في Google Drive — تقارير ونسخة احتياطية</h2>
-      <p class="hint">البرنامج <b>لا يدخل حساب Google ولا يرفع شيئاً من تلقاء نفسه</b>: يجهّز لك ملفاً جاهزاً باسمه وتاريخه، وأنت تحفظه بنفسك في مجلدك الخاص على Drive. على الهاتف قد تفتح قائمة المشاركة فاختر منها <b>Drive</b> ثم مجلدك؛ وعلى الكمبيوتر يُنزَّل الملف ثم ارفعه أنت إلى مجلدك. <b>النسخة الكاملة خاصة بالمدير وحده</b> وفيها أكواد المعلمين وربط الأسماء المحلي ورموز PIN — احفظها في مجلد خاص لا يشاركه أحد ولا ترسل رابطها لأي شخص أو ذكاء اصطناعي. تقرير الحضور CSV يفتح في Google Sheets بعد رفعه.</p>
+      <p class="hint">البرنامج <b>لا يدخل حساب Google ولا يرفع شيئاً من تلقاء نفسه</b>: يجهّز لك ملفاً جاهزاً باسمه وتاريخه، وأنت تحفظه بنفسك في مجلدك الخاص على Drive. على الهاتف قد تفتح قائمة المشاركة فاختر منها <b>Drive</b> ثم مجلدك؛ وعلى الكمبيوتر يُنزَّل الملف ثم ارفعه أنت إلى مجلدك. <b>النسخة الكاملة خاصة بالمدير والدعم الفني فقط</b> وفيها أكواد المعلمين وربط الأسماء المحلي ورموز PIN — احفظها في مجلد خاص لا يشاركه أحد ولا ترسل رابطها لأي شخص أو ذكاء اصطناعي. تقرير الحضور CSV يفتح في Google Sheets بعد رفعه.</p>
       <ol class="steps">
         <li>اضغط زر النسخة الكاملة أو زر التقرير أسفل — سيُجهَّز الملف فوراً على هذا الجهاز.</li>
         <li>إن فتحت قائمة المشاركة اختر <b>حفظ في Drive</b> وحدّد مجلدك الخاص؛ وإن نُزّل الملف افتح <a href="https://drive.google.com/" target="_blank" rel="noopener">drive.google.com</a> وارفعه إلى مجلدك الخاص.</li>
@@ -2424,6 +2424,37 @@ function reserveInfo(){
 }
 function groupById(id){ var gs=state.groups||[]; for(var i=0;i<gs.length;i++) if(gs[i].id===id) return gs[i]; return null; }
 function groupName(g){ return g.subject+(g.label?" — "+g.label:"")+" (صف "+g.grade+")"; }
+function normalizeElectiveStudents(){
+  /* طالب المادة الاختيارية هو طالب الصف نفسه (11/12): لا يُحسب طالبين أبداً.
+     نسخة قديمة electiveOnly تُدمج في طالب الصف الموجود بنفس الاسم والصف
+     (تُرحَّل عضوية المجموعات وسجلات الغياب إلى كوده الأصلي)، وإن لم يوجد
+     طالب صف أصلي تصبح هي طالب الصف العادي المرتبط بصفه وتُعدّ مرة واحدة. */
+  var changed=false;
+  (state.students||[]).slice().forEach(function(st){
+    if(!st.electiveOnly) return;
+    var grade=gradeOf(st.cls);
+    var orig=(state.students||[]).filter(function(x){return x!==st&&!x.electiveOnly&&x.name===st.name&&gradeOf(x.cls)===grade;})[0];
+    if(!orig){ delete st.electiveOnly; changed=true; return; }
+    (state.groups||[]).forEach(function(g){
+      g.members=(g.members||[]).map(function(id){return id===st.id?orig.id:id;})
+        .filter(function(id,i,a){return a.indexOf(id)===i;});
+    });
+    function remapRecords(recs){
+      if(!recs) return;
+      Object.keys(recs).forEach(function(k){
+        if(recs[k]&&recs[k][st.id]&&!recs[k][orig.id]) recs[k][orig.id]=recs[k][st.id];
+        if(recs[k]) delete recs[k][st.id];
+      });
+    }
+    remapRecords(state.records);
+    if(state.semesters) Object.keys(state.semesters).forEach(function(k){ remapRecords(state.semesters[k]&&state.semesters[k].records); });
+    if(state.studentPins&&state.studentPins[st.id]&&!state.studentPins[orig.id]) state.studentPins[orig.id]=state.studentPins[st.id];
+    if(state.studentPins) delete state.studentPins[st.id];
+    state.students=state.students.filter(function(x){return x!==st;});
+    changed=true;
+  });
+  return changed;
+}
 function groupMembers(g){ return (g?g.members:[]).map(byId).filter(Boolean); }
 function isHoliday(date){ return (state.holidays||[]).some(function(h){return h.date===date;}); }
 function byId(id){ for(var i=0;i<state.students.length;i++) if(state.students[i].id===String(id)) return state.students[i]; return null; }
@@ -2548,7 +2579,7 @@ function absenceReasonMap(pool){
 }
 function roleCfg(){ return state.roles[state.currentRole]||{}; }
 function isManager(){ return state.currentRole==="manager"; }
-function canEditData(){ return isManager()||!!roleCfg().canEditData; }
+function canEditData(){ return isManager()||ownerSession||!!roleCfg().canEditData; } /* الدعم الفني بنفس صلاحيات المدير كاملة */
 function canCorrectRecords(){ return isManager()||!!currentTeacher()||!!roleCfg().canCorrect; }
 function nowStamp(){ return todayStr()+" "+nowTime(); }
 function audit(action,details,before,after,reason){
@@ -2952,6 +2983,7 @@ function renderCountsReview(){
   box.innerHTML=html;
 }
 function render(){
+  if(normalizeElectiveStudents()) saveState();
   if(ensureStudentCodes()) saveState(); /* أكواد الطلاب تُولّد تلقائياً لمن لا كود له */
   fillClasses();
   $("demoBanner").hidden=!(state.isDemo||!state.students.length);
@@ -3929,12 +3961,12 @@ var pasteMode="students";
 var pasteHints={
   students:"",
   teachers:"",
-  elective:""
+  elective:"الأسرع: اختر الصف (حادي عشر / ثاني عشر) والصق كل طلاب الصف بموادهم مرة واحدة — كل سطر: اسم الطالب: مادة، مادة، مادة — فينسّقها النظام وحده ويربط كل طالب بمواده وبصفه الأصلي وبنفس كوده، فلا يُحسب طالبين ويُعدّ مرة واحدة، وغيابه في الحصة الاختيارية يُسجل على نفس الطالب. المعاينة أسفل بعدد الطلاب والمواد قبل الحفظ، وكل شيء على هذا الجهاز فقط دون إرسال أي اسم لأي خادم. أو الصق أسماء مادة واحدة اسماً في كل سطر بعد اختيارها من القائمة."
 };
 var pasteExamples={
   students:"الصق أسماء الصف المختار هنا — اسم في كل سطر",
   teachers:"",
-  elective:"الصق أسماء طلاب المادة المختارة هنا — اسم في كل سطر"
+  elective:"اسم الطالب: مادة، مادة، مادة\nاسم طالب آخر: مادة، مادة، مادة"
 };
 function pasteSetMode(mode){
   pasteMode=mode;
@@ -3953,12 +3985,12 @@ function pasteSetMode(mode){
   $("pasteTeacherPair").style.display=mode==="teachers"?"":"none";
   $("pastePairHint").style.display=mode==="teachers"?"":"none";
   $("pasteNamesLabel").textContent=mode==="students"?"الصق أسماء الطلاب هنا — من Word أو Excel مرة واحدة"
-    :"الصق أسماء طلاب المادة المختارة هنا — اسم في كل سطر";
+    :"الصق كل طلاب الصف بموادهم الاختيارية مرة واحدة — كل سطر: اسم الطالب: مادة، مادة، مادة";
   $("pasteNames").placeholder=pasteExamples[mode];
   $("pasteNamesHint").textContent=pasteHints[mode];
   var sb=$("pasteSaveBtn");
   if(sb){ sb.style.display="";
-    sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":mode==="elective"?"💾 حفظ أسماء المادة المختارة":"💾 حفظ أسماء الصف المختار"; }
+    sb.textContent=mode==="teachers"?"💾 حفظ المعلمين وتخصصاتهم":mode==="elective"?"💾 حفظ المواد الاختيارية دفعة واحدة":"💾 حفظ أسماء الصف المختار"; }
   if(typeof renderPasteSaved==="function") renderPasteSaved();
 }
 document.querySelectorAll("[data-paste-mode]").forEach(function(b){
@@ -4172,14 +4204,80 @@ function renderPasteSaved(){
     +'<button class="btn" type="button" id="pasteAddOneBtn">إضافة وحفظ</button></div>';
   box.innerHTML=html2+"</div>";
 }
+
+/* ---------- المواد الاختيارية دفعة واحدة: كل سطر «اسم الطالب: مادة، مادة، مادة» ----------
+   يلصق مصطفى كل طلاب الحادي عشر أو الثاني عشر بموادهم مرة واحدة، والنظام ينسّقها وحده:
+   كل طالب يُربط بمواده وبصفه الأصلي وبنفس كوده، فلا يُحسب طالبين ويُعدّ مرة واحدة.
+   التحليل والحفظ محليان على هذا الجهاز فقط — لا يُرسل أي اسم لأي خادم. */
+var electiveSubjectAliases={"الإنجليزية":"اللغة الإنجليزية","الانجليزية":"اللغة الإنجليزية","العربية":"اللغة العربية","الرياضة":"الرياضة المدرسية"};
+function pasteElectiveBulkParse(text){
+  var rows=[],byKey={},subjects=[],skipped=0,lines=0;
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    if(!line.trim()) return;
+    lines++;
+    var m=line.match(/^(.+?)[:：]\s*(.+)$/);
+    if(!m){ skipped++; return; }
+    var name=impCleanName(m[1]);
+    if(!name||!/[؀-ۿ]/.test(name)){ skipped++; return; }
+    var subs=[];
+    m[2].split(/[,،;؛|\t]+/).forEach(function(tok){
+      var v=impNorm(tok).replace(/[.。]+$/,"").trim();
+      if(!v) return;
+      v=canonicalElectiveSubject(electiveSubjectAliases[v]||v);
+      if(v&&subs.indexOf(v)<0) subs.push(v);
+      if(v&&subjects.indexOf(v)<0) subjects.push(v);
+    });
+    if(!subs.length){ skipped++; return; }
+    var key=normSearch(name);
+    if(byKey[key]){ /* الطالب نفسه في أكثر من سطر: تُدمج مواده في سجل واحد */
+      subs.forEach(function(x){ if(byKey[key].subjects.indexOf(x)<0) byKey[key].subjects.push(x); });
+      return;
+    }
+    var row={name:name,subjects:subs};
+    byKey[key]=row; rows.push(row);
+  });
+  return {rows:rows,subjects:subjects,skipped:skipped,lines:lines};
+}
+function pasteIsElectiveBulk(text){
+  var lines=String(text||"").split(/\r?\n/).filter(function(l){return l.trim();});
+  if(!lines.length) return false;
+  var colon=lines.filter(function(l){return /^.+[:：]\s*.+/.test(l);}).length;
+  return colon>0&&colon>=Math.ceil(lines.length/2);
+}
+function pasteElectiveBulkPreview(){
+  var grade=$("pasteElecGrade").value;
+  var p=pasteElectiveBulkParse($("pasteNames").value);
+  if(!p.rows.length){ $("pastePreview").innerHTML=""; return p; }
+  var existing=0;
+  p.rows.forEach(function(r){
+    var ex=(state.students||[]).some(function(x){return gradeOf(x.cls)===String(grade)&&normSearch(x.name)===normSearch(r.name);});
+    if(ex) existing++;
+  });
+  var perSubject=p.subjects.map(function(sb){
+    var n=p.rows.filter(function(r){return r.subjects.indexOf(sb)>-1;}).length;
+    return "«"+esc(sb)+"» "+n+" طالباً";
+  }).join("، ");
+  $("pastePreview").innerHTML='<div class="card" style="margin:10px 0"><h3 style="margin:4px 0">معاينة المواد الاختيارية — الصف '+esc(grade)+' — قبل الحفظ</h3>'
+    +'<p class="hint" style="margin:0">قُرئ محلياً على هذا الجهاز فقط: <b>'+p.rows.length+' طالباً</b> في <b>'+p.subjects.length+' مادة اختيارية</b> ('+perSubject+'). '
+    +(existing?("<b>"+existing+"</b> منهم موجود أصلاً في الصف وسيُربط بنفس كوده دون مضاعفة، و<b>"+(p.rows.length-existing)+"</b> جديداً سيُنشأ مرة واحدة في صفه الأصلي. "):"كلهم جدد وسيُنشأ كلٌّ منهم مرة واحدة في صفه الأصلي. ")
+    +"يُعدّ كل طالب مرة واحدة، وغيابه في الحصة الاختيارية يُسجل على نفس الطالب. لم يُحفظ شيء بعد — اضغط «حفظ المواد الاختيارية دفعة واحدة» للاعتماد."
+    +(p.skipped?(" ⚠ "+p.skipped+" سطراً لم يُقرأ (بلا نقطتين بعد الاسم أو بلا مواد) — صحّحه بصيغة: اسم الطالب: مادة، مادة."):"")
+    +"</p></div>";
+  return p;
+}
 function pasteAfterSave(msg,cardType,cardScope){
   ensureStudentCodes(); unlockSavedTeachers();
   saveState(); render(); renderPasteSaved();
-  feedback($("importFeedback"),"ok",msg);
+  /* طلب مصطفى: البقاء في شاشة الاستيراد نفسها بعد كل حفظ لإدخال الصف التالي مباشرة — لا خروج لبطاقات أو غيرها */
+  if(cardType) autoShowCards(cardType,cardScope,false); /* البطاقات تُجهّز في الخلفية فقط دون انتقال */
+  showPanel("panel-import");
+  feedback($("importFeedback"),"ok",msg+" أنت ما تزال في شاشة الاستيراد — اختر الصف/المادة التالية والصق أسماءها ثم احفظ.");
   toast(msg);
-  if(cardType) autoShowCards(cardType,cardScope);
+  var nextFocus=pasteMode==="teachers"?$("pasteTeacherNames"):$("pasteNames");
+  if(nextFocus) setTimeout(function(){ try{nextFocus.focus({preventScroll:true});}catch(e){nextFocus.focus();} },60);
 }
 function pasteSaveDirect(){
+  normalizeElectiveStudents();
   if(!isManager()){ feedback($("importFeedback"),"err","الحفظ للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
   if(pasteMode==="teachers"){
     if(!$("pasteTeacherNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء المعلمين كاملة في القسم الأول، والمواد في القسم الثاني بنفس الترتيب."); return; }
@@ -4199,11 +4297,47 @@ function pasteSaveDirect(){
     impPending={students:[],teachers:[],unknown:[]};
     $("pasteTeacherNames").value=""; $("pasteTeacherSubjects").value=""; $("pastePreview").innerHTML="";
     audit("حفظ معلمين باللصق","حُفظ "+n+" معلماً بتخصصاتهم محلياً على الجهاز — بلا أسماء في سجل التدقيق");
-    pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). بطاقاتهم جاهزة أمامك الآن، ويدخل كل معلم بكوده فوراً بلا تفعيل وبلا قفل. أكواد من كانوا محفوظين لم تتغير.","teacher","teacher:all");
+    pasteAfterSave("✓ حُفظ "+n+" معلماً بتخصصاتهم على هذا الجهاز ("+added+" جديداً"+(updated?" و"+updated+" محدّثاً":"")+"). بطاقاتهم جاهزة في تبويب البطاقات، ويدخل كل معلم بكوده فوراً بلا تفعيل وبلا قفل. أكواد من كانوا محفوظين لم تتغير.","teacher","teacher:all");
     return;
   }
   if(pasteMode==="elective"){
-    var subject=$("pasteElecSubject").value, grade=$("pasteElecGrade").value;
+    var grade=$("pasteElecGrade").value;
+    if(pasteIsElectiveBulk($("pasteNames").value)){
+      /* دفعة واحدة: كل طلاب الصف بموادهم — النظام ينسّقها وحده محلياً */
+      var bulk=pasteElectiveBulkParse($("pasteNames").value);
+      if(!bulk.rows.length){ feedback($("importFeedback"),"err","لم أقرأ أي سطر بصيغة: اسم الطالب: مادة، مادة، مادة — صحّح اللصق ثم احفظ."); return; }
+      var usedB={}; state.students.forEach(function(x){usedB[x.id]=1;});
+      var existingB=0,newB=0,idByKey={};
+      bulk.rows.forEach(function(r){
+        var ex=state.students.filter(function(x){return gradeOf(x.cls)===String(grade)&&normSearch(x.name)===normSearch(r.name);})[0];
+        if(ex){ delete ex.electiveOnly; idByKey[normSearch(r.name)]=ex.id; existingB++; return; }
+        var k=1,nid; do{ nid=grade+"-E"+String(k).padStart(2,"0"); k++; }while(usedB[nid]);
+        usedB[nid]=1;
+        state.students.push({id:nid,name:r.name,cls:String(grade),seat:""}); /* طالب الصف نفسه: يُعدّ مرة واحدة وبنفس كوده */
+        idByKey[normSearch(r.name)]=nid; newB++;
+      });
+      var firstGrp=null;
+      bulk.subjects.forEach(function(sb){
+        var grp=electiveGroup(sb,grade,true);
+        grp.members=bulk.rows.filter(function(r){return r.subjects.indexOf(sb)>-1;})
+          .map(function(r){return idByKey[normSearch(r.name)];});
+        if(!firstGrp) firstGrp=grp;
+      });
+      /* المواد الملصقة تدخل قائمة المواد حتى تظهر في القائمة المنسدلة بعد ذلك */
+      if(!Array.isArray(state.electiveSubjects)) state.electiveSubjects=electiveSubjectDefaults.slice();
+      bulk.subjects.forEach(function(sb){ if(state.electiveSubjects.indexOf(sb)<0) state.electiveSubjects.push(sb); });
+      state.extraClasses=classesOfStudents(state.students); state.isDemo=false;
+      $("pasteNames").value=""; $("pastePreview").innerHTML="";
+      audit("حفظ مواد اختيارية دفعة واحدة","حُفظ "+bulk.rows.length+" طالباً في "+bulk.subjects.length+" مادة اختيارية صف "+grade+" محلياً — بلا أسماء في سجل التدقيق");
+      fillElectiveSubjectSelect(bulk.subjects[0]);
+      pasteAfterSave("✓ حُفظت المواد الاختيارية للصف "+grade+" دفعة واحدة: "+bulk.rows.length+" طالباً في "+bulk.subjects.length+" مادة ("
+        +bulk.subjects.map(function(sb){return "«"+sb+"» "+bulk.rows.filter(function(r){return r.subjects.indexOf(sb)>-1;}).length;}).join("، ")
+        +") على هذا الجهاز. "+(existingB?existingB+" كان موجوداً في الصف فرُبط بنفس كوده دون مضاعفة، و":"")+newB+" جديداً أُنشئ مرة واحدة في صفه الأصلي. يُعدّ كل طالب مرة واحدة، وغيابه في الحصة الاختيارية يُسجل على نفس الطالب."
+        +(bulk.skipped?" ⚠ تُرك "+bulk.skipped+" سطراً لم يُقرأ بصيغة اسم الطالب: مادة، مادة — أعد لصقه مصححاً إن كان فيه طالب.":""),
+        "student",firstGrp?("grp:"+firstGrp.id):"");
+      return;
+    }
+    var subject=$("pasteElecSubject").value;
     if(!subject){ feedback($("importFeedback"),"err","اختر المادة الاختيارية من القائمة أولاً."); return; }
     if(!$("pasteNames").value.trim()){ feedback($("importFeedback"),"err","الصق أسماء طلاب «"+subject+"» أولاً، ثم اضغط «حفظ أسماء المادة المختارة»."); return; }
     var parsed=pasteParseNamesKeepAll($("pasteNames").value);
@@ -4214,7 +4348,7 @@ function pasteSaveDirect(){
       if(ex) return ex.id;
       var k=1,nid; do{ nid=grade+"-E"+String(k).padStart(2,"0"); k++; }while(usedE[nid]);
       usedE[nid]=1;
-      state.students.push({id:nid,name:name,cls:String(grade),seat:"",electiveOnly:true}); /* لا يختلط بكشف الصف العادي */
+      state.students.push({id:nid,name:name,cls:String(grade),seat:""}); /* طالب الصف نفسه: يُعدّ مرة واحدة وبنفس كوده في الحصة العادية والاختيارية */
       return nid;
     });
     var grp=electiveGroup(subject,grade,true);
@@ -4257,7 +4391,7 @@ function pasteSaveDirect(){
   audit("حفظ كشف صف باللصق","حُفظ "+incoming.length+" طالباً في صف "+cls+" محلياً على الجهاز — بلا أسماء في سجل التدقيق");
   pasteAfterSave("✓ حُفظت أسماء "+pasteClassLabel(cls)+": لصقت "+(names.length+parsedCls.skipped.length)+" سطراً وحُفظ "+incoming.length+" اسماً على هذا الجهاز، واستُبدل كشف هذا الصف وحده. بقية الصفوف لم تتغير، وتبقى القائمة بعد إغلاق الصفحة وفتحها. بدّل الصف من القائمة لترى أسماءه وحده."
     
-    +(parsedCls.skipped.length?" الفرق "+parsedCls.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ.")+" بطاقات طلاب هذا الصف جاهزة أمامك الآن.","student","cls:"+cls);
+    +(parsedCls.skipped.length?" الفرق "+parsedCls.skipped.length+" سطراً تُرك لأنه ترويسة أو لا يحمل اسماً عربياً — إن كان فيه اسم طالب فأعد لصقه وحده.":" لا فرق بين الملصق والمحفوظ.")+" بطاقات طلاب هذا الصف جاهزة في تبويب البطاقات.","student","cls:"+cls);
 }
 $("pasteSaveBtn").addEventListener("click",pasteSaveDirect);
 /* تبديل الصف: تُمسح خانة اللصق والمعاينة حتى لا تظهر أسماء الصف السابق، وتُعرض قائمة الصف المختار وحده */
@@ -4280,7 +4414,16 @@ function pasteElectiveChanged(){
   feedback($("importFeedback"),"ok","«"+subject+"» — الصف "+grade+": "+n+" اسماً محفوظاً على هذا الجهاز"+(n?" — ظاهرة أسفل للتعديل والحذف والترحيل.":". الصق أسماء طلاب هذه المادة ثم اضغط «حفظ أسماء المادة المختارة»."));
 }
 $("pasteElecSubject").addEventListener("change",pasteElectiveChanged);
-$("pasteElecGrade").addEventListener("change",pasteElectiveChanged);
+$("pasteElecGrade").addEventListener("change",function(){
+  if(pasteMode==="elective"&&pasteIsElectiveBulk($("pasteNames").value)){ renderPasteSaved(); pasteElectiveBulkPreview(); return; }
+  pasteElectiveChanged();
+});
+/* معاينة فورية بعدد الطلاب والمواد أثناء اللصق — قبل الحفظ، محلياً فقط */
+$("pasteNames").addEventListener("input",function(){
+  if(pasteMode!=="elective") return;
+  if(pasteIsElectiveBulk($("pasteNames").value)) pasteElectiveBulkPreview();
+  else if($("pastePreview").innerHTML.indexOf("معاينة المواد الاختيارية")>-1) $("pastePreview").innerHTML="";
+});
 $("pasteElecAddSubjectBtn").addEventListener("click",function(){
   if(!isManager()){ feedback($("importFeedback"),"err","إضافة مادة للمدير/المسؤول فقط — ادخل لوحة المدير برمزه أولاً."); return; }
   var v=canonicalElectiveSubject(impNorm($("pasteElecNewSubject").value));
@@ -4321,7 +4464,7 @@ $("pasteSavedList").addEventListener("click",function(ev){
     if(ex2) sid2=ex2.id;
     else{ var used2={},k2=1; state.students.forEach(function(x){used2[x.id]=1;});
       do{ sid2=grade2+"-E"+String(k2).padStart(2,"0"); k2++; }while(used2[sid2]);
-      state.students.push({id:sid2,name:nm2,cls:String(grade2),seat:"",electiveOnly:true}); }
+      state.students.push({id:sid2,name:nm2,cls:String(grade2),seat:""}); }
     var g2=electiveGroup(subject2,grade2,true);
     var dup2=g2.members.indexOf(sid2)>-1;
     if(!dup2) g2.members.push(sid2);
@@ -4417,6 +4560,12 @@ $("pasteSavedList").addEventListener("click",function(ev){
 $("pastePreviewBtn").addEventListener("click",function(){
   var text=pasteMode==="teachers"?$("pasteTeacherNames").value:$("pasteNames").value;
   if(!text.trim()){ feedback($("importFeedback"),"err",pasteMode==="teachers"?"الصق أسماء المعلمين كاملة في القسم الأول، والمواد في القسم الثاني بنفس الترتيب.":"الصق الأسماء أولاً: حدّدها في Word أو Excel وانسخها ثم الصقها في الخانة."); return; }
+  if(pasteMode==="elective"&&pasteIsElectiveBulk(text)){
+    var bp=pasteElectiveBulkPreview();
+    if(!bp.rows.length){ feedback($("importFeedback"),"err","لم أقرأ أي سطر بصيغة: اسم الطالب: مادة، مادة، مادة."); return; }
+    feedback($("importFeedback"),"ok","معاينة محلية: "+bp.rows.length+" طالباً في "+bp.subjects.length+" مادة اختيارية للصف "+$("pasteElecGrade").value+" — راجعها أسفل ثم اضغط الحفظ. لم يُحفظ شيء بعد، ولا يُرسل أي اسم لأي خادم.");
+    return;
+  }
   if(pasteMode==="elective"){
     $("elecGrade").value=$("pasteElecGrade").value;
     $("elecSubject").value=$("pasteElecSubject").value;
@@ -4772,14 +4921,14 @@ function shareOrDownloadFile(file,doneMsg){
   done(doneMsg+" — نُزّل الملف على هذا الجهاز، ارفعه بنفسك إلى مجلدك الخاص في Drive.");
 }
 $("backupBtn").addEventListener("click",function(){
-  if(!isManager()){ toast("النسخة الاحتياطية الكاملة للمدير/المسؤول فقط — فيها أكواد المعلمين وربط الأسماء المحلي."); return; }
+  if(!isManager()&&!ownerSession){ toast("النسخة الاحتياطية الكاملة للمدير/الدعم الفني فقط — فيها أكواد المعلمين وربط الأسماء المحلي."); return; }
   var file=fullBackupFile();
   download(file.name,file.content,file.type);
   audit("تنزيل نسخة احتياطية كاملة","حسابات المعلمين وأكوادها وربط الأسماء المحلي والكشوف والسجلات والتأكيدات والصلاحيات وإعداد المزامنة وطابور الإرسال وسجل التدقيق","","ملف JSON كامل","");
   toast("نُزّلت النسخة الكاملة — احفظها في مكان آمن تابع للمدرسة؛ بها تُستعاد كل البيانات بعد Format أو على جهاز جديد.");
 });
 $("driveBackupBtn").addEventListener("click",function(){
-  if(!isManager()){ feedback($("driveFeedback"),"err","النسخة الكاملة لـ Drive للمدير/المسؤول فقط — فيها أكواد المعلمين وربط الأسماء المحلي ورموز PIN. ادخل لوحة المدير برمزه أولاً."); return; }
+  if(!isManager()&&!ownerSession){ feedback($("driveFeedback"),"err","النسخة الكاملة لـ Drive للمدير/الدعم الفني فقط — فيها أكواد المعلمين وربط الأسماء المحلي ورموز PIN. ادخل بدورك أولاً."); return; }
   var file=fullBackupFile();
   audit("تجهيز نسخة كاملة لـ Google Drive","ملف JSON كامل جاهز يحفظه المدير بنفسه في مجلده الخاص — البرنامج لا يرفع شيئاً من تلقاء نفسه","","ملف JSON كامل","");
   shareOrDownloadFile(file,"✓ جُهّزت النسخة الكاملة "+file.name);
@@ -4801,15 +4950,15 @@ $("backupInput").addEventListener("change",function(){
       var data=JSON.parse(String(reader.result));
       if(!data||!Array.isArray(data.students)) throw new Error("bad");
       if(!confirm("تحذير: استيراد النسخة الاحتياطية سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً). هل تريد الاستيراد؟")){ toast("أُلغي الاستيراد — بياناتك الحالية كما هي."); return; }
-      var wasManager=isManager()&&unlockedRoles.manager;
+      var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
-      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
+      reserveActive=null; unlockedRoles=(wasManager||wasOwner)?{manager:true,coordinator:true,social:true}:{}; ownerSession=wasOwner;
       if($("reserveCheck")) $("reserveCheck").checked=false;
-      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
+      if(wasManager||wasOwner){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       else { $("setupOverlay").style.display=""; }
       audit("استعادة نسخة احتياطية كاملة","استُعيدت حسابات المعلمين وأكوادها وربط الأسماء المحلي والكشوف والسجلات والتأكيدات والصلاحيات وإعداد المزامنة وطابور الإرسال وسجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(); render(); if(wasManager) showRole("manager");
+      saveState(); render(); if(wasManager||wasOwner) showRole("manager");
       toast("استُعيدت النسخة الكاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم بأكوادها — كما كانت تماماً.");
       if(state.sync&&state.sync.auto!==false) flushSync(false);
     }catch(e){ toast("تعذّرت استعادة الملف — تأكد أنه نسخة احتياطية كاملة من هذا البرنامج."); }
@@ -4830,7 +4979,7 @@ function transferKey(pass,salt){
 if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",function(){
   if(!isManager()&&!ownerSession){ feedback($("transferFeedback"),"err","النقل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
   var pass=$("transferPass").value, pass2=$("transferPass2").value;
-  if(!pass||pass.length<6){ feedback($("transferFeedback"),"err","اكتب كلمة سر من 6 أحرف على الأقل تختارها أنت، وأخبر بها المدير وحده بوسيلة أخرى."); return; }
+  if(!pass||pass.length<6){ feedback($("transferFeedback"),"err","اكتب كلمة سر من 6 أحرف على الأقل تختارها أنت، وأخبر بها الطرف الآخر وحده بوسيلة أخرى."); return; }
   if(pass!==pass2){ feedback($("transferFeedback"),"err","كلمتا السر غير متطابقتين — اكتبهما كما هما تماماً."); return; }
   ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
   var plain=fullBackupFile().content;
@@ -4838,18 +4987,18 @@ if($("transferExportBtn")) $("transferExportBtn").addEventListener("click",funct
   transferKey(pass,salt.buffer).then(function(key){
     return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
   }).then(function(cipher){
-    var out={app:"حضور بلا ورق",kind:"نقل مشفر للمدير",encrypted:true,alg:"AES-GCM",kdf:"PBKDF2-SHA256-210000",
+    var out={app:"حضور بلا ورق",kind:"نقل مشفر بين المدير والدعم الفني",encrypted:true,alg:"AES-GCM",kdf:"PBKDF2-SHA256-210000",
       salt:b64enc(salt.buffer),iv:b64enc(iv.buffer),data:b64enc(cipher),exportedAt:nowStamp()};
     var stamp=todayStr()+"-"+nowTime().replace(":","");
-    download("حضور-بلا-ورق-نقل-للمدير-مشفر-"+stamp+".json",JSON.stringify(out,null,1),"application/json;charset=utf-8");
-    audit("نقل كل شيء للمدير مشفراً","ملف واحد مشفر بكلمة سر فيه كل البيانات والأكواد والبطاقات — بلا أسماء في سجل التدقيق","","ملف مشفر","");
-    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً بالبيانات والأكواد والبطاقات. أرسله للمدير، وكلمة السر له وحده بوسيلة أخرى، وعنده يضغط «استلام بيانات المدرسة».");
-    toast("✓ ملف النقل المشفر للمدير جاهز — كلمة السر للمدير وحده بوسيلة أخرى.");
+    download("حضور-بلا-ورق-نقل-مشفر-"+stamp+".json",JSON.stringify(out,null,1),"application/json;charset=utf-8");
+    audit("تصدير ملف نقل مشفر","ملف واحد مشفر بكلمة سر فيه كل البيانات والأكواد والبطاقات — بلا أسماء في سجل التدقيق","","ملف مشفر","");
+    feedback($("transferFeedback"),"ok","✓ نُزّل ملف النقل المشفر كاملاً بالبيانات والأكواد والبطاقات. أرسله للطرف الآخر (هاتف المدير أو كمبيوتره أو الدعم الفني)، وكلمة السر له وحده بوسيلة أخرى، وعنده يكتب كلمة السر أولاً ثم يضغط «استلام بيانات المدرسة».");
+    toast("✓ ملف النقل المشفر جاهز — كلمة السر للطرف الآخر وحده بوسيلة أخرى.");
   }).catch(function(){ feedback($("transferFeedback"),"err","تعذّر التشفير في هذا المتصفح — جرّب متصفحاً حديثاً."); });
 });
 if($("transferImportBtn")) $("transferImportBtn").addEventListener("click",function(){
   if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("transferFeedback"),"err","استلام بيانات المدرسة للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
-  if(!$("transferPass").value){ feedback($("transferFeedback"),"err","اكتب كلمة سر النقل أولاً كما أخبرك بها مصطفى، ثم اضغط «استلام بيانات المدرسة» واختر الملف."); return; }
+  if(!$("transferPass").value){ feedback($("transferFeedback"),"err","اكتب كلمة سر النقل أولاً كما أخبرك بها المُرسل، ثم اضغط «استلام بيانات المدرسة» واختر الملف."); return; }
   $("transferInput").disabled=false; $("transferInput").click();
 });
 if($("transferInput")) $("transferInput").addEventListener("change",function(){
@@ -4859,7 +5008,7 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
   reader.onload=function(){
     var pack;
     try{ pack=JSON.parse(String(reader.result)); }catch(e){ feedback($("transferFeedback"),"err","هذا الملف ليس ملف نقل من «حضور بلا ورق»."); return; }
-    if(!pack||pack.encrypted!==true||!pack.data){ feedback($("transferFeedback"),"err","هذا الملف غير مشفر أو ليس ملف نقل للمدير — اختر الملف المشفر الذي أرسله مصطفى."); return; }
+    if(!pack||pack.encrypted!==true||!pack.data){ feedback($("transferFeedback"),"err","هذا الملف غير مشفر أو ليس ملف نقل — اختر الملف المشفر الذي أرسله الطرف الآخر."); return; }
     transferKey(pass,b64dec(pack.salt)).then(function(key){
       return crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(b64dec(pack.iv))},key,b64dec(pack.data));
     }).then(function(plainBuf){
@@ -4867,19 +5016,19 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
       if(!data||!Array.isArray(data.students)) throw new Error("bad");
       if(!confirm("استلام بيانات المدرسة سيستبدل البيانات الحالية على هذا الجهاز كاملة ("+state.students.length+" طالباً حالياً) ببيانات الملف ("+data.students.length+" طالباً) بكل الأكواد والبطاقات. هل تريد الاستلام؟")){
         feedback($("transferFeedback"),"warn","أُلغي الاستلام — بياناتك الحالية كما هي."); return; }
-      var wasManager=isManager()&&unlockedRoles.manager;
+      var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
       ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
-      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
+      reserveActive=null; unlockedRoles=(wasManager||wasOwner)?{manager:true,coordinator:true,social:true}:{}; ownerSession=wasOwner;
       if($("reserveCheck")) $("reserveCheck").checked=false;
-      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
+      if(wasManager||wasOwner){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       audit("استلام بيانات المدرسة مشفرة","استُلمت كل البيانات والأكواد والبطاقات بملف مشفر بكلمة سر — بلا أسماء في سجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(); render(); if(wasManager) showRole("manager");
+      saveState(); render(); if(wasManager||wasOwner) showRole("manager");
       feedback($("transferFeedback"),"ok","✓ استلمت بيانات المدرسة كاملة: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وبطاقاتهم. اللوحة والتقارير والغياب عندك الآن، والبيانات محلية على هاتفك.");
       toast("✓ بيانات المدرسة كاملة عندك الآن بالبطاقات والأكواد.");
       showPanel("panel-board");
-    }).catch(function(){ feedback($("transferFeedback"),"err","كلمة السر خاطئة أو الملف تالف — لم يُفتح الملف ولم تتغير بياناتك. تأكد من كلمة السر كما أخبرك بها مصطفى."); });
+    }).catch(function(){ feedback($("transferFeedback"),"err","كلمة السر خاطئة أو الملف تالف — لم يُفتح الملف ولم تتغير بياناتك. تأكد من كلمة السر كما أخبرك بها المُرسل."); });
   };
   reader.readAsText(f,"utf-8");
 });
@@ -4887,15 +5036,15 @@ if($("transferInput")) $("transferInput").addEventListener("change",function(){
 /* ===== نسخة JSON كاملة للمدير: خيار ثانوي غير مشفر، محلي على الجهاز فقط ===== */
 if($("jsonExportBtn")) $("jsonExportBtn").addEventListener("click",function(){
   if(!isManager()&&!ownerSession){ feedback($("jsonFeedback"),"err","تصدير JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
-  if(!confirm("⚠️ تحذير: ملف JSON العادي غير مشفر، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي. لا ترسله واتساب ولا بريداً؛ سلّمه للمدير يداً بيد فقط. النقل الآمن هو الملف المشفر بكلمة سر في الأعلى. هل تريد تصدير JSON غير المشفر الآن؟")){
+  if(!confirm("⚠️ تحذير: ملف JSON العادي غير مشفر، وفيه كل شيء بأكواد المعلمين وأسماء المعلمين والطلاب وكل البيانات كما هي. لا ترسله واتساب ولا بريداً؛ سلّمه للطرف الآخر يداً بيد فقط. النقل الآمن هو الملف المشفر بكلمة سر في الأعلى. هل تريد تصدير JSON غير المشفر الآن؟")){
     feedback($("jsonFeedback"),"warn","أُلغي تصدير JSON — استخدم الملف المشفر بكلمة سر في الأعلى للنقل الآمن."); return; }
   ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes(); saveState();
   var file=fullBackupFile();
-  var name=file.name.replace("نسخة-كاملة","JSON-كامل-للمدير-غير-مشفر");
+  var name=file.name.replace("نسخة-كاملة","JSON-كامل-غير-مشفر");
   download(name,file.content,file.type);
   audit("تصدير JSON كامل للمدير","ملف JSON غير مشفر فيه كل البيانات والأكواد والأسماء — بلا أسماء في سجل التدقيق","","ملف JSON غير مشفر","");
-  feedback($("jsonFeedback"),"ok","✓ نُزّل ملف JSON الكامل غير المشفر: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات. سلّمه للمدير يداً بيد، ولا ترسله واتساب ولا بريداً.");
-  toast("✓ JSON الكامل جاهز — غير مشفر، يداً بيد للمدير فقط.");
+  feedback($("jsonFeedback"),"ok","✓ نُزّل ملف JSON الكامل غير المشفر: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات. سلّمه للطرف الآخر يداً بيد، ولا ترسله واتساب ولا بريداً.");
+  toast("✓ JSON الكامل جاهز — غير مشفر، يداً بيد بين المدير والدعم الفني فقط.");
 });
 if($("jsonImportBtn")) $("jsonImportBtn").addEventListener("click",function(){
   if(!isManager()&&!ownerSession&&(state.students||[]).length){ feedback($("jsonFeedback"),"err","استيراد JSON الكامل للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; }
@@ -4911,15 +5060,15 @@ if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
       if(!data||!Array.isArray(data.students)||!Array.isArray(data.teachers)) throw new Error("bad");
       if(!confirm("⚠️ استيراد JSON الكامل سيستبدل بيانات هذا الجهاز كاملة ("+state.students.length+" طالباً و"+(state.teachers||[]).length+" حساب معلم حالياً) ببيانات الملف ("+data.students.length+" طالباً و"+data.teachers.length+" حساب معلم) بكل الأكواد والأسماء والبطاقات والغياب. لا يمكن التراجع بعد الاستيراد. هل تريد الاستيراد؟")){
         feedback($("jsonFeedback"),"warn","أُلغي استيراد JSON — بياناتك الحالية كما هي."); return; }
-      var wasManager=isManager()&&unlockedRoles.manager;
+      var wasManager=isManager()&&unlockedRoles.manager, wasOwner=ownerSession;
       applyPersisted(data);
       ensureMustafaTeacher(); unlockSavedTeachers(); ensureStudentCodes();
-      reserveActive=null; unlockedRoles=wasManager?{manager:true}:{};
+      reserveActive=null; unlockedRoles=(wasManager||wasOwner)?{manager:true,coordinator:true,social:true}:{}; ownerSession=wasOwner;
       if($("reserveCheck")) $("reserveCheck").checked=false;
-      if(wasManager){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
+      if(wasManager||wasOwner){ $("setupOverlay").style.display="none"; state.currentRole="manager"; }
       audit("استيراد JSON كامل","استُوردت كل البيانات والأكواد والأسماء من ملف JSON محلي — بلا أسماء في سجل التدقيق","","","");
       $("yearInput").value=state.year||""; $("termSelect").value=state.term;
-      saveState(true); render(); if(wasManager) showRole("manager");
+      saveState(true); render(); if(wasManager||wasOwner) showRole("manager");
       feedback($("jsonFeedback"),"ok","✓ استُورد JSON الكامل: "+state.students.length+" طالباً و"+(state.teachers||[]).filter(function(t){return t.name;}).length+" معلماً بأكوادهم وكل البيانات، محلياً على هذا الجهاز.");
       toast("✓ استُورد JSON الكامل بكل الأكواد والأسماء.");
     }catch(e){ feedback($("jsonFeedback"),"err","تعذّر استيراد الملف — تأكد أنه ملف JSON كامل من «حضور بلا ورق». لم تتغير بياناتك."); }
@@ -4927,7 +5076,7 @@ if($("jsonInput")) $("jsonInput").addEventListener("change",function(){
   reader.readAsText(f,"utf-8");
 });
 $("exportBackupBtn2").addEventListener("click",function(){ $("backupBtn").disabled=false; $("backupBtn").click(); });
-$("importBackupBtn2").addEventListener("click",function(){ if(!isManager()){ toast("استيراد النسخة الاحتياطية للمدير فقط — ادخل لوحة المدير أولاً."); return; } $("backupInput").disabled=false; $("backupInput").click(); });
+$("importBackupBtn2").addEventListener("click",function(){ if(!isManager()&&!ownerSession){ toast("استيراد النسخة الاحتياطية للمدير/الدعم الفني فقط — ادخل بدورك أولاً."); return; } $("backupInput").disabled=false; $("backupInput").click(); });
 
 /* ---------- ملخص الإدارة ---------- */
 function summaryText(){
@@ -6287,11 +6436,11 @@ function applyEditGates(){
   gate("sec-electives",canEditData());
   gate("sec-correct",canCorrectRecords());
   gate("sec-permissions",isManager());
-  if($("backupBtn")) $("backupBtn").disabled=!isManager();
+  if($("backupBtn")) $("backupBtn").disabled=!(isManager()||ownerSession);
   if($("clearDeviceBtn")) $("clearDeviceBtn").disabled=!isManager();
   ["mgrClearStudentsBtn","mgrClearTeachersBtn","mgrClearRecordsBtn"].forEach(function(id){ if($(id)) $(id).disabled=!isManager(); });
   if(!isManager()&&$("clearDeviceConfirm")) $("clearDeviceConfirm").style.display="none";
-  if($("backupInput")) $("backupInput").disabled=!isManager()&&$("setupOverlay").style.display==="none";
+  if($("backupInput")) $("backupInput").disabled=!(isManager()||ownerSession)&&$("setupOverlay").style.display==="none";
   if($("auditCsvBtn")) $("auditCsvBtn").disabled=!(isManager()||canCorrectRecords()||canEditData()||currentTeacher());
   var hub=$("editHubStatus");
   if(hub) hub.textContent=isManager()
