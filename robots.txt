@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mostafa75sh.github.io/strategy-in-two-minutes/sitemap.xml
