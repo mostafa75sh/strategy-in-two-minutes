@@ -889,6 +889,50 @@ html{scroll-padding-bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(-
   #journeyStart{display:none!important}
   body{padding-top:0!important}
 }
+
+/* ===== إصلاح 2026-12-19: الشريط الرئيسي والشريط المتحرك ثابتان دائماً =====
+   طلب مصطفى: الشريط الرئيسي فوق والشريط الأمني المتحرك تحت ثابتان في
+   مكانهما مهما تحركت الصفحة أو تغيرت من صفحة لصفحة، فلا يعطيان عدم
+   ثبات. الاثنان position:fixed، ومساحتهما محجوزة كاملة أعلى الصفحة
+   وأسفلها (padding على body) فلا يغطيان أي محتوى أبداً: أول عنصر يظهر
+   أسفل الشريط الرئيسي، وآخر عنصر يظهر كاملاً فوق الشريط المتحرك.
+   الترتيب فوق: زر رحلة الدرجات ثم الشريط الرئيسي (التنقل) تحته مباشرة.
+   الترتيب تحت: الشريط الأمني المتحرك ثم أزرار التحكم الثابتة تحته. */
+:root{--mainbar-h:56px;--ticker-h:40px}
+body{padding-top:calc(8px + 56px + 8px + var(--mainbar-h) + 12px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(14px + 56px + 8px + var(--ticker-h) + 14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html{scroll-padding-top:calc(8px + 56px + 8px + var(--mainbar-h) + 16px);
+  scroll-padding-bottom:calc(14px + 56px + 8px + var(--ticker-h) + 16px)}
+nav.page-nav{position:fixed;top:calc(8px + 56px + 8px + env(safe-area-inset-top,0px));
+  inset-inline:0;margin:0 auto;width:min(1240px,calc(100% - 20px));
+  height:var(--mainbar-h);z-index:94;align-items:center}
+.security-ticker{position:fixed;inset-inline:0;margin:0 auto;
+  width:min(1180px,calc(100% - 20px));height:var(--ticker-h);
+  bottom:calc(14px + 56px + 8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:79;border-radius:14px;padding:6px 14px}
+/* قاعدة سفلية صلبة خلف الشريط المتحرك وأزرار التحكم معاً */
+body::after{height:calc(14px + 56px + 8px + var(--ticker-h) + 8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.toast{bottom:calc(14px + 56px + 8px + var(--ticker-h) + 12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.print-mode{padding-top:0;padding-bottom:0}
+@media (max-width:600px){
+  :root{--mainbar-h:52px;--ticker-h:38px}
+  body{padding-top:calc(8px + 54px + 8px + var(--mainbar-h) + 10px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + 58px + 8px + var(--ticker-h) + 14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  html{scroll-padding-top:calc(8px + 54px + 8px + var(--mainbar-h) + 14px);
+    scroll-padding-bottom:calc(12px + 58px + 8px + var(--ticker-h) + 16px)}
+  nav.page-nav{top:calc(8px + 54px + 8px + env(safe-area-inset-top,0px));
+    width:calc(100% - 16px);margin:0 auto;padding:6px 8px}
+  .security-ticker{width:calc(100% - 16px);
+    bottom:calc(12px + 58px + 8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:5px 10px;font-size:.9rem}
+  body::after{height:calc(12px + 58px + 8px + var(--ticker-h) + 8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(12px + 58px + 8px + var(--ticker-h) + 12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media print{
+  nav.page-nav,.security-ticker{display:none!important}
+  body{padding-top:0!important;padding-bottom:0!important}
+}
+
 </style>
 </head>
 <body class="gate-locked">
