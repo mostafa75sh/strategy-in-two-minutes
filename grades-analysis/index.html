@@ -838,6 +838,57 @@ body.print-mode::after{display:none}
 }
 body.print-form{page:formland}
 @page formland{size:A4 landscape;margin:9mm}
+
+/* ===== إصلاح 2026-12-19: رحلة الدرجات أعلى الصفحة ثابتة + الشريط الأمني تحت المحتوى + كل المستويات ظاهرة =====
+   زر الرحلة ثابت أعلى الشاشة دائماً (كل الصفحات، بلا نزول في الجوال)،
+   ومساحته محجوزة أعلى الصفحة فلا يغطي أي محتوى أبداً. */
+:root{--journey-h:64px}
+body{padding-top:calc(var(--journey-h) + 14px + env(safe-area-inset-top,0px))}
+html{scroll-padding-top:calc(var(--journey-h) + 84px)}
+#journeyStart{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline:0;
+  margin:0 auto;width:min(680px,calc(100% - 24px));height:56px;z-index:95;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:1.18rem;padding:0 20px;animation:none;white-space:nowrap}
+nav.page-nav{position:static;top:auto}
+html{scroll-padding-top:calc(var(--journey-h) + 22px)}
+body.print-mode{padding-top:0}
+body.print-mode #journeyStart{display:none!important}
+/* الشريط الأمني المتحرك: في تدفق الصفحة تحت المحتوى تماماً، ليس ثابتاً،
+   فلا يغطي أي محتوى مهما مرّر المستخدم؛ يظهر في نهاية الصفحة. */
+.security-ticker{position:static;inset:auto;width:min(1180px,calc(100% - 28px));
+  margin:30px auto 0;border-radius:14px}
+/* القاعدة السفلية والمساحة المحجوزة الآن لأزرار التحكم الثابتة وحدها */
+body::after{height:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body{padding-bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html{scroll-padding-bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.toast{bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* كل مستوى أ ب ج د هـ ظاهر في الشريط حتى الصغير والصفر: حد أدنى مرئي
+   مع الحرف والعدد والنسبة، والمستوى الصفري مخطط بإطار بلونه. */
+.journey-stack{height:58px}
+.journey-stack>div{min-width:58px;flex-direction:column;line-height:1.15;padding:2px 1px}
+.journey-stack>div small{font-size:.8rem;font-weight:800;opacity:.95}
+.lvl-stack{height:46px}
+.lvl-seg{min-width:52px;flex-direction:column;line-height:1.15;padding:2px 1px}
+.lvl-seg small{font-size:.78rem;font-weight:800;opacity:.95}
+.form-lvl{height:54px}
+.form-lvl>span{min-width:52px;flex-direction:column;line-height:1.15;padding:2px 1px}
+.form-lvl>span small{font-size:.78rem;font-weight:800;opacity:.95}
+.journey-stack>div.zero,.lvl-seg.zero,.form-lvl>span.zero{color:var(--lc);
+  background:repeating-linear-gradient(45deg,#ffffff 0 6px,#eef6fc 6px 12px)!important;
+  box-shadow:inset 0 0 0 2px var(--lc)}
+@media (max-width:600px){
+  :root{--journey-h:60px}
+  #journeyStart{height:54px;font-size:1.08rem;width:calc(100% - 20px)}
+  body::after{height:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body{padding-bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  html{scroll-padding-bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .journey-stack>div{min-width:54px;font-size:1rem}
+}
+@media print{
+  #journeyStart{display:none!important}
+  body{padding-top:0!important}
+}
 </style>
 </head>
 <body class="gate-locked">
@@ -902,6 +953,7 @@ body.print-form{page:formland}
 })();
 </script>
 
+<button type="button" class="journey-start no-print" id="journeyStart"><span class="ja-ic" aria-hidden="true">⬅</span> ابدأ رحلة الدرجات في دقيقة</button>
 <header class="hero">
   <div class="hero-in">
     <div class="identity">
@@ -985,7 +1037,6 @@ body.print-form{page:formland}
 
   <section id="overview" class="page active" data-page="home" aria-label="الرئيسية">
     <div class="sec-head"><h2>النظرة الشاملة</h2><p>الصفوف من الخامس إلى العاشر — شعبة 1</p></div>
-    <button type="button" class="journey-start no-print" id="journeyStart"><span class="ja-ic" aria-hidden="true">⬅</span> ابدأ رحلة الدرجات في دقيقة</button>
     <div class="kpis" id="kpis"></div>
     <div class="insights" id="insights"></div>
     <div class="panel" style="margin-top:16px">
@@ -1446,10 +1497,11 @@ function levelPct(count, n){ return n ? fmt(count/n*100,1)+"%" : "—"; }
 function levelStackHTML(counts, n){
   var segs = LEVELS.map(function(l,i){
     var pct = n ? counts[i]/n*100 : 0;
-    if(!counts[i]) return "";
-    var label = pct>=18 ? l.letter+" "+counts[i] : (pct>=6 ? String(counts[i]) : "");
-    return '<span class="lvl-seg" title="'+l.letter+" "+l.name+" ("+l.range+"): "+counts[i]+'"'
-      +' style="width:'+pct+'%;background:'+l.color+'"><span class="num">'+label+'</span></span>';
+    var zero = !counts[i];
+    var fg = (i===2 && !zero) ? ';color:#0b4a68' : '';
+    return '<span class="lvl-seg'+(zero?' zero':'')+'" title="'+l.letter+" "+l.name+" ("+l.range+"): "+counts[i]+' ('+levelPct(counts[i],n)+')"'
+      +' style="width:'+pct+'%;--lc:'+l.color+';background:'+l.color+fg+'">'
+      +'<span class="num">'+l.letter+" "+counts[i]+'</span><small class="num">'+levelPct(counts[i],n)+'</small></span>';
   }).join("");
   return '<div class="lvl-stack" role="img" aria-label="شريط توزيع المستويات">'+segs+'</div>';
 }
@@ -3405,7 +3457,7 @@ document.querySelectorAll('section.page .sec-head').forEach(function(h){
         +'<div class="journey-big green" data-count="'+masteryPct.toFixed(1)+'" data-suffix="%">0</div><div class="journey-sub">مؤشر الإتقان الكلي</div>'
         +bars(all.map(function(x){return ['الصف '+GRADE_NAMES[x.c.grade],fmt(x.st.masteryPct,0)+'%',x.st.masteryPct,true];}))},
       {title:'توزيع المستويات أ ب ج د هـ',html:'<p>أين يقف الطلاب على سلم التقدير؟ الشريط يتحرك الآن ليُظهر نصيب كل مستوى من كل الطلاب.</p>'
-        +'<div class="journey-stack">'+levels.map(function(x){return '<div data-w="'+(n?x.count/n*100:0)+'" style="background:'+x.l.color+'">'+x.l.letter+' '+x.count+'</div>';}).join('')+'</div>'
+        +'<div class="journey-stack">'+levels.map(function(x,i){var pct=n?x.count/n*100:0;var zero=!x.count;var fg=(i===2&&!zero)?';color:#0b4a68':'';return '<div data-w="'+pct+'" class="'+(zero?'zero':'')+'" title="'+x.l.letter+' '+x.l.name+': '+x.count+' ('+fmt(pct,1)+'%)" style="--lc:'+x.l.color+';background:'+x.l.color+fg+'"><span>'+x.l.letter+' '+x.count+'</span><small>'+fmt(pct,1)+'%</small></div>';}).join('')+'</div>'
         +bars(levels.map(function(x){return [x.l.letter+' — '+x.l.name,x.count+' ('+fmt(n?x.count/n*100:0,1)+'%)',n?x.count/n*100:0];}))},
       {title:'أضعف نقطة تحتاج دعماً',html:'<p>أوسع فجوة بين أعلى وأقل درجة في الصف <b>'+GRADE_NAMES[gap.c.grade]+'</b>: من <b class="num">'+gap.st.min+'</b> إلى <b class="num">'+gap.st.max+'</b>. وأقل متوسط في الصف <b>'+GRADE_NAMES[weak.c.grade]+'</b>. التوصية: متابعة فردية لأصحاب الدرجات الدنيا في هذا الصف قبل أي خطة عامة، وإثراء للصف الأقوى حتى يبقى الإتقان ويزيد.</p>'
         +'<div class="journey-big" data-count="'+gap.st.range+'">0</div><div class="journey-sub">درجة هي فجوة الصف '+GRADE_NAMES[gap.c.grade]+'</div>'
@@ -3429,6 +3481,7 @@ document.querySelectorAll('section.page .sec-head').forEach(function(h){
     var body=document.getElementById('journeyBody');
     body.innerHTML='<div class="journey-step-no">الشاشة '+(step+1)+' من '+steps.length+'</div>'
       +'<h2>'+steps[step].title+'</h2>'+steps[step].html;
+    var card=back.querySelector('.journey-card');if(card)card.scrollTop=0;
     document.getElementById('journeyDots').innerHTML=steps.map(function(_,i){
       return '<i class="'+(i===step?'on':'')+'"></i>';}).join('');
     document.getElementById('journeyPrev').disabled=(step===0);
@@ -3747,7 +3800,7 @@ function renderForm(){
   document.getElementById('formAnalysis').innerHTML=
     '<h3 class="sub" style="margin-top:22px">تحليل استمارة الصف '+GRADE_NAMES[g]+'</h3>'
     +'<div class="form-analysis">'+cards.map(function(x){return '<div class="form-card '+x[2]+'"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b></div>';}).join('')+'</div>'
-    +'<div class="form-lvl" aria-label="توزيع المستويات">'+st.levels.map(function(n,i){var pct=st.n?n/st.n*100:0;return pct?'<span style="width:'+pct+'%;background:'+lvlColors[i]+'">'+LEVELS[i].letter+' '+n+'</span>':'';}).join('')+'</div>'
+    +'<div class="form-lvl" aria-label="توزيع المستويات">'+st.levels.map(function(n,i){var pct=st.n?n/st.n*100:0;var zero=!n;var fg=(i===2&&!zero)?';color:#0b4a68':'';return '<span class="'+(zero?'zero':'')+'" title="'+LEVELS[i].letter+' '+LEVELS[i].name+': '+n+' ('+fmt(pct,1)+'%)" style="width:'+pct+'%;--lc:'+lvlColors[i]+';background:'+lvlColors[i]+fg+'"><span>'+LEVELS[i].letter+' '+n+'</span><small>'+fmt(pct,1)+'%</small></span>';}).join('')+'</div>'
     +'<p class="note">'+LEVELS.map(function(l,i){return l.letter+' '+l.name+' ('+l.range+'): <b class="num">'+st.levels[i]+'</b> ('+(st.n?fmt(st.levels[i]/st.n*100,1):0)+'%)';}).join(' &nbsp;•&nbsp; ')+'</p>'
     +'<h3 class="sub">متوسط كل بند</h3><div class="form-analysis">'+bandAvg+'</div>';
 }
