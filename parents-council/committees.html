@@ -30,7 +30,7 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
   @media(max-width:560px){.pc-float-btn{font-size:17px;padding:10px 17px;left:10px;bottom:10px}}
 
   /* خلفية بيضاء/سماوية فاتحة بنقاط خفيفة كالصورة المرجعية */
-  .pc-overlay{position:fixed;inset:0;z-index:99990;direction:rtl;overflow-y:auto;
+  .pc-overlay{position:fixed;inset:0;z-index:100000;scroll-padding-top:24px;direction:rtl;overflow-y:auto;
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
     background-color:#f4fbff;
     background-image:
@@ -41,7 +41,7 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
     background-position:0 0,13px 21px,0 0;
     color:#14313f;font-size:19px;line-height:1.75}
   .pc-overlay *{box-sizing:border-box}
-  .pc-wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px;position:relative;z-index:1}
+  .pc-wrap{max-width:1080px;margin:0 auto;padding:28px 16px 96px;position:relative;z-index:1}
 
   /* رقائق أيقونات عائمة + خطوط منقطة ونقاط اتصال (زينة فقط) */
   .pc-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -61,7 +61,7 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
   @media(max-width:1180px){.pc-chip{width:54px;height:54px;border-radius:17px}.pc-chip svg{width:28px;height:28px}}
   @media(max-width:760px){
     .pc-chip{display:none}
-    .pc-chip-1,.pc-chip-4{display:grid;width:42px;height:42px;border-radius:14px;top:8px;opacity:.55}
+    .pc-chip-1,.pc-chip-4{display:none}
     .pc-chip-1{inset-inline-start:8px}.pc-chip-4{inset-inline-end:8px}
     .pc-chip svg{width:22px;height:22px}
     .pc-decor svg.pc-lines{display:none}
@@ -217,6 +217,17 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
   .pc-spin{width:26px;height:26px;border-radius:50%;border:4px solid #b3e5fc;border-top-color:#0288d1;
     animation:pc-rot .8s linear infinite;flex:none}
   @keyframes pc-rot{to{transform:rotate(360deg)}}
+
+  /* زر رفع كبير واضح + شريط لا يغطي المحتوى (إصلاح 2026-12-19) */
+  .pc-upload-cta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px}
+  .pc-upload-big{font:inherit;font-size:23px;font-weight:900;line-height:1.45;color:#fff;cursor:pointer;
+    border:3px solid #fff;border-radius:22px;padding:18px 14px;min-height:78px;
+    background:linear-gradient(135deg,#0277bd,#039be5 55%,#0c6b78);
+    box-shadow:0 18px 40px rgba(2,119,189,.38),0 4px 12px rgba(12,63,74,.22)}
+  .pc-upload-big small{display:block;font-size:16.5px;font-weight:700;opacity:.96;margin-top:2px}
+  .pc-upload-big.pc-img{background:linear-gradient(135deg,#1a9e54,#2e9e5b 55%,#0c6b78)}
+  .pc-upload-big:active{transform:scale(.99)}
+  @media(max-width:560px){.pc-upload-cta{grid-template-columns:1fr}.pc-upload-big{font-size:24px;min-height:84px}}
   .pc-confirm{position:fixed;inset:0;z-index:99995;background:rgba(4,47,72,.55);direction:rtl;
     display:flex;align-items:center;justify-content:center;padding:18px;
     font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
@@ -1034,9 +1045,13 @@ function renderItems(okText){
     '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
     '<span class="pc-spacer"></span>' +
-    '<button type="button" class="pc-btn pc-primary" id="pc-new-work" style="font-size:20px">➕ رفع عمل جديد</button></div>';
+    '</div>' +
+    '<div class="pc-upload-cta">' +
+    '<button type="button" class="pc-upload-big" id="pc-new-pres">📽️ رفع PowerPoint / PDF<small>اضغط هنا لاختيار ملف العرض التقديمي</small></button>' +
+    '<button type="button" class="pc-upload-big pc-img" id="pc-new-images">🖼️ رفع صور بعناوين<small>اضغط هنا لاختيار صور النشاط</small></button>' +
+    '</div>';
   if(!state.items.length){
-    html += '<div class="pc-panel pc-empty">لا توجد أعمال محفوظة لهذه اللجنة بعد.<br>اضغط «رفع عمل جديد» لإضافة أول عرض أو مجموعة صور.</div>';
+    html += '<div class="pc-panel pc-empty">لا توجد أعمال محفوظة لهذه اللجنة بعد.<br>اضغط زر «رفع PowerPoint / PDF» أو «رفع صور بعناوين» أعلاه لإضافة أول عمل.</div>';
   } else if(!shownItems.length){
     html += '<div class="pc-panel pc-empty">لا أعمال تطابق بحثك «' + esc(state.query) + '».<br>' +
       '<button type="button" class="pc-btn" id="pc-clear-search2" style="margin-top:12px">مسح البحث وعرض الكل</button></div>';
@@ -1056,7 +1071,8 @@ function renderItems(okText){
     }).join('') + '</div>';
   }
   slot.innerHTML = html;
-  slot.querySelector('#pc-new-work').addEventListener('click', function(){ showUpload('presentation'); });
+  slot.querySelector('#pc-new-pres').addEventListener('click', function(){ showUpload('presentation'); });
+  slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload('images'); });
   var clear2 = slot.querySelector('#pc-clear-search2');
   if(clear2) clear2.addEventListener('click', function(){
     var inp = overlay.querySelector('#pc-search');
@@ -1142,12 +1158,12 @@ function showUpload(tab){
         'placeholder="مثال: اجتماع اللجنة — الفصل الأول" value="' + esc(state.draft.title) + '">' +
       (isPres
         ? '<div class="pc-drop" id="pc-drop" style="margin-top:18px">📂 اسحب ملف العرض هنا أو<br>' +
-            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار ملف PPTX أو PDF</button>' +
+            '<button type="button" class="pc-upload-big" id="pc-pick" style="margin-top:12px;width:100%">📂 اختيار ملف PowerPoint (PPTX) أو PDF<small>اضغط هنا واختر الملف من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept=".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>' +
             '<p class="pc-limits">الحدود قبل الرفع: حجم الملف حتى ' + LIMITS.fileMB + ' ميجابايت، وعدد الشرائح/الصفحات حتى ' + LIMITS.slides +
             '. التحويل يتم داخل متصفحك فقط، وتُضغط الصور تلقائياً قبل الحفظ المركزي.</p></div>'
         : '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
-            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار صور (يمكن اختيار أكثر من صورة)</button>' +
+            '<button type="button" class="pc-upload-big pc-img" id="pc-pick" style="margin-top:12px;width:100%">🖼️ اختيار صور (يمكن اختيار أكثر من صورة)<small>اضغط هنا واختر الصور من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
             '<p class="pc-limits">الحدود قبل الرفع: حتى ' + LIMITS.images + ' صورة في العمل الواحد، وكل صورة أصلية حتى ' + LIMITS.imageMB +
             ' ميجابايت. تُضغط الصور داخل متصفحك فقط قبل الحفظ المركزي، ولكل صورة عنوان تكتبه تحتها.</p></div>') +
