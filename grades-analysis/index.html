@@ -470,6 +470,101 @@ body.print-mode{padding-bottom:0}
 .rotator .f1{transform:translateZ(21px)}.rotator .f2{transform:rotateY(90deg) translateZ(21px)}
 .rotator .f3{transform:rotateY(180deg) translateZ(21px)}.rotator .f4{transform:rotateY(270deg) translateZ(21px)}}
 @media print{.rotator{display:none!important}}
+
+/* ===== العنصر الدوار البارز + رحلة الدرجات ===== */
+.sec-head{padding-inline-end:118px;min-height:104px;display:flex;flex-direction:column;justify-content:center}
+.rotator{width:104px;height:104px;top:-2px}
+.rotator .cube{width:72px;height:72px;margin:16px auto;animation-duration:11s}
+.rotator .face{border-radius:16px;gap:6px;padding:14px}
+.rotator .face i{width:11px}.rotator .face i:nth-child(1){height:22px}.rotator .face i:nth-child(2){height:36px}.rotator .face i:nth-child(3){height:48px}
+.rotator .f1{transform:translateZ(36px)}.rotator .f2{transform:rotateY(90deg) translateZ(36px)}
+.rotator .f3{transform:rotateY(180deg) translateZ(36px)}.rotator .f4{transform:rotateY(270deg) translateZ(36px)}
+.rotator::before{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle,rgba(95,179,217,.28),rgba(95,179,217,0) 68%);animation:haloPulse 3.2s ease-in-out infinite}
+.rotator::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(27,127,174,.30),transparent 70%);animation:shadowPulse 3.2s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+@keyframes shadowPulse{0%,100%{transform:scaleX(.9);opacity:.7}50%{transform:scaleX(1.1);opacity:1}}
+section[data-page="home"] .sec-head,section[data-page="dashboard"] .sec-head{padding-inline-end:196px;min-height:168px}
+section[data-page="home"] .rotator,section[data-page="dashboard"] .rotator{width:176px;height:176px;top:-8px}
+section[data-page="home"] .rotator .cube,section[data-page="dashboard"] .rotator .cube{width:122px;height:122px;margin:27px auto}
+section[data-page="home"] .rotator .face,section[data-page="dashboard"] .rotator .face{border-radius:22px;gap:9px;padding:22px;border-width:2px}
+section[data-page="home"] .rotator .face i,section[data-page="dashboard"] .rotator .face i{width:17px;border-radius:7px 7px 3px 3px}
+section[data-page="home"] .rotator .face i:nth-child(1),section[data-page="dashboard"] .rotator .face i:nth-child(1){height:38px}
+section[data-page="home"] .rotator .face i:nth-child(2),section[data-page="dashboard"] .rotator .face i:nth-child(2){height:62px}
+section[data-page="home"] .rotator .face i:nth-child(3),section[data-page="dashboard"] .rotator .face i:nth-child(3){height:82px}
+section[data-page="home"] .rotator .f1,section[data-page="dashboard"] .rotator .f1{transform:translateZ(61px)}
+section[data-page="home"] .rotator .f2,section[data-page="dashboard"] .rotator .f2{transform:rotateY(90deg) translateZ(61px)}
+section[data-page="home"] .rotator .f3,section[data-page="dashboard"] .rotator .f3{transform:rotateY(180deg) translateZ(61px)}
+section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .f4{transform:rotateY(270deg) translateZ(61px)}
+/* سهم رحلة الدرجات العائم */
+.journey-arrow{display:none!important;position:fixed;inset-inline-start:18px;bottom:158px;z-index:90;display:none;align-items:center;gap:10px;
+  border:0;cursor:pointer;background:linear-gradient(135deg,#1b7fae,#2a9dcc);color:#fff;font-family:inherit;
+  font-size:1.12rem;font-weight:900;padding:14px 20px;border-radius:999px;box-shadow:0 16px 36px rgba(27,127,174,.38);
+  animation:arrowFloat 2.4s ease-in-out infinite}
+
+.journey-arrow .ja-ic{display:inline-block;font-size:1.5rem;line-height:1;animation:arrowNudge 1.2s ease-in-out infinite}
+.journey-arrow small{display:block;font-size:.82rem;font-weight:700;opacity:.92}
+@keyframes arrowFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+/* شاشات الرحلة */
+.journey-back{position:fixed;inset:0;z-index:200;background:rgba(16,55,78,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:18px}
+.journey-back.open{display:flex}
+.journey-card{background:linear-gradient(170deg,#ffffff,#eef7fc);border-radius:28px;max-width:760px;width:100%;
+  max-height:92vh;overflow:auto;padding:34px 36px 28px;box-shadow:0 30px 70px rgba(16,55,78,.35);text-align:center;
+  animation:journeyIn .45s ease}
+@keyframes journeyIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.journey-step-no{color:var(--primary);font-weight:900;font-size:1rem}
+.journey-card h2{margin:6px 0 8px;font-size:2rem;font-weight:900;color:var(--ink)}
+.journey-card p{font-size:1.22rem;line-height:1.9;color:var(--muted);font-weight:600;margin:0 auto 18px;max-width:600px}
+.journey-big{font-size:4.6rem;font-weight:900;color:var(--primary);line-height:1.1;direction:ltr}
+.journey-big.green{color:#1e8a5a}
+.journey-sub{font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:16px}
+.journey-bars{display:grid;gap:10px;text-align:start;margin:8px auto 6px;max-width:560px}
+.journey-bar{display:grid;grid-template-columns:132px 1fr 64px;align-items:center;gap:12px;font-weight:800;font-size:1.05rem}
+.journey-track{height:22px;border-radius:999px;background:#dceef7;overflow:hidden}
+.journey-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#5fb3d9,#1b7fae);transition:width 1s ease}
+.journey-fill.green{background:linear-gradient(90deg,#3cb179,#1e8a5a)}
+.journey-stack{display:flex;height:44px;border-radius:14px;overflow:hidden;margin:14px auto;max-width:560px;box-shadow:inset 0 0 0 1px #d7e9f3}
+.journey-stack div{width:0;transition:width 1s ease;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.05rem;min-width:0;overflow:hidden;white-space:nowrap}
+.journey-dots{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}
+.journey-dots i{width:11px;height:11px;border-radius:50%;background:#c9e2f0;transition:.3s}
+.journey-dots i.on{background:var(--primary);transform:scale(1.35)}
+.journey-nav{display:flex;justify-content:space-between;gap:12px}
+.journey-nav button{font-family:inherit;font-size:1.12rem;font-weight:900;border-radius:999px;padding:14px 30px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.journey-nav button.primary{background:linear-gradient(135deg,#1b7fae,#2a9dcc);border-color:transparent;color:#fff;box-shadow:0 12px 28px rgba(27,127,174,.32)}
+.journey-nav button:disabled{opacity:.35;cursor:default}
+.journey-close{position:absolute;top:14px;inset-inline-end:16px;border:0;background:transparent;font-size:1.5rem;cursor:pointer;color:var(--muted)}
+.journey-wrap{position:relative}
+@media(max-width:600px){
+  .sec-head{padding-inline-end:88px;min-height:88px}.rotator{width:82px;height:82px}.rotator .cube{width:56px;height:56px;margin:13px auto}
+  .rotator .f1{transform:translateZ(28px)}.rotator .f2{transform:rotateY(90deg) translateZ(28px)}
+  .rotator .f3{transform:rotateY(180deg) translateZ(28px)}.rotator .f4{transform:rotateY(270deg) translateZ(28px)}
+  section[data-page="home"] .sec-head,section[data-page="dashboard"] .sec-head{padding-inline-end:132px;min-height:124px}
+  section[data-page="home"] .rotator,section[data-page="dashboard"] .rotator{width:122px;height:122px}
+  section[data-page="home"] .rotator .cube,section[data-page="dashboard"] .rotator .cube{width:86px;height:86px;margin:18px auto}
+  section[data-page="home"] .rotator .f1,section[data-page="dashboard"] .rotator .f1{transform:translateZ(43px)}
+  section[data-page="home"] .rotator .f2,section[data-page="dashboard"] .rotator .f2{transform:rotateY(90deg) translateZ(43px)}
+  section[data-page="home"] .rotator .f3,section[data-page="dashboard"] .rotator .f3{transform:rotateY(180deg) translateZ(43px)}
+  section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .f4{transform:rotateY(270deg) translateZ(43px)}
+  section[data-page="home"] .rotator .face i,section[data-page="dashboard"] .rotator .face i{width:12px}
+  section[data-page="home"] .rotator .face i:nth-child(1),section[data-page="dashboard"] .rotator .face i:nth-child(1){height:26px}
+  section[data-page="home"] .rotator .face i:nth-child(2),section[data-page="dashboard"] .rotator .face i:nth-child(2){height:44px}
+  section[data-page="home"] .rotator .face i:nth-child(3),section[data-page="dashboard"] .rotator .face i:nth-child(3){height:58px}
+  .journey-arrow{bottom:146px;font-size:1rem;padding:12px 16px}
+  .journey-card{padding:26px 20px 22px}.journey-big{font-size:3.4rem}.journey-card h2{font-size:1.6rem}
+  .journey-bar{grid-template-columns:88px 1fr 54px}
+}
+@media (prefers-reduced-motion:reduce){.journey-arrow,.journey-arrow .ja-ic,.rotator::before,.rotator::after{animation:none}}
+@media print{.journey-arrow,.journey-back{display:none!important}}
+
+.journey-start{display:inline-flex;align-items:center;gap:12px;border:0;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,#1b7fae,#2a9dcc);color:#fff;font-size:1.25rem;font-weight:900;
+  padding:16px 34px;border-radius:999px;box-shadow:0 16px 36px rgba(27,127,174,.35);margin:4px 0 20px;
+  animation:arrowFloat 2.6s ease-in-out infinite}
+.journey-start .ja-ic{font-size:1.4rem;animation:arrowNudge 1.2s ease-in-out infinite}
+.journey-skip{position:absolute;top:14px;inset-inline-start:16px;border:1.5px solid var(--line);background:#fff;
+  font-family:inherit;font-weight:900;font-size:1rem;color:var(--muted);border-radius:999px;padding:8px 20px;cursor:pointer}
+@media print{.journey-start{display:none!important}}
 </style>
 </head>
 <body class="gate-locked">
@@ -589,6 +684,7 @@ body.print-mode{padding-bottom:0}
 
   <section id="overview" class="page active" data-page="home" aria-label="الرئيسية">
     <div class="sec-head"><h2>النظرة الشاملة</h2><p>الصفوف من الخامس إلى العاشر — شعبة 1</p></div>
+    <button type="button" class="journey-start no-print" id="journeyStart"><span class="ja-ic" aria-hidden="true">⬅</span> ابدأ رحلة الدرجات في دقيقة</button>
     <div class="kpis" id="kpis"></div>
     <div class="insights" id="insights"></div>
     <div class="panel" style="margin-top:16px">
@@ -1993,6 +2089,102 @@ document.querySelectorAll('section.page .sec-head').forEach(function(h){
   b.addEventListener('click',function(){b.classList.toggle('paused');});
   h.appendChild(b);
 });
+</script>
+
+<script>
+/* ===== رحلة الدرجات: سهم عائم + جولة شاشة شاشة ===== */
+(function(){
+  var arrow=document.createElement('button');
+  arrow.type='button';arrow.className='journey-arrow no-print';arrow.id='journeyArrow';
+  arrow.innerHTML='<span class="ja-ic" aria-hidden="true">⬅</span><span>ابدأ رحلة الدرجات<small>اضغط عليّ وامشِ معي شاشة شاشة</small></span>';
+  arrow.setAttribute('aria-label','ابدأ رحلة الدرجات، جولة تفاعلية في قصة البيانات');
+  document.body.appendChild(arrow);
+  var back=document.createElement('div');
+  back.className='journey-back no-print';back.id='journeyBack';
+  back.innerHTML='<div class="journey-wrap"><div class="journey-card" role="dialog" aria-modal="true" aria-label="رحلة الدرجات">'
+    +'<button type="button" class="journey-skip" id="journeySkip">تخطي</button>'
+    +'<button type="button" class="journey-close" id="journeyClose" aria-label="إغلاق الرحلة">✕</button>'
+    +'<div id="journeyBody"></div>'
+    +'<div class="journey-dots" id="journeyDots"></div>'
+    +'<div class="journey-nav"><button type="button" id="journeyPrev">السابق</button>'
+    +'<button type="button" class="primary" id="journeyNext">التالي ⬅</button></div>'
+    +'</div></div>';
+  document.body.appendChild(back);
+  var step=0,steps=[];
+  function buildSteps(){
+    var all=allStats().filter(function(x){return x.st.n;});
+    var scores=[];all.forEach(function(x){scores=scores.concat(x.st.scores);});
+    var n=scores.length;
+    var mean=n?scores.reduce(function(a,b){return a+b;},0)/n:0;
+    var mastery=scores.filter(function(v){return v>=75;}).length;
+    var masteryPct=n?mastery/n*100:0;
+    var byMean=all.slice().sort(function(a,b){return b.st.mean-a.st.mean;});
+    var strong=byMean[0],weak=byMean[byMean.length-1];
+    var byRange=all.slice().sort(function(a,b){return b.st.range-a.st.range;});
+    var gap=byRange[0];
+    var levels=LEVELS.map(function(l,i){return {l:l,count:all.reduce(function(a,x){return a+x.st.levels[i];},0)};});
+    function bars(rows){return '<div class="journey-bars">'+rows.map(function(r){
+      return '<div class="journey-bar"><span>'+r[0]+'</span><div class="journey-track"><div class="journey-fill'+(r[3]?' green':'')+'" data-w="'+r[2]+'"></div></div><span class="num">'+r[1]+'</span></div>';
+    }).join('')+'</div>';}
+    steps=[
+      {title:'أهلاً بك في رحلة الدرجات',html:'<p>في دقيقة واحدة سأروي لك قصة درجات <b class="num">'+n+'</b> طالباً في ستة صفوف، من الخامس إلى العاشر. المتوسط العام لكل الصفوف:</p>'
+        +'<div class="journey-big" data-count="'+mean.toFixed(2)+'">0</div><div class="journey-sub">المتوسط العام من 100</div>'
+        +bars(all.map(function(x){return ['الصف '+GRADE_NAMES[x.c.grade],fmt2(x.st.mean),x.st.mean];}))},
+      {title:'أقوى صف في الرحلة',html:'<p>الصف <b>'+GRADE_NAMES[strong.c.grade]+'</b> يتصدر الصفوف بمتوسطه، ويليه الصف '+(byMean[1]?GRADE_NAMES[byMean[1].c.grade]:'')+'. أعلى درجة فيه <b class="num">'+strong.st.max+'</b> وأقل درجة <b class="num">'+strong.st.min+'</b>.</p>'
+        +'<div class="journey-big" data-count="'+strong.st.mean.toFixed(2)+'">0</div><div class="journey-sub">متوسط الصف '+GRADE_NAMES[strong.c.grade]+'</div>'
+        +bars(byMean.map(function(x){return ['الصف '+GRADE_NAMES[x.c.grade],fmt2(x.st.mean),x.st.mean,x===strong];}))},
+      {title:'الإتقان: من وصل إلى 75 فأكثر؟',html:'<p>الإتقان يعني درجة <b class="num">75</b> فأكثر. وصل إليه <b class="num">'+mastery+'</b> من <b class="num">'+n+'</b> طالباً في كل الصفوف.</p>'
+        +'<div class="journey-big green" data-count="'+masteryPct.toFixed(1)+'" data-suffix="%">0</div><div class="journey-sub">مؤشر الإتقان الكلي</div>'
+        +bars(all.map(function(x){return ['الصف '+GRADE_NAMES[x.c.grade],fmt(x.st.masteryPct,0)+'%',x.st.masteryPct,true];}))},
+      {title:'توزيع المستويات أ ب ج د هـ',html:'<p>أين يقف الطلاب على سلم التقدير؟ الشريط يتحرك الآن ليُظهر نصيب كل مستوى من كل الطلاب.</p>'
+        +'<div class="journey-stack">'+levels.map(function(x){return '<div data-w="'+(n?x.count/n*100:0)+'" style="background:'+x.l.color+'">'+x.l.letter+' '+x.count+'</div>';}).join('')+'</div>'
+        +bars(levels.map(function(x){return [x.l.letter+' — '+x.l.name,x.count+' ('+fmt(n?x.count/n*100:0,1)+'%)',n?x.count/n*100:0];}))},
+      {title:'أضعف نقطة تحتاج دعماً',html:'<p>أوسع فجوة بين أعلى وأقل درجة في الصف <b>'+GRADE_NAMES[gap.c.grade]+'</b>: من <b class="num">'+gap.st.min+'</b> إلى <b class="num">'+gap.st.max+'</b>. وأقل متوسط في الصف <b>'+GRADE_NAMES[weak.c.grade]+'</b>. التوصية: متابعة فردية لأصحاب الدرجات الدنيا في هذا الصف قبل أي خطة عامة، وإثراء للصف الأقوى حتى يبقى الإتقان ويزيد.</p>'
+        +'<div class="journey-big" data-count="'+gap.st.range+'">0</div><div class="journey-sub">درجة هي فجوة الصف '+GRADE_NAMES[gap.c.grade]+'</div>'
+        +bars(all.map(function(x){return ['الصف '+GRADE_NAMES[x.c.grade],fmt(x.st.range,0),x.st.range,x===gap];}))}
+    ];
+  }
+  function animate(){
+    back.querySelectorAll('[data-count]').forEach(function(el){
+      var target=parseFloat(el.getAttribute('data-count')),suffix=el.getAttribute('data-suffix')||'';
+      var dec=(String(el.getAttribute('data-count')).split('.')[1]||'').length;
+      var t0=null;
+      function tick(t){if(!t0)t0=t;var p=Math.min((t-t0)/1100,1);var e=1-Math.pow(1-p,3);
+        el.textContent=(target*e).toFixed(dec)+suffix;if(p<1)requestAnimationFrame(tick);setTimeout(function(){el.textContent=target.toFixed(dec)+suffix;},1400);}
+      requestAnimationFrame(tick);setTimeout(function(){el.textContent=target.toFixed(dec)+suffix;},1400);
+    });
+    requestAnimationFrame(function(){setTimeout(function(){
+      back.querySelectorAll('[data-w]').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%';});
+    },60);});
+  }
+  function render(){
+    var body=document.getElementById('journeyBody');
+    body.innerHTML='<div class="journey-step-no">الشاشة '+(step+1)+' من '+steps.length+'</div>'
+      +'<h2>'+steps[step].title+'</h2>'+steps[step].html;
+    document.getElementById('journeyDots').innerHTML=steps.map(function(_,i){
+      return '<i class="'+(i===step?'on':'')+'"></i>';}).join('');
+    document.getElementById('journeyPrev').disabled=(step===0);
+    document.getElementById('journeyNext').textContent=(step===steps.length-1)?'إنهاء الرحلة ✓':'التالي ⬅';
+    animate();
+  }
+  function open(){buildSteps();step=0;back.classList.add('open');render();}
+  function close(){back.classList.remove('open');}
+  arrow.addEventListener('click',open);
+  var startBtn=document.getElementById('journeyStart');if(startBtn)startBtn.addEventListener('click',open);
+  document.getElementById('journeyClose').addEventListener('click',close);
+  document.getElementById('journeySkip').addEventListener('click',close);
+  back.addEventListener('click',function(e){if(e.target===back)close();});
+  document.getElementById('journeyPrev').addEventListener('click',function(){if(step>0){step--;render();}});
+  document.getElementById('journeyNext').addEventListener('click',function(){
+    if(step<steps.length-1){step++;render();}else{close();}
+  });
+  document.addEventListener('keydown',function(e){
+    if(!back.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    if(e.key==='ArrowLeft'&&step<steps.length-1){step++;render();}
+    if(e.key==='ArrowRight'&&step>0){step--;render();}
+  });
+})();
 </script>
 </body>
 </html>
