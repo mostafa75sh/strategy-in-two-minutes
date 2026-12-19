@@ -357,7 +357,7 @@ button[disabled]{opacity:.55;cursor:wait}
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c3f4a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مبادرات المجلس"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"></head>
 <body>
 <style>
-#pc-top-committees-wrap{position:sticky;top:0;z-index:99990;direction:rtl;padding:10px 12px 4px;background:linear-gradient(180deg,rgba(240,249,255,.98),rgba(240,249,255,.88));}
+#pc-top-committees-wrap{position:sticky;top:0;z-index:900;direction:rtl;padding:10px 12px 4px;background:linear-gradient(180deg,rgba(240,249,255,.98),rgba(240,249,255,.88));}
 #pc-top-committees-btn{display:flex;align-items:center;justify-content:center;gap:14px;max-width:1060px;margin:0 auto;padding:16px 20px;border:3px solid #e9b44c;border-radius:22px;background:linear-gradient(135deg,#0277bd,#039be5 55%,#0c6b78);color:#fff;text-decoration:none;text-align:center;box-shadow:0 16px 38px rgba(2,119,189,.38),0 4px 12px rgba(12,63,74,.22);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;}
 #pc-top-committees-btn .pc-top-ico{font-size:40px;line-height:1;flex:none}
 #pc-top-committees-btn .pc-top-main{display:block;font-size:clamp(27px,5.4vw,42px);font-weight:900;line-height:1.35}
@@ -1131,7 +1131,47 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
 })();
 </script>
 <!--
-  وحدة «لجان مجلس أولياء الأمور» — مقتطف يُلصق قبل </body> في منصة المجلس القائمة.
+  وحدة «لجان مجلس أولياء الأمور» — مقتطف يُلصق قبل 
+<!-- HELP-DRAG-V1 -->
+<style>
+#wowFab{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#wowFab:active{cursor:grabbing}
+#wowFab.wow-closed{width:auto;height:38px;border-radius:99px;padding:0 14px;font-size:14px;font-weight:900;animation:none}
+#wowFab.wow-closed .wow-ring{display:none}
+#wowClose{position:absolute;top:8px;inset-inline-end:10px;width:32px;height:32px;border-radius:50%;border:none;background:#fff;color:#76565C;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+@media print{#wowClose{display:none!important}}
+</style>
+<script>
+(function(){'use strict';
+function init(){var fab=document.getElementById('wowFab'),panel=document.getElementById('wowPanel');if(!fab||!panel)return;
+var KEY='parents_help_pos_v1',closedKey='parents_help_closed_v1';
+function clamp(x,y){var w=fab.offsetWidth,h=fab.offsetHeight;return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4,Math.min(innerHeight-h-4,y))];}
+function place(x,y){var c=clamp(x,y);fab.style.left=c[0]+'px';fab.style.top=c[1]+'px';fab.style.right='auto';fab.style.bottom='auto';fab.style.insetInlineEnd='auto';
+ var pw=panel.offsetWidth||320,ph=panel.offsetHeight||300;
+ panel.style.left=Math.max(8,Math.min(innerWidth-pw-8,c[0]+fab.offsetWidth-pw))+'px';
+ panel.style.top=Math.max(8,Math.min(innerHeight-ph-8,c[1]-ph-12))+'px';
+ panel.style.right='auto';panel.style.bottom='auto';panel.style.insetInlineEnd='auto';}
+function savePos(){try{localStorage.setItem(KEY,JSON.stringify({x:fab.offsetLeft,y:fab.offsetTop}))}catch(e){}}
+function setClosed(c){fab.classList.toggle('wow-closed',c);fab.innerHTML=c?'مساعدة':'<span class="wow-ring"></span>🤝';panel.classList.remove('open');try{localStorage.setItem(closedKey,c?'1':'0')}catch(e){}var r=fab.getBoundingClientRect();place(r.left,r.top);savePos();}
+var close=document.createElement('button');close.id='wowClose';close.type='button';close.textContent='✕';close.setAttribute('aria-label','إغلاق المساعدة');panel.appendChild(close);
+close.addEventListener('click',function(e){e.stopPropagation();setClosed(true);});
+var saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+var wasClosed=false;try{wasClosed=localStorage.getItem(closedKey)==='1'}catch(e){}
+if(wasClosed)setClosed(true);
+if(saved)place(saved.x,saved.y);else{var r=fab.getBoundingClientRect();place(r.left,r.top);}
+var drag=null,moved=false;
+fab.addEventListener('pointerdown',function(e){drag={id:e.pointerId,dx:e.clientX-fab.offsetLeft,dy:e.clientY-fab.offsetTop};moved=false;fab.setPointerCapture(e.pointerId);});
+fab.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;var x=e.clientX-drag.dx,y=e.clientY-drag.dy;if(Math.abs(x-fab.offsetLeft)+Math.abs(y-fab.offsetTop)>6)moved=true;if(moved)place(x,y);});
+function end(e){if(!drag)return;drag=null;if(moved){savePos();fab.dataset.dragged='1';setTimeout(function(){delete fab.dataset.dragged},50);}}
+fab.addEventListener('pointerup',end);fab.addEventListener('pointercancel',end);
+fab.addEventListener('click',function(e){if(fab.dataset.dragged){e.stopImmediatePropagation();e.preventDefault();return;}
+ if(fab.classList.contains('wow-closed')){e.stopImmediatePropagation();setClosed(false);}},true);
+addEventListener('resize',function(){place(fab.offsetLeft,fab.offsetTop);savePos();});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
+})();
+</script>
+</body> في منصة المجلس القائمة.
   - عند تحميل المنصة لا يُبنى إلا الزر العائم؛ لا طلبات API ولا مكتبات CDN قبل أول ضغطة.
   - لا عرض عام: أعمال كل لجنة لا تظهر إلا بعد الدخول برمزها (أو رمز المشرف العام)،
     وكل طلبات items تحمل الترويسة x-pc-code.
@@ -1150,7 +1190,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   @media(max-width:560px){.pc-float-btn{font-size:17px;padding:10px 17px;left:10px;bottom:10px}}
 
   /* خلفية بيضاء/سماوية فاتحة بنقاط خفيفة كالصورة المرجعية */
-  .pc-overlay{position:fixed;inset:0;z-index:99990;direction:rtl;overflow-y:auto;
+  .pc-overlay{position:fixed;inset:0;z-index:100000;scroll-padding-top:24px;direction:rtl;overflow-y:auto;
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
     background-color:#f4fbff;
     background-image:
@@ -1161,7 +1201,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
     background-position:0 0,13px 21px,0 0;
     color:#14313f;font-size:19px;line-height:1.75}
   .pc-overlay *{box-sizing:border-box}
-  .pc-wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px;position:relative;z-index:1}
+  .pc-wrap{max-width:1080px;margin:0 auto;padding:28px 16px 96px;position:relative;z-index:1}
 
   /* رقائق أيقونات عائمة + خطوط منقطة ونقاط اتصال (زينة فقط) */
   .pc-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -1181,7 +1221,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   @media(max-width:1180px){.pc-chip{width:54px;height:54px;border-radius:17px}.pc-chip svg{width:28px;height:28px}}
   @media(max-width:760px){
     .pc-chip{display:none}
-    .pc-chip-1,.pc-chip-4{display:grid;width:42px;height:42px;border-radius:14px;top:8px;opacity:.55}
+    .pc-chip-1,.pc-chip-4{display:none}
     .pc-chip-1{inset-inline-start:8px}.pc-chip-4{inset-inline-end:8px}
     .pc-chip svg{width:22px;height:22px}
     .pc-decor svg.pc-lines{display:none}
@@ -1337,6 +1377,17 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   .pc-spin{width:26px;height:26px;border-radius:50%;border:4px solid #b3e5fc;border-top-color:#0288d1;
     animation:pc-rot .8s linear infinite;flex:none}
   @keyframes pc-rot{to{transform:rotate(360deg)}}
+
+  /* زر رفع كبير واضح + شريط لا يغطي المحتوى (إصلاح 2026-12-19) */
+  .pc-upload-cta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px}
+  .pc-upload-big{font:inherit;font-size:23px;font-weight:900;line-height:1.45;color:#fff;cursor:pointer;
+    border:3px solid #fff;border-radius:22px;padding:18px 14px;min-height:78px;
+    background:linear-gradient(135deg,#0277bd,#039be5 55%,#0c6b78);
+    box-shadow:0 18px 40px rgba(2,119,189,.38),0 4px 12px rgba(12,63,74,.22)}
+  .pc-upload-big small{display:block;font-size:16.5px;font-weight:700;opacity:.96;margin-top:2px}
+  .pc-upload-big.pc-img{background:linear-gradient(135deg,#1a9e54,#2e9e5b 55%,#0c6b78)}
+  .pc-upload-big:active{transform:scale(.99)}
+  @media(max-width:560px){.pc-upload-cta{grid-template-columns:1fr}.pc-upload-big{font-size:24px;min-height:84px}}
   .pc-confirm{position:fixed;inset:0;z-index:99995;background:rgba(4,47,72,.55);direction:rtl;
     display:flex;align-items:center;justify-content:center;padding:18px;
     font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
@@ -2154,9 +2205,13 @@ function renderItems(okText){
     '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
     '<span class="pc-spacer"></span>' +
-    '<button type="button" class="pc-btn pc-primary" id="pc-new-work" style="font-size:20px">➕ رفع عمل جديد</button></div>';
+    '</div>' +
+    '<div class="pc-upload-cta">' +
+    '<button type="button" class="pc-upload-big" id="pc-new-pres">📽️ رفع PowerPoint / PDF<small>اضغط هنا لاختيار ملف العرض التقديمي</small></button>' +
+    '<button type="button" class="pc-upload-big pc-img" id="pc-new-images">🖼️ رفع صور بعناوين<small>اضغط هنا لاختيار صور النشاط</small></button>' +
+    '</div>';
   if(!state.items.length){
-    html += '<div class="pc-panel pc-empty">لا توجد أعمال محفوظة لهذه اللجنة بعد.<br>اضغط «رفع عمل جديد» لإضافة أول عرض أو مجموعة صور.</div>';
+    html += '<div class="pc-panel pc-empty">لا توجد أعمال محفوظة لهذه اللجنة بعد.<br>اضغط زر «رفع PowerPoint / PDF» أو «رفع صور بعناوين» أعلاه لإضافة أول عمل.</div>';
   } else if(!shownItems.length){
     html += '<div class="pc-panel pc-empty">لا أعمال تطابق بحثك «' + esc(state.query) + '».<br>' +
       '<button type="button" class="pc-btn" id="pc-clear-search2" style="margin-top:12px">مسح البحث وعرض الكل</button></div>';
@@ -2176,7 +2231,8 @@ function renderItems(okText){
     }).join('') + '</div>';
   }
   slot.innerHTML = html;
-  slot.querySelector('#pc-new-work').addEventListener('click', function(){ showUpload('presentation'); });
+  slot.querySelector('#pc-new-pres').addEventListener('click', function(){ showUpload('presentation'); });
+  slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload('images'); });
   var clear2 = slot.querySelector('#pc-clear-search2');
   if(clear2) clear2.addEventListener('click', function(){
     var inp = overlay.querySelector('#pc-search');
@@ -2262,12 +2318,12 @@ function showUpload(tab){
         'placeholder="مثال: اجتماع اللجنة — الفصل الأول" value="' + esc(state.draft.title) + '">' +
       (isPres
         ? '<div class="pc-drop" id="pc-drop" style="margin-top:18px">📂 اسحب ملف العرض هنا أو<br>' +
-            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار ملف PPTX أو PDF</button>' +
+            '<button type="button" class="pc-upload-big" id="pc-pick" style="margin-top:12px;width:100%">📂 اختيار ملف PowerPoint (PPTX) أو PDF<small>اضغط هنا واختر الملف من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept=".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>' +
             '<p class="pc-limits">الحدود قبل الرفع: حجم الملف حتى ' + LIMITS.fileMB + ' ميجابايت، وعدد الشرائح/الصفحات حتى ' + LIMITS.slides +
             '. التحويل يتم داخل متصفحك فقط، وتُضغط الصور تلقائياً قبل الحفظ المركزي.</p></div>'
         : '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
-            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار صور (يمكن اختيار أكثر من صورة)</button>' +
+            '<button type="button" class="pc-upload-big pc-img" id="pc-pick" style="margin-top:12px;width:100%">🖼️ اختيار صور (يمكن اختيار أكثر من صورة)<small>اضغط هنا واختر الصور من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
             '<p class="pc-limits">الحدود قبل الرفع: حتى ' + LIMITS.images + ' صورة في العمل الواحد، وكل صورة أصلية حتى ' + LIMITS.imageMB +
             ' ميجابايت. تُضغط الصور داخل متصفحك فقط قبل الحفظ المركزي، ولكل صورة عنوان تكتبه تحتها.</p></div>') +
