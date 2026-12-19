@@ -786,10 +786,46 @@ function cleanScore(v){
   v=Number(v);
   return (isNaN(v)||v<0||v>100)?null:v;
 }
-function normalizeState(data){
-  if(!data) return null;
+function validScoreValue(v){
+  return v===null||v===undefined||v===""||(typeof v==="number"&&isFinite(v)&&v>=0&&v<=100);
+}
+function validClasses(classes, scoreKeys){
+  if(!Array.isArray(classes)||classes.length!==6) return false;
+  var seen={};
+  for(var i=0;i<classes.length;i++){
+    var c=classes[i];
+    if(!c||typeof c!=="object"||Array.isArray(c)) return false;
+    var g=Number(c.grade);
+    if([5,6,7,8,9,10].indexOf(g)===-1||seen[g]||!Array.isArray(c.students)) return false;
+    seen[g]=true;
+    for(var j=0;j<c.students.length;j++){
+      var s=c.students[j];
+      if(!s||typeof s!=="object"||Array.isArray(s)) return false;
+      for(var k=0;k<scoreKeys.length;k++){
+        if(!validScoreValue(s[scoreKeys[k]])) return false;
+      }
+    }
+  }
+  return true;
+}
+function normalizeState(data, strict){
+  if(!data||typeof data!=="object") return null;
   var classes=Array.isArray(data)?data:data.classes;
   if(!Array.isArray(classes)) return null;
+  if(strict){
+    /* استيراد JSON: لا يُقبل إلا ملف كامل من المنصة بالصفوف الستة،
+       حتى لا يمسح ملف ناقص أو خاطئ بيانات المستخدم */
+    if(Array.isArray(data)) return null;
+    if(!validClasses(classes,["score","scoreOther"])) return null;
+    var y=Number(data.yearStart);
+    if(!isFinite(y)||y<2000||y>2100) return null;
+    if(data.prevYear!==null&&data.prevYear!==undefined){
+      if(typeof data.prevYear!=="object"||Array.isArray(data.prevYear)) return null;
+      if(!validClasses(data.prevYear.classes,["score1","score2"])) return null;
+      var py=Number(data.prevYear.yearStart);
+      if(!isFinite(py)||py<2000||py>2100) return null;
+    }
+  }
   var clean=[5,6,7,8,9,10].map(function(g){
     var found=classes.find(function(c){return Number(c.grade)===g;});
     var students=(found&&Array.isArray(found.students)?found.students:[]).map(function(s,i){
@@ -798,7 +834,7 @@ function normalizeState(data){
                score:cleanScore(s.score),
                scoreOther:cleanScore(s.scoreOther) };
     });
-    return { grade:g, section:1, students:students };
+    return { grade:g, section:(found&&Number(found.section)>0)?Number(found.section):1, students:students };
   });
   var prev=null;
   if(data.prevYear&&Array.isArray(data.prevYear.classes)){
@@ -1808,7 +1844,7 @@ document.getElementById("importJson").addEventListener("change",function(){
   reader.onload=function(){
     try{
       var data=JSON.parse(reader.result);
-      var clean=normalizeState(data);
+      var clean=normalizeState(data,true);
       if(!clean) throw new Error("bad");
       pushHistory();
       state=clean;
