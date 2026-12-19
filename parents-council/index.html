@@ -1490,6 +1490,42 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   .pc-v-all.pc-v-full .pc-v-card span{padding:10px 16px 16px;font-size:25px;margin:0}
   #pc-v-close{font-size:20px;font-weight:900;background:#c62828;color:#fff;border-color:#fff}
   @media(max-width:640px){.pc-v-top{padding:6px 8px;gap:5px}.pc-v-top .pc-v-title{font-size:17px;min-width:0}.pc-v-controls{gap:4px}.pc-v-btn,.pc-v-mode{font-size:14.5px;padding:5px 10px}#pc-v-speed,#pc-v-zoom-reset,.pc-v-zoomval{display:none}.pc-v-slide{padding:14px 12px;border-radius:0}.pc-v-all.pc-v-full .pc-v-card img{height:calc(100dvh - 150px)}}
+
+  /* إصلاح 2026-12-19 (٢): طريقتا عرض واضحتان فقط + صورة كاملة بلا قص */
+  .pc-v-methods{display:flex;gap:8px;padding:8px 10px;background:rgba(2,40,60,.55)}
+  .pc-v-method{flex:1;font:inherit;font-size:20px;font-weight:900;line-height:1.35;cursor:pointer;
+    border:3px solid rgba(255,255,255,.75);border-radius:18px;padding:10px 8px;background:rgba(255,255,255,.14);color:#fff}
+  .pc-v-method small{display:block;font-size:15px;font-weight:700;opacity:.92}
+  .pc-v-method.pc-on{background:#ffb300;border-color:#fff;color:#3a2a00;box-shadow:0 12px 30px rgba(0,35,60,.45)}
+  .pc-viewer[data-mode="large"] .pc-v-bottom{display:block;padding:4px 10px 8px}
+  .pc-viewer[data-mode="large"] .pc-v-count{margin:0;font-size:17px}
+  .pc-viewer[data-mode="large"] .pc-v-thumbs.pc-v-gallery{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px}
+  .pc-viewer[data-mode="large"] .pc-v-gallery .pc-v-thumb{flex:none;width:104px;height:70px;min-height:0;padding:3px}
+  .pc-viewer[data-mode="large"] .pc-v-gallery .pc-v-thumb img{height:100%}
+  .pc-viewer[data-mode="large"] .pc-v-gallery .pc-v-thumb span{display:none}
+  .pc-viewer[data-mode="large"] .pc-v-thumb{flex:none;width:104px;height:70px;padding:3px}
+  .pc-viewer[data-mode="large"] .pc-v-thumb img{width:100%;height:100%;object-fit:cover}
+  .pc-v-all.pc-v-full .pc-v-card img{height:auto;max-height:calc(100dvh - 235px);min-height:0;object-fit:contain}
+  .pc-v-all.pc-v-full .pc-v-card{border-bottom:10px solid rgba(255,255,255,.25)}
+  @media(max-width:640px){.pc-v-method{font-size:17.5px;padding:8px 4px}.pc-v-method small{font-size:13.5px}
+    .pc-v-all.pc-v-full .pc-v-card img{height:auto;max-height:calc(100dvh - 245px)}}
+
+  /* عرض الكل احترافياً: عنوان الفعالية في شريط أعلى وتحتها الصورة كاملة */
+  .pc-v-all.pc-v-full{gap:20px;padding:16px 12px 32px}
+  .pc-v-all.pc-v-full .pc-v-card{background:#fff;color:#0d3a4a;border:3px solid transparent;border-radius:26px;
+    overflow:hidden;padding:0;text-align:right;box-shadow:0 26px 60px rgba(0,35,60,.48)}
+  .pc-v-all.pc-v-full .pc-v-card.pc-on{border-color:#ffb300}
+  .pc-v-card-head{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;
+    background:linear-gradient(135deg,#01579b,#0c7a8a)}
+  .pc-v-card-head i{flex:none;width:44px;height:44px;border-radius:50%;background:#ffb300;color:#3a2a00;
+    font-style:normal;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(0,35,60,.35)}
+  .pc-v-card-head b{font-size:24px;font-weight:900;line-height:1.45;word-break:break-word}
+  .pc-v-all.pc-v-full .pc-v-card img{width:100%;height:auto;max-height:calc(100dvh - 320px);min-height:0;
+    object-fit:contain;background:#eef7fc;border-radius:0}
+  .pc-v-card-sub{display:block;padding:12px 16px 4px;font-size:21px;font-weight:800;color:#01579b;line-height:1.55}
+  .pc-v-all.pc-v-full .pc-v-card small{display:block;padding:2px 16px 16px;font-size:17.5px;color:#56707c;line-height:1.75}
+  @media(max-width:640px){.pc-v-card-head b{font-size:21px}.pc-v-all.pc-v-full .pc-v-card img{max-height:calc(100dvh - 330px)}}
 </style>
 
 <button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
@@ -1607,7 +1643,7 @@ function decorHtml(){
   }).join('') + '</div>';
 }
 var PLEDGE = 'تعهد الخصوصية: الصور والعروض المرفوعة لا تُسرَّب ولا تُعالج بالذكاء الاصطناعي؛ تُحوَّل داخل متصفحك فقط، وتُحفظ في خادم المجلس المركزي ونسخة على جهازك لتعمل دون إنترنت، ولا تظهر إلا برمز لجنة صاحبها أو رمز المشرف العام.';
-var LIMITS = { fileMB:25, slides:60, images:40, imageMB:15, payloadMB:20 };
+var LIMITS = { fileMB:100, slides:60, images:40, imageMB:30, payloadMB:20 };
 var JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 var PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1868,6 +1904,38 @@ function blobToDataURL(blob){
 }
 
 
+
+/* ضغط تلقائي متدرج: مهما كبر الملف الأصلي، تُصغّر صور الشرائح خطوة خطوة
+   حتى يناسب العمل حد الحفظ المركزي، دون أن يفعل المستخدم شيئاً. */
+function slidesMB(slides){
+  var n = 0;
+  slides.forEach(function(s){ n += (s.image ? s.image.length : 0) + (s.title || '').length + ((s.lines || []).join('')).length; });
+  return n / 1048576;
+}
+function shrinkSlides(slides, onStatus){
+  var target = LIMITS.payloadMB - 1;
+  var steps = [[1100,0.78],[900,0.72],[720,0.66],[560,0.60],[440,0.55],[340,0.50]];
+  var chain = Promise.resolve();
+  steps.forEach(function(step){
+    chain = chain.then(function(){
+      if(slidesMB(slides) <= target) return;
+      if(onStatus) onStatus('العمل كبير — جارٍ ضغط صوره تلقائياً داخل متصفحك (الحجم الآن ' +
+        slidesMB(slides).toFixed(1) + ' ميجابايت)…');
+      var inner = Promise.resolve();
+      slides.forEach(function(s){
+        if(!s.image) return;
+        inner = inner.then(function(){
+          return compressImageSource(s.image, step[0], step[1]).then(function(jpeg){
+            if(jpeg.length < s.image.length) s.image = jpeg;
+          }).catch(function(){});
+        });
+      });
+      return inner;
+    });
+  });
+  return chain.then(function(){ return slides; });
+}
+
 /* ===== تحليل PPTX داخل المتصفح ===== */
 /* فك ZIP/PPTX بمحرك المتصفح نفسه — بلا مكتبة خارجية وبلا إنترنت */
 function unzipNative(file){
@@ -1881,10 +1949,14 @@ function unzipNative(file){
     if(eocd < 0) throw new Error('bad-zip');
     var count = dv.getUint16(eocd + 10, true);
     var off = dv.getUint32(eocd + 16, true);
-    var entries = {}, jobs = [];
+    if(count === 0xffff || off === 0xffffffff) throw new Error('zip64');
+    /* فك كسول: لا نفك إلا الشريحة/الصورة المطلوبة فعلاً، فلا تنفجر الذاكرة
+       مع PowerPoint كبير مليء بصور وفيديوهات لا نحتاجها كلها. */
+    var entries = {};
     var dec = new TextDecoder('utf-8');
     for(var n = 0; n < count; n++){
       if(dv.getUint32(off, true) !== 0x02014b50) break;
+      var flags = dv.getUint16(off + 8, true);
       var method = dv.getUint16(off + 10, true);
       var compSize = dv.getUint32(off + 20, true);
       var nameLen = dv.getUint16(off + 28, true);
@@ -1892,34 +1964,38 @@ function unzipNative(file){
       var commentLen = dv.getUint16(off + 32, true);
       var localOff = dv.getUint32(off + 42, true);
       var name = dec.decode(bytes.subarray(off + 46, off + 46 + nameLen));
-      (function(name, method, compSize, localOff){
-        jobs.push(Promise.resolve().then(function(){
-          var lnLen = dv.getUint16(localOff + 26, true);
-          var leLen = dv.getUint16(localOff + 28, true);
-          var start = localOff + 30 + lnLen + leLen;
-          var comp = bytes.subarray(start, start + compSize);
-          if(method === 0){ entries[name] = comp.slice(); return; }
-          if(method !== 8) return;
-          var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-          return new Response(stream).arrayBuffer().then(function(ab){ entries[name] = new Uint8Array(ab); });
-        }).catch(function(){}));
-      })(name, method, compSize, localOff);
+      var lnLen = dv.getUint16(localOff + 26, true);
+      var leLen = dv.getUint16(localOff + 28, true);
+      var start = localOff + 30 + lnLen + leLen;
+      entries[name] = {method:method, flags:flags, comp:bytes.subarray(start, start + compSize), data:null};
       off += 46 + nameLen + extraLen + commentLen;
     }
-    return Promise.all(jobs).then(function(){
-      if(!Object.keys(entries).length) throw new Error('bad-zip');
-      return {
-        files: entries,
-        file: function(name){
-          if(!entries[name]) return null;
-          return { async: function(kind){
-            if(kind === 'string') return Promise.resolve(new TextDecoder('utf-8').decode(entries[name]));
-            if(kind === 'blob') return Promise.resolve(new Blob([entries[name]]));
-            return Promise.resolve(entries[name]);
-          }};
-        }
-      };
-    });
+    if(!Object.keys(entries).length) throw new Error('bad-zip');
+    function inflate(entry){
+      if(entry.data) return Promise.resolve(entry.data);
+      if(entry.flags & 1) return Promise.reject(new Error('encrypted'));
+      var p;
+      if(entry.method === 0) p = Promise.resolve(entry.comp.slice());
+      else if(entry.method === 8){
+        var stream = new Blob([entry.comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        p = new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+      } else return Promise.reject(new Error('zip-method'));
+      return p.then(function(data){ entry.data = data; entry.comp = null; return data; });
+    }
+    return {
+      files: entries,
+      file: function(name){
+        var entry = entries[name];
+        if(!entry) return null;
+        return { async: function(kind){
+          return inflate(entry).then(function(data){
+            if(kind === 'string') return new TextDecoder('utf-8').decode(data);
+            if(kind === 'blob') return new Blob([data]);
+            return data;
+          });
+        }};
+      }
+    };
   });
 }
 
@@ -2273,7 +2349,7 @@ function renderItems(okText){
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
     '<span class="pc-spacer"></span>' +
     '</div>' +
-    '<button type="button" class="pc-view-all-btn" id="pc-view-all">👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small></button>' +
+    '<button type="button" class="pc-view-all-btn" id="pc-view-all">👁️ عرض الكل<small>كل صور فعاليات اللجنة مرة واحدة — عنوان الفعالية وتحته صورتها</small></button>' +
     '<div class="pc-upload-cta">' +
     '<button type="button" class="pc-upload-big" id="pc-new-pres">📽️ رفع PowerPoint / PDF<small>اضغط هنا لاختيار ملف العرض التقديمي</small></button>' +
     '<button type="button" class="pc-upload-big pc-img" id="pc-new-images">🖼️ رفع صور بعناوين<small>اضغط هنا لاختيار صور النشاط</small></button>' +
@@ -2391,8 +2467,8 @@ function showUpload(tab){
         ? '<div class="pc-drop" id="pc-drop" style="margin-top:18px">📂 اسحب ملف العرض هنا أو<br>' +
             '<button type="button" class="pc-upload-big" id="pc-pick" style="margin-top:12px;width:100%">📂 اختيار ملف PowerPoint (PPTX) أو PDF<small>اضغط هنا واختر الملف من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept=".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>' +
-            '<p class="pc-limits">الحدود قبل الرفع: حجم الملف حتى ' + LIMITS.fileMB + ' ميجابايت، وعدد الشرائح/الصفحات حتى ' + LIMITS.slides +
-            '. التحويل يتم داخل متصفحك فقط، وتُضغط الصور تلقائياً قبل الحفظ المركزي.</p></div>'
+            '<p class="pc-limits">حتى لو كان ملف PowerPoint كبيراً ارفعه كما هو (حتى ' + LIMITS.fileMB + ' ميجابايت، وعدد الشرائح/الصفحات حتى ' + LIMITS.slides +
+            ') — ستُضغط صوره تلقائياً داخل متصفحك فقط قبل الحفظ المركزي، فلا تحتاج تصغيره بنفسك.</p></div>'
         : '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
             '<button type="button" class="pc-upload-big pc-img" id="pc-pick" style="margin-top:12px;width:100%">🖼️ اختيار صور (يمكن اختيار أكثر من صورة)<small>اضغط هنا واختر الصور من جهازك</small></button>' +
             '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
@@ -2454,15 +2530,17 @@ function handlePresentationFile(file){
     return;
   }
   if(file.size > LIMITS.fileMB * 1048576){
-    upError('الملف كبير جداً: حجمه ' + mb(file.size) + ' ميجابايت والحد الأقصى ' + LIMITS.fileMB +
-      ' ميجابايت. قلّل حجم الصور داخل العرض أو قسّمه جزأين ثم حاول مرة أخرى. لم يُرفع شيء.');
+    upError('الملف أكبر من الحد الأقصى: حجمه ' + mb(file.size) + ' ميجابايت والحد ' + LIMITS.fileMB +
+      ' ميجابايت. قسّمه جزأين ثم ارفع كل جزء عملاً منفصلاً. لم يُرفع شيء.');
     return;
   }
   if(!file.size){ upError('الملف فارغ (حجمه صفر). اختر ملفاً صحيحاً.'); return; }
-  upBusy('جارٍ تحويل ' + (isPdf ? 'صفحات PDF' : 'شرائح العرض') + ' داخل متصفحك…');
+  upBusy((file.size > 25*1048576 ? 'ملف كبير (' + mb(file.size) + ' ميجابايت) — جارٍ تحويله وضغط صوره تلقائياً داخل متصفحك، قد يأخذ وقتاً… ' : 'جارٍ تحويل ' + (isPdf ? 'صفحات PDF' : 'شرائح العرض') + ' داخل متصفحك…'));
   var parse = isPdf ? parsePdf : parsePptx;
   parse(file, function(n, total){
     upBusy('جارٍ تحويل ' + (isPdf ? 'الصفحة ' : 'الشريحة ') + n + ' من ' + total + ' داخل متصفحك…');
+  }).then(function(slides){
+    return shrinkSlides(slides, upBusy).then(function(){ return slides; });
   }).then(function(slides){
     state.draft.slides = slides;
     if(!state.draft.title.trim()){
@@ -2471,7 +2549,8 @@ function handlePresentationFile(file){
       if(t) t.value = state.draft.title;
     }
     upStatus(banner('info','تم تحويل ' + slides.length + (isPdf ? ' صفحة' : ' شريحة') +
-      ' داخل متصفحك. راجع المعاينة والعنوان، ثم اضغط «حفظ مركزياً». لم يُحفظ شيء بعد.'));
+      ' داخل متصفحك وضُغطت الصور تلقائياً: حجم ملفك الأصلي ' + mb(file.size) + ' ميجابايت، وحجم العمل بعد الضغط ' +
+      slidesMB(slides).toFixed(1) + ' ميجابايت. راجع المعاينة والعنوان، ثم اضغط «حفظ مركزياً». لم يُحفظ شيء بعد.'));
     renderDraft();
   }).catch(function(err){
     upError(err && err.message ? err.message : 'تعذّر تحويل هذا الملف. تأكد أنه غير تالف وحاول مرة أخرى.');
@@ -2513,6 +2592,8 @@ function handleImageFiles(files){
     });
   });
   chain.then(function(){
+    return shrinkSlides(state.draft.slides, upBusy);
+  }).then(function(){
     var text = 'أُضيفت ' + added + ' صورة بعد ضغطها داخل متصفحك. اكتب عنواناً تحت كل صورة ورتّبها، ثم اضغط «حفظ مركزياً». لم يُحفظ شيء بعد.';
     if(problems.length) text += ' لم تُقبل: ' + problems.join('؛ ') + '.';
     upStatus(banner(problems.length ? 'err' : 'info', text));
@@ -2686,10 +2767,10 @@ function openAllImages(btn){
       if(!item || !item.slides) return;
       cacheItem(item);
       item.slides.forEach(function(s){
-        if(s.image) slides.push({image:s.image, title:(item.title ? item.title + ' — ' : '') + (s.title || '')});
+        if(s.image) slides.push({image:s.image, title:(s.title || ''), eventTitle:(item.title || ''), lines:(s.lines || [])});
       });
     });
-    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.innerHTML = '👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small>'; }
+    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.innerHTML = '👁️ عرض الكل<small>كل صور فعاليات اللجنة مرة واحدة — عنوان الفعالية وتحته صورتها</small>'; }
     if(!slides.length){
       var slot = overlay.querySelector('#pc-list-slot');
       if(slot) slot.insertAdjacentHTML('afterbegin', banner('err','لا توجد صور في أعمال هذه اللجنة بعد.'));
@@ -2703,21 +2784,16 @@ function openAllImages(btn){
 var viewer = {item:null, idx:0, timer:null, speed:4000, zoom:1, panX:0, panY:0, mode:'large'};
 function showViewer(item){
   closeViewer();
-  viewer.item = item; viewer.idx = 0; viewer.mode = 'large';
+  viewer.item = item; viewer.idx = 0;
+  try{ viewer.mode = (localStorage.getItem('pc-view-method') === 'all') ? 'all' : 'large'; }
+  catch(e){ viewer.mode = 'large'; }
   var isImg = item.type === 'images';
   viewer.zoom = 1; viewer.panX = 0; viewer.panY = 0;
   viewerEl = el(
-    '<div class="pc-viewer" data-mode="large" role="dialog" aria-modal="true" aria-label="' + esc(item.title || 'عرض العمل') + '">' +
+    '<div class="pc-viewer" data-mode="' + viewer.mode + '" role="dialog" aria-modal="true" aria-label="' + esc(item.title || 'عرض العمل') + '">' +
       '<div class="pc-v-top">' +
         '<p class="pc-v-title">' + (isImg ? '🖼️ ' : '📽️ ') + esc(item.title || '') + '</p>' +
         '<div class="pc-v-controls">' +
-          '<div class="pc-v-modes" role="group" aria-label="طريقة العرض">' +
-            '<button type="button" class="pc-v-mode pc-on" data-pc-mode="large">🖼️ عرض كبير</button>' +
-            '<button type="button" class="pc-v-mode" data-pc-mode="grid">▦ معرض شبكي</button>' +
-            '<button type="button" class="pc-v-mode" data-pc-mode="film">🎞️ شريط فيلمي</button>' +
-            '<button type="button" class="pc-v-mode" data-pc-mode="vertical">↕ عمودي</button>' +
-            '<button type="button" class="pc-v-mode" data-pc-mode="all">👁️ عرض الكل</button>' +
-          '</div>' +
           '<button type="button" class="pc-v-btn" id="pc-v-auto" aria-pressed="false">▶ تشغيل تلقائي</button>' +
           '<select class="pc-v-speed" id="pc-v-speed" aria-label="سرعة التشغيل التلقائي" title="سرعة التشغيل التلقائي">' +
             '<option value="2000">سريع: ثانيتان</option>' +
@@ -2731,6 +2807,10 @@ function showViewer(item){
           '<button type="button" class="pc-v-btn" id="pc-v-full" title="ملء الشاشة (F)">⛶ ملء الشاشة</button>' +
           '<button type="button" class="pc-v-btn" id="pc-v-close">✕ إغلاق العرض</button>' +
         '</div>' +
+      '</div>' +
+      '<div class="pc-v-methods" role="group" aria-label="اختر طريقة العرض">' +
+        '<button type="button" class="pc-v-method' + (viewer.mode==='large' ? ' pc-on' : '') + '" data-pc-mode="large">① الطريقة الأولى: صورة واحدة كبيرة<small>تنقّل بالأسهم أو السحب — وفيها التشغيل التلقائي</small></button>' +
+        '<button type="button" class="pc-v-method' + (viewer.mode==='all' ? ' pc-on' : '') + '" data-pc-mode="all">② الطريقة الثانية: كل الصور تحت بعض<small>عنوان كل فعالية وتحته صورتها كاملة — مرّر لأسفل</small></button>' +
       '</div>' +
       '<div class="pc-v-progress"><i id="pc-v-bar"></i></div>' +
       '<div class="pc-v-stage" id="pc-v-stage">' +
@@ -2871,6 +2951,9 @@ function goTo(i){
 }
 function setMode(mode){
   viewer.mode = mode;
+  if(mode === 'large' || mode === 'all'){
+    try{ localStorage.setItem('pc-view-method', mode); }catch(e){}
+  }
   if(viewerEl){
     viewerEl.setAttribute('data-mode', mode);
     viewerEl.querySelectorAll('[data-pc-mode]').forEach(function(b){
@@ -2884,10 +2967,13 @@ function renderAll(slot, vertical){
   slot.innerHTML = '<div class="pc-v-all' + (viewer.mode === 'all' ? ' pc-v-full' : vertical ? ' pc-v-vert' : '') + '">' +
     item.slides.map(function(s, i){
       var cap = s.title || ((item.type === 'images' ? 'صورة ' : 'شريحة ') + (i+1));
+      var head = s.eventTitle || cap;
+      var sub = (s.eventTitle && s.title) ? s.title : '';
       return '<button type="button" class="pc-v-card' + (i === viewer.idx ? ' pc-on' : '') +
         '" data-pc-card="' + i + '">' +
-        (s.image ? '<img loading="lazy" decoding="async" src="' + s.image + '" alt="">' : '') +
-        '<span>' + esc(cap) + '</span>' +
+        '<span class="pc-v-card-head"><i>' + (i+1) + '</i><b>' + esc(head) + '</b></span>' +
+        (s.image ? '<img loading="lazy" decoding="async" src="' + s.image + '" alt="' + esc(head) + '">' : '') +
+        (sub ? '<span class="pc-v-card-sub">' + esc(sub) + '</span>' : '') +
         (s.lines && s.lines.length ? '<small>' + esc(s.lines.join(' • ')) + '</small>' : '') +
         '</button>';
     }).join('') + '</div>';
@@ -2927,7 +3013,7 @@ function renderSlide(){
   });
 }
 function startAutoTimer(){
-  if(viewer.mode !== 'large' && viewer.mode !== 'film') setMode('large');
+  if(viewer.mode !== 'large') setMode('large');
   if(viewer.idx >= viewer.item.slides.length - 1){ viewer.idx = 0; renderSlide(); }
   viewer.timer = setInterval(function(){
     viewer.idx = (viewer.idx + 1) % viewer.item.slides.length;
@@ -2974,6 +3060,8 @@ window.PCCommittees = {
   close: closeSection,
   _parsePptx: parsePptx,
   _parsePdf: parsePdf,
+  _shrinkSlides: shrinkSlides,
+  _slidesMB: slidesMB,
   _limits: LIMITS
 };
 })();
