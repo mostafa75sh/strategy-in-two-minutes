@@ -306,6 +306,14 @@ body.gate-locked{overflow:hidden}
 .entry-btn{display:inline-block;border:0;cursor:pointer;background:var(--primary);color:#fff;font-family:inherit;
   font-size:1.45rem;font-weight:800;padding:16px 72px;border-radius:12px}
 .entry-btn:hover,.entry-btn:focus-visible{background:#146a92}
+.pin-step[hidden],.entry-btn[hidden]{display:none}
+.pin-label{display:block;margin:0 0 14px;font-size:1.25rem;font-weight:800;color:var(--ink)}
+.pin-input{display:block;width:100%;max-width:300px;margin:0 auto 18px;padding:14px 18px;text-align:center;
+  direction:ltr;font-family:inherit;font-size:2rem;font-weight:800;letter-spacing:.45em;color:var(--ink);
+  background:var(--bg);border:2px solid var(--line);border-radius:12px;outline:none}
+.pin-input:focus{border-color:var(--primary)}
+.pin-error{margin:0 0 18px;font-size:1.15rem;font-weight:800;color:#b3261e}
+.pin-error[hidden]{display:none}
 
 /* ===== الشريط الأمني والأزرار الثابتة ===== */
 .security-ticker{position:fixed;inset-inline:0;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -471,17 +479,42 @@ body.print-mode{padding-bottom:0}
     <h2 id="entryGateTitle">خصوصية بيانات الطلاب</h2>
     <p>لم تتم معالجة أسماء الطلاب أو بياناتهم بالذكاء الاصطناعي، واقتصرت المعالجة على الدرجات فقط.</p>
     <button type="button" class="entry-btn" id="entryGateBtn">اضغط هنا</button>
+    <form class="pin-step" id="pinStep" hidden novalidate>
+      <label class="pin-label" for="pinInput">أدخل رمز الدخول</label>
+      <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off"
+             maxlength="8" aria-describedby="pinError" placeholder="••••">
+      <p class="pin-error" id="pinError" role="alert" hidden>رمز الدخول غير صحيح، حاول مرة أخرى.</p>
+      <button type="submit" class="entry-btn" id="pinBtn">دخول المنصة</button>
+    </form>
   </div>
 </div>
 <script>
 (function(){
   var gate=document.getElementById('entryGate');
   var btn=document.getElementById('entryGateBtn');
+  var form=document.getElementById('pinStep');
+  var input=document.getElementById('pinInput');
+  var error=document.getElementById('pinError');
   btn.focus();
   btn.addEventListener('click',function(){
-    gate.hidden=true;
-    document.body.classList.remove('gate-locked');
+    btn.hidden=true;
+    form.hidden=false;
+    input.focus();
   });
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var code=input.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).trim();
+    if(code==='1122'){
+      error.hidden=true;
+      gate.hidden=true;
+      document.body.classList.remove('gate-locked');
+    }else{
+      error.hidden=false;
+      input.value='';
+      input.focus();
+    }
+  });
+  input.addEventListener('input',function(){error.hidden=true;});
 })();
 </script>
 
