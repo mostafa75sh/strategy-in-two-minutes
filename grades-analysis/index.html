@@ -113,6 +113,21 @@ section{margin-top:56px;scroll-margin-top:84px}
 .ring .rv small{font-size:.66rem;color:var(--muted);font-weight:700}
 .verdict{display:inline-block;border-radius:999px;padding:2px 14px;font-weight:900;color:#fff;background:var(--green)}
 .verdict.mid{background:var(--amber);color:#3a2703}.verdict.low{background:var(--coral)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+.big3 .b3{background:var(--surface2);border:2px solid var(--line);border-top:6px solid var(--c,var(--teal2));border-radius:16px;padding:14px 8px;text-align:center}
+.big3 .b3 .bv{font-size:2.5rem;font-weight:900;line-height:1.15}
+.big3 .b3 .bl{font-size:1.02rem;font-weight:900;color:var(--muted)}
+.big3 .b3.min{border-top-color:var(--coral)} .big3 .b3.mean{border-top-color:var(--amber)}
+.dash-big3{display:grid;gap:10px}
+.dash-big3 .row3{display:grid;grid-template-columns:130px repeat(3,1fr);gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+.dash-big3 .cls3{font-size:1.25rem;font-weight:900}
+.dash-big3 .cell3{text-align:center}
+.dash-big3 .cell3 .cv{font-size:2.3rem;font-weight:900;line-height:1.15}
+.dash-big3 .cell3 .cl{font-weight:900;color:var(--muted)}
+.stat.hero{border:2.5px solid var(--teal2);background:var(--surface)}
+.stat.hero .sv{font-size:2.6rem}
+.stat.hero .sl{font-size:1rem;font-weight:900;color:var(--ink)}
+@media(max-width:600px){.big3 .b3 .bv{font-size:1.9rem}.dash-big3 .row3{grid-template-columns:84px repeat(3,1fr);gap:6px;padding:10px}.dash-big3 .cell3 .cv{font-size:1.6rem}.dash-big3 .cls3{font-size:1rem}}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .mini div{background:var(--surface2);border-radius:10px;padding:7px 4px;text-align:center}
 .mini .mv{font-weight:900;font-size:1.3rem;line-height:1.25}
@@ -398,6 +413,7 @@ body.gate-locked{overflow:hidden}
   <section id="dashboard">
     <div class="sec-head"><h2>لوحة المؤشرات Dashboard</h2><p>رسوم متنوعة تتحدث لحظياً مع تعديل أي درجة</p></div>
     <div class="dash-grid">
+      <div class="dash-card" style="grid-column:1/-1"><h3>أعلى درجة • أقل درجة • المتوسط — كل صف</h3><div id="dashBig3" class="dash-big3"></div></div>
       <div class="dash-card"><h3>متوسط كل صف — أعمدة ثلاثية الأبعاد</h3><div id="dashBars"></div></div>
       <div class="dash-card"><h3>مؤشر الإتقان الكلي — عداد</h3><div id="dashGauge"></div></div>
       <div class="dash-card" style="grid-column:1/-1"><h3>نسبة الحاصلين على 100 — أشرطة أفقية</h3><div id="dashHbars"></div></div>
@@ -699,10 +715,13 @@ function renderPlot(list){
 function renderCards(list){
   document.getElementById("cards").innerHTML = list.map(function(x){
     var st=x.st, color=GRADE_COLORS[x.c.grade], v=verdict(st);
+    var big3='<div class="big3">'
+      +'<div class="b3 max"><div class="bv num">'+fmt(st.max,0)+'</div><div class="bl">أعلى درجة</div></div>'
+      +'<div class="b3 min"><div class="bv num">'+fmt(st.min,0)+'</div><div class="bl">أقل درجة</div></div>'
+      +'<div class="b3 mean"><div class="bv num">'+fmt2(st.mean)+'</div><div class="bl">المتوسط</div></div></div>';
     var mini=[
-      [st.n,"طالباً"],[fmt2(st.mean),"المتوسط"],[fmt(st.median,1),"الوسيط"],
+      [st.n,"طالباً"],[fmt(st.median,1),"الوسيط"],
       [st.modes.length?st.modes.join("، "):"—","المنوال"],
-      [fmt(st.max,0),"الأعلى"],[fmt(st.min,0),"الأقل"],
       [fmt(st.range,0),"الفجوة"],[fmt2(st.std),"الانحراف المعياري"]
     ].map(function(m){
       return '<div><div class="mv num">'+m[0]+'</div><div class="ml">'+m[1]+'</div></div>';
@@ -712,7 +731,7 @@ function renderCards(list){
       +'<div class="meta">شعبة 1 • '+st.total+' طالباً بالرموز'+(st.total!==st.n?' • أُدخلت '+st.n+' درجة':'')+'</div>'
       +'<span class="verdict '+v.cls+'">'+v.text+'</span></div>'
       +'<div class="ring">'+ringSVG(st.masteryPct,color)+'</div></div>'
-      +'<div class="mini">'+mini+'</div>'
+      +big3+'<div class="mini" style="grid-template-columns:repeat(5,1fr)">'+mini+'</div>'
       +'<p style="margin:0 0 6px;font-weight:800">المتقنون: <span class="num">'+st.masteryCount+' / '+st.n+'</span>'
       +' &nbsp;•&nbsp; درجات كاملة 100: <span class="num">'+st.perfect+'</span></p>'
       +'<div class="bands">'+bandsHTML(st,color)+'</div>'
@@ -745,12 +764,12 @@ function renderDetail(){
   renderChips();
   var c=cls(selected), st=stats(c), color=GRADE_COLORS[selected], v=verdict(st);
   var items=[
+    [fmt(st.max,0),"أعلى درجة",1],
+    [fmt(st.min,0),"أقل درجة",1],
+    [fmt2(st.mean),"المتوسط (الوسط الحسابي)",1],
     [st.n+" / "+st.total,"درجات مُدخلة / طلاب الصف"],
-    [fmt2(st.mean),"الوسط الحسابي (المتوسط)"],
     [fmt(st.median,1),"الوسيط"],
     [(st.modes.length?st.modes.join("، "):"—"),"المنوال"+(st.n?" (تكرر "+st.modeFreq+" مرة)":"")],
-    [fmt(st.max,0),"أعلى درجة"],
-    [fmt(st.min,0),"أقل درجة"],
     [fmt(st.range,0),"الفجوة (الأعلى − الأقل)"],
     [fmt2(st.std),"الانحراف المعياري"],
     [st.masteryCount,"عدد المتقنين (75 فأكثر)"],
@@ -761,7 +780,7 @@ function renderDetail(){
     +'<h3 style="margin:0;font-size:1.4rem;font-weight:900;color:'+color+'">الصف '+GRADE_NAMES[selected]+' — شعبة 1</h3>'
     +'<span class="verdict '+v.cls+'">'+v.text+'</span></div>'
     +'<div class="stat-grid">'+items.map(function(m){
-      return '<div class="stat"><div class="sv num">'+m[0]+'</div><div class="sl">'+m[1]+'</div></div>';
+      return '<div class="stat'+(m[2]?' hero':'')+'"><div class="sv num">'+m[0]+'</div><div class="sl">'+m[1]+'</div></div>';
     }).join("")+'</div>';
   document.getElementById("detailBands").innerHTML = bandsHTML(st,color);
 
@@ -967,6 +986,12 @@ var DASH_COLS=["#7AA5A0","#93B8A4","#B9C6A6","#D9B98A","#A3B8CC","#7E97B8"];
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=Math.min(255,((n>>16)&255)*f),g=Math.min(255,((n>>8)&255)*f),b=Math.min(255,(n&255)*f);return "rgb("+r+","+g+","+b+")";}
 function renderDashboard(list){
   var d=list.filter(function(x){return x.st.n;}); if(!d.length)return;
+  document.getElementById("dashBig3").innerHTML=d.map(function(x){
+    return '<div class="row3"><div class="cls3">الصف '+GRADE_NAMES[x.c.grade]+'</div>'
+      +'<div class="cell3"><div class="cv num">'+fmt(x.st.max,0)+'</div><div class="cl">أعلى درجة</div></div>'
+      +'<div class="cell3"><div class="cv num">'+fmt(x.st.min,0)+'</div><div class="cl">أقل درجة</div></div>'
+      +'<div class="cell3"><div class="cv num">'+fmt2(x.st.mean)+'</div><div class="cl">المتوسط</div></div></div>';
+  }).join("");
   // 3D bars + arrow
   var W=640,H=300,bw=52,gap=W/d.length,pts=[],svg='<svg class="dash-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="أعمدة متوسط كل صف">';
   svg+='<ellipse cx="'+W/2+'" cy="'+(H-42)+'" rx="'+(W/2-8)+'" ry="24" fill="#d7dee2"/><ellipse cx="'+W/2+'" cy="'+(H-47)+'" rx="'+(W/2-8)+'" ry="24" fill="#f1f5f7"/>';
