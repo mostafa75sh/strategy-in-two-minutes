@@ -314,6 +314,7 @@ body.gate-locked{overflow:hidden}
 .pin-input:focus{border-color:var(--primary)}
 .pin-error{margin:0 0 18px;font-size:1.15rem;font-weight:800;color:#b3261e}
 .pin-error[hidden]{display:none}
+.pin-note{margin:-4px 0 16px;font-size:1.05rem;line-height:1.7;color:var(--muted)}
 
 /* ===== الشريط الأمني والأزرار الثابتة ===== */
 .security-ticker{position:fixed;inset-inline:0;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -576,6 +577,7 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
     <button type="button" class="entry-btn" id="entryGateBtn">اضغط هنا</button>
     <form class="pin-step" id="pinStep" hidden novalidate>
       <label class="pin-label" for="pinInput">أدخل رمز الدخول</label>
+      <p class="pin-note">يكفي إدخاله مرة واحدة؛ سيُحفظ على هذا الجهاز ولن يُطلب ثانية، ويمكنك نسيانه بزر «تسجيل الخروج».</p>
       <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off"
              maxlength="8" aria-describedby="pinError" placeholder="••••">
       <p class="pin-error" id="pinError" role="alert" hidden>رمز الدخول غير صحيح، حاول مرة أخرى.</p>
@@ -590,8 +592,16 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
   var form=document.getElementById('pinStep');
   var input=document.getElementById('pinInput');
   var error=document.getElementById('pinError');
+  var PIN_KEY='gradesAnalysisPinRemembered';
+  function pinRemembered(){try{return localStorage.getItem(PIN_KEY)==='1';}catch(e){return false;}}
+  function openPlatform(){
+    error.hidden=true;
+    gate.hidden=true;
+    document.body.classList.remove('gate-locked');
+  }
   btn.focus();
   btn.addEventListener('click',function(){
+    if(pinRemembered()){openPlatform();return;}
     btn.hidden=true;
     form.hidden=false;
     input.focus();
@@ -600,9 +610,8 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
     ev.preventDefault();
     var code=input.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).trim();
     if(code==='1122'){
-      error.hidden=true;
-      gate.hidden=true;
-      document.body.classList.remove('gate-locked');
+      try{localStorage.setItem(PIN_KEY,'1');}catch(e){}
+      openPlatform();
     }else{
       error.hidden=false;
       input.value='';
@@ -610,6 +619,13 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
     }
   });
   input.addEventListener('input',function(){error.hidden=true;});
+  document.addEventListener('DOMContentLoaded',function(){
+    var logout=document.getElementById('fixedLogout');
+    if(logout){logout.addEventListener('click',function(){
+      try{localStorage.removeItem(PIN_KEY);}catch(e){}
+      location.reload();
+    });}
+  });
 })();
 </script>
 
@@ -678,6 +694,7 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
     <input type="file" id="importJson" accept=".json,application/json" hidden>
     <button class="btn" id="exportCsv" type="button">تصدير الدرجات CSV</button>
     <button class="btn" id="exportSummaryCsv" type="button">تصدير الملخص CSV</button>
+    <button class="btn primary" id="exportExcel" type="button">تصدير Excel منسق</button>
     <button class="btn amber" id="printBtn" type="button">تجهيز التقرير للطباعة</button>
   </div>
   <p class="note toolbar-note">كل تعديل يعيد حساب التحليل لحظياً ويُحفظ تلقائياً على جهازك، فتبقى بياناتك بعد إغلاق الصفحة. واحفظ أيضاً نسخة JSON من حين لآخر كنسخة احتياطية كاملة بالفصلين والسنة السابقة.</p>
@@ -848,9 +865,10 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
         <button class="btn" id="exportJson2" type="button">حفظ نسخة JSON على الجهاز</button>
         <button class="btn" id="exportCsv2" type="button">تصدير الدرجات CSV</button>
         <button class="btn" id="exportSummaryCsv2" type="button">تصدير الملخص CSV</button>
+        <button class="btn primary" id="exportExcel2" type="button">تصدير Excel منسق</button>
         <button class="btn danger" id="resetBtn" type="button">إعادة البيانات الأصلية</button>
       </div>
-      <p class="note">ملفات CSV تُفتح في Excel مباشرة بالعربية. ونسخة JSON هي نسختك المحلية الكاملة: احفظها على جهازك، واستوردها من الأعلى لاستعادة كل شيء كما كان.</p>
+      <p class="note">ملف Excel المنسق فيه لوحة مؤشرات بروابط لكل الصفحات ومعادلات حية تتحدث مع تعديل الدرجات، وملفات CSV تُفتح في Excel مباشرة بالعربية بأعمدة منفصلة. ونسخة JSON هي نسختك المحلية الكاملة: احفظها على جهازك، واستوردها من الأعلى لاستعادة كل شيء كما كان.</p>
     </div>
   </section>
 
@@ -1924,7 +1942,11 @@ function exportJSON(){
 }
 function csvCell(v){
   v=String(v===null||v===undefined?"":v);
-  return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  if(/^-?\d+\.\d+$/.test(v)) v=v.replace(".",",");
+  return /[";\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+function makeCSV(rows){
+  return "\uFEFFsep=;\r\n"+rows.map(function(r){return r.map(csvCell).join(";");}).join("\r\n");
 }
 function exportGradesCSV(){
   var rows=[["العام الدراسي","الفصل الدراسي","الصف","الشعبة","رمز الطالب","الاسم","الدرجة الكلية من 100","الحالة"]];
@@ -1935,7 +1957,7 @@ function exportGradesCSV(){
         c.section,s.code,s.name||"",s.score===null?"":s.score,status]);
     });
   });
-  download("grades-by-code.csv","﻿"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n"),
+  download("grades-by-code.csv",makeCSV(rows),
     "text/csv;charset=utf-8");
   toast("صُدِّرت الدرجات CSV بالرموز فقط");
 }
@@ -1953,16 +1975,344 @@ function exportSummaryCSV(){
       st.masteryPct===null?"":fmt(st.masteryPct,1), verdict(st).text,
       st.composite===null?"":fmt2(st.composite)].concat(st.bands));
   });
-  download("classes-summary.csv","﻿"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n"),
+  download("classes-summary.csv",makeCSV(rows),
     "text/csv;charset=utf-8");
   toast("صُدِّر ملخص الصفوف CSV");
 }
+/* ===== Excel (.xlsx) منسق: RTL + Dashboard بروابط + معادلات حية ===== */
+var XLS={def:0,title:1,sub:2,head:3,big:4,label:5,num2:6,pct:7,int:8,link:9,alt:10,bigGreen:11,total:12,text:13,cardLab:14,headGreen:15,bigNum:16,totalNum:17,totalPct:18};
+function xc(v,s,f){ return {v:v,s:s||0,f:f||null}; }
+function xcol(n){ var s=""; n++; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+function xesc(s){ return String(s===null||s===undefined?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){ CRC_TABLE=[]; for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); CRC_TABLE[n]=c>>>0; } }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder(), chunks=[], central=[], offset=0;
+  function u16(v){ return [v&255,(v>>>8)&255]; }
+  function u32(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
+  files.forEach(function(file){
+    var name=enc.encode(file.name), data=typeof file.data==="string"?enc.encode(file.data):file.data;
+    var crc=crc32(data);
+    var head=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+    chunks.push(head,name,data);
+    central.push({name:name,crc:crc,size:data.length,offset:offset});
+    offset+=head.length+name.length+data.length;
+  });
+  var cdStart=offset;
+  central.forEach(function(e){
+    var head=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(e.crc),u32(e.size),u32(e.size),u16(e.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(e.offset)));
+    chunks.push(head,e.name); offset+=head.length+e.name.length;
+  });
+  chunks.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),
+    u32(offset-cdStart),u32(cdStart),u16(0))));
+  var total=chunks.reduce(function(a,c){return a+c.length;},0), out=new Uint8Array(total), pos=0;
+  chunks.forEach(function(c){ out.set(c,pos); pos+=c.length; });
+  return out;
+}
+function sheetXML(sh){
+  var rowsXml=sh.rows.map(function(row,ri){
+    var cells=row.map(function(cell,ci){
+      if(cell===null||cell===undefined||cell==="") return "";
+      if(typeof cell!=="object") cell=xc(cell,0);
+      var ref=xcol(ci)+(ri+1), attrs=' r="'+ref+'" s="'+(cell.s||0)+'"';
+      if(cell.f) return "<c"+attrs+"><f>"+xesc(cell.f)+"</f></c>";
+      if(typeof cell.v==="number") return "<c"+attrs+"><v>"+cell.v+"</v></c>";
+      return '<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+xesc(cell.v)+"</t></is></c>";
+    }).join("");
+    var h=sh.heights&&sh.heights[ri]?(' ht="'+sh.heights[ri]+'" customHeight="1"'):"";
+    return '<row r="'+(ri+1)+'"'+h+">"+cells+"</row>";
+  }).join("");
+  var cols=sh.widths.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join("");
+  var merges=sh.merges&&sh.merges.length?('<mergeCells count="'+sh.merges.length+'">'
+    +sh.merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join("")+"</mergeCells>"):"";
+  var links=sh.links&&sh.links.length?("<hyperlinks>"
+    +sh.links.map(function(l){return '<hyperlink ref="'+l.ref+'" location="'+xesc(l.loc)+'"/>';}).join("")
+    +"</hyperlinks>"):"";
+  var freeze=sh.freeze?('<pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/>'):"";
+  var filter=sh.filter?('<autoFilter ref="'+sh.filter+'"/>'):"";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+    +'<sheetViews><sheetView workbookViewId="0" rightToLeft="1" showGridLines="0">'+freeze+"</sheetView></sheetViews>"
+    +'<sheetFormatPr defaultRowHeight="22"/>'
+    +"<cols>"+cols+"</cols><sheetData>"+rowsXml+"</sheetData>"+filter+merges+links
+    +'<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>'
+    +'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>'
+    +"</worksheet>";
+}
+function stylesXML(){
+  function font(sz,b,color){ return '<font><sz val="'+sz+'"/>'+(b?"<b/>":"")+'<color rgb="'+color+'"/><name val="Calibri"/></font>'; }
+  function fill(rgb){ return '<fill><patternFill patternType="solid"><fgColor rgb="'+rgb+'"/><bgColor rgb="'+rgb+'"/></patternFill></fill>'; }
+  var fonts=[font(13,false,"FF1F2937"),font(20,true,"FF075985"),font(12,false,"FF475569"),
+    font(13,true,"FFFFFFFF"),font(26,true,"FF0369A1"),font(13,true,"FF0F172A"),
+    font(13,false,"FF1F2937"),font(13,false,"FF1F2937"),font(13,false,"FF1F2937"),
+    font(14,true,"FF0369A1"),font(13,false,"FF1F2937"),font(26,true,"FF15803D"),
+    font(14,true,"FF0F172A"),font(13,false,"FF1F2937"),font(12,true,"FF64748B"),font(13,true,"FFFFFFFF")];
+  var fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',
+    fill("FFE0F2FE"),fill("FF0284C7"),fill("FFF0F9FF"),fill("FFDCFCE7"),fill("FFBAE6FD"),fill("FF16A34A"),fill("FFFFFFFF")];
+  var border='<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right>'
+    +'<top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>';
+  function xf(fontId,fillId,numFmt,align,bord){
+    return '<xf numFmtId="'+numFmt+'" fontId="'+fontId+'" fillId="'+fillId+'" borderId="'+(bord?1:0)+'" xfId="0"'
+      +(numFmt?' applyNumberFormat="1"':"")+' applyFont="1" applyFill="1" applyAlignment="1"'+(bord?' applyBorder="1"':"")+">"
+      +'<alignment horizontal="'+align+'" vertical="center" wrapText="1" readingOrder="2"/></xf>';
+  }
+  var xfs=[
+    xf(0,8,0,"center",true),      /*0 def*/
+    xf(1,2,0,"center",false),     /*1 title*/
+    xf(2,8,0,"center",false),     /*2 sub*/
+    xf(3,3,0,"center",true),      /*3 head*/
+    xf(4,4,0,"center",true),      /*4 big*/
+    xf(5,4,0,"right",true),       /*5 label*/
+    xf(6,8,164,"center",true),    /*6 num2*/
+    xf(7,8,165,"center",true),    /*7 pct*/
+    xf(8,8,1,"center",true),      /*8 int*/
+    xf(9,4,0,"center",true),      /*9 link*/
+    xf(10,4,0,"center",true),     /*10 alt*/
+    xf(11,5,165,"center",true),   /*11 bigGreen pct*/
+    xf(12,6,0,"center",true),     /*12 total*/
+    xf(13,8,0,"right",true),      /*13 text*/
+    xf(14,4,0,"center",true),     /*14 cardLab*/
+    xf(15,7,0,"center",true),     /*15 headGreen*/
+    xf(4,4,164,"center",true),    /*16 bigNum*/
+    xf(12,6,164,"center",true),   /*17 totalNum*/
+    xf(12,6,165,"center",true)    /*18 totalPct*/
+  ];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.0&quot;%&quot;"/></numFmts>'
+    +'<fonts count="'+fonts.length+'">'+fonts.join("")+"</fonts>"
+    +'<fills count="'+fills.length+'">'+fills.join("")+"</fills>"
+    +'<borders count="2"><border/><border>'+border.slice(8,-9)+"</border></borders>"
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="'+xfs.length+'">'+xfs.join("")+"</cellXfs>"
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+function buildXLSX(sheets){
+  var files=[];
+  files.push({name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    +sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")
+    +"</Types>"});
+  files.push({name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'});
+  files.push({name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+    +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    +'<bookViews><workbookView activeTab="0"/></bookViews><sheets>'
+    +sheets.map(function(s,i){return '<sheet name="'+xesc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")
+    +'</sheets><calcPr fullCalcOnLoad="1"/></workbook>'});
+  files.push({name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")
+    +'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'});
+  files.push({name:"xl/styles.xml",data:stylesXML()});
+  sheets.forEach(function(s,i){ files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetXML(s)}); });
+  return zipStore(files);
+}
+function levelLetter(score){
+  if(score===null||score===undefined) return "";
+  for(var i=0;i<LEVELS.length;i++) if(LEVELS[i].test(score)) return LEVELS[i].letter;
+  return "";
+}
+function exportExcel(){
+  var termName=state.term===1?"الأول":"الثاني";
+  var info="العام الدراسي "+yearLabel(state.yearStart)+" — الفصل الدراسي "+termName
+    +" — مدرسة حمزة بن عبد المطلب للبنين (5-12) — المعلم: مصطفى شعبان";
+  var pledge="اقتصرت المعالجة على الدرجات فقط، دون معالجة أسماء الطلاب. عدّل أي درجة وستُعاد كل المعادلات تلقائياً.";
+  function headRows(title,cols){
+    return {rows:[[xc(title,XLS.title)],[xc(info,XLS.sub)],
+      [xc("العودة إلى لوحة المؤشرات",XLS.link)]],
+      merges:["A1:"+xcol(cols-1)+"1","A2:"+xcol(cols-1)+"2","A3:C3"],
+      links:[{ref:"A3",loc:"'لوحة المؤشرات'!A1",disp:"لوحة المؤشرات"}],
+      heights:{0:36,1:24,2:24}};
+  }
+  /* أوراق الصفوف */
+  var classSheets=[], ranges={};
+  state.classes.forEach(function(c){
+    var name="الصف "+GRADE_NAMES[c.grade];
+    var sh=headRows(name+" — درجات الطلاب وتحليل الصف",8);
+    sh.name=name; sh.widths=[16,22,16,14,20,4,30,20]; sh.freeze=5;
+    sh.rows.push([]);
+    sh.rows.push(["رمز الطالب","الاسم","الدرجة من 100","المستوى","الحالة","","مؤشر التحليل","القيمة (معادلة حية)"]
+      .map(function(h){return xc(h,XLS.head);}));
+    var first=6, last=first+c.students.length-1;
+    ranges[c.grade]={sheet:name,first:first,last:last};
+    c.students.forEach(function(s,i){
+      var r=first+i;
+      sh.rows.push([xc(s.code,XLS.def),xc(s.name||"",XLS.text),
+        s.score===null?xc("",XLS.int):xc(s.score,XLS.int),
+        xc("",XLS.def,'IF(C'+r+'="","",IF(C'+r+'>=90,"أ",IF(C'+r+'>=80,"ب",IF(C'+r+'>=65,"ج",IF(C'+r+'>=50,"د","هـ")))))'),
+        xc("",XLS.def,'IF(C'+r+'="","لم تُدخل",IF(C'+r+'>=90,"متقن متميز",IF(C'+r+'>=75,"متقن","يحتاج دعماً")))')]);
+    });
+    if(c.students.length) sh.filter="A5:E"+last;
+    var R="C"+first+":C"+last;
+    var inds=[["عدد الطلاب","COUNTA(A"+first+":A"+last+")",XLS.int],
+      ["درجات مُدخلة","COUNT("+R+")",XLS.int],
+      ["أعلى درجة","IF(COUNT("+R+")=0,\"\",MAX("+R+"))",XLS.int],
+      ["أقل درجة","IF(COUNT("+R+")=0,\"\",MIN("+R+"))",XLS.int],
+      ["المتوسط","IF(COUNT("+R+")=0,\"\",AVERAGE("+R+"))",XLS.num2],
+      ["الوسيط","IF(COUNT("+R+")=0,\"\",MEDIAN("+R+"))",XLS.num2],
+      ["المنوال","IF(COUNT("+R+")=0,\"\",MODE("+R+"))",XLS.int],
+      ["الفجوة (أعلى - أقل)","IF(COUNT("+R+")=0,\"\",MAX("+R+")-MIN("+R+"))",XLS.int],
+      ["الانحراف المعياري","IF(COUNT("+R+")=0,\"\",STDEVP("+R+"))",XLS.num2],
+      ["عدد المتقنين (75 فأكثر)","COUNTIF("+R+",\">=75\")",XLS.int],
+      ["درجة الإتقان","IF(COUNT("+R+")=0,0,COUNTIF("+R+",\">=75\")/COUNT("+R+")*100)",XLS.pct],
+      ["أ — ممتاز (90-100)","COUNTIFS("+R+",\">=90\","+R+",\"<=100\")",XLS.int],
+      ["ب — جيد جداً (80-89)","COUNTIFS("+R+",\">=80\","+R+",\"<=89\")",XLS.int],
+      ["ج — جيد (65-79)","COUNTIFS("+R+",\">=65\","+R+",\"<=79\")",XLS.int],
+      ["د — مقبول (50-64)","COUNTIFS("+R+",\">=50\","+R+",\"<=64\")",XLS.int],
+      ["هـ — يحتاج إلى مساعدة (0-49)","COUNTIFS("+R+",\">=0\","+R+",\"<=49\")",XLS.int]];
+    inds.forEach(function(ind,i){
+      var r=5+i;
+      while(sh.rows.length<r) sh.rows.push([]);
+      sh.rows[r-1][6]=xc(ind[0],XLS.label);
+      sh.rows[r-1][7]=xc("",ind[2],ind[1]);
+    });
+    classSheets.push(sh);
+  });
+  /* المقارنات والملخص */
+  var sum=headRows("المقارنات والملخص — أعلى / أقل / المتوسط / الإتقان",19);
+  sum.name="المقارنات والملخص";
+  sum.widths=[18,10,13,13,11,11,13,11,11,11,15,13,14,20,9,9,9,9,9]; sum.freeze=5;
+  sum.rows.push([]);
+  sum.rows.push(["الصف","الشعبة","عدد الطلاب","درجات مُدخلة","أعلى درجة","أقل درجة","المتوسط","الوسيط","المنوال","الفجوة",
+    "الانحراف المعياري","المتقنون (75+)","درجة الإتقان","الحكم","أ","ب","ج","د","هـ"]
+    .map(function(h){return xc(h,XLS.head);}));
+  state.classes.forEach(function(c,i){
+    var rg=ranges[c.grade], R="'"+rg.sheet+"'!C"+rg.first+":C"+rg.last, A="'"+rg.sheet+"'!A"+rg.first+":A"+rg.last;
+    var r=6+i;
+    sum.rows.push([xc("الصف "+GRADE_NAMES[c.grade],XLS.label),xc(c.section,XLS.int),
+      xc("",XLS.int,"COUNTA("+A+")"),xc("",XLS.int,"COUNT("+R+")"),
+      xc("",XLS.int,'IF(D'+r+'=0,"",MAX('+R+"))"),xc("",XLS.int,'IF(D'+r+'=0,"",MIN('+R+"))"),
+      xc("",XLS.num2,'IF(D'+r+'=0,"",AVERAGE('+R+"))"),xc("",XLS.num2,'IF(D'+r+'=0,"",MEDIAN('+R+"))"),
+      xc("",XLS.int,'IF(D'+r+'=0,"",MODE('+R+"))"),xc("",XLS.int,'IF(D'+r+'=0,"",E'+r+"-F"+r+")"),
+      xc("",XLS.num2,'IF(D'+r+'=0,"",STDEVP('+R+"))"),xc("",XLS.int,'COUNTIF('+R+',">=75")'),
+      xc("",XLS.pct,"IF(D"+r+"=0,0,L"+r+"/D"+r+"*100)"),
+      xc("",XLS.def,'IF(D'+r+'=0,"لا درجات بعد",IF(AND(M'+r+'>=75,G'+r+'>=95),"صف متقن بامتياز",IF(M'+r+'>=75,"صف متقن","يحتاج خطة دعم")))'),
+      xc("",XLS.int,'COUNTIFS('+R+',">=90",'+R+',"<=100")'),xc("",XLS.int,'COUNTIFS('+R+',">=80",'+R+',"<=89")'),
+      xc("",XLS.int,'COUNTIFS('+R+',">=65",'+R+',"<=79")'),xc("",XLS.int,'COUNTIFS('+R+',">=50",'+R+',"<=64")'),
+      xc("",XLS.int,'COUNTIFS('+R+',">=0",'+R+',"<=49")')]);
+  });
+  var allR=state.classes.map(function(c){var rg=ranges[c.grade];return "'"+rg.sheet+"'!C"+rg.first+":C"+rg.last;}).join(",");
+  sum.rows.push([xc("كل الطلاب معاً",XLS.total),xc("",XLS.total),
+    xc("",XLS.total,"SUM(C6:C11)"),xc("",XLS.total,"SUM(D6:D11)"),
+    xc("",XLS.total,"MAX(E6:E11)"),xc("",XLS.total,"MIN(F6:F11)"),
+    xc("",XLS.totalNum,"IF(D12=0,\"\",SUMPRODUCT(D6:D11,G6:G11)/D12)"),
+    xc("",XLS.totalNum,"MEDIAN("+allR+")"),xc("",XLS.total,"MODE("+allR+")"),
+    xc("",XLS.total,"E12-F12"),xc("",XLS.totalNum,"STDEVP("+allR+")"),
+    xc("",XLS.total,"SUM(L6:L11)"),xc("",XLS.totalPct,"IF(D12=0,0,L12/D12*100)"),
+    xc("",XLS.total,'IF(M12>=75,"إتقان عام محقق","يحتاج خطة دعم")'),
+    xc("",XLS.total,"SUM(O6:O11)"),xc("",XLS.total,"SUM(P6:P11)"),xc("",XLS.total,"SUM(Q6:Q11)"),
+    xc("",XLS.total,"SUM(R6:R11)"),xc("",XLS.total,"SUM(S6:S11)")]);
+  /* درجات الطلاب */
+  var grades=headRows("درجات الطلاب — كل الصفوف",9);
+  grades.name="درجات الطلاب"; grades.widths=[16,14,16,10,16,22,16,12,18]; grades.freeze=5;
+  grades.rows.push([]);
+  grades.rows.push(["العام الدراسي","الفصل الدراسي","الصف","الشعبة","رمز الطالب","الاسم","الدرجة من 100","المستوى","الحالة"]
+    .map(function(h){return xc(h,XLS.head);}));
+  var gr=6;
+  state.classes.forEach(function(c){
+    c.students.forEach(function(s){
+      grades.rows.push([xc(yearLabel(state.yearStart),XLS.def),xc(termName,XLS.def),
+        xc("الصف "+GRADE_NAMES[c.grade],XLS.def),xc(c.section,XLS.int),xc(s.code,XLS.def),
+        xc(s.name||"",XLS.text),s.score===null?xc("",XLS.int):xc(s.score,XLS.int),
+        xc("",XLS.def,'IF(G'+gr+'="","",IF(G'+gr+'>=90,"أ",IF(G'+gr+'>=80,"ب",IF(G'+gr+'>=65,"ج",IF(G'+gr+'>=50,"د","هـ")))))'),
+        xc("",XLS.def,'IF(G'+gr+'="","لم تُدخل",IF(G'+gr+'>=90,"متقن متميز",IF(G'+gr+'>=75,"متقن","يحتاج دعماً")))')]);
+      gr++;
+    });
+  });
+  if(gr>6) grades.filter="A5:I"+(gr-1);
+  /* توزيع المستويات */
+  var lv=headRows("توزيع المستويات أ ب ج د هـ — عدد ونسبة كل مستوى",12);
+  lv.name="توزيع المستويات"; lv.widths=[18,13,13,15,13,13,13,13,13,19,13,13]; lv.freeze=5;
+  lv.rows.push([]);
+  lv.rows.push(["الصف","أ ممتاز — العدد","أ — النسبة","ب جيد جداً — العدد","ب — النسبة","ج جيد — العدد","ج — النسبة",
+    "د مقبول — العدد","د — النسبة","هـ يحتاج مساعدة — العدد","هـ — النسبة","العدد الكلي"]
+    .map(function(h){return xc(h,XLS.headGreen);}));
+  state.classes.forEach(function(c,i){
+    var sr=6+i, r=6+i, row=[xc("الصف "+GRADE_NAMES[c.grade],XLS.label)];
+    ["O","P","Q","R","S"].forEach(function(col){
+      row.push(xc("",XLS.int,"'المقارنات والملخص'!"+col+sr));
+      row.push(xc("",XLS.pct,"IF($L"+r+"=0,0,"+xcol(row.length-1)+r+"/$L"+r+"*100)"));
+    });
+    row.push(xc("",XLS.int,"'المقارنات والملخص'!D"+sr));
+    lv.rows.push(row);
+  });
+  var tot=[xc("كل الطلاب معاً",XLS.total)];
+  ["B","D","F","H","J"].forEach(function(col){
+    tot.push(xc("",XLS.total,"SUM("+col+"6:"+col+"11)"));
+    tot.push(xc("",XLS.totalPct,"IF($L12=0,0,"+col+"12/$L12*100)"));
+  });
+  tot.push(xc("",XLS.total,"SUM(L6:L11)"));
+  lv.rows.push(tot);
+  /* لوحة المؤشرات Dashboard */
+  var dash={name:"لوحة المؤشرات",widths:[24,24,24,24,24,24],rows:[],merges:["A1:F1","A2:F2","A3:F3","A8:F8","A19:F19"],links:[],heights:{0:40,1:26,2:26,5:52}};
+  dash.rows.push([xc("لوحة المؤشرات — تحليل درجات التقويم المستمر",XLS.title)]);
+  dash.rows.push([xc(info,XLS.sub)]);
+  dash.rows.push([xc(pledge,XLS.sub)]);
+  dash.rows.push([]);
+  dash.rows.push(["عدد الطلاب","المتوسط العام","درجة الإتقان","أعلى درجة","أقل درجة","المتقنون (75+)"]
+    .map(function(h){return xc(h,XLS.cardLab);}));
+  dash.rows.push([xc("",XLS.big,"'المقارنات والملخص'!C12"),
+    xc("",XLS.big,"'المقارنات والملخص'!G12"),
+    xc("",XLS.bigGreen,"'المقارنات والملخص'!M12"),
+    xc("",XLS.big,"'المقارنات والملخص'!E12"),
+    xc("",XLS.big,"'المقارنات والملخص'!F12"),
+    xc("",XLS.big,"'المقارنات والملخص'!L12")]);
+  dash.rows[5][1].s=XLS.bigNum;
+  dash.rows.push([]);
+  dash.rows.push([xc("اضغط أي رابط للانتقال إلى صفحته — كل الأرقام معادلات حية تتحدث مع تعديل الدرجات",XLS.cardLab)]);
+  var nav=[["المقارنات والملخص","مقارنة الصفوف: أعلى / أقل / المتوسط / الإتقان والمستويات"],
+    ["درجات الطلاب","كل الدرجات بالرموز في جدول واحد قابل للتصفية"],
+    ["توزيع المستويات","عدد ونسبة أ ب ج د هـ لكل صف"]]
+    .concat(state.classes.map(function(c){return ["الصف "+GRADE_NAMES[c.grade],"درجات الصف ومؤشراته الحية"];}));
+  nav.forEach(function(n,i){
+    var r=9+i;
+    dash.rows.push([xc(n[0],XLS.link),xc(n[1],XLS.def)]); dash.heights[r-1]=30;
+    dash.merges.push("B"+r+":F"+r);
+    dash.links.push({ref:"A"+r,loc:"'"+n[0]+"'!A1",disp:n[0]});
+  });
+  var miniStart=9+nav.length;
+  dash.rows.push([]);
+  dash.rows.push([xc("مؤشرات الصفوف — اضغط اسم الصف للانتقال إليه",XLS.cardLab)]);
+  dash.merges.push("A"+(miniStart+1)+":F"+(miniStart+1));
+  dash.rows.push(["الصف","عدد الطلاب","أعلى درجة","أقل درجة","المتوسط","درجة الإتقان"]
+    .map(function(h){return xc(h,XLS.head);}));
+  state.classes.forEach(function(c,i){
+    var sr=6+i, r=miniStart+3+i;
+    dash.rows.push([xc("الصف "+GRADE_NAMES[c.grade],XLS.link),
+      xc("",XLS.int,"'المقارنات والملخص'!C"+sr),xc("",XLS.int,"'المقارنات والملخص'!E"+sr),
+      xc("",XLS.int,"'المقارنات والملخص'!F"+sr),xc("",XLS.num2,"'المقارنات والملخص'!G"+sr),
+      xc("",XLS.pct,"'المقارنات والملخص'!M"+sr)]);
+    dash.links.push({ref:"A"+r,loc:"'الصف "+GRADE_NAMES[c.grade]+"'!A1",disp:"الصف "+GRADE_NAMES[c.grade]});
+  });
+  var sheets=[dash,sum].concat(classSheets,[grades,lv]);
+  download("تحليل-درجات-التقويم-المستمر.xlsx",buildXLSX(sheets),
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  toast("صُدِّر Excel منسقاً: لوحة مؤشرات بروابط ومعادلات حية");
+}
+
 ["exportJson","exportJson2"].forEach(function(id){
   document.getElementById(id).addEventListener("click",exportJSON); });
 ["exportCsv","exportCsv2"].forEach(function(id){
   document.getElementById(id).addEventListener("click",exportGradesCSV); });
 ["exportSummaryCsv","exportSummaryCsv2"].forEach(function(id){
   document.getElementById(id).addEventListener("click",exportSummaryCSV); });
+["exportExcel","exportExcel2"].forEach(function(id){
+  document.getElementById(id).addEventListener("click",exportExcel); });
 
 document.getElementById("importJsonBtn").addEventListener("click",function(){
   document.getElementById("importJson").click(); });
@@ -2028,6 +2378,7 @@ renderAll();
   <button type="button" id="fixedHome">الرجوع للرئيسية</button>
   <button type="button" id="fixedTop">↑️ الأعلى</button>
   <button type="button" id="fixedBottom">↓️ الأسفل</button>
+  <button type="button" id="fixedLogout" title="نسيان رمز الدخول المحفوظ على هذا الجهاز">تسجيل الخروج</button>
 </div>
 <noscript></noscript>
 <script>
