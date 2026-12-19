@@ -113,13 +113,13 @@ section{margin-top:56px;scroll-margin-top:84px}
 .ring .rv small{font-size:.66rem;color:var(--muted);font-weight:700}
 .verdict{display:inline-block;border-radius:999px;padding:2px 14px;font-weight:900;color:#fff;background:var(--green)}
 .verdict.mid{background:var(--amber);color:#3a2703}.verdict.low{background:var(--coral)}
-.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+.big3{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 6px}
 .big3 .b3{background:var(--surface2);border:2px solid var(--line);border-top:6px solid var(--c,var(--teal2));border-radius:16px;padding:14px 8px;text-align:center}
 .big3 .b3 .bv{font-size:2.5rem;font-weight:900;line-height:1.15}
 .big3 .b3 .bl{font-size:1.02rem;font-weight:900;color:var(--muted)}
-.big3 .b3.min{border-top-color:var(--coral)} .big3 .b3.mean{border-top-color:var(--amber)}
+.big3 .b3.min{border-top-color:var(--coral)} .big3 .b3.mean{border-top-color:var(--amber)} .big3 .b3.mast{border-top-color:#4E8A72} .big3 .b3.mast .bv{color:#4E8A72}
 .dash-big3{display:grid;gap:10px}
-.dash-big3 .row3{display:grid;grid-template-columns:130px repeat(3,1fr);gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+.dash-big3 .row3{display:grid;grid-template-columns:130px repeat(4,1fr);gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
 .dash-big3 .cls3{font-size:1.25rem;font-weight:900}
 .dash-big3 .cell3{text-align:center}
 .dash-big3 .cell3 .cv{font-size:2.3rem;font-weight:900;line-height:1.15}
@@ -127,7 +127,7 @@ section{margin-top:56px;scroll-margin-top:84px}
 .stat.hero{border:2.5px solid var(--teal2);background:var(--surface)}
 .stat.hero .sv{font-size:2.6rem}
 .stat.hero .sl{font-size:1rem;font-weight:900;color:var(--ink)}
-@media(max-width:600px){.big3 .b3 .bv{font-size:1.9rem}.dash-big3 .row3{grid-template-columns:84px repeat(3,1fr);gap:6px;padding:10px}.dash-big3 .cell3 .cv{font-size:1.6rem}.dash-big3 .cls3{font-size:1rem}}
+@media(max-width:600px){.big3{grid-template-columns:repeat(2,1fr)}.big3 .b3 .bv{font-size:1.9rem}.dash-big3 .row3{grid-template-columns:70px repeat(4,1fr);gap:6px;padding:10px}.dash-big3 .cell3 .cv{font-size:1.6rem}.dash-big3 .cls3{font-size:1rem}}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .mini div{background:var(--surface2);border-radius:10px;padding:7px 4px;text-align:center}
 .mini .mv{font-weight:900;font-size:1.3rem;line-height:1.25}
@@ -290,13 +290,13 @@ body.print-mode .editor-tools,body.print-mode .rows,body.print-mode .chips{displ
 .dash-card h3{margin:0 0 10px;font-weight:900;color:var(--teal);font-size:1.32rem}
 .dash-svg{width:100%;height:auto;display:block;direction:ltr}
 .dash-svg text{font-family:"Cairo","Noto Kufi Arabic",sans-serif}
-.dash-donuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.dash-donuts{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;text-align:center}.dash-donuts svg{max-width:150px;margin:0 auto}
 .dash-donuts .dv{font-weight:900;font-size:1.18rem}
 .dash-donuts small{font-size:1rem;font-weight:800;color:var(--muted)}
 .hbar-row{display:grid;grid-template-columns:118px 1fr 76px;white-space:nowrap;gap:10px;align-items:center;margin:12px 0;font-weight:900;font-size:1.08rem}
 .hbar-track{height:20px;background:#e2e8f0;border-radius:999px;overflow:hidden;direction:rtl}
 .hbar-track i{display:block;height:100%;border-radius:999px;transition:width .35s}
-@media(max-width:820px){.dash-grid{grid-template-columns:1fr}.dash-donuts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.dash-grid{grid-template-columns:1fr}.dash-donuts{grid-template-columns:repeat(3,1fr)}}
 
 /* بطاقة دخول إلزامية — تظهر عند كل فتح */
 body.gate-locked{overflow:hidden}
@@ -413,9 +413,12 @@ body.gate-locked{overflow:hidden}
   <section id="dashboard">
     <div class="sec-head"><h2>لوحة المؤشرات Dashboard</h2><p>رسوم متنوعة تتحدث لحظياً مع تعديل أي درجة</p></div>
     <div class="dash-grid">
-      <div class="dash-card" style="grid-column:1/-1"><h3>أعلى درجة • أقل درجة • المتوسط — كل صف</h3><div id="dashBig3" class="dash-big3"></div></div>
-      <div class="dash-card"><h3>متوسط كل صف — أعمدة ثلاثية الأبعاد</h3><div id="dashBars"></div></div>
-      <div class="dash-card"><h3>مؤشر الإتقان الكلي — عداد</h3><div id="dashGauge"></div></div>
+      <div class="dash-card" style="grid-column:1/-1"><h3>أعلى درجة • أقل درجة • المتوسط • مؤشر الإتقان — كل صف</h3><div id="dashBig3" class="dash-big3"></div></div>
+      <div class="dash-card"><h3>متوسط كل صف — أعمدة ثلاثية الأبعاد بسهم</h3><div id="dashBars"></div></div>
+      <div class="dash-card"><h3>مؤشر الإتقان الكلي — عداد (75 فأكثر)</h3><div id="dashGauge"></div></div>
+      <div class="dash-card" style="grid-column:1/-1"><h3>مؤشر إتقان كل صف — دوائر (75 فأكثر)</h3><div id="dashDonuts" class="dash-donuts"></div></div>
+      <div class="dash-card"><h3>المتوسط والوسيط — خطوط</h3><div id="dashLine"></div></div>
+      <div class="dash-card"><h3>شرائح الدرجات كلها — دائرة نسب</h3><div id="dashBands"></div></div>
       <div class="dash-card" style="grid-column:1/-1"><h3>نسبة الحاصلين على 100 — أشرطة أفقية</h3><div id="dashHbars"></div></div>
     </div>
   </section>
@@ -718,7 +721,8 @@ function renderCards(list){
     var big3='<div class="big3">'
       +'<div class="b3 max"><div class="bv num">'+fmt(st.max,0)+'</div><div class="bl">أعلى درجة</div></div>'
       +'<div class="b3 min"><div class="bv num">'+fmt(st.min,0)+'</div><div class="bl">أقل درجة</div></div>'
-      +'<div class="b3 mean"><div class="bv num">'+fmt2(st.mean)+'</div><div class="bl">المتوسط</div></div></div>';
+      +'<div class="b3 mean"><div class="bv num">'+fmt2(st.mean)+'</div><div class="bl">المتوسط</div></div>'
+      +'<div class="b3 mast"><div class="bv num">'+(st.masteryPct===null?"—":fmt(st.masteryPct,0)+"%")+'</div><div class="bl">الإتقان '+st.masteryCount+'/'+st.n+'</div></div></div>';
     var mini=[
       [st.n,"طالباً"],[fmt(st.median,1),"الوسيط"],
       [st.modes.length?st.modes.join("، "):"—","المنوال"],
@@ -772,8 +776,8 @@ function renderDetail(){
     [(st.modes.length?st.modes.join("، "):"—"),"المنوال"+(st.n?" (تكرر "+st.modeFreq+" مرة)":"")],
     [fmt(st.range,0),"الفجوة (الأعلى − الأقل)"],
     [fmt2(st.std),"الانحراف المعياري"],
-    [st.masteryCount,"عدد المتقنين (75 فأكثر)"],
-    [(st.masteryPct===null?"—":fmt(st.masteryPct,1)+"%"),"درجة إتقان الصف"]
+    [st.masteryCount+" / "+st.n,"عدد المتقنين (75 فأكثر)",1],
+    [(st.masteryPct===null?"—":fmt(st.masteryPct,1)+"%"),"مؤشر الإتقان",1]
   ];
   document.getElementById("detailStats").innerHTML =
     '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">'
@@ -990,7 +994,8 @@ function renderDashboard(list){
     return '<div class="row3"><div class="cls3">الصف '+GRADE_NAMES[x.c.grade]+'</div>'
       +'<div class="cell3"><div class="cv num">'+fmt(x.st.max,0)+'</div><div class="cl">أعلى درجة</div></div>'
       +'<div class="cell3"><div class="cv num">'+fmt(x.st.min,0)+'</div><div class="cl">أقل درجة</div></div>'
-      +'<div class="cell3"><div class="cv num">'+fmt2(x.st.mean)+'</div><div class="cl">المتوسط</div></div></div>';
+      +'<div class="cell3"><div class="cv num">'+fmt2(x.st.mean)+'</div><div class="cl">المتوسط</div></div>'
+      +'<div class="cell3"><div class="cv num" style="color:#4E8A72">'+fmt(x.st.masteryPct,0)+'%</div><div class="cl">الإتقان '+x.st.masteryCount+'/'+x.st.n+'</div></div></div>';
   }).join("");
   // 3D bars + arrow
   var W=640,H=300,bw=52,gap=W/d.length,pts=[],svg='<svg class="dash-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="أعمدة متوسط كل صف">';
@@ -1001,7 +1006,7 @@ function renderDashboard(list){
     svg+='<rect x="'+(cx-bw/2)+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="'+col+'"/>';
     svg+='<text x="'+cx+'" y="'+(by-20)+'" text-anchor="middle" font-weight="900" font-size="22" direction="ltr" fill="#23403c">'+x.st.mean.toFixed(2)+'</text>';
     svg+='<text x="'+cx+'" y="'+(H-10)+'" text-anchor="middle" font-weight="900" font-size="18">'+GRADE_NAMES[x.c.grade]+'</text>';});
-  svg+='</svg>';
+  svg+='<polyline points="'+pts.map(function(q){return q[0]+','+q[1];}).join(' ')+'" fill="none" stroke="#C0564B" stroke-width="4" stroke-linecap="round"/><polygon points="'+(pts[pts.length-1][0]+16)+','+(pts[pts.length-1][1]-4)+' '+(pts[pts.length-1][0]-2)+','+(pts[pts.length-1][1]-8)+' '+(pts[pts.length-1][0]+2)+','+(pts[pts.length-1][1]+8)+'" fill="#C0564B"/></svg>';
   document.getElementById("dashBars").innerHTML=svg;
   // gauge overall mastery
   var tot=0,mast=0,perfect=0,bands=[0,0,0,0,0,0];
@@ -1040,12 +1045,12 @@ function renderDashboard(list){
     var p=x.st.n?x.st.perfect/x.st.n*100:0;
     return '<div class="hbar-row"><span>الصف '+GRADE_NAMES[x.c.grade]+'</span><div class="hbar-track"><i style="width:'+p+'%;background:'+DASH_COLS[i%6]+'"></i></div><span class="num">'+x.st.perfect+'/'+x.st.n+'</span></div>';}).join("");
   // bands donut overall
-  var bl=["95-100","90-94","85-89","80-84","75-79","أقل 75"],bc=["#12B76A","#1B9AAA","#F2C200","#F07D1A","#E23B3B","#94A3B8"],acc=0,bs='<svg class="dash-svg" viewBox="0 0 420 240" role="img" aria-label="دائرة شرائح الدرجات">';
+  var bl=["95-100","90-94","85-89","80-84","75-79","<75"],bc=["#12B76A","#1B9AAA","#F2C200","#F07D1A","#E23B3B","#94A3B8"],acc=0,bs='<svg class="dash-svg" viewBox="0 0 420 240" role="img" aria-label="دائرة شرائح الدرجات">';
   bands.forEach(function(b,i){if(!b||!tot)return;var a0=acc/tot*360,a1=(acc+b)/tot*360;acc+=b;
     function pt(a){var r=(a-90)*Math.PI/180;return (120+82*Math.cos(r))+","+(115+82*Math.sin(r));}
     bs+='<path d="M'+pt(a0)+' A82 82 0 '+(a1-a0>180?1:0)+' 1 '+pt(a1)+'" fill="none" stroke="'+bc[i]+'" stroke-width="34"/>';});
   bs+='<text x="120" y="124" text-anchor="middle" font-weight="900" font-size="30" direction="ltr">'+tot+'</text><text x="120" y="150" text-anchor="middle" font-size="16" font-weight="800">طالباً</text>';
-  bl.forEach(function(l,i){bs+='<rect x="394" y="'+(24+i*36)+'" width="18" height="18" rx="4" fill="'+bc[i]+'"/><text x="386" y="'+(40+i*36)+'" text-anchor="end" font-weight="900" font-size="18" direction="rtl" unicode-bidi="isolate">'+l+': '+bands[i]+'</text>';});
+  bl.forEach(function(l,i){bs+='<rect x="238" y="'+(24+i*36)+'" width="18" height="18" rx="4" fill="'+bc[i]+'"/><text x="266" y="'+(40+i*36)+'" font-weight="900" font-size="19" direction="ltr">'+l+' : '+bands[i]+'</text>';});
   var _db=document.getElementById("dashBands"); if(_db)_db.innerHTML=bs+"</svg>";
 }
 
