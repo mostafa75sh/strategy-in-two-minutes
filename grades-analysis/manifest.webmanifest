@@ -1,0 +1,38 @@
+{
+  "name": "منصة تحليل درجات التقويم المستمر",
+  "short_name": "تحليل الدرجات",
+  "description": "تحليل درجات التقويم المستمر: لوحة مؤشرات، أعلى وأقل درجة والمتوسط ودرجة الإتقان، توزيع المستويات أ ب ج د هـ، واستمارة التقويم — بلا أسماء طلاب، والبيانات على جهازك فقط.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#1b7fae",
+  "background_color": "#eef6fc",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
