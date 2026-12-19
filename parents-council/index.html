@@ -1128,7 +1128,19 @@ document.getElementById("installAppClose").addEventListener("click",function(){m
 modal.addEventListener("click",function(e){if(e.target===modal)modal.hidden=true;});
 go.addEventListener("click",function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;go.hidden=true;});});
 if(new URLSearchParams(location.search).get("install")==="1"){show();try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
-if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  var pcHadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!pcHadController) return;
+    try{
+      if(sessionStorage.getItem("pc_sw_reloaded_14")) return;
+      sessionStorage.setItem("pc_sw_reloaded_14","1");
+    }catch(e){}
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+    .then(function(reg){ return reg.update(); }).catch(function(){});
+}
 })();
 </script>
 <!--
@@ -1811,8 +1823,27 @@ function apiBase(){
 }
 function committeeById(id){ for(var i=0;i<COMMITTEES.length;i++) if(COMMITTEES[i].id===id) return COMMITTEES[i]; return null; }
 function codeKey(id){ return 'pc_code_' + id; }
-function savedCode(id){ try{ return sessionStorage.getItem(codeKey(id)) || ''; }catch(e){ return ''; } }
-function storeCode(id,code){ try{ if(code) sessionStorage.setItem(codeKey(id),code); else sessionStorage.removeItem(codeKey(id)); }catch(e){} }
+/* دخول مرة واحدة يكفي على هذا الجهاز: يُحفظ رمز اللجنة محلياً في المتصفح
+   (localStorage) فيدخل مباشرة في كل مرة تالية دون كتابة الرمز، حتى يضغط
+   «خروج ونسيان الرمز» أو يتغيّر الرمز فيرفضه الخادم. */
+function savedCode(id){
+  try{
+    var saved = localStorage.getItem(codeKey(id)) || '';
+    if(saved) return saved;
+    var legacy = sessionStorage.getItem(codeKey(id)) || '';
+    if(legacy){ localStorage.setItem(codeKey(id), legacy); sessionStorage.removeItem(codeKey(id)); }
+    return legacy;
+  }catch(e){ return ''; }
+}
+function storeCode(id,code){
+  try{
+    if(code){ localStorage.setItem(codeKey(id),code); sessionStorage.removeItem(codeKey(id)); }
+    else{
+      localStorage.removeItem(codeKey(id)); sessionStorage.removeItem(codeKey(id));
+      localStorage.removeItem('pc_codehash_' + id);
+    }
+  }catch(e){}
+}
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmtDate(iso){
@@ -2254,7 +2285,7 @@ function showGate(errText){
     '<div class="pc-panel pc-gate">' +
       '<div class="pc-lock" aria-hidden="true">' + iconSvg('lock') + '</div>' +
       '<h3>دخول مسؤول اللجنة</h3>' +
-      '<p style="margin:0;color:#47626d">أعمال ' + esc(c.name) + ' خاصة بها: العرض والرفع والحذف بعد إدخال رمز اللجنة أو رمز المشرف العام.</p>' +
+      '<p style="margin:0;color:#47626d">أعمال ' + esc(c.name) + ' خاصة بها: العرض والرفع والحذف بعد إدخال رمز اللجنة أو رمز المشرف العام. أدخل الرمز مرة واحدة فقط على هذا الجهاز وسيُحفظ، فتدخل مباشرة في كل مرة بعدها دون كتابته.</p>' +
       '<label class="pc-lbl" for="pc-code">رمز الدخول</label>' +
       '<input class="pc-input pc-code-in" id="pc-code" type="password" inputmode="numeric" ' +
         'autocomplete="off" placeholder="••••••" aria-label="رمز دخول ' + esc(c.name) + '">' +
@@ -2273,7 +2304,7 @@ function showGate(errText){
     btn.disabled = true; msg.className='pc-msg'; msg.textContent='جارٍ التحقق…';
     apiFetch('/api/login', {method:'POST', body:{committee:c.id, code:code}}).then(function(){
       storeCode(c.id, code); rememberCodeHash(c.id, code); syncOutbox();
-      loadItems('تم الدخول بنجاح. هذه أعمال ' + c.name + ' وحدها.');
+      loadItems('تم الدخول بنجاح وحُفظ الرمز على هذا الجهاز — في المرة القادمة ستدخل مباشرة دون كتابته. هذه أعمال ' + c.name + ' وحدها.');
     }).catch(function(err){
       if(err && err.network){
         offlineCodeOk(c.id, code).then(function(ok){
@@ -2308,7 +2339,7 @@ function loadItems(okText){
   var wrap = setView(
     headHtml(c.name, '',
       '<button type="button" class="pc-btn" id="pc-back">→ رجوع للجان</button>' +
-      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج</button>',
+      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج ونسيان الرمز</button>',
       {cube:c, search:'ابحث في أعمال ' + c.name + ' بالعنوان…'}) +
     pledgeHtml() +
     '<div id="pc-list-slot"><div class="pc-busy"><span class="pc-spin"></span> جارٍ تحميل أعمال اللجنة من الخادم المركزي…</div></div>'
@@ -2466,7 +2497,7 @@ function showUpload(){
   var wrap = setView(
     headHtml('رفع صور — ' + c.name, 'صور فقط، بعرض احترافي أجمل من العروض التقليدية.',
       '<button type="button" class="pc-btn" id="pc-back-list">→ رجوع للأعمال</button>' +
-      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج</button>',
+      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج ونسيان الرمز</button>',
       {cube:c}) +
     pledgeHtml() +
     '<div class="pc-panel">' +
