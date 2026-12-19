@@ -4,7 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#1b7fae" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="تحليل الدرجات" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
 <title>منصة تحليل درجات التقويم المستمر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -932,6 +940,40 @@ body.print-mode{padding-top:0;padding-bottom:0}
   nav.page-nav,.security-ticker{display:none!important}
   body{padding-top:0!important;padding-bottom:0!important}
 }
+/* ===== زر تثبيت التطبيق على جميع الأجهزة والويندوز ===== */
+.fixed-nav #fixedInstall{background:linear-gradient(135deg,#1e8a5a,#27a56e);border-color:#1e8a5a;color:#fff;font-weight:900}
+.fixed-nav #fixedInstall:hover{color:#fff;border-color:#14663f}
+.hero-install{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.hero-install .install-open{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;
+  font-family:inherit;background:linear-gradient(135deg,#1e8a5a,#27a56e);color:#fff;
+  font-size:1.18rem;font-weight:900;padding:14px 30px;border-radius:999px;
+  box-shadow:0 14px 32px rgba(30,138,90,.35)}
+.hero-install .install-open:hover{filter:brightness(1.06)}
+.hero-install small{color:var(--muted);font-weight:700;font-size:1rem}
+.install-back{position:fixed;inset:0;z-index:10050;background:rgba(16,55,78,.55);
+  backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+.install-back.open{display:flex}
+.install-card{background:linear-gradient(170deg,#ffffff,#eef7fc);border-radius:28px;max-width:560px;width:100%;
+  max-height:92vh;overflow:auto;padding:30px 30px 26px;text-align:center;position:relative;
+  box-shadow:0 30px 70px rgba(16,55,78,.35)}
+.install-card img{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 30px rgba(27,127,174,.30)}
+.install-card h2{margin:14px 0 6px;font-size:1.7rem;font-weight:900;color:var(--ink)}
+.install-card p{margin:0 0 14px;color:var(--muted);font-weight:700;font-size:1.08rem;line-height:1.8}
+.install-steps{text-align:start;margin:0 auto 18px;max-width:460px;padding-inline-start:26px;
+  font-weight:800;font-size:1.1rem;line-height:2;color:var(--ink)}
+.install-now{border:0;cursor:pointer;font-family:inherit;width:100%;
+  background:linear-gradient(135deg,#1e8a5a,#27a56e);color:#fff;font-size:1.3rem;font-weight:900;
+  padding:16px 30px;border-radius:999px;box-shadow:0 14px 32px rgba(30,138,90,.35);margin-bottom:12px}
+.install-close{position:absolute;top:14px;inset-inline-end:16px;border:0;background:transparent;
+  font-size:1.5rem;cursor:pointer;color:var(--muted)}
+.install-later{border:1.5px solid var(--line);background:#fff;font-family:inherit;font-weight:900;
+  font-size:1.05rem;color:var(--muted);border-radius:999px;padding:11px 30px;cursor:pointer;width:100%}
+@media (max-width:600px){
+  .fixed-nav{gap:5px;padding:0 6px}
+  .fixed-nav button{font-size:.8rem;padding:9px 2px}
+  .hero-install .install-open{width:100%;justify-content:center}
+}
+@media print{.install-back,.hero-install{display:none!important}}
 
 </style>
 </head>
@@ -1020,6 +1062,10 @@ body.print-mode{padding-top:0;padding-bottom:0}
       <span>المعلم: <b>مصطفى شعبان</b></span>
       <span>المشرف: <b>الأستاذ فريد شوقي</b></span>
       <span>مدير المدرسة: <b>الأستاذ يوسف بن محمد بن علي الشحي</b></span>
+    </div>
+    <div class="hero-install no-print">
+      <button type="button" class="install-open" id="heroInstallBtn">⬇ تثبيت التطبيق على جهازك</button>
+      <small>يعمل على الهاتف والتابلت والويندوز والماك، وبعد التثبيت يعمل دون إنترنت وبياناتك على جهازك فقط.</small>
     </div>
     <div class="top-search no-print" role="search">
       <div class="ts-pill">
@@ -3389,6 +3435,7 @@ renderAll();
   <button type="button" id="fixedHome">الرجوع للرئيسية</button>
   <button type="button" id="fixedTop">↑️ الأعلى</button>
   <button type="button" id="fixedBottom">↓️ الأسفل</button>
+  <button type="button" id="fixedInstall" class="install-open" title="تثبيت المنصة تطبيقاً على هذا الجهاز">⬇ تثبيت التطبيق</button>
   <button type="button" id="fixedLogout" title="نسيان رمز الدخول المحفوظ على هذا الجهاز">تسجيل الخروج</button>
 </div>
 <noscript></noscript>
@@ -3861,6 +3908,109 @@ document.getElementById('formExcelBtn').addEventListener('click',function(){
 });
 repairSliderAccidents(); state.classes.forEach(ensureForm); saveLocal(); renderForm();
 window.renderForm=renderForm;
+})();
+</script>
+
+<!-- ===== تثبيت التطبيق: نافذة التعليمات حسب الجهاز ===== -->
+<div class="install-back no-print" id="installBack" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="install-card">
+    <button type="button" class="install-close" id="installClose" aria-label="إغلاق">✕</button>
+    <img src="icons/icon-192.png" alt="" />
+    <h2 id="installTitle">تثبيت منصة تحليل الدرجات</h2>
+    <p id="installMsg">ثبّتها تطبيقاً على جهازك: تفتح بضغطة واحدة من الشاشة الرئيسية أو سطح المكتب، وتعمل دون إنترنت، وبياناتك تبقى على جهازك فقط.</p>
+    <ol class="install-steps" id="installSteps" hidden></ol>
+    <button type="button" class="install-now" id="installNowBtn" hidden>⬇ تثبيت الآن</button>
+    <button type="button" class="install-later" id="installLaterBtn">إغلاق</button>
+  </div>
+</div>
+<script>
+(function(){
+  var deferred=null;
+  var back=document.getElementById('installBack');
+  var msg=document.getElementById('installMsg');
+  var steps=document.getElementById('installSteps');
+  var nowBtn=document.getElementById('installNowBtn');
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/.test(ua);
+  var isWindows=/Windows/.test(ua);
+  var isMac=/Macintosh/.test(ua)&&!isIOS;
+  var isFirefox=/Firefox/.test(ua);
+  var isSafari=/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|OPR/.test(ua);
+  function standalone(){
+    return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  }
+  function markInstalled(){
+    document.querySelectorAll('.install-open').forEach(function(b){b.textContent='✓ التطبيق مثبّت';});
+  }
+  function stepsFor(){
+    if(isIOS&&isSafari)return ['اضغط زر المشاركة ⬆ أسفل الشاشة (أو أعلاها في الآيباد).',
+      'اختر «إضافة إلى الشاشة الرئيسية».','اضغط «إضافة» — وستظهر أيقونة «تحليل الدرجات» على شاشتك.'];
+    if(isIOS)return ['افتح هذا الرابط في متصفح Safari (التثبيت على آيفون وآيباد من Safari فقط).',
+      'اضغط زر المشاركة ⬆.','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'];
+    if(isAndroid)return ['اضغط قائمة المتصفح ⋮ أعلى الشاشة.',
+      'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','أكّد «تثبيت» — وستظهر الأيقونة على شاشتك.'];
+    if(isWindows&&isFirefox)return ['متصفح Firefox على الويندوز لا يدعم تثبيت التطبيقات.',
+      'افتح نفس الرابط في Chrome أو Edge.','اضغط زر «تثبيت التطبيق» هنا أو أيقونة التثبيت في شريط العنوان.'];
+    if(isWindows)return ['اضغط أيقونة التثبيت في شريط العنوان أعلى المتصفح،',
+      'أو افتح قائمة المتصفح ⋮ / … واختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق» (في Chrome قد تجدها: حفظ ومشاركة ← تثبيت الصفحة كتطبيق).',
+      'أكّد «تثبيت» — وستظهر الأيقونة على سطح المكتب وقائمة ابدأ.'];
+    if(isMac&&isSafari)return ['من قائمة «ملف» في Safari اختر «إضافة إلى Dock».',
+      'أكّد «إضافة» — وستظهر الأيقونة في Dock وتعمل كنافذة مستقلة.'];
+    if(isMac)return ['اضغط أيقونة التثبيت في شريط العنوان، أو قائمة المتصفح ⋮ ثم «تثبيت الصفحة كتطبيق».',
+      'أكّد «تثبيت» — وستظهر الأيقونة في Dock والتطبيقات.'];
+    return ['افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+      'أكّد «تثبيت».'];
+  }
+  function openInstall(){
+    steps.hidden=true; steps.innerHTML=''; nowBtn.hidden=true;
+    if(standalone()){
+      msg.textContent='✓ التطبيق مثبّت على هذا الجهاز ويعمل الآن كنافذة مستقلة. بياناتك محفوظة على جهازك فقط.';
+    }else if(deferred){
+      msg.textContent='جهازك جاهز للتثبيت المباشر: اضغط «تثبيت الآن» وستظهر أيقونة «تحليل الدرجات» على جهازك، وتعمل المنصة بعدها دون إنترنت.';
+      nowBtn.hidden=false;
+    }else{
+      msg.textContent='اتبع الخطوات التالية على جهازك:';
+      stepsFor().forEach(function(t){var li=document.createElement('li');li.textContent=t;steps.appendChild(li);});
+      steps.hidden=false;
+    }
+    back.classList.add('open');
+  }
+  function closeInstall(){back.classList.remove('open');}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e;
+    if(back.classList.contains('open')) openInstall();
+  });
+  window.addEventListener('appinstalled',function(){
+    deferred=null; markInstalled();
+    msg.textContent='✓ تم تثبيت التطبيق بنجاح على هذا الجهاز. افتحه من أيقونة «تحليل الدرجات» في أي وقت، حتى دون إنترنت.';
+    steps.hidden=true; nowBtn.hidden=true;
+  });
+  nowBtn.addEventListener('click',function(){
+    if(!deferred){openInstall();return;}
+    var d=deferred; deferred=null;
+    d.prompt();
+    d.userChoice.then(function(c){
+      if(c&&c.outcome==='accepted'){markInstalled();closeInstall();}
+      else openInstall();
+    }).catch(function(){openInstall();});
+  });
+  document.querySelectorAll('.install-open').forEach(function(b){
+    b.addEventListener('click',openInstall);
+  });
+  document.getElementById('installClose').addEventListener('click',closeInstall);
+  document.getElementById('installLaterBtn').addEventListener('click',closeInstall);
+  back.addEventListener('click',function(e){if(e.target===back)closeInstall();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeInstall();});
+  if(standalone()) markInstalled();
+  /* رابط التثبيت المباشر ?install=1 يفتح نافذة التثبيت فوراً */
+  if(/[?&]install=1\b/.test(location.search)) setTimeout(openInstall,350);
+  /* تسجيل عامل الخدمة: يعمل على الرابط المنشور (https) ولا يعمل من ملف محلي */
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
 })();
 </script>
 </body>
