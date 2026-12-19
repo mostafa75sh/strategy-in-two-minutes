@@ -566,6 +566,30 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
 .journey-skip{position:absolute;top:14px;inset-inline-start:16px;border:1.5px solid var(--line);background:#fff;
   font-family:inherit;font-weight:900;font-size:1rem;color:var(--muted);border-radius:999px;padding:8px 20px;cursor:pointer}
 @media print{.journey-start{display:none!important}}
+
+/* ===== الإدخال السريع المسلسل والصوتي ===== */
+.quick-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.quick-tools .spacer{flex:1}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 18px;font-weight:800;color:var(--muted)}
+.seg button.on{background:var(--primary);color:#fff}
+.voice-status{background:var(--primary-soft);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:800;margin:0 0 14px}
+.voice-status.listening{background:var(--green-soft);border-color:var(--green)}
+.quick-grid{display:grid;gap:10px}
+.quick-grid.vertical{grid-template-columns:1fr;max-width:820px;margin:0 auto}
+.quick-grid.horizontal{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.qrow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow)}
+.qrow.active{border-color:var(--green);outline:3px solid rgba(30,138,90,.25)}
+.qserial{font-size:1.7rem;font-weight:900;color:var(--primary);min-width:2.2ch;text-align:center}
+.qwho{flex:1;min-width:0}
+.qwho b{display:block;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qwho small{color:var(--muted);font-weight:700}
+.qscore{width:110px;font-size:1.6rem;font-weight:900;text-align:center;border:2px solid var(--line);border-radius:12px;padding:8px 4px}
+.qscore:focus{border-color:var(--primary)}
+.qmic{border:1px solid var(--line);background:var(--soft);border-radius:50%;width:52px;height:52px;font-size:1.4rem;flex:0 0 auto}
+.qmic:hover{background:var(--green-soft)}
+.qmic:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:560px){.qscore{width:88px}.qrow{gap:8px;padding:8px 10px}}
 </style>
 </head>
 <body class="gate-locked">
@@ -677,6 +701,7 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
     <button type="button" data-goto="levels">توزيع المستويات أ–هـ</button>
     <button type="button" data-goto="classes">بطاقات الصفوف</button>
     <button type="button" data-goto="detail">تفاصيل الصف وتعديل الدرجات</button>
+    <button type="button" data-goto="quick">إدخال سريع مسلسل وصوتي</button>
     <button type="button" data-goto="compare">المقارنات والترتيب</button>
     <button type="button" data-goto="manage">الإدارة والترحيل والتصدير</button>
     <span class="term-switch" role="group" aria-label="اختيار الفصل الدراسي">
@@ -800,6 +825,29 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
         </label>
         <button class="btn" id="pasteAdd" type="button" style="margin-top:9px">إضافة الدرجات الملصقة</button>
       </div>
+    </div>
+  </section>
+
+
+  <section id="quick" class="page" data-page="quick" aria-label="إدخال سريع مسلسل وصوتي">
+    <div class="sec-head"><h2>إدخال سريع مسلسل — طالب 1، طالب 2، طالب 3…</h2>
+    <p>قائمة مسلسلة بالدرجة النهائية لكل صف: اكتب أو قل الدرجة صوتياً، وانتقل عمودياً أو أفقياً. عدّل الموجود أو أدخل درجات الفصل الثاني بعد التبديل إليه من الأعلى.</p></div>
+    <div class="chips" id="quickChips" role="group" aria-label="اختيار الصف للإدخال السريع"></div>
+    <div class="panel">
+      <div class="quick-tools no-print">
+        <span class="seg" role="group" aria-label="اتجاه المشي بين المربعات">
+          <button type="button" id="quickDirV" class="on" aria-pressed="true">عمودي ↓</button>
+          <button type="button" id="quickDirH" aria-pressed="false">أفقي ←</button>
+        </span>
+        <button class="btn primary" id="voiceSeqBtn" type="button">🎙️ بدء الإدخال الصوتي المتتابع</button>
+        <button class="btn danger" id="voiceStopBtn" type="button" hidden>إيقاف الصوت</button>
+        <span class="spacer"></span>
+        <button class="btn" id="quickAdd" type="button">+ طالب جديد في القائمة</button>
+        <button class="btn amber" id="quickPromote" type="button">ترحيل هذه القائمة للصف التالي</button>
+      </div>
+      <p class="voice-status" id="voiceStatus" role="status" aria-live="polite"></p>
+      <p class="note no-print">التنقل: <b>Enter</b> أو <b>↓</b> للطالب التالي، <b>↑</b> للسابق، <b>←</b> و<b>→</b> للمشي أفقياً. صوتياً: قل الدرجة فقط مثل «خمسة وتسعون» أو «مية»، أو قل «التالي» للتخطي و«السابق» للرجوع و«إيقاف» للإنهاء. زر الميكروفون بجانب كل مربع لإدخال درجة طالب واحد.</p>
+      <div class="quick-grid vertical" id="quickGrid"></div>
     </div>
   </section>
 
@@ -1623,7 +1671,7 @@ function renderAnalysis(){
   renderDetail(); renderCompare(list); renderCompareExtra(list);
   updatePromoteHint(); renderTermUI(); saveLocal();
 }
-function renderAll(){ renderAnalysis(); renderEditor(); }
+function renderAll(){ renderAnalysis(); renderEditor(); renderQuick(); }
 
 /* ===== Modal ===== */
 var modalAction=null;
@@ -2368,6 +2416,323 @@ document.getElementById("rankCriterion").addEventListener("change",function(){
   renderRanking(allStats());
 });
 
+
+/* ===== إدخال سريع مسلسل وصوتي ===== */
+var quickDir="vertical";
+var voiceSeq={on:false,index:0,rec:null,retries:0};
+function quickInputs(){ return Array.prototype.slice.call(document.querySelectorAll("#quickGrid .qscore")); }
+function quickCols(){
+  var g=document.getElementById("quickGrid"); if(!g) return 1;
+  var cols=getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length;
+  return Math.max(1,cols||1);
+}
+function quickFocus(i){
+  var inp=quickInputs(); if(!inp.length) return;
+  i=Math.max(0,Math.min(inp.length-1,i));
+  inp[i].focus(); inp[i].select();
+  inp[i].scrollIntoView({block:"center",behavior:"smooth"});
+}
+function setVoiceStatus(msg,listening){
+  var el=document.getElementById("voiceStatus"); if(!el) return;
+  el.textContent=msg;
+  el.classList.toggle("listening",!!listening);
+}
+function speechSupported(){
+  return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+}
+function speakAr(text,done){
+  if(!("speechSynthesis" in window)){ if(done)done(); return; }
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="ar-SA"; u.rate=0.95;
+    var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang);})[0];
+    if(v)u.voice=v;
+    var called=false;
+    u.onend=u.onerror=function(){ if(!called){called=true; if(done)done();} };
+    speechSynthesis.speak(u);
+    setTimeout(function(){ if(!called){called=true; if(done)done();} },6000);
+  }catch(e){ if(done)done(); }
+}
+/* تحويل الدرجة المنطوقة بالعربية إلى رقم 0-100 */
+function parseArabicScore(text){
+  if(!text) return null;
+  var t=String(text).toLowerCase()
+    .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+    .replace(/[ً-ٰٟ]/g,"").replace(/ـ/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[^0-9a-z\u0600-\u06FF.\s]/g," ").replace(/\s+/g," ").trim();
+  var half=/ونصف|ونص/.test(t);
+  var m=t.match(/\d+(?:\.\d+)?/);
+  if(m){ var n=Number(m[0]); return (n>=0&&n<=100)?n:null; }
+  var ones={"صفر":0,"واحد":1,"واحده":1,"احد":1,"اثنان":2,"اثنين":2,"اتنين":2,"ثلاثه":3,"تلاته":3,"اربعه":4,"خمسه":5,"سته":6,"سبعه":7,"ثمانيه":8,"تمانيه":8,"تسعه":9,
+    "عشره":10,"عشر":10};
+  var teens={"احد عشر":11,"اثنا عشر":12,"اثني عشر":12,"ثلاثه عشر":13,"اربعه عشر":14,"خمسه عشر":15,"سته عشر":16,"سبعه عشر":17,"ثمانيه عشر":18,"تسعه عشر":19};
+  var tens={"عشرون":20,"عشرين":20,"ثلاثون":30,"تلاتين":30,"ثلاثين":30,"اربعون":40,"اربعين":40,"خمسون":50,"خمسين":50,"ستون":60,"ستين":60,"سبعون":70,"سبعين":70,"ثمانون":80,"تمانين":80,"ثمانين":80,"تسعون":90,"تسعين":90};
+  if(/(^|\s)(ميه|مائه|مئه|مايه)(\s|$)/.test(t)) return 100;
+  for(var k in teens){ if(t.indexOf(k)>-1) return teens[k]+(half?0.5:0); }
+  var total=0, found=false;
+  t.split(" ").forEach(function(w){
+    w=w.replace(/^و/,"");
+    if(w in ones){ total+=ones[w]; found=true; }
+    else if(w in tens){ total+=tens[w]; found=true; }
+  });
+  if(!found) return null;
+  total+=(half?0.5:0);
+  return (total>=0&&total<=100)?total:null;
+}
+function voiceCommand(text){
+  var t=String(text||"").replace(/[ً-ٟ]/g,"");
+  if(/ايقاف|إيقاف|توقف|وقف|انتهيت|خلاص/.test(t)) return "stop";
+  if(/التالي|تخطي|عدي|بعده/.test(t)) return "next";
+  if(/السابق|ارجع|قبل/.test(t)) return "prev";
+  if(/احذف|امسح|فارغ|خالي/.test(t)) return "clear";
+  return null;
+}
+function quickSetScore(i,val,announce){
+  var c=cls(selected); if(!c||!c.students[i]) return;
+  pushHistory();
+  c.students[i].score=val;
+  var inp=quickInputs()[i];
+  if(inp) inp.value=(val===null?"":val);
+  var row=document.querySelector('#quickGrid [data-qrow="'+i+'"]');
+  if(row) row.querySelector("[data-qpill]").innerHTML=pillFor(val);
+  renderAnalysis(); renderEditor();
+  if(announce) toast("سُجّلت درجة "+(c.students[i].name||("طالب "+(i+1)))+": "+(val===null?"فارغة":val));
+}
+function listenOnce(onResult,onFail){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ onFail("unsupported"); return null; }
+  var rec=new SR();
+  rec.lang="ar-SA"; rec.interimResults=false; rec.maxAlternatives=5; rec.continuous=false;
+  var done=false;
+  rec.onresult=function(e){
+    if(done)return; done=true;
+    var alts=[];
+    for(var i=0;i<e.results[0].length;i++) alts.push(e.results[0][i].transcript);
+    onResult(alts);
+  };
+  rec.onerror=function(e){ if(!done){done=true; onFail(e.error||"error");} };
+  rec.onend=function(){ if(!done){done=true; onFail("no-speech");} };
+  try{ rec.start(); }catch(e){ onFail("error"); return null; }
+  return rec;
+}
+function stopVoiceSeq(msg){
+  voiceSeq.on=false; voiceSeq.retries=0;
+  if(voiceSeq.rec){ try{voiceSeq.rec.abort();}catch(e){} voiceSeq.rec=null; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  document.getElementById("voiceSeqBtn").hidden=false;
+  document.getElementById("voiceStopBtn").hidden=true;
+  document.querySelectorAll("#quickGrid .qrow.active").forEach(function(r){r.classList.remove("active");});
+  setVoiceStatus(msg||"توقف الإدخال الصوتي. يمكنك الكتابة في أي مربع أو بدء الصوت من جديد.");
+}
+function voiceStep(){
+  if(!voiceSeq.on) return;
+  var c=cls(selected), i=voiceSeq.index;
+  if(i>=c.students.length){
+    speakAr("انتهت قائمة الصف "+GRADE_NAMES[selected]+". أحسنت.");
+    stopVoiceSeq("انتهت القائمة كلها. راجع الدرجات ثم احفظ نسخة JSON إن أردت.");
+    return;
+  }
+  document.querySelectorAll("#quickGrid .qrow").forEach(function(r,j){r.classList.toggle("active",j===i);});
+  quickFocus(i);
+  var name=c.students[i].name||("طالب "+(i+1));
+  setVoiceStatus("🎙️ أستمع الآن… قل درجة "+name+" (مسلسل "+(i+1)+" من "+c.students.length+")",true);
+  speakAr(name+"، قل الدرجة",function(){
+    if(!voiceSeq.on) return;
+    voiceSeq.rec=listenOnce(function(alts){
+      voiceSeq.rec=null;
+      if(!voiceSeq.on) return;
+      var cmd=null, score=null;
+      for(var a=0;a<alts.length;a++){ cmd=voiceCommand(alts[a]); if(cmd)break; }
+      if(!cmd){ for(var b=0;b<alts.length;b++){ score=parseArabicScore(alts[b]); if(score!==null)break; } }
+      if(cmd==="stop"){ stopVoiceSeq(); return; }
+      if(cmd==="next"){ voiceSeq.index++; voiceSeq.retries=0; voiceStep(); return; }
+      if(cmd==="prev"){ voiceSeq.index=Math.max(0,i-1); voiceSeq.retries=0; voiceStep(); return; }
+      if(cmd==="clear"){
+        quickSetScore(i,null,false);
+        speakAr("حذفت درجة "+name,function(){ voiceSeq.index++; voiceSeq.retries=0; voiceStep(); });
+        return;
+      }
+      if(score===null){
+        voiceSeq.retries++;
+        if(voiceSeq.retries<2){
+          setVoiceStatus("لم أفهم «"+alts[0]+"». قل الدرجة مرة أخرى مثل: خمسة وتسعون.",true);
+          speakAr("لم أفهم، قل الدرجة مرة أخرى",function(){ if(voiceSeq.on)voiceStepRetry(i); });
+        }else{
+          stopVoiceSeq("توقفت عند "+name+" لأنني لم أفهم الدرجة مرتين. اكتبها في المربع ثم ابدأ الصوت من جديد ليكمل من أول مربع فارغ.");
+        }
+        return;
+      }
+      voiceSeq.retries=0;
+      quickSetScore(i,score,false);
+      setVoiceStatus("✓ سُجّلت درجة "+name+": "+score);
+      speakAr("سجلت "+score+" ل"+name,function(){ voiceSeq.index++; voiceStep(); });
+    },function(err){
+      voiceSeq.rec=null;
+      if(!voiceSeq.on) return;
+      if(err==="not-allowed"||err==="service-not-allowed"){
+        stopVoiceSeq("المتصفح منع الميكروفون. اسمح بالميكروفون لهذا الموقع من إعدادات المتصفح، أو اكتب الدرجات في المربعات.");
+      }else if(err==="unsupported"){
+        stopVoiceSeq("هذا المتصفح لا يدعم الإدخال الصوتي. اكتب الدرجات في المربعات، أو افتح المنصة في Chrome.");
+      }else{
+        voiceSeq.retries++;
+        if(voiceSeq.retries<2){ voiceStepRetry(i); }
+        else stopVoiceSeq("لم أسمع شيئاً مرتين، فتوقفت عند "+name+". اكتب الدرجة أو ابدأ الصوت من جديد.");
+      }
+    });
+  });
+}
+function voiceStepRetry(i){ voiceSeq.index=i; voiceStep(); }
+function startVoiceSeq(fromIndex){
+  if(!speechSupported()){
+    setVoiceStatus("هذا المتصفح لا يدعم الإدخال الصوتي. اكتب الدرجات في المربعات، أو افتح المنصة في Chrome لتفعيل الميكروفون.");
+    toast("الإدخال الصوتي غير مدعوم في هذا المتصفح — الكتابة متاحة في كل مربع");
+    return;
+  }
+  var c=cls(selected);
+  if(!c.students.length){ toast("لا طلاب في هذا الصف"); return; }
+  var start=(typeof fromIndex==="number")?fromIndex:c.students.findIndex(function(s){return s.score===null;});
+  if(start<0) start=0;
+  voiceSeq.on=true; voiceSeq.index=start; voiceSeq.retries=0;
+  document.getElementById("voiceSeqBtn").hidden=true;
+  document.getElementById("voiceStopBtn").hidden=false;
+  voiceStep();
+}
+function renderQuick(){
+  var chips=document.getElementById("quickChips"), grid=document.getElementById("quickGrid");
+  if(!chips||!grid) return;
+  chips.innerHTML=state.classes.map(function(c){
+    return '<button type="button" class="chip" style="--c:'+GRADE_COLORS[c.grade]+'" data-qchip="'+c.grade
+      +'" aria-pressed="'+(c.grade===selected)+'">الصف '+GRADE_NAMES[c.grade]+' ('+c.students.length+')</button>';
+  }).join("");
+  chips.querySelectorAll("[data-qchip]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(voiceSeq.on) stopVoiceSeq();
+      selected=Number(b.getAttribute("data-qchip"));
+      renderDetail(); renderEditor(); renderQuick();
+    });
+  });
+  var c=cls(selected);
+  grid.className="quick-grid "+quickDir;
+  document.getElementById("quickDirV").classList.toggle("on",quickDir==="vertical");
+  document.getElementById("quickDirH").classList.toggle("on",quickDir==="horizontal");
+  document.getElementById("quickDirV").setAttribute("aria-pressed",quickDir==="vertical");
+  document.getElementById("quickDirH").setAttribute("aria-pressed",quickDir==="horizontal");
+  document.getElementById("quickPromote").disabled=(selected>=10);
+  document.getElementById("quickPromote").textContent=(selected>=10)
+    ?"لا صف تالياً بعد العاشر"
+    :"ترحيل هذه القائمة إلى الصف "+GRADE_NAMES[selected+1];
+  if(!document.getElementById("voiceStatus").textContent){
+    setVoiceStatus(speechSupported()
+      ?"جاهز: اضغط «بدء الإدخال الصوتي المتتابع» وسأنطق رقم الطالب وأستمع للدرجة وأؤكدها، أو اكتب في أي مربع."
+      :"هذا المتصفح لا يدعم الإدخال الصوتي، فاكتب الدرجات في المربعات (أو افتح المنصة في Chrome للصوت).");
+  }
+  if(!c.students.length){
+    grid.innerHTML='<p class="note">لا طلاب في هذا الصف. أضف طالباً من زر «طالب جديد في القائمة».</p>';
+    return;
+  }
+  grid.innerHTML=c.students.map(function(st,i){
+    var name=st.name||("طالب "+(i+1));
+    return '<div class="qrow" data-qrow="'+i+'">'
+      +'<span class="qserial num">'+(i+1)+'</span>'
+      +'<span class="qwho"><b>'+esc(name)+'</b><small>الرمز <span class="num">'+esc(st.code)+'</span> — الدرجة النهائية من <span class="num">100</span>، الفصل '+(state.term===1?"الأول":"الثاني")+'</small></span>'
+      +'<input type="number" class="qscore num" min="0" max="100" step="1" inputmode="numeric" data-qscore="'+i+'" value="'+(st.score===null?"":st.score)+'" placeholder="—" aria-label="الدرجة النهائية ل'+esc(name)+'">'
+      +'<button type="button" class="qmic no-print" data-qmic="'+i+'" '+(speechSupported()?"":"disabled")
+      +' title="إدخال درجة '+esc(name)+' صوتياً" aria-label="إدخال درجة '+esc(name)+' صوتياً">🎙️</button>'
+      +'<span data-qpill>'+pillFor(st.score)+'</span>'
+      +'</div>';
+  }).join("");
+  grid.querySelectorAll("[data-qscore]").forEach(function(inp){
+    var i=Number(inp.getAttribute("data-qscore"));
+    inp.addEventListener("focus",function(){ inp.dataset.before=JSON.stringify(state); });
+    inp.addEventListener("input",function(){
+      var v=inp.value===""?null:Math.max(0,Math.min(100,Number(inp.value)));
+      if(v!==null&&isNaN(v))v=null;
+      cls(selected).students[i].score=v;
+      var row=grid.querySelector('[data-qrow="'+i+'"]');
+      if(row)row.querySelector("[data-qpill]").innerHTML=pillFor(v);
+      renderAnalysis(); renderEditor();
+    });
+    inp.addEventListener("change",function(){
+      if(inp.dataset.before&&inp.dataset.before!==JSON.stringify(state)){
+        undoStack.push(inp.dataset.before); if(undoStack.length>60)undoStack.shift();
+        document.getElementById("undoBtn").disabled=false;
+      }
+    });
+    inp.addEventListener("keydown",function(e){
+      var cols=quickCols(), target=null;
+      if(e.key==="Enter"||e.key==="ArrowDown"){ target=i+(e.key==="Enter"?1:cols); }
+      else if(e.key==="ArrowUp"){ target=i-cols; }
+      else if(e.key==="ArrowLeft"){ target=i+1; }
+      else if(e.key==="ArrowRight"){ target=i-1; }
+      else return;
+      e.preventDefault();
+      quickFocus(target);
+    });
+  });
+  grid.querySelectorAll("[data-qmic]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var i=Number(btn.getAttribute("data-qmic"));
+      var st=cls(selected).students[i], name=st.name||("طالب "+(i+1));
+      if(voiceSeq.on) stopVoiceSeq();
+      quickFocus(i);
+      setVoiceStatus("🎙️ أستمع… قل درجة "+name,true);
+      speakAr(name+"، قل الدرجة",function(){
+        listenOnce(function(alts){
+          var score=null;
+          for(var a=0;a<alts.length;a++){ score=parseArabicScore(alts[a]); if(score!==null)break; }
+          if(score===null){
+            setVoiceStatus("لم أفهم «"+alts[0]+"». اضغط الميكروفون وحاول مرة أخرى، أو اكتب الدرجة.");
+            speakAr("لم أفهم، حاول مرة أخرى");
+            return;
+          }
+          quickSetScore(i,score,true);
+          setVoiceStatus("✓ سُجّلت درجة "+name+": "+score);
+          speakAr("سجلت "+score+" ل"+name);
+          quickFocus(i+1);
+        },function(err){
+          setVoiceStatus(err==="not-allowed"
+            ?"المتصفح منع الميكروفون. اسمح به لهذا الموقع أو اكتب الدرجة."
+            :"لم أسمع شيئاً. اضغط الميكروفون وحاول مرة أخرى، أو اكتب الدرجة.");
+        });
+      });
+    });
+  });
+}
+document.getElementById("quickDirV").addEventListener("click",function(){ quickDir="vertical"; renderQuick(); quickFocus(0); });
+document.getElementById("quickDirH").addEventListener("click",function(){ quickDir="horizontal"; renderQuick(); quickFocus(0); });
+document.getElementById("voiceSeqBtn").addEventListener("click",function(){ startVoiceSeq(); });
+document.getElementById("voiceStopBtn").addEventListener("click",function(){ stopVoiceSeq(); });
+document.getElementById("quickAdd").addEventListener("click",function(){
+  pushHistory();
+  var c=cls(selected);
+  c.students.push({code:nextCode(c),name:nextStudentName(c),score:null,scoreOther:null});
+  renderAll();
+  quickFocus(c.students.length-1);
+  toast("أُضيف "+c.students[c.students.length-1].name+" في آخر القائمة");
+});
+document.getElementById("quickPromote").addEventListener("click",function(){
+  var g=selected; if(g>=10) return;
+  var src=cls(g), tgt=cls(g+1);
+  if(!src.students.length){ toast("القائمة فارغة، لا طلاب لترحيلهم"); return; }
+  if(voiceSeq.on) stopVoiceSeq();
+  confirmModal("ترحيل قائمة الصف "+GRADE_NAMES[g]+" إلى "+GRADE_NAMES[g+1],
+    "<p>سيُرحَّل <b class='num'>"+src.students.length+"</b> طالباً بأسمائهم وترتيبهم المسلسل إلى الصف "
+    +GRADE_NAMES[g+1]+" برموز جديدة تبدأ بـ <b class='num'>"+codeFor(g+1,1)+"</b>، وسيحلّون محل طلابه الحاليين ("
+    +"<b class='num'>"+tgt.students.length+"</b> طالباً)، وتبدأ درجاتهم فارغة، ويُفرَّغ الصف "+GRADE_NAMES[g]
+    +". يمكنك التراجع بعد التنفيذ.</p>",
+    function(){
+      pushHistory();
+      tgt.students=promotedStudents(src,g+1,false,false);
+      src.students=[];
+      selected=g+1;
+      renderAll();
+      toast("رُحّلت القائمة إلى الصف "+GRADE_NAMES[g+1]+" — أدخل درجاتهم من هذه الصفحة");
+    });
+});
+
+
 /* ===== Init ===== */
 fillPromoteSources();
 renderAll();
@@ -2384,7 +2749,7 @@ renderAll();
 <script>
 /* ===== تنقّل الصفحات: صفحة واحدة فقط ظاهرة في كل مرة ===== */
 (function(){
-  var PAGES=["home","dashboard","levels","classes","detail","compare","manage"];
+  var PAGES=["home","dashboard","levels","classes","detail","quick","compare","manage"];
   var current="home";
   function gotoPage(name,opts){
     opts=opts||{};
