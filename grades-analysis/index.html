@@ -590,9 +590,141 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
 .qmic:hover{background:var(--green-soft)}
 .qmic:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:560px){.qscore{width:88px}.qrow{gap:8px;padding:8px 10px}}
+
+/* ===== إخراج مرجعي: سماوي منقّط + بطاقات بيضاء عائمة + أدوات عائمة ===== */
+body{background:
+  radial-gradient(rgba(27,127,174,.09) 1.6px,transparent 1.7px) 0 0/27px 27px,
+  linear-gradient(180deg,#d9eef9 0,#eef7fc 380px,#e6f3fa 100%)}
+.ic{width:1.25em;height:1.25em;flex:0 0 auto;vertical-align:-.22em}
+header.hero{padding:22px 0 8px}
+.hero-in{background:rgba(255,255,255,.92);border:1px solid #d7ebf6;border-radius:28px;
+  box-shadow:0 22px 48px rgba(27,127,174,.16);padding:26px 34px 24px}
+body:not(.page-home) header.hero{padding:14px 0 4px}
+body:not(.page-home) .hero-in{padding:16px 28px 14px}
+.pledge{border-radius:22px;box-shadow:0 14px 34px rgba(30,138,90,.12)}
+/* شريط البحث الكبسولة مثل الصورة */
+.top-search{position:relative;max-width:880px;margin:22px auto 2px;z-index:40}
+.top-search .ts-pill{display:flex;align-items:center;gap:12px;background:#fff;
+  border:2px solid #7fc3e2;border-radius:999px;padding:7px 10px 7px 22px;
+  box-shadow:0 16px 38px rgba(27,127,174,.20)}
+.top-search .ts-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(145deg,#2a9dcc,#1b7fae);color:#fff;border:0;cursor:pointer;flex:0 0 auto}
+.top-search .ts-ic .ic{width:24px;height:24px}
+.top-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;text-align:center;
+  font-weight:800;font-size:1.18rem;color:var(--ink);min-height:2.9rem}
+.top-search input::placeholder{color:#7d9db2;font-weight:700}
+.ts-results{position:absolute;inset-inline:8px;top:calc(100% + 10px);background:#fff;border:1px solid #d7ebf6;
+  border-radius:20px;box-shadow:0 26px 54px rgba(22,50,74,.22);padding:10px;display:none;max-height:420px;overflow:auto}
+.ts-results.open{display:block}
+.ts-results button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:transparent;
+  border:0;border-radius:14px;padding:10px 14px;font-weight:800;color:var(--ink);cursor:pointer}
+.ts-results button:hover,.ts-results button.sel{background:var(--primary-soft)}
+.ts-results .ts-tile{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+  background:var(--primary-soft);color:var(--primary)}
+.ts-results .ts-tile .ic{width:23px;height:23px}
+.ts-results small{display:block;color:var(--muted);font-weight:700}
+.ts-results .ts-score{margin-inline-start:auto;font-weight:900;color:var(--primary);font-size:1.15rem}
+.ts-empty{padding:16px;text-align:center;color:var(--muted);font-weight:800}
+/* التنقل بطاقة عائمة */
+nav.page-nav{top:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border:1px solid #d7ebf6;border-radius:22px;box-shadow:0 18px 40px rgba(27,127,174,.16);
+  margin:16px 0 0;padding:10px 12px}
+nav.page-nav button{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 15px}
+nav.page-nav button .ic{width:20px;height:20px}
+nav.page-nav button.on{background:linear-gradient(135deg,#2a9dcc,#1b7fae);color:#fff;
+  box-shadow:0 10px 22px rgba(27,127,174,.32)}
+.save-badge{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;padding-inline-end:6px}
+.btn{border-radius:13px;box-shadow:0 8px 20px rgba(27,127,174,.10)}
+.btn .ic{width:20px;height:20px}
+.btn.primary{background:linear-gradient(135deg,#2a9dcc,#1b7fae)}
+/* بطاقات عائمة بظل ناعم */
+.panel,.dash-card,.card,.kpi,.lvl-row{border-color:#dceef7;border-radius:24px;
+  box-shadow:0 18px 42px rgba(27,127,174,.13)}
+.kpi{position:relative;overflow:hidden}
+.kpi .kpi-ic{position:absolute;top:18px;inset-inline-end:18px;width:50px;height:50px;border-radius:15px;
+  display:grid;place-items:center;background:linear-gradient(150deg,#eaf5fc,#d6edf8);color:var(--primary);
+  border:1px solid #cfe8f5;box-shadow:0 10px 22px rgba(27,127,174,.14)}
+.kpi .kpi-ic .ic{width:27px;height:27px}
+.insight{position:relative;padding-inline-start:58px}
+.insight .ins-ic{position:absolute;inset-inline-start:14px;top:14px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary)}
+.insight .ins-ic .ic{width:24px;height:24px}
+.quick-nav button{border-radius:24px;box-shadow:0 18px 42px rgba(27,127,174,.13);
+  transition:transform .25s ease,border-color .25s ease}
+.quick-nav button:hover{transform:translateY(-4px)}
+.quick-nav .qn-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;
+  background:linear-gradient(150deg,#eaf5fc,#cfeaf7);color:var(--primary);
+  border:1px solid #c4e2f2;box-shadow:0 12px 26px rgba(27,127,174,.16);margin-bottom:6px}
+.quick-nav .qn-ic .ic{width:31px;height:31px}
+.dash-card h3,.panel h3.sub,.detail-cols h3{display:flex;align-items:center;gap:10px}
+.h3-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(150deg,#eaf5fc,#d6edf8);color:var(--primary);border:1px solid #cfe8f5}
+.h3-ic .ic{width:23px;height:23px}
+/* بطاقات أدوات عائمة صغيرة بجانب العناوين بخط منقّط مثل الصورة */
+.tool-floats{position:relative;display:flex;gap:14px;margin-top:16px;width:fit-content;max-width:100%}
+.tool-floats::before{content:"";position:absolute;top:27px;inset-inline:34px;border-top:2.5px dashed #9fd0ea;z-index:0}
+.tool-float{position:relative;z-index:1;width:66px;min-height:70px;border:1px solid #d7ebf6;background:#fff;
+  border-radius:16px;box-shadow:0 16px 34px rgba(27,127,174,.18);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;color:var(--primary);cursor:pointer;padding:8px 2px;
+  font-family:inherit;animation:toolFloat 4.6s ease-in-out infinite}
+.tool-float:nth-child(2){animation-delay:.7s}.tool-float:nth-child(3){animation-delay:1.4s}
+.tool-float:nth-child(4){animation-delay:2.1s}
+.tool-float::after{content:"";position:absolute;top:-7px;inset-inline-start:50%;width:9px;height:9px;
+  border-radius:50%;background:#fff;border:2.5px solid #7fc3e2;transform:translateX(50%)}
+.tool-float:hover{border-color:var(--primary);color:#146a92}
+.tool-float .ic{width:29px;height:29px}
+.tool-float small{font-size:.78rem;font-weight:800;color:var(--muted);line-height:1.25}
+.tool-float.green{color:var(--green)}
+@keyframes toolFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.tool-float{animation:none}.quick-nav button{transition:none}}
+/* بطاقة الدخول */
+.entry-gate{background:
+  radial-gradient(rgba(27,127,174,.10) 1.6px,transparent 1.7px) 0 0/27px 27px,
+  linear-gradient(180deg,#d9eef9,#eef7fc)}
+.entry-card{border-radius:30px;box-shadow:0 30px 64px rgba(27,127,174,.24)}
+.entry-card .entry-icon{display:grid;place-items:center;width:92px;height:92px;margin:0 auto 18px;
+  border-radius:26px;background:linear-gradient(150deg,#eaf5fc,#cfeaf7);color:var(--primary);
+  border:1px solid #c4e2f2;box-shadow:0 16px 36px rgba(27,127,174,.20)}
+.entry-card .entry-icon .ic{width:52px;height:52px}
+.entry-btn{border-radius:999px;background:linear-gradient(135deg,#2a9dcc,#1b7fae);
+  box-shadow:0 16px 36px rgba(27,127,174,.34)}
+/* أزرار ثابتة وشريط أمني وصوت */
+.fixed-nav button{display:inline-flex;align-items:center;gap:8px}
+.fixed-nav button .ic{width:21px;height:21px}
+.security-ticker .ticker-ic{display:grid;place-items:center}
+.security-ticker .ticker-ic .ic{width:23px;height:23px}
+.qmic{display:grid;place-items:center;color:var(--primary)}
+.qmic .ic{width:26px;height:26px}
+.voice-status{display:flex;align-items:center;gap:10px}
+.voice-status .ic{width:24px;height:24px;color:var(--primary)}
+.journey-start .ja-ic{display:grid;place-items:center}
+.journey-start .ja-ic .ic{width:27px;height:27px}
+.search-hit{outline:3.5px solid var(--green)!important;outline-offset:2px;border-radius:14px}
+@media(max-width:600px){
+  .hero-in{padding:18px 16px 16px;border-radius:22px}
+  nav.page-nav{margin-top:12px;border-radius:18px}
+  .top-search input{font-size:1.02rem}
+  .tool-float{width:58px;min-height:64px}.tool-float .ic{width:25px;height:25px}
+  .kpi .kpi-ic{width:42px;height:42px;top:14px;inset-inline-end:14px}
+  .qrow{flex-wrap:wrap}
+  .fixed-nav{gap:6px;padding:0 8px}
+  .fixed-nav button{min-width:0;padding:10px 4px;font-size:.88rem;gap:5px}
+  .fixed-nav button .ic{width:18px;height:18px}
+  .fixed-nav button{white-space:normal;line-height:1.3;justify-content:center}
+  .security-ticker{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media print{
+  body{background:#fff}
+  .hero-in{box-shadow:none;border:0;padding:0}
+  .top-search,.tool-floats{display:none!important}
+  .panel,.dash-card,.card,.kpi,.lvl-row{box-shadow:none}
+}
+body.print-mode .top-search,body.print-mode .tool-floats{display:none!important}
+
 </style>
 </head>
 <body class="gate-locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></symbol><symbol id="ic-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/><path d="M7.5 13.5v-3M12 13.5V7.5M16.5 13.5v-5"/></symbol><symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol><symbol id="ic-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.8"/></symbol><symbol id="ic-checklist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="m8.3 8.6 1.6 1.6 3-3.2"/><path d="M14.6 8.4h1.9M8.4 13.2h7.1M8.4 16.8h7.1"/></symbol><symbol id="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.2 11a6.8 6.8 0 0 0 13.6 0"/><path d="M12 17.8v3.4M8.6 21.2h6.8"/></symbol><symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.8a5 5 0 0 1-10 0Z"/><path d="M7 5.2H4.6a2.9 2.9 0 0 0 3 4.3M17 5.2h2.4a2.9 2.9 0 0 1-3 4.3"/><path d="M12 13.8v3.4M8.4 20.4h7.2M9.6 17.2h4.8l.7 3.2H8.9Z"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.00 12.00 L18.93 12.99 L20.95 14.15 L20.35 15.85 L18.05 15.52 L16.95 16.95 L16.20 17.60 L16.81 19.84 L15.18 20.63 L13.79 18.77 L12.00 19.00 L11.01 18.93 L9.85 20.95 L8.15 20.35 L8.48 18.05 L7.05 16.95 L6.40 16.20 L4.16 16.81 L3.37 15.18 L5.23 13.79 L5.00 12.00 L5.07 11.01 L3.05 9.85 L3.65 8.15 L5.95 8.48 L7.05 7.05 L7.80 6.40 L7.19 4.16 L8.82 3.37 L10.21 5.23 L12.00 5.00 L12.99 5.07 L14.15 3.05 L15.85 3.65 L15.52 5.95 L16.95 7.05 L17.60 7.80 L19.84 7.19 L20.63 8.82 L18.77 10.21 Z"/><circle cx="12" cy="12" r="3.1"/></symbol><symbol id="ic-excel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h7.6L19 8v13.2H6Z"/><path d="M13.6 2.8V8H19"/><path d="m9.4 11.2 5.2 6.4M14.6 11.2l-5.2 6.4"/></symbol><symbol id="ic-csv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h7.6L19 8v13.2H6Z"/><path d="M13.6 2.8V8H19"/><path d="M9 12h6M9 15.4h6M9 18.6h4"/></symbol><symbol id="ic-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6.5-4.5 5.5L8 17.5M16 6.5l4.5 5.5L16 17.5"/><path d="m13.4 4-2.8 16"/></symbol><symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="m20.4 20.4-4.3-4.3"/></symbol><symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.2h10V8"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13.2h10v7.6H7Z"/><circle cx="17.6" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="ic-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.2a6.8 6.8 0 0 1 0 13.6H9.5" transform="translate(0,-1.6)"/></symbol><symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5v-11"/><path d="m6.8 9.2 5.2-5.2 5.2 5.2"/><path d="M4 19.8h16"/></symbol><symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m6.8 10.2 5.2 5.2 5.2-5.2"/><path d="M4 19.8h16"/></symbol><symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ic-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 17 5.8-5.8 3.7 3.7 7.5-7.4"/><path d="M14.8 7.2h5.7v5.7"/></symbol><symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.2"/></symbol><symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.6 5 5L19.5 6.6"/></symbol><symbol id="ic-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 1.9-.9 1.9-2 0-1.5 1.1-2.2 2.5-2.2h1.7a3.4 3.4 0 0 0 3.4-3.4C21.5 7.7 17.3 3.2 12 3.2Z"/><circle cx="7.6" cy="10" r="1.25" fill="currentColor" stroke="none"/><circle cx="11.4" cy="7.2" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.6" cy="9.4" r="1.25" fill="currentColor" stroke="none"/></symbol><symbol id="ic-aa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="12" y="17.2" text-anchor="middle" font-size="13.5" font-weight="800" fill="currentColor" stroke="none" font-family="Cairo,system-ui,sans-serif" direction="ltr">Aa</text></symbol><symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.2"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4.5 17.8 4.8-4.8 3.4 3.4 3-3 4.8 4.4"/></symbol><symbol id="ic-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5v5.4c0 4.7-3 8.2-7 9.8-4-1.6-7-5.1-7-9.8V5.5Z"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7"/></symbol><symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m10 8-4 4 4 4M6.2 12H15"/></symbol><symbol id="ic-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6 11l6-6 6 6"/></symbol><symbol id="ic-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13.5M6 13l6 6 6-6"/></symbol><symbol id="ic-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.2 17.6C13 15.4 9.4 9.8 15.6 6.6" stroke-dasharray="2.6 2.6"/></symbol><symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.5"/><path d="M3.4 20c.6-3.5 2.8-5.2 5.6-5.2s5 1.7 5.6 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16.4 15.1c2.2.3 3.7 1.9 4.2 4.4"/></symbol><symbol id="ic-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.8l-5.2 2.8 1-5.9L3.5 9.6l5.9-.8Z"/></symbol><symbol id="ic-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 15.5a8.4 8.4 0 1 1 15.6 0"/><path d="m12 15.2 3.9-4.8"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/><path d="M4 19.6h16"/></symbol><symbol id="ic-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16.5"/><path d="m7 15 4-5 3 3 5.2-7"/></symbol><symbol id="ic-donut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><path d="M12 3.4v4.6"/></symbol><symbol id="ic-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 12V3.4M12 12l6.1 6.1"/></symbol><symbol id="ic-hbars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h8M8 18h14"/><circle cx="4.6" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.6" cy="18" r="1.3" fill="currentColor" stroke="none"/></symbol><symbol id="ic-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5h5M10.4 21.2h3.2"/><path d="M12 3.2a6.3 6.3 0 0 1 3.7 11.4c-.7.6-1.2 1.2-1.2 2.4h-5c0-1.2-.5-1.8-1.2-2.4A6.3 6.3 0 0 1 12 3.2Z"/></symbol><symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.2 3.2v5h-5"/></symbol><symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1.1-4.1L16.6 4.4a2.1 2.1 0 0 1 3 3L8.1 18.9Z"/><path d="m14.6 6.4 3 3"/></symbol><symbol id="ic-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 9 4.7-9 4.7-9-4.7Z"/><path d="m3.8 12.6 8.2 4.3 8.2-4.3M3.8 16.8l8.2 4.3 8.2-4.3"/></symbol><symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11L20.5 8v12.5h-15.5Z"/><path d="M8 3.5v5h8v-5M8 20.5v-7h8v7"/></symbol><symbol id="ic-range" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 12l3.5-3.5M4 12l3.5 3.5M20 12l-3.5-3.5M20 12l-3.5 3.5"/></symbol></defs></svg>
 <div class="entry-gate" id="entryGate" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle">
   <div class="entry-card">
     <div class="entry-icon" aria-hidden="true">🛡️</div>
@@ -676,6 +808,15 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
       <span>المشرف: <b>الأستاذ فريد شوقي</b></span>
       <span>مدير المدرسة: <b>الأستاذ يوسف بن محمد بن علي الشحي</b></span>
     </div>
+    <div class="top-search no-print" role="search">
+      <div class="ts-pill">
+        <button type="button" class="ts-ic" id="topSearchBtn" aria-label="بحث"><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg></button>
+        <input type="search" id="topSearch" autocomplete="off" aria-label="بحث في الصفوف والطلاب"
+               placeholder="ابحث عن صف أو طالب… مثال: التاسع">
+      </div>
+      <div class="ts-results" id="topSearchResults" role="listbox" aria-label="نتائج البحث"></div>
+    </div>
+
   </div>
 </header>
 
@@ -916,7 +1057,7 @@ section[data-page="home"] .rotator .f4,section[data-page="dashboard"] .rotator .
         <button class="btn primary" id="exportExcel2" type="button">تصدير Excel منسق</button>
         <button class="btn danger" id="resetBtn" type="button">إعادة البيانات الأصلية</button>
       </div>
-      <p class="note">ملف Excel المنسق فيه لوحة مؤشرات بروابط لكل الصفحات ومعادلات حية تتحدث مع تعديل الدرجات، وملفات CSV تُفتح في Excel مباشرة بالعربية بأعمدة منفصلة. ونسخة JSON هي نسختك المحلية الكاملة: احفظها على جهازك، واستوردها من الأعلى لاستعادة كل شيء كما كان.</p>
+      <p class="note">ملف Excel المنسق فيه لوحة مؤشرات تفاعلية: بطاقات ضخمة واختيار صف من قائمة منسدلة وأزرار تنقل لكل الصفحات ورسوم حية (أعمدة متوسطات ودائرة مستويات وأشرطة إتقان) ومعادلات حية تتحدث مع تعديل الدرجات، وملفات CSV تُفتح في Excel مباشرة بالعربية بأعمدة منفصلة. ونسخة JSON هي نسختك المحلية الكاملة: احفظها على جهازك، واستوردها من الأعلى لاستعادة كل شيء كما كان.</p>
     </div>
   </section>
 
@@ -2028,7 +2169,7 @@ function exportSummaryCSV(){
   toast("صُدِّر ملخص الصفوف CSV");
 }
 /* ===== Excel (.xlsx) منسق: RTL + Dashboard بروابط + معادلات حية ===== */
-var XLS={def:0,title:1,sub:2,head:3,big:4,label:5,num2:6,pct:7,int:8,link:9,alt:10,bigGreen:11,total:12,text:13,cardLab:14,headGreen:15,bigNum:16,totalNum:17,totalPct:18};
+var XLS={def:0,title:1,sub:2,head:3,big:4,label:5,num2:6,pct:7,int:8,link:9,alt:10,bigGreen:11,total:12,text:13,cardLab:14,headGreen:15,bigNum:16,totalNum:17,totalPct:18,bg:19,cardLab2:20,cardSub:21,section:22,nav:23,selLab:24,selector:25,note:26,back:27,selBig:28,selBigGreen:29,titleBar:30,pledge:31,infoBar:32};
 function xc(v,s,f){ return {v:v,s:s||0,f:f||null}; }
 function xcol(n){ var s=""; n++; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
 function xesc(s){ return String(s===null||s===undefined?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -2064,6 +2205,32 @@ function zipStore(files){
   chunks.forEach(function(c){ out.set(c,pos); pos+=c.length; });
   return out;
 }
+function cfXML(sh){
+  if(!sh.cf||!sh.cf.length) return "";
+  return sh.cf.map(function(r){
+    var inner="";
+    if(r.type==="dataBar"){
+      inner='<dataBar><cfvo type="num" val="'+(r.min||0)+'"/><cfvo type="num" val="'+(r.max||100)+'"/>'
+        +'<color rgb="FF'+r.color+'"/></dataBar>';
+    }else if(r.type==="colorScale"){
+      inner='<colorScale><cfvo type="num" val="50"/><cfvo type="num" val="75"/><cfvo type="num" val="100"/>'
+        +'<color rgb="FFFECACA"/><color rgb="FFFEF3C7"/><color rgb="FFBBF7D0"/></colorScale>';
+    }else if(r.type==="cellIs"){
+      inner='<formula>'+xesc(r.formula)+'</formula>';
+    }
+    return '<conditionalFormatting sqref="'+r.ref+'"><cfRule type="'+r.type+'" priority="'+r.priority+'"'
+      +(r.type==="cellIs"?(' operator="'+r.operator+'" dxfId="'+r.dxf+'"'):"")+'>'+inner+'</cfRule></conditionalFormatting>';
+  }).join("");
+}
+function validationsXML(sh){
+  if(!sh.validations||!sh.validations.length) return "";
+  return '<dataValidations count="'+sh.validations.length+'">'+sh.validations.map(function(v){
+    return '<dataValidation type="list" allowBlank="0" showDropDown="0" showInputMessage="1" showErrorMessage="1"'
+      +' promptTitle="'+xesc(v.promptTitle||"")+'" prompt="'+xesc(v.prompt||"")+'"'
+      +' errorTitle="اختر من القائمة" error="اختر أحد الخيارات من القائمة المنسدلة" sqref="'+v.ref+'">'
+      +'<formula1>'+xesc(v.formula1)+'</formula1></dataValidation>';
+  }).join("")+"</dataValidations>";
+}
 function sheetXML(sh){
   var rowsXml=sh.rows.map(function(row,ri){
     var cells=row.map(function(cell,ci){
@@ -2072,12 +2239,16 @@ function sheetXML(sh){
       var ref=xcol(ci)+(ri+1), attrs=' r="'+ref+'" s="'+(cell.s||0)+'"';
       if(cell.f) return "<c"+attrs+"><f>"+xesc(cell.f)+"</f></c>";
       if(typeof cell.v==="number") return "<c"+attrs+"><v>"+cell.v+"</v></c>";
+      if(cell.v===""||cell.v===null||cell.v===undefined) return "<c"+attrs+"/>";
       return '<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+xesc(cell.v)+"</t></is></c>";
     }).join("");
     var h=sh.heights&&sh.heights[ri]?(' ht="'+sh.heights[ri]+'" customHeight="1"'):"";
     return '<row r="'+(ri+1)+'"'+h+">"+cells+"</row>";
   }).join("");
-  var cols=sh.widths.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join("");
+  var cols=sh.widths.map(function(w,i){
+    var hid=sh.hiddenCols&&sh.hiddenCols.indexOf(i)>=0?' hidden="1"':"";
+    return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"'+hid+'/>';
+  }).join("");
   var merges=sh.merges&&sh.merges.length?('<mergeCells count="'+sh.merges.length+'">'
     +sh.merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join("")+"</mergeCells>"):"";
   var links=sh.links&&sh.links.length?("<hyperlinks>"
@@ -2085,15 +2256,86 @@ function sheetXML(sh){
     +"</hyperlinks>"):"";
   var freeze=sh.freeze?('<pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/>'):"";
   var filter=sh.filter?('<autoFilter ref="'+sh.filter+'"/>'):"";
+  var breaks=sh.breaks&&sh.breaks.length?('<rowBreaks count="'+sh.breaks.length+'">'
+    +sh.breaks.map(function(b){return '<brk id="'+b+'" max="16383" man="1"/>';}).join("")+"</rowBreaks>"):"";
+  var drawing=sh.charts&&sh.charts.length?'<drawing r:id="rId1"/>':"";
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    +' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     +'<sheetViews><sheetView workbookViewId="0" rightToLeft="1" showGridLines="0">'+freeze+"</sheetView></sheetViews>"
     +'<sheetFormatPr defaultRowHeight="22"/>'
-    +"<cols>"+cols+"</cols><sheetData>"+rowsXml+"</sheetData>"+filter+merges+links
-    +'<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>'
-    +'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>'
+    +"<cols>"+cols+"</cols><sheetData>"+rowsXml+"</sheetData>"+filter+merges+cfXML(sh)+validationsXML(sh)+links
+    +'<printOptions horizontalCentered="1"/>'
+    +'<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
+    +'<pageSetup orientation="'+(sh.orientation||"landscape")+'" paperSize="9" fitToWidth="1" fitToHeight="'+(sh.fitH||0)+'"/>'
+    +'<headerFooter><oddFooter><C>صفحة &amp;P من &amp;N</C></oddFooter></headerFooter>'
+    +breaks+drawing
     +"</worksheet>";
+}
+function chartXML(ch){
+  function solid(color){ return '<c:spPr><a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill>'
+    +'<a:ln><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr>'; }
+  function dLbls(mode){
+    if(mode==="pctCat") return '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="1"/>'
+      +'<c:showSerName val="0"/><c:showPercent val="1"/><c:showLeaderLines val="1"/></c:dLbls>';
+    return '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/>'
+      +'<c:showSerName val="0"/><c:showPercent val="0"/><c:showLeaderLines val="0"/></c:dLbls>';
+  }
+  var pts="";
+  if(ch.colors) pts=ch.colors.map(function(color,i){
+    return '<c:dPt><c:idx val="'+i+'"/>'+solid(color)+'</c:dPt>'; }).join("");
+  var ser='<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>'+xesc(ch.seriesName||"")+'</c:v></c:tx>'
+    +pts+(ch.color?solid(ch.color):"")
+    +'<c:cat><c:strRef><c:f>'+xesc(ch.cats)+'</c:f></c:strRef></c:cat>'
+    +'<c:val><c:numRef><c:f>'+xesc(ch.vals)+'</c:f></c:numRef></c:val>'
+    +dLbls(ch.labels)+'</c:ser>';
+  var plot="";
+  if(ch.type==="doughnut"){
+    plot='<c:doughnutChart><c:varyColors val="1"/>'+ser
+      +'<c:firstSliceAng val="0"/><c:holeSize val="55"/></c:doughnutChart>';
+  }else{
+    var dir=ch.type==="bar"?"bar":"col";
+    plot='<c:barChart><c:barDir val="'+dir+'"/><c:grouping val="clustered"/><c:varyColors val="0"/>'
+      +ser+'<c:gapWidth val="70"/><c:overlap val="0"/>'
+      +'<c:axId val="111111111"/><c:axId val="222222222"/></c:barChart>'
+      +'<c:catAx><c:axId val="111111111"/><c:scaling><c:orientation val="minMax"/></c:scaling>'
+      +'<c:delete val="0"/><c:axPos val="'+(dir==="bar"?"l":"b")+'"/><c:crossAx val="222222222"/>'
+      +'<c:tickLblPos val="nextTo"/></c:catAx>'
+      +'<c:valAx><c:axId val="222222222"/><c:scaling><c:orientation val="minMax"/>'
+      +'<c:min val="0"/><c:max val="'+(ch.max||100)+'"/></c:scaling><c:delete val="0"/>'
+      +'<c:axPos val="'+(dir==="bar"?"b":"l")+'"/><c:majorUnit val="20"/>'
+      +'<c:numFmt formatCode="'+xesc(ch.numFmt||"0")+'" sourceLinked="0"/>'
+      +'<c:crossAx val="111111111"/><c:crosses val="autoZero"/></c:valAx>';
+  }
+  var title='<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500" b="1">'
+    +'<a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:r><a:rPr lang="ar-SA"/><a:t>'+xesc(ch.title)
+    +'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>';
+  var legend=ch.type==="doughnut"
+    ?'<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>':"";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"'
+    +' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+    +'<c:chart>'+title+'<c:plotArea><c:layout/>'+plot+'</c:plotArea>'+legend
+    +'<c:plotVisOnly val="0"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
+}
+function drawingXML(charts){
+  var anchors=charts.map(function(ch,i){
+    var cx=Math.round((ch.w||16)*360000), cy=Math.round((ch.h||8.2)*360000);
+    return '<xdr:oneCellAnchor><xdr:from><xdr:col>'+ch.anchor[0]+'</xdr:col><xdr:colOff>0</xdr:colOff>'
+      +'<xdr:row>'+ch.anchor[1]+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
+      +'<xdr:ext cx="'+cx+'" cy="'+cy+'"/>'
+      +'<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="'+(i+2)+'" name="Chart '+(i+1)+'"/>'
+      +'<xdr:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></xdr:cNvGraphicFramePr></xdr:nvGraphicFramePr>'
+      +'<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></xdr:xfrm>'
+      +'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+      +'<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"'
+      +' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId'+(i+1)+'"/>'
+      +'</a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>';
+  }).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'
+    +' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'+anchors+'</xdr:wsDr>';
 }
 function stylesXML(){
   function font(sz,b,color){ return '<font><sz val="'+sz+'"/>'+(b?"<b/>":"")+'<color rgb="'+color+'"/><name val="Calibri"/></font>'; }
@@ -2102,72 +2344,131 @@ function stylesXML(){
     font(13,true,"FFFFFFFF"),font(26,true,"FF0369A1"),font(13,true,"FF0F172A"),
     font(13,false,"FF1F2937"),font(13,false,"FF1F2937"),font(13,false,"FF1F2937"),
     font(14,true,"FF0369A1"),font(13,false,"FF1F2937"),font(26,true,"FF15803D"),
-    font(14,true,"FF0F172A"),font(13,false,"FF1F2937"),font(12,true,"FF64748B"),font(13,true,"FFFFFFFF")];
+    font(14,true,"FF0F172A"),font(13,false,"FF1F2937"),font(12,true,"FF64748B"),font(13,true,"FFFFFFFF"),
+    font(15,true,"FF075985"),font(15,true,"FFFFFFFF"),font(17,true,"FF075985"),font(11,false,"FF5B7A94"),
+    font(22,true,"FFFFFFFF"),font(12,false,"FF166534"),font(13,true,"FF075985"),font(14,true,"FF5B7A94")];
   var fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',
-    fill("FFE0F2FE"),fill("FF0284C7"),fill("FFF0F9FF"),fill("FFDCFCE7"),fill("FFBAE6FD"),fill("FF16A34A"),fill("FFFFFFFF")];
-  var border='<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right>'
-    +'<top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>';
+    fill("FFE0F2FE"),fill("FF0284C7"),fill("FFF0F9FF"),fill("FFDCFCE7"),fill("FFBAE6FD"),fill("FF16A34A"),fill("FFFFFFFF"),
+    fill("FFE8F4FC"),fill("FF075985"),fill("FFFFF7ED")];
+  function side(style,color){ return '<'+'SIDE'+' style="'+style+'"><color rgb="FF'+color+'"/></'+'SIDE'+'>'; }
+  function borderDef(l,r,t,b){
+    function sd(name,v){ return v?('<'+name+' style="'+v[0]+'"><color rgb="FF'+v[1]+'"/></'+name+'>'):('<'+name+'/>'); }
+    return '<border>'+sd("left",l)+sd("right",r)+sd("top",t)+sd("bottom",b)+'<diagonal/></border>';
+  }
+  var thin=["thin","BFE3F7"], shadow=["medium","A8CFE8"], med=["medium","0284C7"];
+  var borders=['<border><left/><right/><top/><bottom/><diagonal/></border>',
+    borderDef(thin,thin,thin,thin),
+    borderDef(shadow,thin,thin,shadow),
+    borderDef(med,med,med,med)];
   function xf(fontId,fillId,numFmt,align,bord){
-    return '<xf numFmtId="'+numFmt+'" fontId="'+fontId+'" fillId="'+fillId+'" borderId="'+(bord?1:0)+'" xfId="0"'
-      +(numFmt?' applyNumberFormat="1"':"")+' applyFont="1" applyFill="1" applyAlignment="1"'+(bord?' applyBorder="1"':"")+">"
-      +'<alignment horizontal="'+align+'" vertical="center" wrapText="1" readingOrder="2"/></xf>';
+    var bid=bord===true?1:(bord||0);
+    return '<xf numFmtId="'+numFmt+'" fontId="'+fontId+'" fillId="'+fillId+'" borderId="'+bid+'" xfId="0"'
+      +(numFmt?' applyNumberFormat="1"':"")+' applyFont="1" applyFill="1" applyAlignment="1"'+(bid?' applyBorder="1"':"")+">"
+      +'<alignment horizontal="'+align+'" vertical="center" wrapText="1"/></xf>';
   }
   var xfs=[
     xf(0,8,0,"center",true),      /*0 def*/
     xf(1,2,0,"center",false),     /*1 title*/
     xf(2,8,0,"center",false),     /*2 sub*/
     xf(3,3,0,"center",true),      /*3 head*/
-    xf(4,4,0,"center",true),      /*4 big*/
+    xf(4,8,0,"center",2),         /*4 big*/
     xf(5,4,0,"right",true),       /*5 label*/
     xf(6,8,164,"center",true),    /*6 num2*/
     xf(7,8,165,"center",true),    /*7 pct*/
     xf(8,8,1,"center",true),      /*8 int*/
     xf(9,4,0,"center",true),      /*9 link*/
     xf(10,4,0,"center",true),     /*10 alt*/
-    xf(11,5,165,"center",true),   /*11 bigGreen pct*/
+    xf(11,8,165,"center",2),      /*11 bigGreen pct*/
     xf(12,6,0,"center",true),     /*12 total*/
     xf(13,8,0,"right",true),      /*13 text*/
     xf(14,4,0,"center",true),     /*14 cardLab*/
     xf(15,7,0,"center",true),     /*15 headGreen*/
-    xf(4,4,164,"center",true),    /*16 bigNum*/
+    xf(4,8,164,"center",2),       /*16 bigNum*/
     xf(12,6,164,"center",true),   /*17 totalNum*/
-    xf(12,6,165,"center",true)    /*18 totalPct*/
+    xf(12,6,165,"center",true),   /*18 totalPct*/
+    xf(0,9,0,"center",false),     /*19 bg*/
+    xf(23,8,0,"center",2),        /*20 cardLab2*/
+    xf(19,8,0,"center",2),        /*21 cardSub*/
+    xf(16,4,0,"center",false),    /*22 section*/
+    xf(17,3,0,"center",2),        /*23 nav*/
+    xf(17,10,0,"center",2),       /*24 selLab*/
+    xf(18,11,0,"center",3),       /*25 selector*/
+    xf(2,4,0,"center",true),      /*26 note*/
+    xf(17,3,0,"center",2),        /*27 back*/
+    xf(4,8,164,"center",2),       /*28 selBig*/
+    xf(11,8,165,"center",2),      /*29 selBigGreen*/
+    xf(20,3,0,"center",false),    /*30 titleBar*/
+    xf(21,5,0,"center",false),    /*31 pledge*/
+    xf(22,4,0,"center",false)     /*32 infoBar*/
   ];
+  var dxfs='<dxfs count="1"><dxf><font><b/><color rgb="FF991B1B"/></font>'
+    +'<fill><patternFill><bgColor rgb="FFFECACA"/></patternFill></fill></dxf></dxfs>';
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     +'<numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.0&quot;%&quot;"/></numFmts>'
     +'<fonts count="'+fonts.length+'">'+fonts.join("")+"</fonts>"
     +'<fills count="'+fills.length+'">'+fills.join("")+"</fills>"
-    +'<borders count="2"><border/><border>'+border.slice(8,-9)+"</border></borders>"
+    +'<borders count="'+borders.length+'">'+borders.join("")+"</borders>"
     +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
     +'<cellXfs count="'+xfs.length+'">'+xfs.join("")+"</cellXfs>"
-    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    +dxfs+'</styleSheet>';
 }
 function buildXLSX(sheets){
-  var files=[];
+  var files=[], chartNo=0, drawingNo=0, sheetDrawings=[];
+  sheets.forEach(function(sh){
+    if(sh.charts&&sh.charts.length){ drawingNo++; sheetDrawings.push(drawingNo); }
+    else sheetDrawings.push(0);
+  });
+  var overrides=sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("");
+  sheets.forEach(function(sh,i){
+    if(sheetDrawings[i]) overrides+='<Override PartName="/xl/drawings/drawing'+sheetDrawings[i]+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>';
+    (sh.charts||[]).forEach(function(){ chartNo++;
+      overrides+='<Override PartName="/xl/charts/chart'+chartNo+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>'; });
+  });
   files.push({name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
     +'<Default Extension="xml" ContentType="application/xml"/>'
     +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
     +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-    +sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")
-    +"</Types>"});
+    +overrides+"</Types>"});
   files.push({name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'});
+  var defined=sheets.map(function(sh,i){
+    return sh.printArea?('<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">\''
+      +xesc(sh.name)+'\'!'+sh.printArea+'</definedName>'):"";
+  }).join("");
   files.push({name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
     +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     +'<bookViews><workbookView activeTab="0"/></bookViews><sheets>'
     +sheets.map(function(s,i){return '<sheet name="'+xesc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")
-    +'</sheets><calcPr fullCalcOnLoad="1"/></workbook>'});
+    +'</sheets>'+(defined?('<definedNames>'+defined+'</definedNames>'):"")
+    +'<calcPr fullCalcOnLoad="1"/></workbook>'});
   files.push({name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     +sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")
     +'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'});
   files.push({name:"xl/styles.xml",data:stylesXML()});
-  sheets.forEach(function(s,i){ files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetXML(s)}); });
+  chartNo=0;
+  sheets.forEach(function(sh,i){
+    files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetXML(sh)});
+    if(sheetDrawings[i]){
+      var d=sheetDrawings[i], firstChart=chartNo+1;
+      files.push({name:"xl/worksheets/_rels/sheet"+(i+1)+".xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing'+d+'.xml"/></Relationships>'});
+      files.push({name:"xl/drawings/drawing"+d+".xml",data:drawingXML(sh.charts)});
+      files.push({name:"xl/drawings/_rels/drawing"+d+".xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        +sh.charts.map(function(c,j){return '<Relationship Id="rId'+(j+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart'+(firstChart+j)+'.xml"/>';}).join("")
+        +'</Relationships>'});
+      sh.charts.forEach(function(c){ chartNo++;
+        files.push({name:"xl/charts/chart"+chartNo+".xml",data:chartXML(c)}); });
+    }
+  });
   return zipStore(files);
 }
 function levelLetter(score){
@@ -2177,14 +2478,14 @@ function levelLetter(score){
 }
 function exportExcel(){
   var termName=state.term===1?"الأول":"الثاني";
-  var info="العام الدراسي "+yearLabel(state.yearStart)+" — الفصل الدراسي "+termName
+  var info="العام الدراسي: "+state.yearStart+" - "+(state.yearStart+1)+" م — الفصل الدراسي "+termName
     +" — مدرسة حمزة بن عبد المطلب للبنين (5-12) — المعلم: مصطفى شعبان";
   var pledge="اقتصرت المعالجة على الدرجات فقط، دون معالجة أسماء الطلاب. عدّل أي درجة وستُعاد كل المعادلات تلقائياً.";
   function headRows(title,cols){
     return {rows:[[xc(title,XLS.title)],[xc(info,XLS.sub)],
-      [xc("العودة إلى لوحة المؤشرات",XLS.link)]],
+      [xc("",XLS.back,'HYPERLINK("#\'لوحة المؤشرات\'!A1","⌂  العودة إلى لوحة المؤشرات")')]],
       merges:["A1:"+xcol(cols-1)+"1","A2:"+xcol(cols-1)+"2","A3:C3"],
-      links:[{ref:"A3",loc:"'لوحة المؤشرات'!A1",disp:"لوحة المؤشرات"}],
+      links:[],
       heights:{0:36,1:24,2:24}};
   }
   /* أوراق الصفوف */
@@ -2206,6 +2507,10 @@ function exportExcel(){
         xc("",XLS.def,'IF(C'+r+'="","لم تُدخل",IF(C'+r+'>=90,"متقن متميز",IF(C'+r+'>=75,"متقن","يحتاج دعماً")))')]);
     });
     if(c.students.length) sh.filter="A5:E"+last;
+    sh.orientation="portrait"; sh.printArea="$A$1:$H$"+Math.max(last,20);
+    if(c.students.length) sh.cf=[
+      {ref:"C"+first+":C"+last,type:"dataBar",color:"38BDF8",min:0,max:100,priority:1},
+      {ref:"C"+first+":C"+last,type:"cellIs",operator:"lessThan",formula:"75",dxf:0,priority:2}];
     var R="C"+first+":C"+last;
     var inds=[["عدد الطلاب","COUNTA(A"+first+":A"+last+")",XLS.int],
       ["درجات مُدخلة","COUNT("+R+")",XLS.int],
@@ -2233,7 +2538,10 @@ function exportExcel(){
   });
   /* المقارنات والملخص */
   var sum=headRows("المقارنات والملخص — أعلى / أقل / المتوسط / الإتقان",19);
-  sum.name="المقارنات والملخص";
+  sum.name="المقارنات والملخص"; sum.orientation="landscape"; sum.printArea="$A$1:$S$12";
+  sum.cf=[{ref:"G6:G11",type:"dataBar",color:"0284C7",min:0,max:100,priority:1},
+    {ref:"M6:M11",type:"dataBar",color:"16A34A",min:0,max:100,priority:2},
+    {ref:"F6:F11",type:"colorScale",priority:3}];
   sum.widths=[18,10,13,13,11,11,13,11,11,11,15,13,14,20,9,9,9,9,9]; sum.freeze=5;
   sum.rows.push([]);
   sum.rows.push(["الصف","الشعبة","عدد الطلاب","درجات مُدخلة","أعلى درجة","أقل درجة","المتوسط","الوسيط","المنوال","الفجوة",
@@ -2267,7 +2575,7 @@ function exportExcel(){
     xc("",XLS.total,"SUM(R6:R11)"),xc("",XLS.total,"SUM(S6:S11)")]);
   /* درجات الطلاب */
   var grades=headRows("درجات الطلاب — كل الصفوف",9);
-  grades.name="درجات الطلاب"; grades.widths=[16,14,16,10,16,22,16,12,18]; grades.freeze=5;
+  grades.name="درجات الطلاب"; grades.orientation="portrait"; grades.widths=[16,14,16,10,16,22,16,12,18]; grades.freeze=5;
   grades.rows.push([]);
   grades.rows.push(["العام الدراسي","الفصل الدراسي","الصف","الشعبة","رمز الطالب","الاسم","الدرجة من 100","المستوى","الحالة"]
     .map(function(h){return xc(h,XLS.head);}));
@@ -2285,7 +2593,7 @@ function exportExcel(){
   if(gr>6) grades.filter="A5:I"+(gr-1);
   /* توزيع المستويات */
   var lv=headRows("توزيع المستويات أ ب ج د هـ — عدد ونسبة كل مستوى",12);
-  lv.name="توزيع المستويات"; lv.widths=[18,13,13,15,13,13,13,13,13,19,13,13]; lv.freeze=5;
+  lv.name="توزيع المستويات"; lv.orientation="landscape"; lv.printArea="$A$1:$L$12"; lv.widths=[18,13,13,15,13,13,13,13,13,19,13,13]; lv.freeze=5;
   lv.rows.push([]);
   lv.rows.push(["الصف","أ ممتاز — العدد","أ — النسبة","ب جيد جداً — العدد","ب — النسبة","ج جيد — العدد","ج — النسبة",
     "د مقبول — العدد","د — النسبة","هـ يحتاج مساعدة — العدد","هـ — النسبة","العدد الكلي"]
@@ -2306,51 +2614,160 @@ function exportExcel(){
   });
   tot.push(xc("",XLS.total,"SUM(L6:L11)"));
   lv.rows.push(tot);
-  /* لوحة المؤشرات Dashboard */
-  var dash={name:"لوحة المؤشرات",widths:[24,24,24,24,24,24],rows:[],merges:["A1:F1","A2:F2","A3:F3","A8:F8","A19:F19"],links:[],heights:{0:40,1:26,2:26,5:52}};
-  dash.rows.push([xc("لوحة المؤشرات — تحليل درجات التقويم المستمر",XLS.title)]);
-  dash.rows.push([xc(info,XLS.sub)]);
-  dash.rows.push([xc(pledge,XLS.sub)]);
-  dash.rows.push([]);
-  dash.rows.push(["عدد الطلاب","المتوسط العام","درجة الإتقان","أعلى درجة","أقل درجة","المتقنون (75+)"]
-    .map(function(h){return xc(h,XLS.cardLab);}));
-  dash.rows.push([xc("",XLS.big,"'المقارنات والملخص'!C12"),
-    xc("",XLS.big,"'المقارنات والملخص'!G12"),
-    xc("",XLS.bigGreen,"'المقارنات والملخص'!M12"),
-    xc("",XLS.big,"'المقارنات والملخص'!E12"),
-    xc("",XLS.big,"'المقارنات والملخص'!F12"),
-    xc("",XLS.big,"'المقارنات والملخص'!L12")]);
-  dash.rows[5][1].s=XLS.bigNum;
-  dash.rows.push([]);
-  dash.rows.push([xc("اضغط أي رابط للانتقال إلى صفحته — كل الأرقام معادلات حية تتحدث مع تعديل الدرجات",XLS.cardLab)]);
-  var nav=[["المقارنات والملخص","مقارنة الصفوف: أعلى / أقل / المتوسط / الإتقان والمستويات"],
-    ["درجات الطلاب","كل الدرجات بالرموز في جدول واحد قابل للتصفية"],
-    ["توزيع المستويات","عدد ونسبة أ ب ج د هـ لكل صف"]]
-    .concat(state.classes.map(function(c){return ["الصف "+GRADE_NAMES[c.grade],"درجات الصف ومؤشراته الحية"];}));
-  nav.forEach(function(n,i){
-    var r=9+i;
-    dash.rows.push([xc(n[0],XLS.link),xc(n[1],XLS.def)]); dash.heights[r-1]=30;
-    dash.merges.push("B"+r+":F"+r);
-    dash.links.push({ref:"A"+r,loc:"'"+n[0]+"'!A1",disp:n[0]});
-  });
-  var miniStart=9+nav.length;
-  dash.rows.push([]);
-  dash.rows.push([xc("مؤشرات الصفوف — اضغط اسم الصف للانتقال إليه",XLS.cardLab)]);
-  dash.merges.push("A"+(miniStart+1)+":F"+(miniStart+1));
-  dash.rows.push(["الصف","عدد الطلاب","أعلى درجة","أقل درجة","المتوسط","درجة الإتقان"]
-    .map(function(h){return xc(h,XLS.head);}));
+  /* لوحة المؤشرات Dashboard — بطاقات عائمة + اختيار صف + رسوم حية */
+  var dash={name:"لوحة المؤشرات",widths:[14.2,14.2,14.2,14.2,14.2,14.2,14.2,14.2,14.2,14.2,14.2,14.2,2,18,12],
+    rows:[],merges:[],links:[],heights:{},hiddenCols:[12,13,14],
+    orientation:"landscape",printArea:"$A$1:$L$52",breaks:[27,39],freeze:3};
+  function dRow(r,h){ while(dash.rows.length<r) dash.rows.push([]);
+    var row=[]; for(var i=0;i<12;i++) row.push(xc("",XLS.bg));
+    dash.rows[r-1]=row; if(h) dash.heights[r-1]=h; return row; }
+  function dMerge(ref){ dash.merges.push(ref); }
+  function dPut(r,c,cell){ dash.rows[r-1][c]=cell; }
+  var pairs=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]];
+  function cardRow(rLabel,rVal,items,labelH,valH){
+    dRow(rLabel,labelH); dRow(rVal,valH);
+    items.forEach(function(it,i){
+      var a=pairs[i][0], b=pairs[i][1];
+      dMerge(xcol(a)+rLabel+":"+xcol(b)+rLabel);
+      dMerge(xcol(a)+rVal+":"+xcol(b)+rVal);
+      dPut(rLabel,a,xc(it[0],XLS.cardLab2)); dPut(rLabel,b,xc("",XLS.cardLab2));
+      dPut(rVal,a,xc("",it[2],it[1])); dPut(rVal,b,xc("",XLS.cardLab2));
+    });
+  }
+  dRow(1,42); dMerge("A1:L1");
+  dPut(1,0,xc("▦  لوحة المؤشرات — تحليل درجات التقويم المستمر",XLS.titleBar));
+  dRow(2,26); dMerge("A2:L2"); dPut(2,0,xc(info,XLS.infoBar));
+  dRow(3,24); dMerge("A3:L3");
+  dPut(3,0,xc("✓  "+pledge+"  •  عدّل أي درجة في صفحات الصفوف وستتحدث البطاقات والجدول والرسوم تلقائياً.",XLS.pledge));
+  dRow(4,8);
+  cardRow(5,6,[
+    ["●  عدد الطلاب","'المقارنات والملخص'!C12",XLS.big],
+    ["▦  المتوسط العام","'المقارنات والملخص'!G12",XLS.bigNum],
+    ["◎  درجة الإتقان","'المقارنات والملخص'!M12",XLS.bigGreen],
+    ["▲  أعلى درجة","'المقارنات والملخص'!E12",XLS.big],
+    ["▼  أقل درجة","'المقارنات والملخص'!F12",XLS.big],
+    ["✓  المتقنون (75+)","'المقارنات والملخص'!L12",XLS.big]],29,50);
+  dRow(7,22);
+  ["طالب في الصفوف الستة","من 100","عند 75 فأكثر","من 100","تحتاج متابعة فردية","طالب متقن"]
+    .forEach(function(t,i){ var a=pairs[i][0],b=pairs[i][1];
+      dMerge(xcol(a)+"7:"+xcol(b)+"7");
+      dPut(7,a,xc(t,XLS.cardSub)); dPut(7,b,xc("",XLS.cardSub)); });
+  dRow(8,9);
+  /* اختيار صف تفاعلي */
+  dRow(9,36); dMerge("A9:B9"); dMerge("C9:D9"); dMerge("E9:L9");
+  dPut(9,0,xc("◉  اختر صفاً",XLS.selLab)); dPut(9,1,xc("",XLS.selLab));
+  var classNames=state.classes.map(function(c){return "الصف "+GRADE_NAMES[c.grade];});
+  dPut(9,2,xc(classNames[0],XLS.selector)); dPut(9,3,xc("",XLS.selector));
+  dPut(9,4,xc("اضغط الخلية البرتقالية واختر الصف من القائمة المنسدلة — البطاقات التالية تتغير فوراً بمعادلات حية.",XLS.note));
+  dash.validations=[{ref:"C9",formula1:'"'+classNames.join(",")+'"',
+    promptTitle:"اختيار الصف",prompt:"اختر الصف لعرض مؤشراته في البطاقات التالية"}];
+  var tFirst=20, tLast=19+state.classes.length;
+  function selF(col){ return "INDEX("+col+"$"+tFirst+":"+col+"$"+tLast+",MATCH($C$9,$A$"+tFirst+":$A$"+tLast+",0))"; }
+  cardRow(10,11,[
+    ["عدد الطلاب",selF("C"),XLS.big],
+    ["المتوسط",selF("F"),XLS.bigNum],
+    ["الإتقان",selF("H"),XLS.bigGreen],
+    ["أعلى درجة",selF("D"),XLS.big],
+    ["أقل درجة",selF("E"),XLS.big],
+    ["المتقنون (75+)",selF("J"),XLS.big]],27,44);
+  dRow(12,24); dMerge("A12:L12");
+  dPut(12,0,xc("",XLS.note,'"قراءة سريعة: "&$C$9&" — متوسطه "&TEXT('+selF("F")+',"0.00")'
+    +'&" وإتقانه "&TEXT('+selF("H")+',"0.0")&"% وأقل درجة فيه "&'+selF("E")
+    +'&" — اضغط زر الصف بالأسفل لفتح درجاته."'));
+  dRow(13,9);
+  /* أزرار التنقل */
+  dRow(14,27); dMerge("A14:L14");
+  dPut(14,0,xc("➤  التنقل بين الصفحات — اضغط أي زر",XLS.section));
+  function navRow(r,items){
+    dRow(r,36); var col=0;
+    items.forEach(function(n){
+      var span=n[2];
+      dMerge(xcol(col)+r+":"+xcol(col+span-1)+r);
+      dPut(r,col,xc("",XLS.nav,'HYPERLINK("#\''+n[0]+'\'!A1","'+n[1]+'")'));
+      for(var i=1;i<span;i++) dPut(r,col+i,xc("",XLS.nav));
+      col+=span;
+    });
+  }
+  navRow(15,[["المقارنات والملخص","▦  المقارنات والملخص",4],
+    ["درجات الطلاب","درجات الطلاب  ↗",4],["توزيع المستويات","توزيع المستويات  ↗",4]]);
+  navRow(16,classNames.map(function(n){return [n,n+"  ↗",2];}));
+  dRow(17,9);
+  /* جدول مؤشرات الصفوف */
+  dRow(18,27); dMerge("A18:L18");
+  dPut(18,0,xc("▦  مؤشرات الصفوف — أشرطة البيانات داخل الخلايا، واضغط «افتح» للانتقال لصفحة الصف",XLS.section));
+  dRow(19,31);
+  [["A","B","الصف"],["C","C","العدد"],["D","D","أعلى"],["E","E","أقل"],["F","G","المتوسط"],
+   ["H","I","درجة الإتقان"],["J","J","المتقنون"],["K","K","الترتيب"],["L","L","افتح"]]
+   .forEach(function(h){
+     var a=h[0].charCodeAt(0)-65, b=h[1].charCodeAt(0)-65;
+     if(a!==b) dMerge(h[0]+"19:"+h[1]+"19");
+     dPut(19,a,xc(h[2],XLS.head));
+     for(var i=a+1;i<=b;i++) dPut(19,i,xc("",XLS.head));
+   });
   state.classes.forEach(function(c,i){
-    var sr=6+i, r=miniStart+3+i;
-    dash.rows.push([xc("الصف "+GRADE_NAMES[c.grade],XLS.link),
-      xc("",XLS.int,"'المقارنات والملخص'!C"+sr),xc("",XLS.int,"'المقارنات والملخص'!E"+sr),
-      xc("",XLS.int,"'المقارنات والملخص'!F"+sr),xc("",XLS.num2,"'المقارنات والملخص'!G"+sr),
-      xc("",XLS.pct,"'المقارنات والملخص'!M"+sr)]);
-    dash.links.push({ref:"A"+r,loc:"'الصف "+GRADE_NAMES[c.grade]+"'!A1",disp:"الصف "+GRADE_NAMES[c.grade]});
+    var r=tFirst+i, sr=6+i;
+    dRow(r,27); dMerge("A"+r+":B"+r); dMerge("F"+r+":G"+r); dMerge("H"+r+":I"+r);
+    dPut(r,0,xc(classNames[i],XLS.link)); dPut(r,1,xc("",XLS.alt));
+    dash.links.push({ref:"A"+r,loc:"'"+classNames[i]+"'!A1"});
+    dPut(r,2,xc("",XLS.int,"'المقارنات والملخص'!C"+sr));
+    dPut(r,3,xc("",XLS.int,"'المقارنات والملخص'!E"+sr));
+    dPut(r,4,xc("",XLS.int,"'المقارنات والملخص'!F"+sr));
+    dPut(r,5,xc("",XLS.num2,"'المقارنات والملخص'!G"+sr)); dPut(r,6,xc("",XLS.alt));
+    dPut(r,7,xc("",XLS.pct,"'المقارنات والملخص'!M"+sr)); dPut(r,8,xc("",XLS.alt));
+    dPut(r,9,xc("",XLS.int,"'المقارنات والملخص'!L"+sr));
+    dPut(r,10,xc("",XLS.int,"RANK(F"+r+",F$"+tFirst+":F$"+tLast+")"));
+    dPut(r,11,xc("↗",XLS.link));
+    dash.links.push({ref:"L"+r,loc:"'"+classNames[i]+"'!A1"});
   });
+  var tr=tLast+1;
+  dRow(tr,31); dMerge("A"+tr+":B"+tr); dMerge("F"+tr+":G"+tr); dMerge("H"+tr+":I"+tr);
+  dPut(tr,0,xc("كل الطلاب معاً",XLS.total)); dPut(tr,1,xc("",XLS.total));
+  dPut(tr,2,xc("",XLS.total,"'المقارنات والملخص'!C12"));
+  dPut(tr,3,xc("",XLS.total,"'المقارنات والملخص'!E12"));
+  dPut(tr,4,xc("",XLS.total,"'المقارنات والملخص'!F12"));
+  dPut(tr,5,xc("",XLS.totalNum,"'المقارنات والملخص'!G12")); dPut(tr,6,xc("",XLS.total));
+  dPut(tr,7,xc("",XLS.totalPct,"'المقارنات والملخص'!M12")); dPut(tr,8,xc("",XLS.total));
+  dPut(tr,9,xc("",XLS.total,"'المقارنات والملخص'!L12"));
+  dPut(tr,10,xc("—",XLS.total));
+  dPut(tr,11,xc("",XLS.total,'HYPERLINK("#\'المقارنات والملخص\'!A1","↗")'));
+  dash.cf=[
+    {ref:"F"+tFirst+":F"+tLast,type:"dataBar",color:"0284C7",min:0,max:100,priority:1},
+    {ref:"H"+tFirst+":H"+tLast,type:"dataBar",color:"16A34A",min:0,max:100,priority:2},
+    {ref:"E"+tFirst+":E"+tLast,type:"colorScale",priority:3},
+    {ref:"H"+tFirst+":H"+tLast,type:"cellIs",operator:"lessThan",formula:"75",dxf:0,priority:4}];
+  /* بيانات مساعدة مخفية لدائرة المستويات */
+  dash.rows[18][13]=xc("المستوى",XLS.def); dash.rows[18][14]=xc("العدد",XLS.def);
+  [["أ ممتاز","B"],["ب جيد جداً","D"],["ج جيد","F"],["د مقبول","H"],["هـ يحتاج مساعدة","J"]]
+   .forEach(function(lv,i){
+     dash.rows[19+i][13]=xc(lv[0],XLS.def);
+     dash.rows[19+i][14]=xc("",XLS.int,"'توزيع المستويات'!"+lv[1]+"12");
+   });
+  /* الرسوم الحية */
+  dRow(27,9);
+  dRow(28,30); dMerge("A28:L28");
+  dPut(28,0,xc("▦  الرسوم الحية — تتحدث مع تعديل أي درجة",XLS.section));
+  for(var rr=29;rr<=38;rr++) dRow(rr,22);
+  dRow(39,9);
+  dRow(40,30); dMerge("A40:L40");
+  dPut(40,0,xc("◎  إتقان كل صف (75 فأكثر)",XLS.section));
+  for(var rr2=41;rr2<=52;rr2++) dRow(rr2,22);
+  dash.charts=[
+    {type:"col",title:"متوسط كل صف (من 100)",seriesName:"المتوسط",color:"0284C7",
+     cats:"'لوحة المؤشرات'!$A$"+tFirst+":$A$"+tLast,
+     vals:"'لوحة المؤشرات'!$F$"+tFirst+":$F$"+tLast,
+     anchor:[0,28],w:17.5,h:8.2,max:100,numFmt:"0"},
+    {type:"doughnut",title:"توزيع المستويات أ - هـ (كل الطلاب)",seriesName:"المستويات",
+     colors:["16A34A","38BDF8","F59E0B","F97316","EF4444"],labels:"pctCat",
+     cats:"'لوحة المؤشرات'!$N$20:$N$24",vals:"'لوحة المؤشرات'!$O$20:$O$24",
+     anchor:[6,28],w:15.5,h:8.2},
+    {type:"bar",title:"درجة الإتقان % لكل صف",seriesName:"درجة الإتقان",color:"16A34A",
+     cats:"'لوحة المؤشرات'!$A$"+tFirst+":$A$"+tLast,
+     vals:"'لوحة المؤشرات'!$H$"+tFirst+":$H$"+tLast,
+     anchor:[0,40],w:33,h:8.2,max:100,numFmt:'0"%"'}];
   var sheets=[dash,sum].concat(classSheets,[grades,lv]);
   download("تحليل-درجات-التقويم-المستمر.xlsx",buildXLSX(sheets),
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  toast("صُدِّر Excel منسقاً: لوحة مؤشرات بروابط ومعادلات حية");
+  toast("صُدِّر Excel منسقاً: لوحة مؤشرات تفاعلية باختيار صف ورسوم ومعادلات حية");
 }
 
 ["exportJson","exportJson2"].forEach(function(id){
@@ -2902,5 +3319,208 @@ document.querySelectorAll('section.page .sec-head').forEach(function(h){
   });
 })();
 </script>
+
+<script>
+/* ===== أيقونات SVG نظيفة + أدوات عائمة + بحث علوي (طبقة عرض فقط) ===== */
+(function(){
+  function ic(name){return '<svg class="ic" aria-hidden="true"><use href="#ic-'+name+'"/></svg>';}
+  var PAGE_ICON={home:'home',dashboard:'dashboard',levels:'target',classes:'cards',
+    detail:'checklist',quick:'mic',compare:'trophy',manage:'gear'};
+  var BTN_ICON={undoBtn:'undo',exportJson:'code',exportJson2:'code',importJsonBtn:'upload',
+    exportCsv:'csv',exportCsv2:'csv',exportSummaryCsv:'csv',exportSummaryCsv2:'csv',
+    exportExcel:'excel',exportExcel2:'excel',printBtn:'print',exitPrint:'edit',
+    addStudent:'plus',addMany:'users',pasteAdd:'checklist',voiceSeqBtn:'mic',voiceStopBtn:'stop',
+    quickAdd:'plus',quickPromote:'trend',addTerm2Btn:'calendar',promoteBtn:'trend',
+    promoteAllBtn:'trend',resetBtn:'refresh',fixedHome:'home',fixedTop:'up',fixedBottom:'down',
+    fixedLogout:'logout'};
+  function prependIcon(el,name){
+    if(!el||el.querySelector(':scope > svg.ic'))return;
+    el.insertAdjacentHTML('afterbegin',ic(name));
+  }
+  function stripEmoji(el){
+    if(!el)return;
+    el.childNodes.forEach(function(n){
+      if(n.nodeType===3)n.textContent=n.textContent.replace(/[\u{1F000}-\u{1FAFF}\uFE0F]/gu,'').replace(/[↩↑↓]/g,'').replace(/^\s+/,'');
+    });
+  }
+  function enhance(){
+    document.querySelectorAll('nav.page-nav [data-goto]').forEach(function(b){
+      prependIcon(b,PAGE_ICON[b.getAttribute('data-goto')]||'screen');});
+    Object.keys(BTN_ICON).forEach(function(id){
+      var el=document.getElementById(id);stripEmoji(el);prependIcon(el,BTN_ICON[id]);});
+    document.querySelectorAll('.quick-nav [data-goto]').forEach(function(b){
+      var slot=b.querySelector('.qn-ic');
+      if(slot&&!slot.querySelector('svg'))slot.innerHTML=ic(PAGE_ICON[b.getAttribute('data-goto')]||'screen');});
+    document.querySelectorAll('button[data-goto="compare"].btn').forEach(function(b){
+      stripEmoji(b);prependIcon(b,'line');});
+    var badge=document.getElementById('saveBadge');
+    if(badge){stripEmoji(badge);prependIcon(badge,'save');}
+    var entry=document.querySelector('.entry-icon');
+    if(entry&&!entry.querySelector('svg'))entry.innerHTML=ic('shield');
+    var ticker=document.querySelector('.ticker-ic');
+    if(ticker&&!ticker.querySelector('svg'))ticker.innerHTML=ic('shield');
+    var ja=document.querySelector('#journeyStart .ja-ic');
+    if(ja&&!ja.querySelector('svg'))ja.innerHTML=ic('route');
+    var jArrow=document.querySelector('#journeyArrow .ja-ic');
+    if(jArrow&&!jArrow.querySelector('svg'))jArrow.innerHTML=ic('route');
+    document.querySelectorAll('.qmic').forEach(function(b){
+      if(!b.querySelector('svg'))b.innerHTML=ic('mic');});
+    document.querySelectorAll('[data-open-class]').forEach(function(b){prependIcon(b,'edit');});
+    var vs=document.getElementById('voiceStatus');
+    if(vs&&/[\u{1F000}-\u{1FAFF}]/u.test(vs.textContent)){
+      vs.innerHTML=ic('mic')+'<span>'+vs.textContent.replace(/[\u{1F000}-\u{1FAFF}\uFE0F]/gu,'').trim()+'</span>';}
+    var kpiIcons=['users','dashboard','target','check','star','range'];
+    document.querySelectorAll('#kpis .kpi').forEach(function(k,i){
+      if(!k.querySelector('.kpi-ic'))
+        k.insertAdjacentHTML('afterbegin','<span class="kpi-ic" aria-hidden="true">'+ic(kpiIcons[i%kpiIcons.length])+'</span>');});
+    document.querySelectorAll('#insights .insight').forEach(function(el){
+      if(!el.querySelector('.ins-ic'))
+        el.insertAdjacentHTML('afterbegin','<span class="ins-ic" aria-hidden="true">'+ic('bulb')+'</span>');});
+  }
+  /* أيقونات عناوين البطاقات */
+  var H3_RULES=[[/أعمدة|متوسط كل صف/,'dashboard'],[/عداد|مؤشر الإتقان الكلي/,'gauge'],
+    [/دوائر/,'donut'],[/خطوط|الوسيط/,'line'],[/دائرة نسب|شرائح/,'pie'],
+    [/أشرطة أفقية|100/,'hbars'],[/أعلى درجة/,'star'],[/المستويات/,'target'],
+    [/أين تقع/,'range'],[/قراءة تربوية/,'bulb'],[/نقاط الدرجات/,'users'],
+    [/الفصول والسنوات/,'calendar']];
+  document.querySelectorAll('.dash-card h3,.panel h3.sub,.detail-cols h3').forEach(function(h){
+    for(var i=0;i<H3_RULES.length;i++){
+      if(H3_RULES[i][0].test(h.textContent)){
+        h.insertAdjacentHTML('afterbegin','<span class="h3-ic" aria-hidden="true">'+ic(H3_RULES[i][1])+'</span>');
+        break;}}});
+  /* بطاقات أدوات عائمة بجانب كل عنوان */
+  var FLOATS={
+    home:[['search','بحث','search'],['checklist','تحقق','detail'],['palette','مؤشرات','dashboard'],['aa','مستويات','levels']],
+    dashboard:[['screen','لوحة','dashboard'],['image','رسوم','dashboard'],['palette','ألوان','levels']],
+    levels:[['target','مستويات','levels'],['palette','توزيع','dashboard'],['checklist','تحقق','detail']],
+    classes:[['cards','بطاقات','classes'],['users','طلاب','detail'],['image','صفوف','classes']],
+    detail:[['aa','أسماء','detail'],['checklist','درجات','quick'],['edit','تعديل','detail']],
+    quick:[['mic','صوت','quick'],['checklist','قائمة','detail'],['aa','أسماء','detail']],
+    compare:[['trophy','ترتيب','compare'],['line','مقارنة','compare'],['palette','ألوان','levels']],
+    manage:[['gear','إعدادات','manage'],['code','JSON','click:exportJson2'],['excel','Excel','click:exportExcel2'],['print','طباعة','click:printBtn']]
+  };
+  document.querySelectorAll('section.page').forEach(function(sec){
+    var head=sec.querySelector('.sec-head');if(!head)return;
+    var items=FLOATS[sec.getAttribute('data-page')];if(!items)return;
+    var box=document.createElement('div');box.className='tool-floats no-print';
+    box.setAttribute('aria-label','أدوات سريعة');
+    items.forEach(function(it,i){
+      var b=document.createElement('button');b.type='button';
+      b.className='tool-float'+(i===1?' green':'');
+      b.innerHTML=ic(it[0])+'<small>'+it[1]+'</small>';
+      b.title=it[1];
+      b.addEventListener('click',function(){
+        if(it[2]==='search'){
+          window.scrollTo({top:0,behavior:'smooth'});
+          var inp=document.getElementById('topSearch');
+          setTimeout(function(){if(inp)inp.focus();},450);
+        }else if(it[2].indexOf('click:')===0){
+          var t=document.getElementById(it[2].slice(6));if(t)t.click();
+        }else if(window.gotoPage){window.gotoPage(it[2]);}
+      });
+      box.appendChild(b);
+    });
+    head.appendChild(box);
+  });
+  enhance();
+  var pending=false;
+  new MutationObserver(function(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(function(){pending=false;enhance();});
+  }).observe(document.body,{childList:true,subtree:true});
+
+  /* ===== البحث العلوي في الصفوف والطلاب ===== */
+  var input=document.getElementById('topSearch');
+  var results=document.getElementById('topSearchResults');
+  var searchBtn=document.getElementById('topSearchBtn');
+  if(!input||!results)return;
+  function norm(t){
+    return String(t||'').replace(/[ً-ٰٟ]/g,'')
+      .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+      .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+      .trim().toLowerCase();
+  }
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var current=[];
+  function openGrade(grade,student){
+    if(window.gotoPage)window.gotoPage('detail');
+    setTimeout(function(){
+      var chip=document.querySelector('[data-chip="'+grade+'"]');
+      if(chip)chip.click();
+      if(student){
+        setTimeout(function(){
+          var rows=document.querySelectorAll('#editorRows > *');
+          for(var i=0;i<rows.length;i++){
+            if(rows[i].textContent.indexOf(student.code)>-1 ||
+               rows[i].querySelector('input[value="'+student.name.replace(/"/g,'')+'"]')){
+              rows[i].classList.add('search-hit');
+              rows[i].scrollIntoView({behavior:'smooth',block:'center'});
+              setTimeout(function(r){r.classList.remove('search-hit');},3500,rows[i]);
+              break;
+            }
+          }
+        },120);
+      }
+    },60);
+  }
+  function render(){
+    var q=norm(input.value);
+    if(!q){results.classList.remove('open');results.innerHTML='';current=[];return;}
+    var st=window.state,names=window.GRADE_NAMES||{};
+    current=[];
+    if(st&&st.classes){
+      st.classes.forEach(function(c){
+        var gname='الصف '+(names[c.grade]||c.grade);
+        if(norm(gname).indexOf(q)>-1||String(c.grade)===q)
+          current.push({kind:'grade',grade:c.grade,title:gname,
+            sub:c.students.length+' طالباً — عرض التفاصيل وتعديل الدرجات'});
+      });
+      st.classes.forEach(function(c){
+        c.students.forEach(function(su){
+          var hay=norm(su.name)+' '+norm(su.code)+' '+norm('الصف '+(names[c.grade]||''));
+          if(hay.indexOf(q)>-1||(su.score!==null&&su.score!==undefined&&String(su.score)===q))
+            current.push({kind:'student',grade:c.grade,student:su,
+              title:su.name+' — الصف '+(names[c.grade]||c.grade),
+              sub:'الرمز <span class="num">'+esc(su.code)+'</span>',
+              score:(su.score===null||su.score===undefined)?'—':su.score});
+        });
+      });
+    }
+    current=current.slice(0,12);
+    if(!current.length){
+      results.innerHTML='<div class="ts-empty">لا نتائج مطابقة — جرّب اسم الصف أو «طالب 3» أو رمز الطالب</div>';
+    }else{
+      results.innerHTML=current.map(function(r,i){
+        return '<button type="button" role="option" data-ts="'+i+'">'
+          +'<span class="ts-tile">'+ic(r.kind==='grade'?'cards':'users')+'</span>'
+          +'<span>'+esc(r.title)+'<small>'+r.sub+'</small></span>'
+          +(r.kind==='student'?'<span class="ts-score num">'+esc(r.score)+'</span>':'')
+          +'</button>';
+      }).join('');
+      results.querySelectorAll('[data-ts]').forEach(function(b){
+        b.addEventListener('click',function(){pick(Number(b.getAttribute('data-ts')));});
+      });
+    }
+    results.classList.add('open');
+  }
+  function pick(i){
+    var r=current[i];if(!r)return;
+    results.classList.remove('open');
+    openGrade(r.grade,r.kind==='student'?r.student:null);
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('focus',render);
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();pick(0);}
+    if(e.key==='Escape'){results.classList.remove('open');input.blur();}
+  });
+  if(searchBtn)searchBtn.addEventListener('click',function(){
+    if(current.length)pick(0);else{input.focus();render();}});
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.top-search'))results.classList.remove('open');});
+})();
+</script>
+
 </body>
 </html>
