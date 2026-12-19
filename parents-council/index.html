@@ -1464,6 +1464,25 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
   .pc-v-card span{display:block;font-size:23px;font-weight:800;line-height:1.5;margin-top:10px;word-break:break-word}
   .pc-v-card small{display:block;font-size:17px;color:#56707c;margin-top:4px;line-height:1.7}
   @media(max-width:640px){.pc-v-all{grid-template-columns:1fr}.pc-v-card img{height:250px}}
+
+  /* ===== عرض إنجاز اللجنة + نشيد مدرسة حمزة (2026-12-19) ===== */
+  .pc-anthem-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 2px 2px;padding:9px 14px;border-radius:18px;background:linear-gradient(120deg,rgba(1,87,155,.94),rgba(2,136,209,.88) 55%,rgba(239,108,0,.88));color:#fff;box-shadow:0 14px 34px rgba(1,60,100,.35);border:2px solid rgba(255,255,255,.75)}
+  .pc-anthem-btn{font-family:'Kufi','SansAr',sans-serif;font-size:18px;font-weight:900;border:2px solid #fff;border-radius:999px;padding:7px 20px;cursor:pointer;color:#3a2a00;background:linear-gradient(135deg,#ffb300,#ff8a3d);box-shadow:0 8px 22px rgba(0,25,45,.4)}
+  .pc-anthem-btn.pc-on{background:linear-gradient(135deg,#2e9e5b,#43a047);color:#fff}
+  .pc-anthem-label{font-family:'Kufi','SansAr',sans-serif;font-weight:900;font-size:18px}
+  .pc-anthem-bar input[type=range]{flex:1;min-width:110px;accent-color:#ffb300;height:28px;cursor:pointer}
+  .pc-anthem-vol{font-weight:900;min-width:48px;text-align:center;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px}
+  .pc-eq{display:inline-flex;align-items:flex-end;gap:3px;height:22px}
+  .pc-eq i{width:5px;height:6px;border-radius:3px;background:#ffe082}
+  .pc-eq.pc-playing i{animation:pc-eq-bounce .7s ease-in-out infinite alternate}
+  .pc-eq.pc-playing i:nth-child(2){animation-delay:.15s}.pc-eq.pc-playing i:nth-child(3){animation-delay:.3s}.pc-eq.pc-playing i:nth-child(4){animation-delay:.45s}
+  @keyframes pc-eq-bounce{from{height:5px}to{height:22px}}
+  .pc-story-logo{width:104px;height:104px;object-fit:contain;background:rgba(255,255,255,.96);border-radius:26px;padding:8px;box-shadow:0 20px 48px rgba(0,20,35,.55);border:3px solid #ffb300;animation:pc-text-in .8s ease both}
+  .pc-story-chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:20px;animation:pc-text-in .8s ease .35s both}
+  .pc-story-chips span{font-family:'Kufi','SansAr',sans-serif;font-weight:900;font-size:17px;color:#01579b;background:rgba(255,255,255,.94);border:2px solid #ffb300;border-radius:999px;padding:5px 18px;box-shadow:0 10px 26px rgba(0,25,45,.4)}
+  .pc-story-segments button{flex:1;height:12px;border:0;border-radius:99px;background:rgba(255,255,255,.34);cursor:pointer;padding:0}
+  .pc-story-segments button.pc-done{background:linear-gradient(90deg,#ffb300,#ff8a3d);box-shadow:0 0 12px rgba(255,170,0,.8)}
+  @media(max-width:640px){.pc-story-logo{width:116px;height:54px;border-radius:18px;padding:5px}.pc-v-story .pc-story-cover{padding:30px 16px 16px;justify-content:flex-start;overflow-y:auto}.pc-v-story .pc-story-kicker{font-size:16px;margin-top:6px}.pc-v-story .pc-story-cover h3{font-size:32px;margin-top:6px}.pc-v-story .pc-story-cover p{font-size:17px;margin-top:10px}.pc-v-story .pc-story-chips{margin-top:12px}.pc-v-story .pc-story-actions{margin-top:16px}.pc-anthem-bar{gap:7px;padding:7px 10px;margin-top:6px}.pc-anthem-label,.pc-eq{display:none}.pc-anthem-btn{font-size:16px;padding:6px 14px}.pc-story-chips span{font-size:13.5px;padding:3px 11px}.pc-v-story .pc-story-chips{gap:6px}}
   @media(prefers-reduced-motion:reduce){
     .pc-chip{animation:none}
     .pc-cube{animation:none;transform:rotateX(-14deg) rotateY(-24deg)}
@@ -1626,7 +1645,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
     .pc-v-all.pc-v-full .pc-v-card-head{padding:11px 13px}
   }
 
-  /* رحلة الفعالية: عرض قصصي لمسؤول اللجنة أمام اللجنة الخارجية */
+  /* عرض إنجاز اللجنة: عرض رسمي لمسؤول اللجنة أمام اللجنة الخارجية */
   .pc-viewer[data-mode="story"] .pc-v-bottom{display:none}
   .pc-v-story{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:26px;background:#03283d;color:#fff;box-shadow:0 34px 80px rgba(0,25,45,.58);animation:pc-photo-in .45s ease}
   .pc-story-bg{position:absolute;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);object-fit:cover;filter:blur(24px) brightness(.55) saturate(1.15);transform:scale(1.08)}
@@ -1661,7 +1680,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
     .pc-story-cover{padding:26px 16px}
     .pc-story-btn{font-size:19px;padding:10px 22px}
   }
-  /* ===== طبقة الإبهار للجنة الخارجية: خطوط وحركات (2026-12-19) ===== */
+  /* ===== طبقة عرض إنجاز اللجنة: خطوط وحركات (2026-12-19) ===== */
   .pc-viewer{background-size:180% 180%,28px 28px,100% 100%;animation:pc-aurora 14s ease-in-out infinite alternate}
   @keyframes pc-aurora{from{background-position:0% 0%,0 0,0 0}to{background-position:100% 60%,28px 28px,0 0}}
   .pc-v-method.pc-on{background:linear-gradient(135deg,#ffb300,#ff8a3d);color:#3a2a00;box-shadow:0 12px 32px rgba(255,150,0,.5),inset 0 2px 0 rgba(255,255,255,.65);animation:pc-glow 2.2s ease-in-out infinite}
@@ -2501,7 +2520,7 @@ function showUpload(){
       {cube:c}) +
     pledgeHtml() +
     '<div class="pc-panel">' +
-      '<div class="pc-banner pc-info"><span>🖼️ اختر صور الفعالية، ثم اكتب <b>عنواناً وكلاماً تحت كل صورة</b> — وستظهر بخطوط مميزة وبأربع طرق عرض: سينمائية كبيرة، ومجلة تحت بعض، ومعرض شبكي، ورحلة الفعالية للجنة الخارجية.</span></div>' +
+      '<div class="pc-banner pc-info"><span>🖼️ اختر صور الفعالية، ثم اكتب <b>عنواناً وكلاماً تحت كل صورة</b> — وستظهر بخطوط مميزة وبأربع طرق عرض: سينمائية كبيرة، ومجلة تحت بعض، ومعرض شبكي، وعرض إنجاز اللجنة أمام اللجنة الخارجية بنشيد مدرسة حمزة.</span></div>' +
       '<label class="pc-lbl" for="pc-work-title">عنوان الفعالية (يظهر أعلى كل صورة في العرض)</label>' +
       '<input class="pc-input pc-title-in" id="pc-work-title" type="text" maxlength="160" ' +
         'placeholder="مثال: اجتماع اللجنة — الفصل الأول" value="' + esc(state.draft.title) + '">' +
@@ -2782,6 +2801,37 @@ function openAllImages(btn){
 }
 
 var viewer = {item:null, idx:0, storyStep:0, timer:null, speed:4000, zoom:1, panX:0, panY:0, mode:'large'};
+
+var anthemAudio = null;
+function anthemVolume(){
+  try{ var v = parseFloat(localStorage.getItem('pc-anthem-volume')); return (v >= 0 && v <= 1) ? v : 0.7; }catch(e){ return 0.7; }
+}
+function ensureAnthem(){
+  if(!anthemAudio){
+    anthemAudio = new Audio('assets/hamza-anthem.mp3');
+    anthemAudio.loop = true; anthemAudio.preload = 'none';
+    anthemAudio.volume = anthemVolume();
+    anthemAudio.addEventListener('play', updateAnthemUI);
+    anthemAudio.addEventListener('pause', updateAnthemUI);
+  }
+  return anthemAudio;
+}
+function updateAnthemUI(){
+  if(!viewerEl) return;
+  var playing = !!(anthemAudio && !anthemAudio.paused);
+  var btn = viewerEl.querySelector('#pc-v-anthem');
+  if(btn){ btn.classList.toggle('pc-on', playing); btn.textContent = playing ? '⏸ إيقاف النشيد' : '🎵 تشغيل نشيد حمزة'; btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); }
+  var eq = viewerEl.querySelector('#pc-anthem-eq');
+  if(eq) eq.classList.toggle('pc-playing', playing);
+  var vol = viewerEl.querySelector('#pc-v-volume');
+  var label = viewerEl.querySelector('#pc-anthem-vol');
+  var pct = Math.round(anthemVolume() * 100);
+  if(vol && document.activeElement !== vol) vol.value = pct;
+  if(label) label.textContent = pct + '%';
+}
+function playAnthem(){ var a = ensureAnthem(); a.volume = anthemVolume(); var p = a.play(); if(p && p.catch) p.catch(function(){}); updateAnthemUI(); }
+function stopAnthem(){ if(anthemAudio){ anthemAudio.pause(); } updateAnthemUI(); }
+function toggleAnthem(){ if(anthemAudio && !anthemAudio.paused) stopAnthem(); else playAnthem(); }
 function showViewer(item){
   closeViewer();
   item.type = 'images';
@@ -2813,7 +2863,16 @@ function showViewer(item){
         '<button type="button" class="pc-v-method' + (viewer.mode==='large' ? ' pc-on' : '') + '" data-pc-mode="large">① عرض سينمائي<small>صورة واحدة كبيرة والكلام تحتها — تشغيل تلقائي</small></button>' +
         '<button type="button" class="pc-v-method' + (viewer.mode==='all' ? ' pc-on' : '') + '" data-pc-mode="all">② عرض مجلة<small>كل الصور تحت بعض بعناوينها وكلامها</small></button>' +
         '<button type="button" class="pc-v-method' + (viewer.mode==='grid' ? ' pc-on' : '') + '" data-pc-mode="grid">③ معرض شبكي<small>كل الصور في شبكة — اضغط أي صورة لتكبيرها</small></button>' +
-        '<button type="button" class="pc-v-method' + (viewer.mode==='story' ? ' pc-on' : '') + '" data-pc-mode="story">✨ رحلة الإبهار<small>عرض قصصي مبهر للجنة الخارجية: غلاف ومشاهد وختام</small></button>' +
+        '<button type="button" class="pc-v-method' + (viewer.mode==='story' ? ' pc-on' : '') + '" data-pc-mode="story">🏆 عرض إنجاز اللجنة<small>عرض رسمي أمام اللجنة: غلاف ومشاهد ونشيد مدرسة حمزة</small></button>' +
+      '</div>' +
+      '<div class="pc-anthem-bar">' +
+        '<button type="button" class="pc-anthem-btn" id="pc-v-anthem" aria-pressed="false">🎵 تشغيل نشيد حمزة</button>' +
+        '<span class="pc-eq" id="pc-anthem-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="pc-anthem-label">نشيد مدرسة حمزة</span>' +
+        '<span aria-hidden="true">🔈</span>' +
+        '<input type="range" id="pc-v-volume" min="0" max="100" step="1" aria-label="مستوى صوت النشيد" title="مستوى صوت النشيد">' +
+        '<span aria-hidden="true">🔊</span>' +
+        '<span class="pc-anthem-vol" id="pc-anthem-vol"></span>' +
       '</div>' +
       '<div class="pc-v-progress"><i id="pc-v-bar"></i></div>' +
       '<div class="pc-v-stage" id="pc-v-stage">' +
@@ -2847,6 +2906,16 @@ function showViewer(item){
   viewerEl.querySelector('#pc-v-next').addEventListener('click', function(){ stepViewer(1); });
   viewerEl.querySelector('#pc-v-close').addEventListener('click', closeViewer);
   viewerEl.querySelector('#pc-v-auto').addEventListener('click', toggleAuto);
+  viewerEl.querySelector('#pc-v-anthem').addEventListener('click', toggleAnthem);
+  var volInput = viewerEl.querySelector('#pc-v-volume');
+  volInput.value = Math.round(anthemVolume() * 100);
+  volInput.addEventListener('input', function(){
+    var v = Math.max(0, Math.min(100, parseInt(volInput.value, 10) || 0)) / 100;
+    try{ localStorage.setItem('pc-anthem-volume', String(v)); }catch(e){}
+    if(anthemAudio) anthemAudio.volume = v;
+    updateAnthemUI();
+  });
+  updateAnthemUI();
   var speedSel = viewerEl.querySelector('#pc-v-speed');
   speedSel.value = String(viewer.speed);
   speedSel.addEventListener('change', function(){
@@ -3003,7 +3072,7 @@ function renderStory(slot){
   var item = viewer.item, n = item.slides.length, step = viewer.storyStep;
   var committeeName = (state.committee && state.committee.name) ? state.committee.name : 'مجلس أولياء الأمور';
   var segments = '';
-  for(var i=0;i<n+2;i++) segments += '<i class="' + (i <= step ? 'pc-done' : '') + '"></i>';
+  for(var i=0;i<n+2;i++) segments += '<button type="button" data-story-seg="' + i + '" class="' + (i <= step ? 'pc-done' : '') + '" aria-label="الانتقال إلى ' + (i===0?'الغلاف':i===n+1?'الختام':'المشهد '+i) + '"></button>';
   if(step === 0 || step === n + 1){
     var cover = step === 0;
     var bgSlide = cover ? item.slides[0] : item.slides[n-1];
@@ -3011,16 +3080,18 @@ function renderStory(slot){
       (bgSlide && bgSlide.image ? '<img class="pc-story-bg" src="' + bgSlide.image + '" alt="">' : '') +
       '<div class="pc-story-shade"></div><div class="pc-story-segments">' + segments + '</div>' +
       '<div class="pc-story-cover">' +
+        '<img class="pc-story-logo" src="assets/school-logo.webp" alt="شعار مدرسة حمزة بن عبد المطلب للبنين">' +
         '<div class="pc-story-kicker">' + esc(committeeName) + ' — مجلس أولياء الأمور</div>' +
-        '<h3>' + esc(cover ? (item.title || 'رحلة الفعالية') : 'شكراً لحسن متابعتكم') + '</h3>' +
+        '<h3>' + esc(cover ? (item.title || 'عرض إنجاز اللجنة') : 'شكراً لحسن متابعتكم') + '</h3>' +
         '<p>' + (cover
-          ? 'رحلة مصوّرة من ' + n + ' ' + (n===1?'مشهد':n===2?'مشهدين':n<=10?'مشاهد':'مشهداً') + ' — كل صورة تحكي خطوة، والكلام تحتها يشرح أثرها.'
-          : 'هذه كانت رحلة «' + esc(item.title || 'الفعالية') + '» المصوّرة.') + '</p>' +
+          ? 'عرض مصوّر من ' + n + ' ' + (n===1?'مشهد':n===2?'مشهدين':n<=10?'مشاهد':'مشهداً') + ' — كل صورة تحكي خطوة، والكلام تحتها يشرح أثرها، ونشيد مدرسة حمزة يرافق العرض.'
+          : 'هذا كان عرض إنجاز «' + esc(item.title || 'الفعالية') + '» المصوّر.') + '</p>' +
+        '<div class="pc-story-chips"><span>🏆 ' + esc(committeeName) + '</span><span>🖼️ ' + n + ' ' + (n===1?'مشهد':n===2?'مشهدان':n<=10?'مشاهد':'مشهداً') + '</span><span>🎵 نشيد مدرسة حمزة</span></div>' +
         '<div class="pc-story-actions">' +
           (cover
-            ? '<button type="button" class="pc-story-btn" data-story-start>▶ ابدأ رحلة الفعالية</button>' +
+            ? '<button type="button" class="pc-story-btn" data-story-start>▶ ابدأ عرض الإنجاز</button>' +
               '<button type="button" class="pc-story-btn pc-ghost" data-story-full>⛶ ملء الشاشة</button>'
-            : '<button type="button" class="pc-story-btn" data-story-restart>↺ إعادة الرحلة</button>' +
+            : '<button type="button" class="pc-story-btn" data-story-restart>↺ إعادة العرض</button>' +
               '<button type="button" class="pc-story-btn pc-ghost" data-story-close>إغلاق العرض</button>') +
         '</div></div></div>';
   } else {
@@ -3035,12 +3106,19 @@ function renderStory(slot){
       '<div class="pc-story-caption"><span class="pc-story-badge">المشهد ' + step + ' من ' + n + '</span>' +
       '<h3>' + esc(capTitle) + '</h3>' + capLines + '</div></div>';
   }
+  slot.querySelectorAll('[data-story-seg]').forEach(function(b){
+    b.addEventListener('click', function(){
+      viewer.storyStep = parseInt(b.getAttribute('data-story-seg'), 10);
+      viewer.idx = Math.max(0, Math.min(n - 1, viewer.storyStep - 1));
+      renderSlide();
+    });
+  });
   var start = slot.querySelector('[data-story-start]');
-  if(start) start.addEventListener('click', function(){ stepViewer(1); });
+  if(start) start.addEventListener('click', function(){ playAnthem(); stepViewer(1); });
   var full = slot.querySelector('[data-story-full]');
   if(full) full.addEventListener('click', toggleFullscreen);
   var restart = slot.querySelector('[data-story-restart]');
-  if(restart) restart.addEventListener('click', function(){ viewer.storyStep = 0; viewer.idx = 0; renderSlide(); });
+  if(restart) restart.addEventListener('click', function(){ viewer.storyStep = 0; viewer.idx = 0; renderSlide(); playAnthem(); });
   var close = slot.querySelector('[data-story-close]');
   if(close) close.addEventListener('click', closeViewer);
 }
@@ -3065,8 +3143,8 @@ function renderSlide(){
   if(viewer.mode === 'story'){
     viewerEl.querySelector('#pc-v-bar').style.width = (viewer.storyStep / (n + 1) * 100) + '%';
     viewerEl.querySelector('#pc-v-count').textContent =
-      viewer.storyStep === 0 ? 'غلاف رحلة الفعالية'
-      : viewer.storyStep === n + 1 ? 'ختام رحلة الفعالية'
+      viewer.storyStep === 0 ? 'غلاف عرض إنجاز اللجنة'
+      : viewer.storyStep === n + 1 ? 'ختام عرض إنجاز اللجنة'
       : 'المشهد ' + viewer.storyStep + ' من ' + n;
     viewerEl.querySelector('#pc-v-prev').disabled = viewer.storyStep === 0;
     viewerEl.querySelector('#pc-v-next').disabled = viewer.storyStep === n + 1;
@@ -3107,6 +3185,7 @@ function toggleAuto(){
   } else {
     btn.classList.add('pc-on'); btn.setAttribute('aria-pressed','true');
     btn.textContent = '⏸ إيقاف التلقائي';
+    playAnthem();
     startAutoTimer();
   }
 }
@@ -3118,6 +3197,7 @@ function restartAuto(){
   startAutoTimer();
 }
 function closeViewer(){
+  stopAnthem();
   if(viewer.timer){ clearInterval(viewer.timer); viewer.timer = null; }
   document.removeEventListener('keydown', viewerKeys);
   document.removeEventListener('fullscreenchange', viewerFsLabel);
