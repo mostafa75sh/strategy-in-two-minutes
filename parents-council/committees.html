@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c3f4a"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>لجان مجلس أولياء الأمور — مدرسة حمزة بن عبد المطلب للبنين</title>
 <style>body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#eaf6f8,#fff);margin:0;color:#17323f}
 header{text-align:center;padding:34px 16px 10px}h1{font-size:30px;margin:0 0 6px;color:#0e5a63}
@@ -446,7 +447,7 @@ function decorHtml(){
     return '<div class="pc-chip ' + ch[1] + '">' + iconSvg(ch[0]) + '</div>';
   }).join('') + '</div>';
 }
-var PLEDGE = 'تعهد الخصوصية: الصور والعروض المرفوعة لا تُسرَّب ولا تُعالج بالذكاء الاصطناعي؛ تُحوَّل داخل متصفحك فقط، وتُحفظ في خادم المجلس المركزي، ولا تظهر إلا برمز لجنة صاحبها أو رمز المشرف العام.';
+var PLEDGE = 'تعهد الخصوصية: الصور والعروض المرفوعة لا تُسرَّب ولا تُعالج بالذكاء الاصطناعي؛ تُحوَّل داخل متصفحك فقط، وتُحفظ في خادم المجلس المركزي ونسخة على جهازك لتعمل دون إنترنت، ولا تظهر إلا برمز لجنة صاحبها أو رمز المشرف العام.';
 var LIMITS = { fileMB:25, slides:60, images:40, imageMB:15, payloadMB:20 };
 var JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 var PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
@@ -501,6 +502,146 @@ function netMsg(err, fallback){
   if(err && err.status === 413) return 'العمل كبير جداً على الخادم. قلّل عدد الشرائح/الصور أو حجمها ثم حاول مرة أخرى.';
   return fallback || 'حدث خطأ غير متوقع. حاول مرة أخرى.';
 }
+
+
+/* ===== Offline: تخزين محلي كامل (IndexedDB) + مزامنة عند عودة الإنترنت =====
+   كل عمل يُفتح أو يُضاف يُحفظ على الجهاز، فيعمل بعد انقطاع الإنترنت.
+   الإضافات/الحذف دون إنترنت تدخل قائمة انتظار وتُزامَن تلقائياً عند عودة الاتصال. */
+var _idbP = null;
+function idb(){
+  if(_idbP) return _idbP;
+  _idbP = new Promise(function(resolve, reject){
+    if(!window.indexedDB) return reject(new Error('no-idb'));
+    var rq = indexedDB.open('pc-offline-v1', 1);
+    rq.onupgradeneeded = function(){
+      var db = rq.result;
+      if(!db.objectStoreNames.contains('items')) db.createObjectStore('items', {keyPath:'id'});
+      if(!db.objectStoreNames.contains('lists')) db.createObjectStore('lists', {keyPath:'committee'});
+      if(!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', {keyPath:'qid', autoIncrement:true});
+    };
+    rq.onsuccess = function(){ resolve(rq.result); };
+    rq.onerror = function(){ reject(rq.error); };
+  });
+  return _idbP;
+}
+function idbTx(store, mode, fn){
+  return idb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(store, mode);
+      var rq = fn(tx.objectStore(store));
+      tx.oncomplete = function(){ resolve(rq ? rq.result : undefined); };
+      tx.onerror = function(){ reject(tx.error); };
+      tx.onabort = function(){ reject(tx.error); };
+    });
+  }).catch(function(){ return undefined; });
+}
+function idbPut(store, val){ return idbTx(store, 'readwrite', function(s){ return s.put(val); }); }
+function idbGet(store, key){ return idbTx(store, 'readonly', function(s){ return s.get(key); }); }
+function idbDel(store, key){ return idbTx(store, 'readwrite', function(s){ return s.delete(key); }); }
+function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.getAll(); }).then(function(v){ return v || []; }); }
+function summarizeLocal(item){
+  return {id:item.id, committee:item.committee, type:item.type, title:item.title,
+    createdAt:item.createdAt, updatedAt:item.updatedAt,
+    slideCount:(item.slides||[]).length, pending:!!item.pending};
+}
+function cacheItem(item){ if(item && item.id) return idbPut('items', item); return Promise.resolve(); }
+function cacheList(committee, items){ return idbPut('lists', {committee:committee, items:items, at:Date.now()}); }
+function localList(committee){
+  return Promise.all([idbGet('lists', committee), idbAll('items'), idbAll('outbox')]).then(function(r){
+    var saved = (r[0] && r[0].items) || [];
+    var deleted = {};
+    (r[2]||[]).forEach(function(op){ if(op.kind==='delete') deleted[op.id]=1; });
+    var byId = {};
+    saved.forEach(function(it){ if(!deleted[it.id]) byId[it.id]=it; });
+    (r[1]||[]).forEach(function(it){
+      if(it.committee===committee && !deleted[it.id]) byId[it.id]=summarizeLocal(it);
+    });
+    var arr = Object.keys(byId).map(function(k){ return byId[k]; });
+    arr.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+    return arr;
+  });
+}
+function pendingCount(committee){
+  return idbAll('outbox').then(function(ops){
+    return ops.filter(function(op){ return op.committee===committee; }).length;
+  });
+}
+function sha256Hex(txt){
+  if(!(window.crypto && crypto.subtle)) return Promise.resolve('');
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return ('0'+b.toString(16)).slice(-2);
+    }).join('');
+  }).catch(function(){ return ''; });
+}
+function rememberCodeHash(committee, code){
+  return sha256Hex(code.trim().toUpperCase()).then(function(h){
+    try{ if(h) localStorage.setItem('pc_codehash_'+committee, h); }catch(e){}
+  });
+}
+function offlineCodeOk(committee, code){
+  var saved = '';
+  try{ saved = localStorage.getItem('pc_codehash_'+committee) || ''; }catch(e){}
+  if(!saved) return Promise.resolve(false);
+  return sha256Hex(code.trim().toUpperCase()).then(function(h){ return !!h && h===saved; });
+}
+var _syncing = false;
+function syncOutbox(){
+  if(_syncing || !navigator.onLine) return Promise.resolve(0);
+  _syncing = true;
+  var done = 0;
+  return idbAll('outbox').then(function(ops){
+    ops.sort(function(a,b){ return (a.qid||0)-(b.qid||0); });
+    var chain = Promise.resolve();
+    ops.forEach(function(op){
+      chain = chain.then(function(){
+        if(op.kind==='create'){
+          return apiFetch('/api/items', {method:'POST', code:op.code, body:op.payload}).then(function(res){
+            var real = res && res.item;
+            return idbDel('items', op.tempId).then(function(){
+              if(real){
+                var full = {id:real.id, committee:op.committee, type:op.payload.type,
+                  title:op.payload.title, slides:op.payload.slides,
+                  createdAt:real.createdAt, updatedAt:real.updatedAt};
+                return cacheItem(full);
+              }
+            }).then(function(){ return idbDel('outbox', op.qid); }).then(function(){ done++; });
+          });
+        }
+        if(op.kind==='delete'){
+          return apiFetch('/api/items/'+encodeURIComponent(op.id),
+            {method:'DELETE', code:op.code, body:{code:op.code}})
+            .then(function(){ return idbDel('outbox', op.qid); }).then(function(){ done++; })
+            .catch(function(err){
+              if(err && err.status===404) return idbDel('outbox', op.qid).then(function(){ done++; });
+              throw err;
+            });
+        }
+      });
+    });
+    return chain.then(function(){ _syncing=false; return done; });
+  }).catch(function(){ _syncing=false; return done; });
+}
+function prefetchItems(committee, items){
+  var chain = Promise.resolve();
+  (items||[]).forEach(function(it){
+    if(it.pending) return;
+    chain = chain.then(function(){
+      return idbGet('items', it.id).then(function(have){
+        if(have && have.slides && have.slides.length) return;
+        return apiFetch('/api/items/'+encodeURIComponent(it.id), {code:savedCode(committee)})
+          .then(function(data){ if(data && data.item) return cacheItem(data.item); })
+          .catch(function(){});
+      });
+    });
+  });
+  return chain;
+}
+window.addEventListener('online', function(){
+  syncOutbox().then(function(n){
+    if(n && state.committee && overlay && overlay.style.display!=='none') loadItems('عاد الإنترنت وتمت مزامنة '+n+' عملية معلّقة.');
+  });
+});
 
 /* ===== تحميل مكتبات CDN عند الحاجة فقط ===== */
 var libPromises = {};
@@ -799,14 +940,24 @@ function showGate(errText){
     if(!code){ msg.className='pc-msg pc-bad'; msg.textContent='اكتب رمز الدخول أولاً.'; input.focus(); return; }
     btn.disabled = true; msg.className='pc-msg'; msg.textContent='جارٍ التحقق…';
     apiFetch('/api/login', {method:'POST', body:{committee:c.id, code:code}}).then(function(){
-      storeCode(c.id, code);
+      storeCode(c.id, code); rememberCodeHash(c.id, code); syncOutbox();
       loadItems('تم الدخول بنجاح. هذه أعمال ' + c.name + ' وحدها.');
     }).catch(function(err){
+      if(err && err.network){
+        offlineCodeOk(c.id, code).then(function(ok){
+          if(ok){ storeCode(c.id, code);
+            loadItems('دخلت دون إنترنت بالأعمال المحفوظة على هذا الجهاز، وستتم المزامنة عند عودة الاتصال.');
+          } else {
+            btn.disabled = false; msg.className = 'pc-msg pc-bad';
+            msg.textContent = 'لا إنترنت، وهذا الرمز لم يُتحقق منه على هذا الجهاز من قبل. ادخل مرة واحدة بالإنترنت أولاً.';
+            input.select();
+          }
+        });
+        return;
+      }
       btn.disabled = false;
       msg.className = 'pc-msg pc-bad';
-      msg.textContent = (err && err.network)
-        ? 'الحفظ المركزي غير متصل حالياً — تعذّر التحقق من الرمز. تحقق من الإنترنت وحاول مرة أخرى.'
-        : netMsg(err, 'تعذّر الدخول. حاول مرة أخرى.');
+      msg.textContent = netMsg(err, 'تعذّر الدخول. حاول مرة أخرى.');
       input.select();
     });
   }
@@ -834,11 +985,26 @@ function loadItems(okText){
   wrap.querySelector('#pc-logout').addEventListener('click', logout);
   wireCubes(wrap);
   wireSearch(wrap, function(q){ state.query = q; renderItems(); });
-  apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code: savedCode(c.id)})
-  .then(function(data){
+  syncOutbox().then(function(){
+  return apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code: savedCode(c.id)});
+  }).then(function(data){
     state.items = (data && data.items) || [];
-    renderItems(okText);
+    cacheList(c.id, state.items);
+    localList(c.id).then(function(local){
+      var ids = {};
+      state.items.forEach(function(it){ ids[it.id]=1; });
+      local.forEach(function(it){ if(it.pending && !ids[it.id]) state.items.unshift(it); });
+      renderItems(okText);
+    });
+    prefetchItems(c.id, state.items);
   }).catch(function(err){
+    if(err && err.network){
+      localList(c.id).then(function(items){
+        state.items = items;
+        renderItems('لا إنترنت حالياً — هذه الأعمال المحفوظة على هذا الجهاز وتعمل كاملة دون اتصال.');
+      });
+      return;
+    }
     var slot = overlay.querySelector('#pc-list-slot');
     if(!slot) return;
     if(err && err.status === 401){
@@ -880,7 +1046,7 @@ function renderItems(okText){
       var count = it.slideCount != null ? it.slideCount : '';
       return '<div class="pc-item" style="--pc-c:' + c.color + '">' +
         '<h4>' + (isImg ? '🖼️ ' : '📽️ ') + esc(it.title || 'عمل بلا عنوان') + '</h4>' +
-        '<p class="pc-meta">' + (isImg ? 'مجموعة صور' : 'عرض تقديمي') +
+        '<p class="pc-meta">' + (it.pending ? '⏳ محفوظ على الجهاز — بانتظار المزامنة<br>' : '') + (isImg ? 'مجموعة صور' : 'عرض تقديمي') +
           (count !== '' ? ' • ' + count + (isImg ? ' صورة' : ' شريحة') : '') +
           (it.createdAt ? '<br>📅 ' + esc(fmtDate(it.createdAt)) : '') + '</p>' +
         '<div class="pc-actions">' +
@@ -912,15 +1078,36 @@ function renderItems(okText){
 
 function deleteWork(id){
   var c = state.committee;
+  var isLocal = String(id).indexOf('local-') === 0;
+  function localRemove(msg){
+    idbDel('items', id).then(function(){
+      state.items = state.items.filter(function(x){ return String(x.id)!==String(id); });
+      cacheList(c.id, state.items.filter(function(x){ return !x.pending; }));
+      renderItems(msg);
+    });
+  }
+  if(isLocal){
+    idbAll('outbox').then(function(ops){
+      var chain = Promise.resolve();
+      ops.forEach(function(op){ if(op.tempId===id) chain = chain.then(function(){ return idbDel('outbox', op.qid); }); });
+      return chain;
+    }).then(function(){ localRemove('حُذف العمل المحلي قبل مزامنته.'); });
+    return;
+  }
   apiFetch('/api/items/' + encodeURIComponent(id), {
     method:'DELETE', code: savedCode(c.id), body:{code: savedCode(c.id)}
   }).then(function(){
+    idbDel('items', id);
     loadItems('حُذف العمل من الخادم المركزي.');
   }).catch(function(err){
     if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد.'); return; }
+    if(err && err.network){
+      idbPut('outbox', {kind:'delete', committee:c.id, id:id, code:savedCode(c.id), at:Date.now()})
+        .then(function(){ localRemove('لا إنترنت — حُذف من الجهاز وسيُحذف من الخادم عند عودة الاتصال.'); });
+      return;
+    }
     var slot = overlay.querySelector('#pc-list-slot');
-    if(slot) slot.insertAdjacentHTML('afterbegin', banner('err',
-      (err && err.network) ? 'الحفظ المركزي غير متصل حالياً — لم يُحذف العمل.' : netMsg(err,'تعذّر حذف العمل.')));
+    if(slot) slot.insertAdjacentHTML('afterbegin', banner('err', netMsg(err,'تعذّر حذف العمل.')));
   });
 }
 
@@ -1171,15 +1358,29 @@ function saveDraft(){
   var btn = overlay.querySelector('#pc-save');
   if(btn) btn.disabled = true;
   if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> جارٍ الحفظ في الخادم المركزي…</div>';
-  apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload}).then(function(){
+  apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload}).then(function(res){
     state.draft = null;
-    loadItems('حُفظ «' + title + '» مركزياً ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
+    if(res && res.item){
+      cacheItem({id:res.item.id, committee:c.id, type:d.type, title:title, slides:slides,
+        createdAt:res.item.createdAt, updatedAt:res.item.updatedAt});
+    }
+    loadItems('حُفظ «' + title + '» مركزياً وعلى هذا الجهاز، ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
   }).catch(function(err){
+    if(err && err.status === 401){ if(btn) btn.disabled=false; storeCode(c.id,''); showGate('الرمز لم يعد صالحاً فلم يُحفظ العمل. أدخل الرمز من جديد ثم أعد الرفع.'); return; }
+    if(err && err.network){
+      var tempId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+      var item = {id:tempId, committee:c.id, type:d.type, title:title, slides:slides,
+        createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), pending:true};
+      cacheItem(item).then(function(){
+        return idbPut('outbox', {kind:'create', committee:c.id, tempId:tempId, code:savedCode(c.id), payload:payload, at:Date.now()});
+      }).then(function(){
+        state.draft = null;
+        loadItems('لا إنترنت — حُفظ «' + title + '» على هذا الجهاز ويعمل كاملاً، وسيُرفع للخادم تلقائياً عند عودة الاتصال.');
+      });
+      return;
+    }
     if(btn) btn.disabled = false;
-    if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً فلم يُحفظ العمل. أدخل الرمز من جديد ثم أعد الرفع.'); return; }
-    fail((err && err.network)
-      ? 'الحفظ المركزي غير متصل حالياً — لم يُحفظ العمل. مسودتك باقية كما هي؛ تحقق من الإنترنت واضغط «حفظ مركزياً» مرة أخرى.'
-      : netMsg(err, 'تعذّر الحفظ المركزي. مسودتك باقية؛ حاول مرة أخرى.'));
+    fail(netMsg(err, 'تعذّر الحفظ المركزي. مسودتك باقية؛ حاول مرة أخرى.'));
   });
 }
 
@@ -1192,7 +1393,16 @@ function openWork(id, btn){
     if(!item || !item.slides || !item.slides.length){
       throw new Error('empty');
     }
+    cacheItem(item);
     showViewer(item);
+  }).catch(function(err){
+    if(err && err.network){
+      return idbGet('items', id).then(function(item){
+        if(item && item.slides && item.slides.length){ showViewer(item); return; }
+        throw err;
+      });
+    }
+    throw err;
   }).catch(function(err){
     if(btn){ btn.disabled = false; btn.textContent = '▶ عرض'; }
     if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد لعرض الأعمال.'); return; }
@@ -1483,4 +1693,5 @@ window.PCCommittees = {
 </script>
 
 <script>window.addEventListener('load',function(){if(window.PCCommittees)PCCommittees.open();});</script>
+<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
 </body></html>
