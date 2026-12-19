@@ -515,10 +515,22 @@ function apiFetch(path, opts){
   var headers = {};
   if(opts.body) headers['Content-Type'] = 'application/json';
   if(opts.code) headers['x-pc-code'] = opts.code;
+  var ctrl = null, timer = null;
+  try{
+    if(window.AbortController && !opts.signal){
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, opts.timeout || 30000);
+    }
+  }catch(e){}
   return fetch(apiBase() + path, {
     method: opts.method || 'GET',
     headers: headers,
+    signal: opts.signal || (ctrl ? ctrl.signal : undefined),
     body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(res){ if(timer) clearTimeout(timer); return res; }, function(err){
+    if(timer) clearTimeout(timer);
+    if(err && err.name === 'AbortError' && opts.signal) throw err;
+    var e2 = new Error('network'); e2.network = true; throw e2;
   }).then(function(res){
     return res.text().then(function(txt){
       var data = null;
@@ -660,20 +672,30 @@ function syncOutbox(){
     return chain.then(function(){ _syncing=false; return done; });
   }).catch(function(){ _syncing=false; return done; });
 }
+var _prefetchCtrl = null, _openingWork = false;
 function prefetchItems(committee, items){
-  var chain = Promise.resolve();
-  (items||[]).forEach(function(it){
-    if(it.pending) return;
-    chain = chain.then(function(){
-      return idbGet('items', it.id).then(function(have){
-        if(have && have.slides && have.slides.length) return;
-        return apiFetch('/api/items/'+encodeURIComponent(it.id), {code:savedCode(committee)})
-          .then(function(data){ if(data && data.item) return cacheItem(data.item); })
-          .catch(function(){});
+  /* لا نزاحم ضغطة «عرض»: نؤجل التحميل الخلفي ونلغيه فور فتح أي عمل */
+  setTimeout(function(){
+    if(_openingWork || document.hidden) return;
+    if(navigator.connection && navigator.connection.saveData) return;
+    var chain = Promise.resolve();
+    (items||[]).forEach(function(it){
+      if(it.pending) return;
+      chain = chain.then(function(){
+        if(_openingWork) return;
+        return idbGet('items', it.id).then(function(have){
+          if(have && have.slides && have.slides.length) return;
+          if(_openingWork) return;
+          try{ _prefetchCtrl = window.AbortController ? new AbortController() : null; }catch(e){ _prefetchCtrl = null; }
+          return apiFetch('/api/items/'+encodeURIComponent(it.id),
+            {code:savedCode(committee), signal:_prefetchCtrl ? _prefetchCtrl.signal : undefined, timeout:60000})
+            .then(function(data){ if(data && data.item) return cacheItem(data.item); })
+            .catch(function(){});
+        });
       });
     });
-  });
-  return chain;
+    return chain;
+  }, 12000);
 }
 window.addEventListener('online', function(){
   syncOutbox().then(function(n){
@@ -726,15 +748,69 @@ function blobToDataURL(blob){
 
 
 /* ===== تحليل PPTX داخل المتصفح ===== */
+/* فك ZIP/PPTX بمحرك المتصفح نفسه — بلا مكتبة خارجية وبلا إنترنت */
+function unzipNative(file){
+  if(!window.DecompressionStream) return Promise.reject(new Error('no-native-zip'));
+  return file.arrayBuffer().then(function(buf){
+    var dv = new DataView(buf), bytes = new Uint8Array(buf);
+    var eocd = -1;
+    for(var i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--){
+      if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if(eocd < 0) throw new Error('bad-zip');
+    var count = dv.getUint16(eocd + 10, true);
+    var off = dv.getUint32(eocd + 16, true);
+    var entries = {}, jobs = [];
+    var dec = new TextDecoder('utf-8');
+    for(var n = 0; n < count; n++){
+      if(dv.getUint32(off, true) !== 0x02014b50) break;
+      var method = dv.getUint16(off + 10, true);
+      var compSize = dv.getUint32(off + 20, true);
+      var nameLen = dv.getUint16(off + 28, true);
+      var extraLen = dv.getUint16(off + 30, true);
+      var commentLen = dv.getUint16(off + 32, true);
+      var localOff = dv.getUint32(off + 42, true);
+      var name = dec.decode(bytes.subarray(off + 46, off + 46 + nameLen));
+      (function(name, method, compSize, localOff){
+        jobs.push(Promise.resolve().then(function(){
+          var lnLen = dv.getUint16(localOff + 26, true);
+          var leLen = dv.getUint16(localOff + 28, true);
+          var start = localOff + 30 + lnLen + leLen;
+          var comp = bytes.subarray(start, start + compSize);
+          if(method === 0){ entries[name] = comp.slice(); return; }
+          if(method !== 8) return;
+          var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          return new Response(stream).arrayBuffer().then(function(ab){ entries[name] = new Uint8Array(ab); });
+        }).catch(function(){}));
+      })(name, method, compSize, localOff);
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return Promise.all(jobs).then(function(){
+      if(!Object.keys(entries).length) throw new Error('bad-zip');
+      return {
+        files: entries,
+        file: function(name){
+          if(!entries[name]) return null;
+          return { async: function(kind){
+            if(kind === 'string') return Promise.resolve(new TextDecoder('utf-8').decode(entries[name]));
+            if(kind === 'blob') return Promise.resolve(new Blob([entries[name]]));
+            return Promise.resolve(entries[name]);
+          }};
+        }
+      };
+    });
+  });
+}
+
 function parsePptx(file, onProgress){
-  return loadScript(JSZIP_URL).then(function(){
+  return unzipNative(file).catch(function(){ return loadScript(JSZIP_URL).then(function(){
     if(!window.JSZip) throw new Error('تعذّر تحميل مكتبة فك ضغط العرض. تحقق من الإنترنت وحاول مرة أخرى.');
     return file.arrayBuffer();
   }).then(function(buf){
     return window.JSZip.loadAsync(buf).catch(function(){
       throw new Error('هذا الملف تالف أو ليس عرض PowerPoint صالحاً (PPTX). جرّب ملفاً آخر أو أعد حفظ العرض من PowerPoint بصيغة PPTX.');
     });
-  }).then(function(zip){
+  }); }).then(function(zip){
     var names = Object.keys(zip.files).filter(function(n){
       return /^ppt\/slides\/slide\d+\.xml$/.test(n);
     }).sort(function(a,b){
@@ -1433,35 +1509,44 @@ function saveDraft(){
 }
 
 /* ===== العرض التفاعلي بملء الشاشة ===== */
+function showWorkError(btn, text){
+  var old = overlay.querySelector('#pc-work-error');
+  if(old) old.remove();
+  var box = el('<div class="pc-banner pc-err" id="pc-work-error" role="alert" style="position:sticky;bottom:12px;z-index:100030"><span>' + esc(text) + '</span></div>');
+  var card = btn && btn.closest ? btn.closest('.pc-item') : null;
+  if(card && card.parentNode) card.parentNode.insertBefore(box, card.nextSibling);
+  else {
+    var slot = overlay.querySelector('#pc-list-slot');
+    if(slot) slot.insertAdjacentHTML('afterbegin', box.outerHTML);
+    box = overlay.querySelector('#pc-work-error');
+  }
+  if(box && box.scrollIntoView) box.scrollIntoView({block:'center', behavior:'smooth'});
+}
 function openWork(id, btn){
   var c = state.committee;
+  _openingWork = true;
+  if(_prefetchCtrl){ try{ _prefetchCtrl.abort(); }catch(e){} }
   if(btn){ btn.disabled = true; btn.textContent = 'جارٍ الفتح…'; }
-  apiFetch('/api/items/' + encodeURIComponent(id), {code: savedCode(c.id)}).then(function(data){
-    var item = data && data.item;
-    if(!item || !item.slides || !item.slides.length){
-      throw new Error('empty');
+  function done(){ _openingWork = false; if(btn && document.body.contains(btn)){ btn.disabled = false; btn.textContent = '▶ عرض'; } }
+  /* النسخة المحفوظة على الجهاز تفتح فوراً دون انتظار الشبكة */
+  idbGet('items', id).then(function(cached){
+    if(cached && cached.slides && cached.slides.length){
+      showViewer(cached); done();
+      return null;
     }
-    cacheItem(item);
-    showViewer(item);
+    return apiFetch('/api/items/' + encodeURIComponent(id), {code: savedCode(c.id), timeout:45000}).then(function(data){
+      var item = data && data.item;
+      if(!item || !item.slides || !item.slides.length) throw new Error('empty');
+      cacheItem(item);
+      showViewer(item);
+    });
   }).catch(function(err){
-    if(err && err.network){
-      return idbGet('items', id).then(function(item){
-        if(item && item.slides && item.slides.length){ showViewer(item); return; }
-        throw err;
-      });
-    }
-    throw err;
-  }).catch(function(err){
-    if(btn){ btn.disabled = false; btn.textContent = '▶ عرض'; }
     if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد لعرض الأعمال.'); return; }
-    var slot = overlay.querySelector('#pc-list-slot');
-    if(slot) slot.insertAdjacentHTML('afterbegin', banner('err',
+    showWorkError(btn,
       err && err.message === 'empty' ? 'هذا العمل لا يحتوي شرائح/صوراً قابلة للعرض.'
-      : (err && err.network) ? 'الحفظ المركزي غير متصل حالياً — تعذّر فتح العمل.'
-      : netMsg(err, 'تعذّر فتح العمل.')));
-  }).then(function(){
-    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.textContent = '▶ عرض'; }
-  });
+      : (err && err.network) ? 'تعذّر تحميل هذا العمل الآن — تحقق من الإنترنت ثم اضغط «عرض» مرة أخرى.'
+      : netMsg(err, 'تعذّر فتح العمل — اضغط «عرض» مرة أخرى.'));
+  }).then(done, done);
 }
 
 function openAllImages(btn){
@@ -1697,7 +1782,7 @@ function renderSlide(){
     renderAll(slot, viewer.mode !== 'grid');
   } else if(item.type === 'images'){
     slot.innerHTML = '<div class="pc-v-slide pc-imgmode">' +
-      (s.image ? '<img src="' + s.image + '" alt="' + esc(s.title || '') + '">' : '') +
+      (s.image ? '<img src="' + s.image + '" alt="' + esc(s.title || '') + '" onerror="this.outerHTML=&quot;<p class=pc-v-cap>تعذّر عرض هذه الصورة</p>&quot;">' : '') +
       '<p class="pc-v-cap">' + esc(s.title || '') + '</p></div>';
   } else {
     slot.innerHTML = '<div class="pc-v-slide">' +
