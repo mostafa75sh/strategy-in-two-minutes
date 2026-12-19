@@ -1643,7 +1643,7 @@ function decorHtml(){
   }).join('') + '</div>';
 }
 var PLEDGE = 'تعهد الخصوصية: الصور والعروض المرفوعة لا تُسرَّب ولا تُعالج بالذكاء الاصطناعي؛ تُحوَّل داخل متصفحك فقط، وتُحفظ في خادم المجلس المركزي ونسخة على جهازك لتعمل دون إنترنت، ولا تظهر إلا برمز لجنة صاحبها أو رمز المشرف العام.';
-var LIMITS = { fileMB:100, slides:60, images:40, imageMB:30, payloadMB:20 };
+var LIMITS = { fileMB:200, slides:200, images:200, imageMB:100, payloadMB:24 };
 var JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 var PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1803,7 +1803,7 @@ function syncOutbox(){
     ops.forEach(function(op){
       chain = chain.then(function(){
         if(op.kind==='create'){
-          return apiFetch('/api/items', {method:'POST', code:op.code, body:op.payload}).then(function(res){
+          return apiFetch('/api/items', {method:'POST', code:op.code, body:op.payload, timeout:240000}).then(function(res){
             var real = res && res.item;
             return idbDel('items', op.tempId).then(function(){
               if(real){
@@ -1882,7 +1882,7 @@ function compressImageSource(src, maxW, quality){
       try{
         var w = img.naturalWidth, h = img.naturalHeight;
         if(!w || !h) return reject(new Error('صورة غير صالحة'));
-        if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+        var sc = Math.min(1, maxW / Math.max(w,h)); w = Math.max(1,Math.round(w*sc)); h = Math.max(1,Math.round(h*sc));
         var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         var ctx = cv.getContext('2d');
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
@@ -1893,6 +1893,19 @@ function compressImageSource(src, maxW, quality){
     img.onerror = function(){ reject(new Error('صورة غير صالحة')); };
     img.src = src;
   });
+}
+function compressImageBlob(blob, maxW, quality){
+  if(window.createImageBitmap){
+    return createImageBitmap(blob).then(function(bmp){
+      var sc = Math.min(1, maxW / Math.max(bmp.width,bmp.height));
+      var w = Math.max(1,Math.round(bmp.width*sc)), h = Math.max(1,Math.round(bmp.height*sc));
+      var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      var ctx = cv.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(bmp,0,0,w,h); if(bmp.close) bmp.close();
+      return cv.toDataURL('image/jpeg', quality);
+    });
+  }
+  return blobToDataURL(blob).then(function(url){ return compressImageSource(url,maxW,quality); });
 }
 function blobToDataURL(blob){
   return new Promise(function(resolve,reject){
@@ -1912,9 +1925,9 @@ function slidesMB(slides){
   slides.forEach(function(s){ n += (s.image ? s.image.length : 0) + (s.title || '').length + ((s.lines || []).join('')).length; });
   return n / 1048576;
 }
-function shrinkSlides(slides, onStatus){
-  var target = LIMITS.payloadMB - 1;
-  var steps = [[1100,0.78],[900,0.72],[720,0.66],[560,0.60],[440,0.55],[340,0.50]];
+function shrinkSlides(slides, onStatus, targetMB){
+  var target = targetMB || (LIMITS.payloadMB - 1.5);
+  var steps = [[1100,0.78],[900,0.72],[720,0.66],[560,0.60],[440,0.55],[340,0.50],[260,0.45],[200,0.40]];
   var chain = Promise.resolve();
   steps.forEach(function(step){
     chain = chain.then(function(){
@@ -1933,7 +1946,36 @@ function shrinkSlides(slides, onStatus){
       return inner;
     });
   });
-  return chain.then(function(){ return slides; });
+  return chain.then(function(){
+    /* مرحلة الضمان: ميزانية لكل صورة حتى يناسب العمل حد الحفظ فعلياً مهما كان عدد الشرائح */
+    var dims = [[300,0.45],[240,0.42],[190,0.38],[150,0.35],[120,0.32],[96,0.30],[72,0.28]];
+    var inner = Promise.resolve();
+    dims.forEach(function(step){
+      inner = inner.then(function(){
+        if(slidesMB(slides) <= target) return;
+        /* نص ضخم جداً: قصّ الأسطر الطويلة فقط عند الضرورة */
+        var textMB = 0; slides.forEach(function(x){ textMB += ((x.lines||[]).join('')).length; });
+        if(textMB/1048576 > target*0.3){
+          slides.forEach(function(x){ x.lines=(x.lines||[]).slice(0,20).map(function(l){ return String(l).slice(0,500); }); });
+        }
+        var withImg = slides.filter(function(x){ return x.image; });
+        if(!withImg.length) return;
+        var budget = Math.max(12000, (target*1048576 - textMB) / withImg.length);
+        if(onStatus) onStatus('العمل كبير — جارٍ ضغط صوره تلقائياً داخل متصفحك (الحجم الآن ' + slidesMB(slides).toFixed(1) + ' ميجابايت)…');
+        var seq = Promise.resolve();
+        withImg.slice().sort(function(a,b){ return b.image.length-a.image.length; }).forEach(function(x){
+          seq = seq.then(function(){
+            if(x.image.length <= budget || slidesMB(slides) <= target) return;
+            return compressImageSource(x.image, step[0], step[1]).then(function(jpeg){
+              if(jpeg.length < x.image.length) x.image = jpeg;
+            }).catch(function(){});
+          });
+        });
+        return seq;
+      });
+    });
+    return inner.then(function(){ return slides; });
+  });
 }
 
 /* ===== تحليل PPTX داخل المتصفح ===== */
@@ -2053,9 +2095,7 @@ function parsePptx(file, onProgress){
             }
             if(!mediaPath || !zip.file(mediaPath)){ slides.push(slide); return; }
             return zip.file(mediaPath).async('blob').then(function(blob){
-              return blobToDataURL(blob);
-            }).then(function(dataUrl){
-              return compressImageSource(dataUrl, 1280, 0.82);
+              return compressImageBlob(blob, 1280, 0.82);
             }).then(function(jpeg){
               slide.image = jpeg; slides.push(slide);
             }).catch(function(){ slides.push(slide); }); /* صورة غير مدعومة: تبقى الشريحة بنصها */
@@ -2581,9 +2621,7 @@ function handleImageFiles(files){
   var chain = Promise.resolve(), added = 0;
   accepted.forEach(function(f){
     chain = chain.then(function(){
-      return blobToDataURL(f).then(function(url){
-        return compressImageSource(url, 1400, 0.82);
-      }).then(function(jpeg){
+      return compressImageBlob(f, 1400, 0.82).then(function(jpeg){
         state.draft.slides.push({title:'', lines:[], image:jpeg});
         added++;
       }).catch(function(){
@@ -2679,14 +2717,15 @@ function saveDraft(){
   var payload = {committee:c.id, code:savedCode(c.id), type:d.type, title:title, slides:slides};
   var payloadMB = JSON.stringify(payload).length / 1048576;
   if(payloadMB > LIMITS.payloadMB){
-    fail('حجم العمل بعد الضغط ' + payloadMB.toFixed(1) + ' ميجابايت، والحد الأقصى للحفظ ' + LIMITS.payloadMB +
-      ' ميجابايت. قلّل عدد الشرائح/الصور أو قسّم العمل جزأين. لم يُحفظ شيء.');
+    if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> العمل كبير — جارٍ ضغطه تلقائياً أكثر داخل متصفحك قبل الحفظ…</div>';
+    shrinkSlides(d.slides, function(t){ if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> ' + esc(t) + '</div>'; }, LIMITS.payloadMB - 2)
+      .then(function(){ saveDraft(); });
     return;
   }
   var btn = overlay.querySelector('#pc-save');
   if(btn) btn.disabled = true;
   if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> جارٍ الحفظ في الخادم المركزي…</div>';
-  apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload}).then(function(res){
+  apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload, timeout:240000}).then(function(res){
     state.draft = null;
     if(res && res.item){
       cacheItem({id:res.item.id, committee:c.id, type:d.type, title:title, slides:slides,
@@ -2705,6 +2744,13 @@ function saveDraft(){
         state.draft = null;
         state.highlightId = tempId; loadItems('✅ حُفظ «' + title + '» على الجهاز — مكانه في أول القائمة ومميّز بإطار ذهبي. لا إنترنت — حُفظ «' + title + '» على هذا الجهاز ويعمل كاملاً، وسيُرفع للخادم تلقائياً عند عودة الاتصال.');
       });
+      return;
+    }
+    if(err && err.status === 413 && !state._retried413){
+      state._retried413 = true;
+      if(btn) btn.disabled = false;
+      if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> الخادم طلب حجماً أصغر — جارٍ ضغط العمل أكثر وإعادة الحفظ تلقائياً…</div>';
+      shrinkSlides(d.slides, null, 18.5).then(function(){ saveDraft(); });
       return;
     }
     if(btn) btn.disabled = false;
