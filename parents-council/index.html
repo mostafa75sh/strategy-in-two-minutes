@@ -1118,5 +1118,1412 @@ if(new URLSearchParams(location.search).get("install")==="1"){show();try{history
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}
 })();
 </script>
+<!--
+  وحدة «لجان مجلس أولياء الأمور» — مقتطف يُلصق قبل </body> في منصة المجلس القائمة.
+  - عند تحميل المنصة لا يُبنى إلا الزر العائم؛ لا طلبات API ولا مكتبات CDN قبل أول ضغطة.
+  - لا عرض عام: أعمال كل لجنة لا تظهر إلا بعد الدخول برمزها (أو رمز المشرف العام)،
+    وكل طلبات items تحمل الترويسة x-pc-code.
+  - تجاوز عنوان الخادم اختيارياً قبل هذا المقتطف: window.PC_COMMITTEES_API = 'https://...'
+-->
+<style>
+  .pc-float-btn{position:fixed;left:16px;bottom:16px;z-index:99980;direction:rtl;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    font-size:19px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0277bd,#039be5);
+    border:3px solid #fff;border-radius:999px;padding:12px 22px;cursor:pointer;
+    box-shadow:0 14px 34px rgba(2,119,189,.38),0 3px 10px rgba(2,119,189,.25);line-height:1.3;
+    display:inline-flex;align-items:center;gap:9px;transition:transform .15s ease,box-shadow .15s ease}
+  .pc-float-btn svg{width:24px;height:24px;flex:none}
+  .pc-float-btn:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(2,119,189,.42),0 4px 12px rgba(2,119,189,.28)}
+  .pc-float-btn:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+  @media(max-width:560px){.pc-float-btn{font-size:17px;padding:10px 17px;left:10px;bottom:10px}}
+
+  /* خلفية بيضاء/سماوية فاتحة بنقاط خفيفة كالصورة المرجعية */
+  .pc-overlay{position:fixed;inset:0;z-index:99990;direction:rtl;overflow-y:auto;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    background-color:#f4fbff;
+    background-image:
+      radial-gradient(circle,rgba(2,136,209,.15) 1.6px,transparent 1.8px),
+      radial-gradient(circle,rgba(46,158,91,.10) 1.3px,transparent 1.5px),
+      linear-gradient(165deg,#ffffff 0%,#e8f6fd 45%,#dff2fc 75%,#eefaf2 100%);
+    background-size:26px 26px,42px 42px,100% 100%;
+    background-position:0 0,13px 21px,0 0;
+    color:#14313f;font-size:19px;line-height:1.75}
+  .pc-overlay *{box-sizing:border-box}
+  .pc-wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px;position:relative;z-index:1}
+
+  /* رقائق أيقونات عائمة + خطوط منقطة ونقاط اتصال (زينة فقط) */
+  .pc-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .pc-decor svg.pc-lines{position:absolute;inset:0;width:100%;height:100%}
+  .pc-chip{position:absolute;width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.94);
+    box-shadow:0 16px 34px rgba(2,119,189,.20),inset 0 2px 0 #fff,inset 0 -3px 8px rgba(2,119,189,.10);
+    display:grid;place-items:center;animation:pc-floaty 6s ease-in-out infinite alternate}
+  .pc-chip svg{width:34px;height:34px}
+  .pc-chip-1{top:11%;inset-inline-start:2.2%;color:#0288d1;animation-delay:-1s}
+  .pc-chip-2{top:40%;inset-inline-start:1.2%;color:#1a9e54;animation-delay:-3s}
+  .pc-chip-3{top:70%;inset-inline-start:2.6%;color:#ef6c00;animation-delay:-2s}
+  .pc-chip-4{top:15%;inset-inline-end:2.2%;color:#f9a825;animation-delay:-4s}
+  .pc-chip-5{top:46%;inset-inline-end:1.2%;color:#00838f;animation-delay:-.5s}
+  .pc-chip-6{top:74%;inset-inline-end:2.6%;color:#039be5;animation-delay:-2.6s}
+  .pc-chip-7{top:88%;inset-inline-start:6%;color:#2e9e5b;width:56px;height:56px;animation-delay:-5s}
+  @keyframes pc-floaty{from{transform:translateY(-8px) rotate(-2deg)}to{transform:translateY(10px) rotate(2.5deg)}}
+  @media(max-width:1180px){.pc-chip{width:54px;height:54px;border-radius:17px}.pc-chip svg{width:28px;height:28px}}
+  @media(max-width:760px){
+    .pc-chip{display:none}
+    .pc-chip-1,.pc-chip-4{display:grid;width:42px;height:42px;border-radius:14px;top:8px;opacity:.55}
+    .pc-chip-1{inset-inline-start:8px}.pc-chip-4{inset-inline-end:8px}
+    .pc-chip svg{width:22px;height:22px}
+    .pc-decor svg.pc-lines{display:none}
+  }
+
+  /* مكعب 3D دوّار 360° بأوجه أيقونات مجال اللجنة — ضغطه يوقفه/يشغّله */
+  .pc-scene{--s:68px;width:calc(var(--s) + 28px);height:calc(var(--s) + 28px);
+    perspective:720px;margin:4px auto 12px;cursor:pointer;position:relative;flex:none;
+    background:none;border:0;padding:0;font:inherit}
+  .pc-scene::after{content:"";position:absolute;left:16%;right:16%;bottom:2px;height:12px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(2,80,120,.30),transparent 70%)}
+  .pc-scene.pc-scene-sm{--s:52px;margin:0}
+  .pc-cube{width:var(--s);height:var(--s);margin:12px auto 0;position:relative;transform-style:preserve-3d;
+    animation:pc-spin360 14s linear infinite}
+  .pc-cube.pc-paused{animation-play-state:paused}
+  @keyframes pc-spin360{from{transform:rotateX(-14deg) rotateY(0deg)}to{transform:rotateX(-14deg) rotateY(360deg)}}
+  .pc-face{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(225,245,254,.88));
+    border:2px solid var(--pc-c,#0288d1);color:var(--pc-c,#0288d1);
+    box-shadow:inset 0 2px 0 #fff,inset 0 -6px 14px rgba(2,119,189,.14)}
+  .pc-face svg{width:56%;height:56%}
+  .pc-face.f1{transform:rotateY(0deg) translateZ(calc(var(--s) / 2))}
+  .pc-face.f2{transform:rotateY(90deg) translateZ(calc(var(--s) / 2))}
+  .pc-face.f3{transform:rotateY(180deg) translateZ(calc(var(--s) / 2))}
+  .pc-face.f4{transform:rotateY(-90deg) translateZ(calc(var(--s) / 2))}
+  .pc-face.f5{transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
+  .pc-face.f6{transform:rotateX(-90deg) translateZ(calc(var(--s) / 2))}
+
+  /* ترويسة عائمة بيضاء بظل ناعم + شريط لوني علوي رفيع */
+  .pc-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 20px;
+    background:#fff;border:1px solid #e0f1f9;border-radius:28px;padding:20px 24px;position:relative;
+    box-shadow:0 22px 48px rgba(2,119,189,.16),0 4px 14px rgba(2,119,189,.08)}
+  .pc-head::before{content:"";position:absolute;top:0;right:28px;left:28px;height:7px;border-radius:0 0 8px 8px;
+    background:linear-gradient(90deg,#29b6f6,#2e9e5b,#ffb300,#ff8a3d)}
+  .pc-head-main{min-width:200px}
+  .pc-head h2{font-size:34px;margin:0;color:#01579b;line-height:1.35}
+  .pc-head .pc-sub{font-size:18px;color:#3d5a66;margin:2px 0 0}
+  .pc-spacer{flex:1}
+  .pc-btn{font:inherit;font-size:18px;font-weight:700;border-radius:14px;border:2px solid #0288d1;
+    background:#fff;color:#01579b;padding:9px 20px;cursor:pointer;line-height:1.5;
+    box-shadow:0 6px 16px rgba(2,119,189,.12);transition:transform .12s ease,background .12s ease}
+  .pc-btn:hover{background:#e1f5fe;transform:translateY(-1px)}
+  .pc-btn.pc-primary{background:linear-gradient(135deg,#0277bd,#0288d1);color:#fff;border-color:#0277bd}
+  .pc-btn.pc-primary:hover{background:linear-gradient(135deg,#01579b,#0277bd)}
+  .pc-btn.pc-danger{border-color:#c62828;color:#b71c1c}
+  .pc-btn.pc-danger:hover{background:#fdecec}
+  .pc-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+  /* شريط بحث كبسولة بإطار سماوي وزر عدسة دائري */
+  .pc-search{display:flex;align-items:center;gap:8px;width:100%;background:#fff;
+    border:2.5px solid #81d4fa;border-radius:999px;padding:6px 20px 6px 6px;
+    box-shadow:inset 0 2px 8px rgba(2,119,189,.08),0 10px 26px rgba(2,119,189,.12);
+    transition:border-color .15s ease,box-shadow .15s ease}
+  .pc-search:focus-within{border-color:#0288d1;box-shadow:0 0 0 4px rgba(41,182,246,.25),0 12px 28px rgba(2,119,189,.16)}
+  .pc-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;
+    font-size:19px;color:#14313f;padding:8px 0}
+  .pc-search input::placeholder{color:#7d9aa8}
+  .pc-search-lens{flex:none;width:50px;height:50px;border-radius:50%;border:0;cursor:pointer;color:#fff;
+    background:linear-gradient(145deg,#29b6f6,#0277bd);display:grid;place-items:center;
+    box-shadow:0 10px 22px rgba(2,119,189,.35),inset 0 2px 0 rgba(255,255,255,.55);
+    transition:transform .12s ease}
+  .pc-search-lens:hover{transform:scale(1.07)}
+  .pc-search-lens svg{width:25px;height:25px}
+  .pc-search-clear{flex:none;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+    background:#e1f5fe;color:#01579b;font-size:19px;font-weight:800;line-height:1;display:none}
+  .pc-search-clear:hover{background:#b3e5fc}
+  .pc-search.pc-has-q .pc-search-clear{display:block}
+  .pc-no-results{display:none;text-align:center;color:#47626d;font-size:20px;font-weight:700;
+    background:#fff;border:1px solid #e0f1f9;border-radius:22px;padding:28px 16px;margin-top:18px;
+    box-shadow:0 16px 38px rgba(2,119,189,.12)}
+  .pc-no-results.pc-show{display:block}
+
+  .pc-pledge{background:#fff;border:1px solid #cdeeda;border-inline-start:10px solid #2e9e5b;
+    border-radius:20px;padding:15px 18px;font-size:18.5px;font-weight:600;color:#14402a;
+    box-shadow:0 16px 38px rgba(20,110,60,.12);margin:0 0 20px;
+    display:flex;gap:12px;align-items:flex-start}
+  .pc-pledge svg{width:30px;height:30px;flex:none;color:#1a9e54;margin-top:3px}
+  .pc-banner{border-radius:18px;padding:14px 18px;font-size:19px;font-weight:700;margin:0 0 18px;
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;
+    box-shadow:0 14px 34px rgba(2,80,120,.12)}
+  .pc-banner.pc-err{background:#fff5f5;border:2px solid #c62828;color:#7f1414}
+  .pc-banner.pc-ok{background:#f2fbf5;border:2px solid #2e9e5b;color:#14402a}
+  .pc-banner.pc-info{background:#f0f9ff;border:2px solid #0288d1;color:#01579b}
+
+  /* بطاقات بيضاء عائمة بظل ناعم كبير وشريط لوني علوي رفيع */
+  .pc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+  .pc-card{background:#fff;border:1px solid #e0f1f9;border-radius:28px;padding:30px 20px 26px;text-align:center;
+    cursor:pointer;position:relative;overflow:hidden;
+    box-shadow:0 22px 48px rgba(2,119,189,.15),0 4px 14px rgba(2,119,189,.07);
+    transition:transform .16s ease,box-shadow .16s ease}
+  .pc-card::before{content:"";position:absolute;top:0;right:0;left:0;height:8px;
+    background:linear-gradient(90deg,var(--pc-c,#0288d1),#81d4fa)}
+  .pc-card:hover,.pc-card:focus-visible{transform:translateY(-7px);
+    box-shadow:0 32px 62px rgba(2,119,189,.22),0 8px 20px rgba(2,119,189,.10);outline:none}
+  .pc-card h3{font-size:26px;margin:8px 0 4px;color:var(--pc-c,#0288d1)}
+  .pc-card p{margin:0 0 16px;color:#47626d;font-size:17.5px}
+  .pc-card .pc-enter{display:inline-block;background:linear-gradient(135deg,var(--pc-c,#0288d1),#039be5);
+    color:#fff;font-weight:800;border-radius:999px;padding:9px 24px;font-size:18px;
+    box-shadow:0 10px 24px rgba(2,119,189,.28)}
+  .pc-panel{background:#fff;border:1px solid #e0f1f9;border-radius:28px;padding:26px 24px;position:relative;
+    box-shadow:0 22px 48px rgba(2,119,189,.14),0 4px 14px rgba(2,119,189,.07);margin-bottom:20px;overflow:hidden}
+  .pc-panel::before{content:"";position:absolute;top:0;right:0;left:0;height:7px;
+    background:linear-gradient(90deg,#29b6f6,#2e9e5b,#ffb300)}
+  .pc-panel h3{font-size:27px;margin:0 0 10px;color:#01579b}
+  .pc-gate{max-width:540px;margin:26px auto;text-align:center}
+  .pc-gate .pc-lock{width:92px;height:92px;margin:2px auto 8px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#ffffff,#d8f1fd 72%);border:1px solid #b3e5fc;
+    box-shadow:0 18px 38px rgba(2,119,189,.22),inset 0 3px 0 #fff,inset 0 -8px 16px rgba(2,119,189,.14);
+    display:grid;place-items:center;color:#0277bd}
+  .pc-gate .pc-lock svg{width:46px;height:46px}
+  .pc-input{font:inherit;font-size:20px;width:100%;padding:12px 16px;border:2.5px solid #a8d8ef;
+    border-radius:16px;background:#f7fcff;color:#14313f;text-align:center}
+  .pc-input:focus{outline:3px solid #81d4fa;border-color:#0288d1}
+  .pc-input.pc-title-in{text-align:right;font-weight:700}
+  .pc-code-in{letter-spacing:4px;font-size:24px;font-weight:800}
+  label.pc-lbl{display:block;font-weight:800;font-size:19px;margin:14px 0 6px;color:#01579b;text-align:right}
+  .pc-msg{font-size:18.5px;font-weight:700;margin:12px 0 0;min-height:1.4em}
+  .pc-msg.pc-bad{color:#b71c1c}.pc-msg.pc-good{color:#1c7a43}
+  .pc-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .pc-item{background:#fff;border:1px solid #e0f1f9;border-radius:24px;padding:24px 18px 18px;position:relative;
+    overflow:hidden;box-shadow:0 20px 44px rgba(2,119,189,.14),0 4px 12px rgba(2,119,189,.07);
+    display:flex;flex-direction:column;gap:6px;transition:transform .16s ease,box-shadow .16s ease}
+  .pc-item::before{content:"";position:absolute;top:0;right:0;left:0;height:7px;
+    background:linear-gradient(90deg,var(--pc-c,#0288d1),#81d4fa)}
+  .pc-item:hover{transform:translateY(-5px);box-shadow:0 30px 58px rgba(2,119,189,.20),0 8px 18px rgba(2,119,189,.10)}
+  .pc-item h4{font-size:22px;margin:0;color:#0d3a4a;line-height:1.5;word-break:break-word}
+  .pc-item .pc-meta{color:#56707c;font-size:16.5px;margin:0}
+  .pc-item .pc-actions{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+  .pc-empty{text-align:center;color:#47626d;font-size:20px;padding:38px 10px}
+  .pc-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .pc-tab{font:inherit;font-size:19px;font-weight:800;border-radius:999px;padding:10px 26px;cursor:pointer;
+    border:2.5px solid #0288d1;background:#fff;color:#01579b;box-shadow:0 10px 24px rgba(2,119,189,.12)}
+  .pc-tab.pc-on{background:linear-gradient(135deg,#0277bd,#039be5);color:#fff}
+  .pc-drop{border:3px dashed #81d4fa;border-radius:22px;background:#f2faff;padding:28px 18px;
+    text-align:center;font-size:19px;color:#33555f}
+  .pc-drop.pc-over{border-color:#0288d1;background:#e1f5fe}
+  .pc-limits{font-size:17px;color:#56707c;margin:10px 0 0}
+  .pc-drafts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+  .pc-draft{background:#fff;border:1px solid #d9eef9;border-radius:20px;padding:12px;
+    box-shadow:0 16px 36px rgba(2,119,189,.12)}
+  .pc-draft img{width:100%;height:150px;object-fit:contain;background:#eef7fc;border-radius:12px;display:block}
+  .pc-draft .pc-noimg{height:150px;display:flex;align-items:center;justify-content:center;background:#eef7fc;
+    border-radius:12px;font-size:44px}
+  .pc-draft h5{font-size:18.5px;margin:10px 0 2px;color:#0d3a4a;word-break:break-word}
+  .pc-draft ul{margin:4px 0;padding-inline-start:20px;color:#3d5a66;font-size:16.5px}
+  .pc-draft .pc-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .pc-draft .pc-mini{font:inherit;font-size:16px;font-weight:700;border-radius:10px;padding:5px 13px;
+    border:2px solid #a8d8ef;background:#fff;cursor:pointer;color:#01579b}
+  .pc-draft .pc-mini:hover{background:#e1f5fe}
+  .pc-draft input.pc-cap{font:inherit;font-size:17.5px;width:100%;padding:8px 12px;margin-top:10px;
+    border:2px solid #a8d8ef;border-radius:10px;text-align:right}
+  .pc-busy{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;color:#01579b;margin:14px 0}
+  .pc-spin{width:26px;height:26px;border-radius:50%;border:4px solid #b3e5fc;border-top-color:#0288d1;
+    animation:pc-rot .8s linear infinite;flex:none}
+  @keyframes pc-rot{to{transform:rotate(360deg)}}
+  .pc-confirm{position:fixed;inset:0;z-index:99995;background:rgba(4,47,72,.55);direction:rtl;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
+  .pc-confirm .pc-box{background:#fff;border-radius:28px;padding:30px 26px;max-width:480px;width:100%;
+    text-align:center;font-size:20px;line-height:1.8;color:#14313f;
+    box-shadow:0 30px 70px rgba(2,60,100,.35)}
+  .pc-confirm .pc-row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+  /* العرض التفاعلي بملء الشاشة — سماوي/أبيض بظل ناعم وتباين واضح */
+  .pc-viewer{position:fixed;inset:0;z-index:99999;direction:rtl;color:#fff;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    display:flex;flex-direction:column;
+    background-color:#06344d;
+    background-image:
+      radial-gradient(circle,rgba(129,212,250,.16) 1.6px,transparent 1.8px),
+      linear-gradient(160deg,#042f45 0%,#01579b 70%,#0277bd 100%);
+    background-size:28px 28px,100% 100%}
+  .pc-viewer *{box-sizing:border-box}
+  .pc-v-top{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+  .pc-v-top .pc-v-title{font-size:23px;font-weight:800;margin:0;flex:1;min-width:170px;word-break:break-word;
+    text-shadow:0 2px 10px rgba(0,30,50,.45)}
+  .pc-v-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pc-v-btn{font:inherit;font-size:17px;font-weight:700;border-radius:999px;padding:7px 16px;cursor:pointer;
+    border:2px solid #fff;background:rgba(255,255,255,.94);color:#01579b;
+    box-shadow:0 10px 24px rgba(0,40,70,.30);transition:transform .12s ease,background .12s ease}
+  .pc-v-btn:hover{background:#e1f5fe;transform:translateY(-1px)}
+  .pc-v-btn.pc-on{background:#ffb300;border-color:#ffb300;color:#3a2a00}
+  .pc-v-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .pc-v-speed{font:inherit;font-size:16.5px;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer;
+    border:2px solid #fff;background:rgba(255,255,255,.94);color:#01579b;box-shadow:0 10px 24px rgba(0,40,70,.30)}
+  .pc-v-zoomval{font-size:16.5px;font-weight:800;color:#e1f5fe;min-width:52px;text-align:center}
+  .pc-v-progress{height:8px;background:rgba(255,255,255,.22)}
+  .pc-v-progress i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff8a3d,#2e9e5b);
+    transition:width .3s ease}
+  .pc-v-stage{flex:1;display:flex;align-items:stretch;justify-content:center;gap:8px;min-height:0;
+    padding:14px 10px;touch-action:pan-y;overflow:hidden}
+  .pc-v-nav{flex:none;align-self:center;width:58px;height:58px;border-radius:50%;font-size:30px;cursor:pointer;
+    border:2.5px solid #fff;background:rgba(255,255,255,.94);color:#01579b;line-height:1;z-index:2;
+    box-shadow:0 14px 32px rgba(0,40,70,.35);transition:transform .12s ease,background .12s ease}
+  .pc-v-nav:hover{background:#b3e5fc;transform:scale(1.06)}
+  .pc-v-nav:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .pc-v-slide{background:#fff;color:#14313f;border-radius:28px;max-width:980px;width:100%;
+    height:100%;overflow-y:auto;padding:30px 34px;position:relative;
+    box-shadow:0 30px 70px rgba(0,35,60,.45);animation:pc-in .28s ease;transform-origin:center center}
+  .pc-v-slide.pc-zoomed{cursor:grab;overflow:hidden}
+  .pc-v-slide.pc-zoomed:active{cursor:grabbing}
+  @keyframes pc-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .pc-v-slide h3{font-size:36px;margin:0 0 14px;color:#01579b;line-height:1.45;word-break:break-word}
+  .pc-v-slide ul{font-size:25px;line-height:1.9;margin:0;padding-inline-start:28px}
+  .pc-v-slide img.pc-v-img{max-width:100%;max-height:52vh;display:block;margin:16px auto 4px;
+    border-radius:16px;object-fit:contain}
+  .pc-v-slide.pc-imgmode{background:transparent;box-shadow:none;padding:6px;text-align:center;overflow:hidden;
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pc-v-slide.pc-imgmode img{max-width:100%;max-height:calc(100% - 84px);min-height:0;border-radius:22px;
+    object-fit:contain;box-shadow:0 30px 70px rgba(0,35,60,.5);background:#fff}
+  .pc-v-cap{font-size:30px;font-weight:800;color:#fff;margin:16px 0 0;line-height:1.5;
+    text-shadow:0 2px 10px rgba(0,30,50,.55);word-break:break-word}
+  .pc-v-bottom{padding:8px 16px 14px}
+  .pc-v-count{text-align:center;font-size:19px;font-weight:700;color:#e1f5fe;margin:0 0 8px}
+  .pc-v-thumbs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;justify-content:flex-start}
+  .pc-v-thumb{flex:none;width:104px;height:70px;border-radius:14px;border:3px solid transparent;cursor:pointer;
+    background:rgba(255,255,255,.92);color:#01579b;font:inherit;font-size:15px;font-weight:700;padding:6px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4;
+    box-shadow:0 10px 24px rgba(0,40,70,.28)}
+  .pc-v-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+  .pc-v-thumb.pc-on{border-color:#ffb300}
+  /* معرض الصور: شبكة مصغرات بعناوين + عرض كبير */
+  .pc-v-thumbs.pc-v-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,190px));
+    justify-content:center;gap:12px;overflow-y:auto;max-height:27vh;padding:6px 4px 10px}
+  .pc-v-gallery .pc-v-thumb{width:auto;height:auto;min-height:104px;flex-direction:column;gap:6px;padding:8px}
+  .pc-v-gallery .pc-v-thumb img{width:100%;height:72px;object-fit:cover}
+  .pc-v-gallery .pc-v-thumb span{font-size:15.5px;font-weight:800;color:#0d3a4a;line-height:1.45;
+    display:block;max-height:2.9em;overflow:hidden;word-break:break-word}
+  @media(max-width:640px){
+    .pc-head{padding:18px 16px;border-radius:24px}
+    .pc-head h2{font-size:27px}.pc-v-slide{padding:20px 18px}
+    .pc-v-slide h3{font-size:28px}.pc-v-slide ul{font-size:21px}
+    .pc-v-cap{font-size:24px}.pc-v-nav{width:46px;height:46px;font-size:24px}
+    .pc-v-top .pc-v-title{font-size:19px}
+    .pc-v-thumbs.pc-v-gallery{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:24vh}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .pc-chip{animation:none}
+    .pc-cube{animation:none;transform:rotateX(-14deg) rotateY(-24deg)}
+    .pc-card,.pc-item,.pc-btn,.pc-float-btn,.pc-v-btn,.pc-v-nav,.pc-search-lens{transition:none}
+    .pc-card:hover,.pc-item:hover{transform:none}
+    .pc-v-slide{animation:none}
+  }
+</style>
+
+<button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
+
+<script>
+(function(){
+'use strict';
+/* ===== الإعدادات ===== */
+var COMMITTEES = [
+  {id:'edu',        name:'اللجنة التعليمية',   icon:'book',    color:'#0288d1', desc:'التحصيل الدراسي ومتابعة التعلم'},
+  {id:'social',     name:'اللجنة الاجتماعية',  icon:'people',  color:'#1a9e54', desc:'الشراكة مع أولياء الأمور والمجتمع'},
+  {id:'activities', name:'لجنة الأنشطة',       icon:'trophy',  color:'#ef6c00', desc:'الأنشطة والفعاليات والمسابقات'},
+  {id:'finance',    name:'اللجنة المالية',     icon:'wallet',  color:'#00838f', desc:'الموارد والدعم والشفافية المالية'}
+];
+/* أيقونات SVG نظيفة (خطوط مستديرة) — بلا إيموجي في بطاقات اللجان */
+var ICONS = {
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.2 15.2c2.5.3 4.5 1.9 5.3 4.8"/>',
+  heart:'<path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2z"/>',
+  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',
+  trophy:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4.5A2.5 2.5 0 0 0 7 10M17 5h2.5A2.5 2.5 0 0 1 17 10"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
+  medal:'<circle cx="12" cy="15" r="5"/><path d="M8.5 10.5 5 3h5l2 4 2-4h5l-3.5 7.5"/>',
+  palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.3" fill="currentColor"/><circle cx="9" cy="14" r="1.3" fill="currentColor"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><circle cx="16.8" cy="15" r="1.3" fill="currentColor"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.8v10.4M15 9.2c-.6-1-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.1 0 2.9 6 1.6 6 4 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.2-1.7"/>',
+  chart:'<path d="M3 20h18"/><path d="M6 20v-6M11 20V5M16 20v-9M21 20v-13"/>',
+  presentation:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21l4-2 4 2"/><path d="M8 13v-3M12 13V8M16 13v-5"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3 3 4-4 4 4"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="M9 12l2 2 4-4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'
+};
+/* أوجه مكعب كل لجنة حسب مجالها */
+var CUBE_ICONS = {
+  edu:['book','pen','bulb','book','target','pen'],
+  social:['people','heart','chat','people','heart','shield'],
+  activities:['trophy','star','medal','palette','star','trophy'],
+  finance:['coin','wallet','chart','coin','wallet','target']
+};
+function iconSvg(name){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.star) + '</svg>';
+}
+/* مكعب CSS 3D حقيقي يدور 360° — ضغطه يوقفه/يشغّله */
+function cubeHtml(c, small){
+  var faces = (CUBE_ICONS[c.id] || CUBE_ICONS.edu).map(function(ic, i){
+    return '<div class="pc-face f' + (i+1) + '">' + iconSvg(ic) + '</div>';
+  }).join('');
+  return '<div class="pc-scene' + (small ? ' pc-scene-sm' : '') + '" data-pc-cube role="button" tabindex="-1" ' +
+    'title="مكعب ' + esc(c.name) + ' — اضغط لإيقاف الدوران أو تشغيله" aria-label="مكعب ' + esc(c.name) + ' الدوّار" ' +
+    'style="--pc-c:' + c.color + '"><div class="pc-cube">' + faces + '</div></div>';
+}
+function wireCubes(wrap){
+  wrap.querySelectorAll('[data-pc-cube]').forEach(function(scene){
+    scene.addEventListener('click', function(e){
+      e.stopPropagation();
+      var cube = scene.querySelector('.pc-cube');
+      if(cube) cube.classList.toggle('pc-paused');
+    });
+  });
+}
+/* تعهد الخصوصية حرفياً كما هو، بأيقونة درع SVG */
+function pledgeHtml(){
+  return '<p class="pc-pledge">' + iconSvg('shield') + '<span>' + esc(PLEDGE) + '</span></p>';
+}
+/* تطبيع عربي خفيف للبحث (همزات/تاء مربوطة/تشكيل) */
+function normAr(t){
+  return String(t || '').replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim().toLowerCase();
+}
+function searchHtml(placeholder){
+  return '<div class="pc-search" role="search">' +
+    '<input type="search" id="pc-search" placeholder="' + esc(placeholder) + '" ' +
+      'aria-label="' + esc(placeholder) + '" autocomplete="off">' +
+    '<button type="button" class="pc-search-clear" id="pc-search-clear" aria-label="مسح البحث" title="مسح البحث">✕</button>' +
+    '<button type="button" class="pc-search-lens" id="pc-search-btn" aria-label="بحث" title="بحث">' +
+      iconSvg('search') + '</button></div>';
+}
+function wireSearch(wrap, onFilter){
+  var box = wrap.querySelector('.pc-search');
+  var input = wrap.querySelector('#pc-search');
+  if(!box || !input) return;
+  function apply(){
+    box.classList.toggle('pc-has-q', !!input.value);
+    onFilter(input.value);
+  }
+  input.addEventListener('input', apply);
+  wrap.querySelector('#pc-search-clear').addEventListener('click', function(){
+    input.value = ''; apply(); input.focus();
+  });
+  wrap.querySelector('#pc-search-btn').addEventListener('click', function(){
+    apply(); input.focus();
+  });
+}
+/* رقائق عائمة وخطوط منقطة حول المحتوى — زينة لا تعيق اللمس */
+function decorHtml(){
+  var chips = [['book','pc-chip-1'],['people','pc-chip-2'],['star','pc-chip-3'],
+               ['coin','pc-chip-4'],['presentation','pc-chip-5'],['image','pc-chip-6'],
+               ['shield','pc-chip-7']];
+  var lines = '<svg class="pc-lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<g fill="none" stroke="#81d4fa" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round" opacity=".65">' +
+    '<path d="M90 150 C 300 90, 480 190, 700 130"/><path d="M1350 190 C 1140 120, 960 210, 740 140"/>' +
+    '<path d="M70 420 C 260 480, 420 400, 640 460"/><path d="M1370 470 C 1180 530, 1000 450, 800 500"/>' +
+    '<path d="M110 700 C 330 640, 520 730, 720 670"/><path d="M1330 720 C 1110 660, 920 740, 720 680"/></g>' +
+    '<g fill="#ffffff" stroke="#29b6f6" stroke-width="3">' +
+    '<circle cx="90" cy="150" r="7"/><circle cx="700" cy="130" r="7"/><circle cx="1350" cy="190" r="7"/>' +
+    '<circle cx="70" cy="420" r="7"/><circle cx="1370" cy="470" r="7"/><circle cx="110" cy="700" r="7"/>' +
+    '<circle cx="1330" cy="720" r="7"/></g></svg>';
+  return '<div class="pc-decor" aria-hidden="true">' + lines + chips.map(function(ch){
+    return '<div class="pc-chip ' + ch[1] + '">' + iconSvg(ch[0]) + '</div>';
+  }).join('') + '</div>';
+}
+var PLEDGE = 'تعهد الخصوصية: الصور والعروض المرفوعة لا تُسرَّب ولا تُعالج بالذكاء الاصطناعي؛ تُحوَّل داخل متصفحك فقط، وتُحفظ في خادم المجلس المركزي، ولا تظهر إلا برمز لجنة صاحبها أو رمز المشرف العام.';
+var LIMITS = { fileMB:25, slides:60, images:40, imageMB:15, payloadMB:20 };
+var JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+var PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function apiBase(){
+  var b = (window.PC_COMMITTEES_API || 'https://parents-council-committees.remosh137.workers.dev');
+  return String(b).replace(/\/+$/,'');
+}
+function committeeById(id){ for(var i=0;i<COMMITTEES.length;i++) if(COMMITTEES[i].id===id) return COMMITTEES[i]; return null; }
+function codeKey(id){ return 'pc_code_' + id; }
+function savedCode(id){ try{ return sessionStorage.getItem(codeKey(id)) || ''; }catch(e){ return ''; } }
+function storeCode(id,code){ try{ if(code) sessionStorage.setItem(codeKey(id),code); else sessionStorage.removeItem(codeKey(id)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtDate(iso){
+  if(!iso) return '';
+  var d = new Date(iso); if(isNaN(d)) return '';
+  try{ return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); }
+  catch(e){ return d.toISOString().slice(0,10); }
+}
+function mb(bytes){ return (bytes/1048576).toFixed(1); }
+
+/* ===== طلبات الشبكة: كل طلبات items تحمل x-pc-code ===== */
+function apiFetch(path, opts){
+  opts = opts || {};
+  var headers = {};
+  if(opts.body) headers['Content-Type'] = 'application/json';
+  if(opts.code) headers['x-pc-code'] = opts.code;
+  return fetch(apiBase() + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var data = null;
+      try{ data = txt ? JSON.parse(txt) : null; }catch(e){}
+      if(!res.ok){
+        var err = new Error((data && data.error) || ('HTTP ' + res.status));
+        err.status = res.status; err.data = data;
+        throw err;
+      }
+      return data || {};
+    });
+  }, function(){
+    var err = new Error('network'); err.network = true; throw err;
+  });
+}
+function netMsg(err, fallback){
+  if(err && err.network) return 'تعذّر الاتصال بالخادم المركزي. تحقق من الإنترنت ثم حاول مرة أخرى.';
+  if(err && err.status === 401) return 'الرمز غير صحيح لهذه اللجنة. تأكد من الرمز وحاول مرة أخرى.';
+  if(err && err.status === 413) return 'العمل كبير جداً على الخادم. قلّل عدد الشرائح/الصور أو حجمها ثم حاول مرة أخرى.';
+  return fallback || 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+}
+
+/* ===== تحميل مكتبات CDN عند الحاجة فقط ===== */
+var libPromises = {};
+function loadScript(url){
+  if(libPromises[url]) return libPromises[url];
+  libPromises[url] = new Promise(function(resolve,reject){
+    var s = document.createElement('script');
+    s.src = url; s.async = true;
+    s.onload = function(){ resolve(); };
+    s.onerror = function(){ delete libPromises[url]; reject(new Error('تعذّر تحميل مكتبة المعالجة من الإنترنت. تحقق من الاتصال وحاول مرة أخرى.')); };
+    document.head.appendChild(s);
+  });
+  return libPromises[url];
+}
+
+/* ===== ضغط الصور بالكانفس ===== */
+function compressImageSource(src, maxW, quality){
+  return new Promise(function(resolve,reject){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if(!w || !h) return reject(new Error('صورة غير صالحة'));
+        if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      }catch(e){ reject(e); }
+    };
+    img.onerror = function(){ reject(new Error('صورة غير صالحة')); };
+    img.src = src;
+  });
+}
+function blobToDataURL(blob){
+  return new Promise(function(resolve,reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(r.result); };
+    r.onerror = function(){ reject(new Error('تعذّرت قراءة الملف')); };
+    r.readAsDataURL(blob);
+  });
+}
+
+
+/* ===== تحليل PPTX داخل المتصفح ===== */
+function parsePptx(file, onProgress){
+  return loadScript(JSZIP_URL).then(function(){
+    if(!window.JSZip) throw new Error('تعذّر تحميل مكتبة فك ضغط العرض. تحقق من الإنترنت وحاول مرة أخرى.');
+    return file.arrayBuffer();
+  }).then(function(buf){
+    return window.JSZip.loadAsync(buf).catch(function(){
+      throw new Error('هذا الملف تالف أو ليس عرض PowerPoint صالحاً (PPTX). جرّب ملفاً آخر أو أعد حفظ العرض من PowerPoint بصيغة PPTX.');
+    });
+  }).then(function(zip){
+    var names = Object.keys(zip.files).filter(function(n){
+      return /^ppt\/slides\/slide\d+\.xml$/.test(n);
+    }).sort(function(a,b){
+      return parseInt(a.match(/slide(\d+)\.xml/)[1],10) - parseInt(b.match(/slide(\d+)\.xml/)[1],10);
+    });
+    if(!names.length) throw new Error('لم نجد أي شريحة داخل هذا الملف. تأكد أنه عرض PPTX حقيقي وليس ملفاً فارغاً أو بصيغة قديمة (PPT).');
+    if(names.length > LIMITS.slides) throw new Error('العرض فيه ' + names.length + ' شريحة، والحد الأقصى ' + LIMITS.slides + ' شريحة للعمل الواحد. قسّم العرض إلى جزأين وارفعهما عملين منفصلين.');
+    var slides = [];
+    var chain = Promise.resolve();
+    names.forEach(function(name, idx){
+      chain = chain.then(function(){
+        if(onProgress) onProgress(idx+1, names.length);
+        return zip.file(name).async('string').then(function(xml){
+          var doc = new DOMParser().parseFromString(xml, 'application/xml');
+          var nodes = doc.getElementsByTagName('a:t');
+          if(!nodes.length) nodes = doc.getElementsByTagNameNS('*','t');
+          var texts = [];
+          for(var i=0;i<nodes.length;i++){
+            var t = (nodes[i].textContent || '').replace(/\s+/g,' ').trim();
+            if(t) texts.push(t);
+          }
+          var slide = {
+            title: texts.length ? texts[0] : ('شريحة ' + (idx+1)),
+            lines: texts.slice(1),
+            image: ''
+          };
+          var relName = name.replace('ppt/slides/','ppt/slides/_rels/') + '.rels';
+          var relFile = zip.file(relName);
+          if(!relFile){ slides.push(slide); return; }
+          return relFile.async('string').then(function(relXml){
+            var rdoc = new DOMParser().parseFromString(relXml, 'application/xml');
+            var rels = rdoc.getElementsByTagName('Relationship');
+            var mediaPath = '';
+            for(var j=0;j<rels.length;j++){
+              var target = rels[j].getAttribute('Target') || '';
+              var type = rels[j].getAttribute('Type') || '';
+              if(/\/image$/.test(type) || /\.(png|jpe?g|gif|bmp|webp)$/i.test(target)){
+                if(target.indexOf('media/') !== -1){
+                  mediaPath = 'ppt/media/' + target.split('media/').pop();
+                  break;
+                }
+              }
+            }
+            if(!mediaPath || !zip.file(mediaPath)){ slides.push(slide); return; }
+            return zip.file(mediaPath).async('blob').then(function(blob){
+              return blobToDataURL(blob);
+            }).then(function(dataUrl){
+              return compressImageSource(dataUrl, 1280, 0.82);
+            }).then(function(jpeg){
+              slide.image = jpeg; slides.push(slide);
+            }).catch(function(){ slides.push(slide); }); /* صورة غير مدعومة: تبقى الشريحة بنصها */
+          }).catch(function(){ slides.push(slide); });
+        });
+      });
+    });
+    return chain.then(function(){ return slides; });
+  });
+}
+
+/* ===== تحليل PDF داخل المتصفح ===== */
+function parsePdf(file, onProgress){
+  return loadScript(PDFJS_URL).then(function(){
+    if(!window.pdfjsLib) throw new Error('تعذّر تحميل مكتبة قراءة PDF. تحقق من الإنترنت وحاول مرة أخرى.');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    return file.arrayBuffer();
+  }).then(function(buf){
+    return window.pdfjsLib.getDocument({data: buf}).promise.catch(function(){
+      throw new Error('هذا الملف تالف أو ليس PDF صالحاً، أو محمي بكلمة سر. جرّب نسخة أخرى غير محمية.');
+    });
+  }).then(function(pdf){
+    if(pdf.numPages > LIMITS.slides) throw new Error('الملف فيه ' + pdf.numPages + ' صفحة، والحد الأقصى ' + LIMITS.slides + ' صفحة للعمل الواحد. قسّمه إلى جزأين وارفعهما عملين منفصلين.');
+    var slides = [];
+    var chain = Promise.resolve();
+    for(var p=1; p<=pdf.numPages; p++){
+      (function(pageNo){
+        chain = chain.then(function(){
+          if(onProgress) onProgress(pageNo, pdf.numPages);
+          return pdf.getPage(pageNo).then(function(page){
+            var base = page.getViewport({scale:1});
+            var scale = Math.min(1280 / base.width, 2.5);
+            var vp = page.getViewport({scale:scale});
+            var cv = document.createElement('canvas');
+            cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,cv.width,cv.height);
+            return page.render({canvasContext:ctx, viewport:vp}).promise.then(function(){
+              slides.push({title:'صفحة ' + pageNo, lines:[], image: cv.toDataURL('image/jpeg', 0.82)});
+            });
+          });
+        });
+      })(p);
+    }
+    return chain.then(function(){ return slides; });
+  });
+}
+
+/* ===== الحالة وبناء الواجهة عند أول ضغطة فقط ===== */
+var overlay = null, viewerEl = null;
+var state = {
+  committee: null,      /* اللجنة المفتوحة حالياً */
+  items: [],
+  draft: null,          /* {type, title, slides:[{title,lines,image}]} */
+  query: '',            /* بحث الأعمال داخل اللجنة */
+  online: null
+};
+var prevOverflow = '';
+
+function el(html){
+  var d = document.createElement('div');
+  d.innerHTML = html;
+  return d.firstElementChild;
+}
+function setView(html){
+  var wrap = overlay.querySelector('.pc-wrap');
+  wrap.innerHTML = html;
+  overlay.scrollTop = 0;
+  return wrap;
+}
+function banner(kind, text, extraBtn){
+  return '<div class="pc-banner pc-' + kind + '" role="status"><span>' + esc(text) + '</span>' +
+    (extraBtn || '') + '</div>';
+}
+function headHtml(title, sub, buttons, opts){
+  opts = opts || {};
+  return '<div class="pc-head">' +
+    (opts.cube ? cubeHtml(opts.cube, true) : '') +
+    '<div class="pc-head-main"><h2>' + esc(title) + '</h2>' +
+    (sub ? '<p class="pc-sub">' + esc(sub) + '</p>' : '') + '</div>' +
+    '<span class="pc-spacer"></span>' + (buttons || '') +
+    (opts.search ? searchHtml(opts.search) : '') + '</div>';
+}
+
+function buildOverlay(){
+  overlay = el('<div class="pc-overlay" role="dialog" aria-modal="true" aria-label="لجان مجلس أولياء الأمور">' +
+    decorHtml() + '<div class="pc-wrap"></div></div>');
+  document.body.appendChild(overlay);
+  prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  showHome();
+  checkHealth();
+}
+function openSection(){
+  if(!overlay){ buildOverlay(); return; }
+  overlay.style.display = '';
+  prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  showHome();
+  checkHealth();
+}
+function closeSection(){
+  if(overlay) overlay.style.display = 'none';
+  document.body.style.overflow = prevOverflow;
+}
+function checkHealth(){
+  apiFetch('/health').then(function(){
+    if(state.online === false){ state.online = true; if(!state.committee) showHome(); }
+    else state.online = true;
+  }).catch(function(){
+    state.online = false;
+    var slot = overlay && overlay.querySelector('#pc-health-slot');
+    if(slot) slot.innerHTML = banner('err','الحفظ المركزي غير متصل حالياً — لن تظهر الأعمال ولن يُحفظ أي رفع حتى يعود الاتصال.',
+      '<button type="button" class="pc-btn" id="pc-retry-health">إعادة المحاولة</button>');
+    var rb = overlay && overlay.querySelector('#pc-retry-health');
+    if(rb) rb.addEventListener('click', function(){ slot.innerHTML=''; checkHealth(); });
+  });
+}
+
+/* ===== شاشة اللجان الأربع (بلا أعداد قبل الدخول) ===== */
+function showHome(){
+  state.committee = null; state.draft = null;
+  var cards = COMMITTEES.map(function(c){
+    var logged = !!savedCode(c.id);
+    return '<div class="pc-card" tabindex="0" role="button" data-pc-committee="' + c.id + '"' +
+      ' style="--pc-c:' + c.color + '" aria-label="' + esc(c.name) + '">' +
+      cubeHtml(c) +
+      '<h3>' + esc(c.name) + '</h3><p>' + esc(c.desc) + '</p>' +
+      '<span class="pc-enter">' + (logged ? '🔓 مفتوحة — ادخل' : '🔒 الدخول بالرمز') + '</span></div>';
+  }).join('');
+  var wrap = setView(
+    headHtml('لجان مجلس أولياء الأمور',
+      'مدرسة حمزة بن عبد المطلب للبنين (5-12) — أعمال كل لجنة لا تظهر إلا برمزها.',
+      '<button type="button" class="pc-btn" id="pc-close">✕ إغلاق</button>',
+      {search:'ابحث عن لجنة بالاسم…'}) +
+    pledgeHtml() +
+    '<div id="pc-health-slot"></div>' +
+    '<div class="pc-cards">' + cards + '</div>' +
+    '<div class="pc-no-results" id="pc-no-results" role="status">لا لجنة تطابق بحثك — امسح البحث لعرض اللجان كلها.</div>'
+  );
+  wireCubes(wrap);
+  wireSearch(wrap, function(q){
+    var nq = normAr(q), shown = 0;
+    wrap.querySelectorAll('[data-pc-committee]').forEach(function(card){
+      var c = committeeById(card.getAttribute('data-pc-committee'));
+      var hit = !nq || normAr(c.name + ' ' + c.desc).indexOf(nq) !== -1;
+      card.style.display = hit ? '' : 'none';
+      if(hit) shown++;
+    });
+    wrap.querySelector('#pc-no-results').classList.toggle('pc-show', shown === 0);
+  });
+  wrap.querySelector('#pc-close').addEventListener('click', closeSection);
+  wrap.querySelectorAll('[data-pc-committee]').forEach(function(card){
+    function go(){ openCommittee(card.getAttribute('data-pc-committee')); }
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
+  });
+  if(state.online === false) checkHealth();
+}
+
+/* ===== فتح لجنة: بوابة رمز أو قائمة أعمال ===== */
+function openCommittee(id){
+  state.committee = committeeById(id);
+  state.draft = null;
+  if(savedCode(id)) loadItems();
+  else showGate();
+}
+function showGate(errText){
+  var c = state.committee;
+  var wrap = setView(
+    headHtml(c.name, '',
+      '<button type="button" class="pc-btn" id="pc-back">→ رجوع للجان</button>',
+      {cube:c}) +
+    pledgeHtml() +
+    '<div class="pc-panel pc-gate">' +
+      '<div class="pc-lock" aria-hidden="true">' + iconSvg('lock') + '</div>' +
+      '<h3>دخول مسؤول اللجنة</h3>' +
+      '<p style="margin:0;color:#47626d">أعمال ' + esc(c.name) + ' خاصة بها: العرض والرفع والحذف بعد إدخال رمز اللجنة أو رمز المشرف العام.</p>' +
+      '<label class="pc-lbl" for="pc-code">رمز الدخول</label>' +
+      '<input class="pc-input pc-code-in" id="pc-code" type="password" inputmode="numeric" ' +
+        'autocomplete="off" placeholder="••••••" aria-label="رمز دخول ' + esc(c.name) + '">' +
+      '<p class="pc-msg ' + (errText ? 'pc-bad' : '') + '" id="pc-gate-msg" role="alert">' + esc(errText || '') + '</p>' +
+      '<button type="button" class="pc-btn pc-primary" id="pc-login" style="font-size:21px;padding:12px 38px">دخول</button>' +
+    '</div>'
+  );
+  wrap.querySelector('#pc-back').addEventListener('click', showHome);
+  wireCubes(wrap);
+  var input = wrap.querySelector('#pc-code');
+  var btn = wrap.querySelector('#pc-login');
+  var msg = wrap.querySelector('#pc-gate-msg');
+  function attempt(){
+    var code = input.value.trim();
+    if(!code){ msg.className='pc-msg pc-bad'; msg.textContent='اكتب رمز الدخول أولاً.'; input.focus(); return; }
+    btn.disabled = true; msg.className='pc-msg'; msg.textContent='جارٍ التحقق…';
+    apiFetch('/api/login', {method:'POST', body:{committee:c.id, code:code}}).then(function(){
+      storeCode(c.id, code);
+      loadItems('تم الدخول بنجاح. هذه أعمال ' + c.name + ' وحدها.');
+    }).catch(function(err){
+      btn.disabled = false;
+      msg.className = 'pc-msg pc-bad';
+      msg.textContent = (err && err.network)
+        ? 'الحفظ المركزي غير متصل حالياً — تعذّر التحقق من الرمز. تحقق من الإنترنت وحاول مرة أخرى.'
+        : netMsg(err, 'تعذّر الدخول. حاول مرة أخرى.');
+      input.select();
+    });
+  }
+  btn.addEventListener('click', attempt);
+  input.addEventListener('keydown', function(e){ if(e.key==='Enter') attempt(); });
+  setTimeout(function(){ input.focus(); }, 60);
+}
+function logout(){
+  if(state.committee) storeCode(state.committee.id, '');
+  showHome();
+}
+
+function loadItems(okText){
+  var c = state.committee;
+  state.query = '';
+  var wrap = setView(
+    headHtml(c.name, '',
+      '<button type="button" class="pc-btn" id="pc-back">→ رجوع للجان</button>' +
+      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج</button>',
+      {cube:c, search:'ابحث في أعمال ' + c.name + ' بالعنوان…'}) +
+    pledgeHtml() +
+    '<div id="pc-list-slot"><div class="pc-busy"><span class="pc-spin"></span> جارٍ تحميل أعمال اللجنة من الخادم المركزي…</div></div>'
+  );
+  wrap.querySelector('#pc-back').addEventListener('click', showHome);
+  wrap.querySelector('#pc-logout').addEventListener('click', logout);
+  wireCubes(wrap);
+  wireSearch(wrap, function(q){ state.query = q; renderItems(); });
+  apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code: savedCode(c.id)})
+  .then(function(data){
+    state.items = (data && data.items) || [];
+    renderItems(okText);
+  }).catch(function(err){
+    var slot = overlay.querySelector('#pc-list-slot');
+    if(!slot) return;
+    if(err && err.status === 401){
+      storeCode(c.id, '');
+      showGate('انتهت صلاحية الرمز المحفوظ أو تغيّر. أدخل رمز اللجنة من جديد.');
+      return;
+    }
+    slot.innerHTML = banner('err',
+      (err && err.network) ? 'الحفظ المركزي غير متصل حالياً — تعذّر تحميل الأعمال. تحقق من الإنترنت ثم أعد المحاولة.'
+                           : netMsg(err, 'تعذّر تحميل أعمال اللجنة.'),
+      '<button type="button" class="pc-btn" id="pc-retry-list">إعادة المحاولة</button>');
+    slot.querySelector('#pc-retry-list').addEventListener('click', function(){ loadItems(); });
+  });
+}
+
+function renderItems(okText){
+  var c = state.committee;
+  var slot = overlay.querySelector('#pc-list-slot');
+  if(!slot) return;
+  var nq = normAr(state.query);
+  var shownItems = state.items.filter(function(it){
+    return !nq || normAr(it.title).indexOf(nq) !== -1;
+  });
+  var html = '';
+  if(okText) html += banner('ok', '✅ ' + okText);
+  html += '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">' +
+    '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
+    (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
+    '<span class="pc-spacer"></span>' +
+    '<button type="button" class="pc-btn pc-primary" id="pc-new-work" style="font-size:20px">➕ رفع عمل جديد</button></div>';
+  if(!state.items.length){
+    html += '<div class="pc-panel pc-empty">لا توجد أعمال محفوظة لهذه اللجنة بعد.<br>اضغط «رفع عمل جديد» لإضافة أول عرض أو مجموعة صور.</div>';
+  } else if(!shownItems.length){
+    html += '<div class="pc-panel pc-empty">لا أعمال تطابق بحثك «' + esc(state.query) + '».<br>' +
+      '<button type="button" class="pc-btn" id="pc-clear-search2" style="margin-top:12px">مسح البحث وعرض الكل</button></div>';
+  } else {
+    html += '<div class="pc-items">' + shownItems.map(function(it){
+      var isImg = it.type === 'images';
+      var count = it.slideCount != null ? it.slideCount : '';
+      return '<div class="pc-item" style="--pc-c:' + c.color + '">' +
+        '<h4>' + (isImg ? '🖼️ ' : '📽️ ') + esc(it.title || 'عمل بلا عنوان') + '</h4>' +
+        '<p class="pc-meta">' + (isImg ? 'مجموعة صور' : 'عرض تقديمي') +
+          (count !== '' ? ' • ' + count + (isImg ? ' صورة' : ' شريحة') : '') +
+          (it.createdAt ? '<br>📅 ' + esc(fmtDate(it.createdAt)) : '') + '</p>' +
+        '<div class="pc-actions">' +
+          '<button type="button" class="pc-btn pc-primary" data-pc-view="' + esc(it.id) + '">▶ عرض</button>' +
+          '<button type="button" class="pc-btn pc-danger" data-pc-del="' + esc(it.id) + '">🗑 حذف</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+  slot.innerHTML = html;
+  slot.querySelector('#pc-new-work').addEventListener('click', function(){ showUpload('presentation'); });
+  var clear2 = slot.querySelector('#pc-clear-search2');
+  if(clear2) clear2.addEventListener('click', function(){
+    var inp = overlay.querySelector('#pc-search');
+    if(inp){ inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus(); }
+    else { state.query = ''; renderItems(); }
+  });
+  slot.querySelectorAll('[data-pc-view]').forEach(function(b){
+    b.addEventListener('click', function(){ openWork(b.getAttribute('data-pc-view'), b); });
+  });
+  slot.querySelectorAll('[data-pc-del]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-pc-del');
+      var it = state.items.filter(function(x){ return String(x.id) === String(id); })[0];
+      confirmDialog('حذف «' + (it ? it.title : 'هذا العمل') + '» نهائياً من الخادم المركزي؟ لا يمكن التراجع.',
+        'نعم، احذف', function(){ deleteWork(id); });
+    });
+  });
+}
+
+function deleteWork(id){
+  var c = state.committee;
+  apiFetch('/api/items/' + encodeURIComponent(id), {
+    method:'DELETE', code: savedCode(c.id), body:{code: savedCode(c.id)}
+  }).then(function(){
+    loadItems('حُذف العمل من الخادم المركزي.');
+  }).catch(function(err){
+    if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد.'); return; }
+    var slot = overlay.querySelector('#pc-list-slot');
+    if(slot) slot.insertAdjacentHTML('afterbegin', banner('err',
+      (err && err.network) ? 'الحفظ المركزي غير متصل حالياً — لم يُحذف العمل.' : netMsg(err,'تعذّر حذف العمل.')));
+  });
+}
+
+function confirmDialog(text, yesLabel, onYes){
+  var box = el('<div class="pc-confirm" role="alertdialog" aria-modal="true"><div class="pc-box">' +
+    '<p style="margin:0">' + esc(text) + '</p><div class="pc-row">' +
+    '<button type="button" class="pc-btn pc-danger" data-pc-yes>' + esc(yesLabel) + '</button>' +
+    '<button type="button" class="pc-btn" data-pc-no>إلغاء</button></div></div></div>');
+  document.body.appendChild(box);
+  box.querySelector('[data-pc-no]').addEventListener('click', function(){ box.remove(); });
+  box.querySelector('[data-pc-yes]').addEventListener('click', function(){ box.remove(); onYes(); });
+}
+
+/* ===== شاشة الرفع ===== */
+function showUpload(tab){
+  var c = state.committee;
+  if(!state.draft || state.draft.type !== tab) state.draft = {type:tab, title:'', slides:[]};
+  var isPres = tab === 'presentation';
+  var wrap = setView(
+    headHtml('رفع عمل — ' + c.name, '',
+      '<button type="button" class="pc-btn" id="pc-back-list">→ رجوع للأعمال</button>' +
+      '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج</button>',
+      {cube:c}) +
+    pledgeHtml() +
+    '<div class="pc-tabs" role="tablist">' +
+      '<button type="button" class="pc-tab' + (isPres ? ' pc-on' : '') + '" id="pc-tab-pres">📽️ عرض تقديمي (PPTX / PDF)</button>' +
+      '<button type="button" class="pc-tab' + (!isPres ? ' pc-on' : '') + '" id="pc-tab-img">🖼️ صور بعناوين</button>' +
+    '</div>' +
+    '<div class="pc-panel">' +
+      '<label class="pc-lbl" for="pc-work-title">عنوان العمل (يظهر في قائمة اللجنة)</label>' +
+      '<input class="pc-input pc-title-in" id="pc-work-title" type="text" maxlength="160" ' +
+        'placeholder="مثال: اجتماع اللجنة — الفصل الأول" value="' + esc(state.draft.title) + '">' +
+      (isPres
+        ? '<div class="pc-drop" id="pc-drop" style="margin-top:18px">📂 اسحب ملف العرض هنا أو<br>' +
+            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار ملف PPTX أو PDF</button>' +
+            '<input type="file" id="pc-file" accept=".pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>' +
+            '<p class="pc-limits">الحدود قبل الرفع: حجم الملف حتى ' + LIMITS.fileMB + ' ميجابايت، وعدد الشرائح/الصفحات حتى ' + LIMITS.slides +
+            '. التحويل يتم داخل متصفحك فقط، وتُضغط الصور تلقائياً قبل الحفظ المركزي.</p></div>'
+        : '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
+            '<button type="button" class="pc-btn pc-primary" id="pc-pick" style="margin-top:10px">اختيار صور (يمكن اختيار أكثر من صورة)</button>' +
+            '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
+            '<p class="pc-limits">الحدود قبل الرفع: حتى ' + LIMITS.images + ' صورة في العمل الواحد، وكل صورة أصلية حتى ' + LIMITS.imageMB +
+            ' ميجابايت. تُضغط الصور داخل متصفحك فقط قبل الحفظ المركزي، ولكل صورة عنوان تكتبه تحتها.</p></div>') +
+      '<div id="pc-up-status"></div>' +
+      '<div id="pc-draft-slot"></div>' +
+    '</div>'
+  );
+  wireCubes(wrap);
+  wrap.querySelector('#pc-back-list').addEventListener('click', function(){ state.draft=null; loadItems(); });
+  wrap.querySelector('#pc-logout').addEventListener('click', logout);
+  wrap.querySelector('#pc-tab-pres').addEventListener('click', function(){ syncTitle(); showUpload('presentation'); });
+  wrap.querySelector('#pc-tab-img').addEventListener('click', function(){ syncTitle(); showUpload('images'); });
+  function syncTitle(){
+    var t = overlay.querySelector('#pc-work-title');
+    if(t && state.draft) state.draft.title = t.value;
+  }
+  var fileInput = wrap.querySelector('#pc-file');
+  var drop = wrap.querySelector('#pc-drop');
+  wrap.querySelector('#pc-pick').addEventListener('click', function(){ fileInput.click(); });
+  fileInput.addEventListener('change', function(){
+    if(fileInput.files.length) handleFiles(Array.prototype.slice.call(fileInput.files));
+    fileInput.value = '';
+  });
+  ['dragover','dragenter'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('pc-over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('pc-over'); });
+  });
+  drop.addEventListener('drop', function(e){
+    var files = Array.prototype.slice.call(e.dataTransfer.files || []);
+    if(files.length) handleFiles(files);
+  });
+  renderDraft();
+}
+
+function upStatus(html){ var s = overlay.querySelector('#pc-up-status'); if(s) s.innerHTML = html; }
+function upError(text){ upStatus(banner('err', text)); }
+function upBusy(text){ upStatus('<div class="pc-busy"><span class="pc-spin"></span> ' + esc(text) + '</div>'); }
+
+function handleFiles(files){
+  if(state.draft.type === 'presentation') handlePresentationFile(files[0]);
+  else handleImageFiles(files);
+}
+
+function handlePresentationFile(file){
+  if(!file) return;
+  var name = file.name || '';
+  var isPptx = /\.pptx$/i.test(name);
+  var isPdf = /\.pdf$/i.test(name) || file.type === 'application/pdf';
+  if(/\.ppt$/i.test(name)){
+    upError('هذا ملف PowerPoint قديم (PPT). افتحه في PowerPoint واحفظه بصيغة PPTX ثم ارفعه، أو احفظه PDF.');
+    return;
+  }
+  if(!isPptx && !isPdf){
+    upError('صيغة غير مدعومة: «' + name + '». ارفع ملف PPTX أو PDF فقط في تبويب العرض التقديمي.');
+    return;
+  }
+  if(file.size > LIMITS.fileMB * 1048576){
+    upError('الملف كبير جداً: حجمه ' + mb(file.size) + ' ميجابايت والحد الأقصى ' + LIMITS.fileMB +
+      ' ميجابايت. قلّل حجم الصور داخل العرض أو قسّمه جزأين ثم حاول مرة أخرى. لم يُرفع شيء.');
+    return;
+  }
+  if(!file.size){ upError('الملف فارغ (حجمه صفر). اختر ملفاً صحيحاً.'); return; }
+  upBusy('جارٍ تحويل ' + (isPdf ? 'صفحات PDF' : 'شرائح العرض') + ' داخل متصفحك…');
+  var parse = isPdf ? parsePdf : parsePptx;
+  parse(file, function(n, total){
+    upBusy('جارٍ تحويل ' + (isPdf ? 'الصفحة ' : 'الشريحة ') + n + ' من ' + total + ' داخل متصفحك…');
+  }).then(function(slides){
+    state.draft.slides = slides;
+    if(!state.draft.title.trim()){
+      state.draft.title = name.replace(/\.(pptx|pdf)$/i,'').replace(/[_-]+/g,' ').trim();
+      var t = overlay.querySelector('#pc-work-title');
+      if(t) t.value = state.draft.title;
+    }
+    upStatus(banner('info','تم تحويل ' + slides.length + (isPdf ? ' صفحة' : ' شريحة') +
+      ' داخل متصفحك. راجع المعاينة والعنوان، ثم اضغط «حفظ مركزياً». لم يُحفظ شيء بعد.'));
+    renderDraft();
+  }).catch(function(err){
+    upError(err && err.message ? err.message : 'تعذّر تحويل هذا الملف. تأكد أنه غير تالف وحاول مرة أخرى.');
+  });
+}
+
+function handleImageFiles(files){
+  var room = LIMITS.images - state.draft.slides.length;
+  if(room <= 0){
+    upError('وصلت للحد الأقصى: ' + LIMITS.images + ' صورة في العمل الواحد. احفظ هذا العمل وابدأ عملاً آخر لبقية الصور.');
+    return;
+  }
+  var accepted = [], problems = [];
+  files.forEach(function(f){
+    if(!/^image\//.test(f.type) && !/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name)){
+      problems.push('«' + f.name + '» ليست صورة');
+    } else if(f.size > LIMITS.imageMB * 1048576){
+      problems.push('«' + f.name + '» حجمها ' + mb(f.size) + ' ميجابايت والحد ' + LIMITS.imageMB);
+    } else if(accepted.length >= room){
+      problems.push('«' + f.name + '» تجاوزت حد ' + LIMITS.images + ' صورة');
+    } else accepted.push(f);
+  });
+  if(!accepted.length){
+    upError('لم تُقبل أي صورة: ' + problems.join('؛ ') + '. لم يُرفع شيء.');
+    return;
+  }
+  upBusy('جارٍ ضغط ' + accepted.length + ' صورة داخل متصفحك…');
+  var chain = Promise.resolve(), added = 0;
+  accepted.forEach(function(f){
+    chain = chain.then(function(){
+      return blobToDataURL(f).then(function(url){
+        return compressImageSource(url, 1400, 0.82);
+      }).then(function(jpeg){
+        state.draft.slides.push({title:'', lines:[], image:jpeg});
+        added++;
+      }).catch(function(){
+        problems.push('«' + f.name + '» تالفة أو صيغتها غير مدعومة في هذا المتصفح');
+      });
+    });
+  });
+  chain.then(function(){
+    var text = 'أُضيفت ' + added + ' صورة بعد ضغطها داخل متصفحك. اكتب عنواناً تحت كل صورة ورتّبها، ثم اضغط «حفظ مركزياً». لم يُحفظ شيء بعد.';
+    if(problems.length) text += ' لم تُقبل: ' + problems.join('؛ ') + '.';
+    upStatus(banner(problems.length ? 'err' : 'info', text));
+    renderDraft();
+  });
+}
+
+/* معاينة المسودة: ترتيب وحذف وعناوين قبل الحفظ */
+function renderDraft(){
+  var slot = overlay.querySelector('#pc-draft-slot');
+  if(!slot || !state.draft) return;
+  var d = state.draft;
+  if(!d.slides.length){ slot.innerHTML = ''; return; }
+  var isImg = d.type === 'images';
+  var cards = d.slides.map(function(s, i){
+    return '<div class="pc-draft">' +
+      (s.image ? '<img src="' + s.image + '" alt="">' : '<div class="pc-noimg">📄</div>') +
+      (isImg
+        ? '<input class="pc-cap" type="text" maxlength="200" data-pc-cap="' + i + '" ' +
+            'placeholder="عنوان الصورة ' + (i+1) + ' (يظهر تحتها في العرض)" value="' + esc(s.title) + '">'
+        : '<h5>' + (i+1) + '. ' + esc(s.title) + '</h5>' +
+          (s.lines && s.lines.length
+            ? '<ul>' + s.lines.slice(0,6).map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') +
+              (s.lines.length > 6 ? '<li>… و' + (s.lines.length-6) + ' سطراً آخر</li>' : '') + '</ul>'
+            : '')) +
+      '<div class="pc-row">' +
+        '<button type="button" class="pc-mini" data-pc-up="' + i + '"' + (i===0?' disabled':'') + '>⬆ قبل</button>' +
+        '<button type="button" class="pc-mini" data-pc-down="' + i + '"' + (i===d.slides.length-1?' disabled':'') + '>⬇ بعد</button>' +
+        '<button type="button" class="pc-mini" data-pc-rm="' + i + '">🗑 إزالة</button>' +
+      '</div></div>';
+  }).join('');
+  slot.innerHTML =
+    '<h3 style="margin:22px 0 4px">معاينة قبل الحفظ (' + d.slides.length + (isImg ? ' صورة' : ' شريحة') + ')</h3>' +
+    '<div class="pc-drafts">' + cards + '</div>' +
+    '<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">' +
+      '<button type="button" class="pc-btn pc-primary" id="pc-save" style="font-size:21px;padding:12px 34px">💾 حفظ مركزياً</button>' +
+      '<button type="button" class="pc-btn" id="pc-clear-draft">إلغاء المسودة</button>' +
+    '</div><div id="pc-save-status"></div>';
+  slot.querySelectorAll('[data-pc-cap]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      state.draft.slides[parseInt(inp.getAttribute('data-pc-cap'),10)].title = inp.value;
+    });
+  });
+  function move(i, dir){
+    var j = i + dir;
+    if(j < 0 || j >= d.slides.length) return;
+    var tmp = d.slides[i]; d.slides[i] = d.slides[j]; d.slides[j] = tmp;
+    renderDraft();
+  }
+  slot.querySelectorAll('[data-pc-up]').forEach(function(b){
+    b.addEventListener('click', function(){ move(parseInt(b.getAttribute('data-pc-up'),10), -1); });
+  });
+  slot.querySelectorAll('[data-pc-down]').forEach(function(b){
+    b.addEventListener('click', function(){ move(parseInt(b.getAttribute('data-pc-down'),10), 1); });
+  });
+  slot.querySelectorAll('[data-pc-rm]').forEach(function(b){
+    b.addEventListener('click', function(){
+      d.slides.splice(parseInt(b.getAttribute('data-pc-rm'),10), 1);
+      renderDraft();
+    });
+  });
+  slot.querySelector('#pc-clear-draft').addEventListener('click', function(){
+    state.draft.slides = []; upStatus(''); renderDraft();
+  });
+  slot.querySelector('#pc-save').addEventListener('click', saveDraft);
+}
+
+function saveDraft(){
+  var c = state.committee, d = state.draft;
+  var titleInput = overlay.querySelector('#pc-work-title');
+  var title = (titleInput ? titleInput.value : d.title).trim();
+  var status = overlay.querySelector('#pc-save-status');
+  function fail(text){ if(status) status.innerHTML = banner('err', text); }
+  if(!title){ fail('اكتب عنواناً للعمل أولاً — به سيظهر في قائمة اللجنة.'); if(titleInput) titleInput.focus(); return; }
+  if(!d.slides.length){ fail('لا توجد شرائح/صور لحفظها. ارفع ملفاً أولاً.'); return; }
+  var slides = d.slides.map(function(s, i){
+    return {
+      title: (s.title || '').trim() || (d.type === 'images' ? ('صورة ' + (i+1)) : ('شريحة ' + (i+1))),
+      lines: s.lines || [],
+      image: s.image || ''
+    };
+  });
+  var payload = {committee:c.id, code:savedCode(c.id), type:d.type, title:title, slides:slides};
+  var payloadMB = JSON.stringify(payload).length / 1048576;
+  if(payloadMB > LIMITS.payloadMB){
+    fail('حجم العمل بعد الضغط ' + payloadMB.toFixed(1) + ' ميجابايت، والحد الأقصى للحفظ ' + LIMITS.payloadMB +
+      ' ميجابايت. قلّل عدد الشرائح/الصور أو قسّم العمل جزأين. لم يُحفظ شيء.');
+    return;
+  }
+  var btn = overlay.querySelector('#pc-save');
+  if(btn) btn.disabled = true;
+  if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> جارٍ الحفظ في الخادم المركزي…</div>';
+  apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload}).then(function(){
+    state.draft = null;
+    loadItems('حُفظ «' + title + '» مركزياً ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
+  }).catch(function(err){
+    if(btn) btn.disabled = false;
+    if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً فلم يُحفظ العمل. أدخل الرمز من جديد ثم أعد الرفع.'); return; }
+    fail((err && err.network)
+      ? 'الحفظ المركزي غير متصل حالياً — لم يُحفظ العمل. مسودتك باقية كما هي؛ تحقق من الإنترنت واضغط «حفظ مركزياً» مرة أخرى.'
+      : netMsg(err, 'تعذّر الحفظ المركزي. مسودتك باقية؛ حاول مرة أخرى.'));
+  });
+}
+
+/* ===== العرض التفاعلي بملء الشاشة ===== */
+function openWork(id, btn){
+  var c = state.committee;
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ الفتح…'; }
+  apiFetch('/api/items/' + encodeURIComponent(id), {code: savedCode(c.id)}).then(function(data){
+    var item = data && data.item;
+    if(!item || !item.slides || !item.slides.length){
+      throw new Error('empty');
+    }
+    showViewer(item);
+  }).catch(function(err){
+    if(btn){ btn.disabled = false; btn.textContent = '▶ عرض'; }
+    if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد لعرض الأعمال.'); return; }
+    var slot = overlay.querySelector('#pc-list-slot');
+    if(slot) slot.insertAdjacentHTML('afterbegin', banner('err',
+      err && err.message === 'empty' ? 'هذا العمل لا يحتوي شرائح/صوراً قابلة للعرض.'
+      : (err && err.network) ? 'الحفظ المركزي غير متصل حالياً — تعذّر فتح العمل.'
+      : netMsg(err, 'تعذّر فتح العمل.')));
+  }).then(function(){
+    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.textContent = '▶ عرض'; }
+  });
+}
+
+var viewer = {item:null, idx:0, timer:null, speed:4000, zoom:1, panX:0, panY:0};
+function showViewer(item){
+  closeViewer();
+  viewer.item = item; viewer.idx = 0;
+  var isImg = item.type === 'images';
+  viewer.zoom = 1; viewer.panX = 0; viewer.panY = 0;
+  viewerEl = el(
+    '<div class="pc-viewer" role="dialog" aria-modal="true" aria-label="' + esc(item.title || 'عرض العمل') + '">' +
+      '<div class="pc-v-top">' +
+        '<p class="pc-v-title">' + (isImg ? '🖼️ ' : '📽️ ') + esc(item.title || '') + '</p>' +
+        '<div class="pc-v-controls">' +
+          '<button type="button" class="pc-v-btn" id="pc-v-auto" aria-pressed="false">▶ تشغيل تلقائي</button>' +
+          '<select class="pc-v-speed" id="pc-v-speed" aria-label="سرعة التشغيل التلقائي" title="سرعة التشغيل التلقائي">' +
+            '<option value="2000">سريع: ثانيتان</option>' +
+            '<option value="4000" selected>عادي: ٤ ثوانٍ</option>' +
+            '<option value="7000">بطيء: ٧ ثوانٍ</option>' +
+          '</select>' +
+          '<button type="button" class="pc-v-btn" id="pc-v-zoom-out" aria-label="تصغير" title="تصغير (-)">−</button>' +
+          '<span class="pc-v-zoomval" id="pc-v-zoomval">100%</span>' +
+          '<button type="button" class="pc-v-btn" id="pc-v-zoom-in" aria-label="تكبير" title="تكبير (+)">+</button>' +
+          '<button type="button" class="pc-v-btn" id="pc-v-zoom-reset" title="إعادة الحجم الطبيعي (0)">الحجم الطبيعي</button>' +
+          '<button type="button" class="pc-v-btn" id="pc-v-full" title="ملء الشاشة (F)">⛶ ملء الشاشة</button>' +
+          '<button type="button" class="pc-v-btn" id="pc-v-close">✕ إغلاق العرض</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pc-v-progress"><i id="pc-v-bar"></i></div>' +
+      '<div class="pc-v-stage" id="pc-v-stage">' +
+        '<button type="button" class="pc-v-nav" id="pc-v-prev" aria-label="السابق">›</button>' +
+        '<div id="pc-v-slide-slot" style="flex:1;display:flex;justify-content:center;min-width:0;min-height:0"></div>' +
+        '<button type="button" class="pc-v-nav" id="pc-v-next" aria-label="التالي">‹</button>' +
+      '</div>' +
+      '<div class="pc-v-bottom">' +
+        '<p class="pc-v-count" id="pc-v-count"></p>' +
+        '<div class="pc-v-thumbs" id="pc-v-thumbs"></div>' +
+      '</div>' +
+    '</div>');
+  document.body.appendChild(viewerEl);
+
+  var thumbs = viewerEl.querySelector('#pc-v-thumbs');
+  if(isImg) thumbs.classList.add('pc-v-gallery');
+  thumbs.innerHTML = item.slides.map(function(s, i){
+    var cap = s.title || ((isImg ? 'صورة ' : 'شريحة ') + (i+1));
+    return '<button type="button" class="pc-v-thumb" data-pc-thumb="' + i + '" aria-label="الانتقال إلى ' + esc(cap) + '">' +
+      (s.image ? '<img src="' + s.image + '" alt="">' : esc(cap.slice(0,40))) +
+      (isImg ? '<span>' + esc(cap) + '</span>' : '') +
+      '</button>';
+  }).join('');
+  thumbs.querySelectorAll('[data-pc-thumb]').forEach(function(b){
+    b.addEventListener('click', function(){ goTo(parseInt(b.getAttribute('data-pc-thumb'),10)); });
+  });
+  viewerEl.querySelector('#pc-v-prev').addEventListener('click', function(){ goTo(viewer.idx - 1); });
+  viewerEl.querySelector('#pc-v-next').addEventListener('click', function(){ goTo(viewer.idx + 1); });
+  viewerEl.querySelector('#pc-v-close').addEventListener('click', closeViewer);
+  viewerEl.querySelector('#pc-v-auto').addEventListener('click', toggleAuto);
+  var speedSel = viewerEl.querySelector('#pc-v-speed');
+  speedSel.value = String(viewer.speed);
+  speedSel.addEventListener('change', function(){
+    viewer.speed = parseInt(speedSel.value, 10) || 4000;
+    if(viewer.timer) restartAuto();
+  });
+  viewerEl.querySelector('#pc-v-zoom-in').addEventListener('click', function(){ setZoom(viewer.zoom + 0.25); });
+  viewerEl.querySelector('#pc-v-zoom-out').addEventListener('click', function(){ setZoom(viewer.zoom - 0.25); });
+  viewerEl.querySelector('#pc-v-zoom-reset').addEventListener('click', function(){ setZoom(1); });
+  viewerEl.querySelector('#pc-v-full').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', viewerFsLabel);
+  document.addEventListener('keydown', viewerKeys);
+
+  var stage = viewerEl.querySelector('#pc-v-stage');
+  var touchX = null, pinchD = null, pinchZ = 1;
+  stage.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      pinchD = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                          e.touches[0].clientY - e.touches[1].clientY);
+      pinchZ = viewer.zoom; touchX = null;
+    } else touchX = e.changedTouches[0].clientX;
+  }, {passive:true});
+  stage.addEventListener('touchmove', function(e){
+    if(pinchD && e.touches.length === 2){
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if(d > 0) setZoom(pinchZ * d / pinchD);
+    }
+  }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if(pinchD){ pinchD = null; return; }
+    if(touchX === null || viewer.zoom > 1) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if(Math.abs(dx) < 50) return;
+    goTo(viewer.idx + (dx < 0 ? 1 : -1)); /* سحب لليسار = التالي في اتجاه القراءة العربية */
+  }, {passive:true});
+  /* عجلة الفأرة مع Ctrl (وقرص لوحة اللمس) للتكبير */
+  stage.addEventListener('wheel', function(e){
+    if(!e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(viewer.zoom + (e.deltaY < 0 ? 0.15 : -0.15));
+  }, {passive:false});
+  /* سحب لتحريك الشريحة المكبّرة */
+  var drag = null;
+  stage.addEventListener('pointerdown', function(e){
+    if(viewer.zoom <= 1 || e.pointerType === 'touch') return;
+    drag = {x:e.clientX, y:e.clientY, panX:viewer.panX, panY:viewer.panY};
+  });
+  stage.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    viewer.panX = drag.panX + (e.clientX - drag.x);
+    viewer.panY = drag.panY + (e.clientY - drag.y);
+    applyZoom();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    stage.addEventListener(ev, function(){ drag = null; });
+  });
+
+  renderSlide();
+}
+function viewerKeys(e){
+  if(!viewerEl) return;
+  if(e.key === 'Escape'){ if(!document.fullscreenElement) closeViewer(); }
+  else if(e.key === 'ArrowLeft') goTo(viewer.idx + 1);   /* التالي يساراً في RTL */
+  else if(e.key === 'ArrowRight') goTo(viewer.idx - 1);
+  else if(e.key === ' '){ e.preventDefault(); goTo(viewer.idx + 1); }
+  else if(e.key === '+' || e.key === '=') setZoom(viewer.zoom + 0.25);
+  else if(e.key === '-') setZoom(viewer.zoom - 0.25);
+  else if(e.key === '0') setZoom(1);
+  else if(e.key === 'f' || e.key === 'F') toggleFullscreen();
+}
+function setZoom(z){
+  viewer.zoom = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100));
+  if(viewer.zoom <= 1){ viewer.panX = 0; viewer.panY = 0; }
+  applyZoom();
+}
+function applyZoom(){
+  if(!viewerEl) return;
+  var slide = viewerEl.querySelector('.pc-v-slide');
+  if(slide){
+    slide.style.transform = 'translate(' + viewer.panX + 'px,' + viewer.panY + 'px) scale(' + viewer.zoom + ')';
+    slide.classList.toggle('pc-zoomed', viewer.zoom > 1);
+  }
+  var val = viewerEl.querySelector('#pc-v-zoomval');
+  if(val) val.textContent = Math.round(viewer.zoom * 100) + '%';
+}
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(viewerEl && viewerEl.requestFullscreen) viewerEl.requestFullscreen();
+  }catch(e){}
+}
+function viewerFsLabel(){
+  if(!viewerEl) return;
+  var b = viewerEl.querySelector('#pc-v-full');
+  if(b) b.textContent = document.fullscreenElement ? '⛶ خروج من ملء الشاشة' : '⛶ ملء الشاشة';
+}
+function goTo(i){
+  if(!viewer.item) return;
+  var n = viewer.item.slides.length;
+  viewer.idx = Math.max(0, Math.min(n - 1, i));
+  renderSlide();
+  restartAuto();
+}
+function renderSlide(){
+  var item = viewer.item, s = item.slides[viewer.idx], n = item.slides.length;
+  var slot = viewerEl.querySelector('#pc-v-slide-slot');
+  if(item.type === 'images'){
+    slot.innerHTML = '<div class="pc-v-slide pc-imgmode">' +
+      (s.image ? '<img src="' + s.image + '" alt="' + esc(s.title || '') + '">' : '') +
+      '<p class="pc-v-cap">' + esc(s.title || '') + '</p></div>';
+  } else {
+    slot.innerHTML = '<div class="pc-v-slide">' +
+      '<h3>' + esc(s.title || ('شريحة ' + (viewer.idx+1))) + '</h3>' +
+      (s.lines && s.lines.length
+        ? '<ul>' + s.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+      (s.image ? '<img class="pc-v-img" src="' + s.image + '" alt="">' : '') +
+      '</div>';
+  }
+  viewer.zoom = 1; viewer.panX = 0; viewer.panY = 0; applyZoom();
+  viewerEl.querySelector('#pc-v-bar').style.width = ((viewer.idx + 1) / n * 100) + '%';
+  viewerEl.querySelector('#pc-v-count').textContent =
+    (item.type === 'images' ? 'صورة ' : 'شريحة ') + (viewer.idx + 1) + ' من ' + n;
+  viewerEl.querySelector('#pc-v-prev').disabled = viewer.idx === 0;
+  viewerEl.querySelector('#pc-v-next').disabled = viewer.idx === n - 1;
+  viewerEl.querySelectorAll('[data-pc-thumb]').forEach(function(b, i){
+    b.classList.toggle('pc-on', i === viewer.idx);
+    if(i === viewer.idx && b.scrollIntoView) b.scrollIntoView({block:'nearest', inline:'center'});
+  });
+}
+function startAutoTimer(){
+  viewer.timer = setInterval(function(){
+    if(viewer.idx >= viewer.item.slides.length - 1){ toggleAuto(); return; }
+    viewer.idx++; renderSlide();
+  }, viewer.speed);
+}
+function toggleAuto(){
+  var btn = viewerEl.querySelector('#pc-v-auto');
+  if(viewer.timer){
+    clearInterval(viewer.timer); viewer.timer = null;
+    btn.classList.remove('pc-on'); btn.setAttribute('aria-pressed','false');
+    btn.textContent = '▶ تشغيل تلقائي';
+  } else {
+    btn.classList.add('pc-on'); btn.setAttribute('aria-pressed','true');
+    btn.textContent = '⏸ إيقاف التلقائي';
+    startAutoTimer();
+  }
+}
+function restartAuto(){
+  if(!viewer.timer) return;
+  clearInterval(viewer.timer); viewer.timer = null;
+  var btn = viewerEl.querySelector('#pc-v-auto');
+  btn.classList.add('pc-on');
+  startAutoTimer();
+}
+function closeViewer(){
+  if(viewer.timer){ clearInterval(viewer.timer); viewer.timer = null; }
+  document.removeEventListener('keydown', viewerKeys);
+  document.removeEventListener('fullscreenchange', viewerFsLabel);
+  if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} }
+  if(viewerEl){ viewerEl.remove(); viewerEl = null; }
+  viewer.item = null;
+}
+
+/* ===== الإقلاع: زر عائم فقط — لا API ولا CDN قبل أول ضغطة ===== */
+document.getElementById('pc-float-btn').addEventListener('click', openSection);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && overlay && overlay.style.display !== 'none' && !viewerEl) closeSection();
+});
+
+/* واجهة صغيرة للمنصة المضيفة والاختبار */
+window.PCCommittees = {
+  open: openSection,
+  close: closeSection,
+  _parsePptx: parsePptx,
+  _parsePdf: parsePdf,
+  _limits: LIMITS
+};
+})();
+</script>
+
 </body>
 </html>
