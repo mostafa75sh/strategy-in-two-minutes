@@ -756,6 +756,33 @@ table.form-table input:focus{border-color:#0E7FB8;outline:3px solid rgba(14,127,
 .form-card span{font-size:1.1rem;font-weight:700;color:#0B5E8A}
 .form-lvl{height:46px;border-radius:16px;font-size:1.15rem}
 @media print{body.print-form section.page{display:none!important}body.print-form section#form{display:block!important}body.print-form nav,body.print-form .toolbar,body.print-form .fixed-nav,body.print-form .security-ticker{display:none!important}}
+
+/* ===== إصلاح التنقل (2026-12-19): اللوحة الأساسية تختفي تماماً خارج الرئيسية =====
+   الترويسة بالشعارين والعنوان والبحث وشريط الأدوات الرئيسي جزء من اللوحة
+   الأساسية، فلا تبقى فوق أي صفحة أخرى ولا تأتي البيانات من تحتها.
+   يبقى شريط التنقل وحده للتبديل بين الصفحات، وزر «الرجوع للرئيسية»
+   الثابت يعيد اللوحة الأساسية كاملة. الطباعة مستثناة: التقرير المطبوع
+   يحتفظ بالترويسة والشعارين كما كان. */
+body:not(.page-home):not(.print-mode) header.hero{display:none!important}
+body:not(.page-home) .wrap>.toolbar{display:none!important}
+body:not(.page-home) .toolbar-note{display:none!important}
+body:not(.page-home) section.page{margin-top:18px}
+@media print{
+  body:not(.page-home) header.hero{display:block!important}
+}
+/* شريط التنقل صف واحد نحيف ينزلق أفقياً، فلا يلتف عموداً طويلاً
+   يغطي الشاشة والبيانات تحته، خصوصاً على الهاتف. */
+nav.page-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+nav.page-nav>*{flex:0 0 auto}
+nav.page-nav button{padding:8px 13px;font-size:.98rem}
+nav.page-nav .term-switch{margin-inline-start:6px}
+@media (max-width:600px){
+  nav.page-nav{top:6px;margin:8px -6px 0;padding:8px;border-radius:16px}
+  nav.page-nav button{padding:8px 11px;font-size:.95rem}
+  nav.page-nav .term-switch{flex-wrap:nowrap}
+  nav.page-nav .term-switch button{white-space:nowrap;min-height:2.2rem}
+}
 </style>
 </head>
 <body class="gate-locked">
@@ -3238,7 +3265,9 @@ renderAll();
     document.querySelectorAll("nav.page-nav [data-goto]").forEach(function(b){
       var on=b.getAttribute("data-goto")===name;
       b.classList.toggle("on",on);
-      if(on){b.setAttribute("aria-current","page");}else{b.removeAttribute("aria-current");}
+      if(on){b.setAttribute("aria-current","page");
+        if(!opts.keepScroll&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+      }else{b.removeAttribute("aria-current");}
     });
     document.body.setAttribute("data-current-page",name);
     document.body.classList.toggle("page-home",name==="home");
@@ -3246,9 +3275,9 @@ renderAll();
       try{history.replaceState(null,"","#"+name);}catch(e){}
     }
     if(!opts.keepScroll){
-      var nav=document.querySelector("nav.page-nav");
-      var y=name==="home"?0:Math.max(0,(nav?nav.getBoundingClientRect().top+window.scrollY:0)-6);
-      window.scrollTo({top:y,behavior:opts.instant?"auto":"smooth"});
+      /* الصفحة الجديدة تبدأ من أعلاها فوراً، فلا تنزلق البيانات تحت
+         اللوحة الأساسية أو شريط التنقل أثناء تمرير ناعم. */
+      window.scrollTo({top:0,behavior:"instant"});
     }
   }
   window.gotoPage=gotoPage;
@@ -3257,7 +3286,7 @@ renderAll();
   });
   document.getElementById("fixedHome").addEventListener("click",function(){
     gotoPage("home");
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"instant"});
   });
   document.getElementById("fixedTop").addEventListener("click",function(){
     window.scrollTo({top:0,behavior:"smooth"});
