@@ -1,5 +1,5 @@
-/* تثبيت وعمل دون إنترنت — parents-council-v10-pptx200mb */
-const CACHE="parents-council-v10-pptx200mb";
+/* تثبيت وعمل دون إنترنت — parents-council-v12-wow-story */
+const CACHE="parents-council-v12-wow-story";
 const CORE=["./","./index.html","./committees.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon-180.png","./assets/school-logo.webp","./assets/vision-logo.webp","./assets/cover.webp","./assets/kufi.woff2","./assets/sansar.woff2","./assets/sansar-bold.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -8,9 +8,8 @@ self.addEventListener("fetch",e=>{
   const url=new URL(e.request.url);
   // API الخادم المركزي: شبكة فقط، والتخزين المحلي للأعمال في IndexedDB داخل الصفحة
   if(url.hostname.endsWith("workers.dev")||url.pathname.includes("/api/"))return;
-  // مكتبات المعالجة (JSZip/PDF.js): كاش أولاً لتعمل الرفعات دون إنترنت بعد أول استخدام
   // الأصول الثابتة (صور/خطوط/فيديو): كاش أولاً لسرعة الظهور والعمل دون إنترنت
-  if(url.pathname.includes("/assets/")||url.hostname==="cdnjs.cloudflare.com"){
+  if(url.pathname.includes("/assets/")){
     e.respondWith(caches.match(e.request).then(m=>m||fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r;})));
     return;
   }
