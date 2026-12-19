@@ -1151,7 +1151,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   @media(max-width:560px){.pc-float-btn{font-size:17px;padding:10px 17px;left:10px;bottom:10px}}
 
   /* خلفية بيضاء/سماوية فاتحة بنقاط خفيفة كالصورة المرجعية */
-  .pc-overlay{position:fixed;inset:0;z-index:100000;scroll-padding-top:24px;direction:rtl;overflow-y:auto;
+  .pc-overlay{position:fixed;inset:0;z-index:100000;scroll-padding-top:24px;direction:rtl;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
     background-color:#f4fbff;
     background-image:
@@ -1358,7 +1358,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   .pc-confirm .pc-row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 
   /* العرض التفاعلي بملء الشاشة — سماوي/أبيض بظل ناعم وتباين واضح */
-  .pc-viewer{position:fixed;inset:0;z-index:99999;direction:rtl;color:#fff;
+  .pc-viewer{overscroll-behavior:contain;touch-action:pan-y;position:fixed;inset:0;z-index:99999;direction:rtl;color:#fff;
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
     display:flex;flex-direction:column;
     background-color:#06344d;
@@ -1465,7 +1465,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
   }
 
   /* إصلاح 2026-12-19: العرض فوق اللجان + عرض الكل بحجم الشاشة + رجوع ثابت */
-  .pc-viewer{z-index:100050!important}
+  .pc-viewer{overscroll-behavior:contain;touch-action:pan-y;z-index:100050!important}
   .pc-confirm{z-index:100060!important}
   .pc-wrap{padding-top:76px}
   .pc-fixed-nav{position:fixed;top:10px;right:10px;left:10px;z-index:100020;display:flex;justify-content:space-between;pointer-events:none;direction:rtl}
@@ -2029,7 +2029,7 @@ function parsePdf(file, onProgress){
 }
 
 /* ===== الحالة وبناء الواجهة عند أول ضغطة فقط ===== */
-var overlay = null, viewerEl = null;
+var overlay = null, prevHtmlOverflow = '', viewerEl = null;
 var state = {
   committee: null,      /* اللجنة المفتوحة حالياً */
   items: [],
@@ -2071,22 +2071,22 @@ function buildOverlay(){
   document.body.appendChild(overlay);
   overlay.querySelector('#pc-fixed-back').addEventListener('click', showHome);
   overlay.querySelector('#pc-fixed-close').addEventListener('click', closeSection);
-  prevOverflow = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
+  prevOverflow = document.body.style.overflow; prevHtmlOverflow = document.documentElement.style.overflow;
+  document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
   showHome();
   checkHealth();
 }
 function openSection(){
   if(!overlay){ buildOverlay(); return; }
   overlay.style.display = '';
-  prevOverflow = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
+  prevOverflow = document.body.style.overflow; prevHtmlOverflow = document.documentElement.style.overflow;
+  document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
   showHome();
   checkHealth();
 }
 function closeSection(){
   if(overlay) overlay.style.display = 'none';
-  document.body.style.overflow = prevOverflow;
+  document.body.style.overflow = prevOverflow; document.documentElement.style.overflow = prevHtmlOverflow || '';
 }
 function checkHealth(){
   apiFetch('/health').then(function(){
@@ -2263,7 +2263,7 @@ function renderItems(okText){
   var slot = overlay.querySelector('#pc-list-slot');
   if(!slot) return;
   var nq = normAr(state.query);
-  var shownItems = state.items.filter(function(it){
+  var shownItems = state.items.slice().sort(function(a,b){return (a.type==='images'?1:0)-(b.type==='images'?1:0);}).filter(function(it){
     return !nq || normAr(it.title).indexOf(nq) !== -1;
   });
   var html = '';
@@ -2287,7 +2287,8 @@ function renderItems(okText){
     html += '<div class="pc-items">' + shownItems.map(function(it){
       var isImg = it.type === 'images';
       var count = it.slideCount != null ? it.slideCount : '';
-      return '<div class="pc-item" style="--pc-c:' + c.color + '">' +
+      return '<div class="pc-item" data-pc-item-id="' + esc(it.id) + '" style="--pc-c:' + c.color + (String(state.highlightId)===String(it.id)?';outline:5px solid #ffb300;box-shadow:0 0 0 8px rgba(255,179,0,.25)':'') + '">' +
+        (!isImg ? '<p style="margin:0 0 8px;background:#0277bd;color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;display:inline-block">📽️ PowerPoint / PDF — هذا هو ملف العرض</p>' : '') +
         '<h4>' + (isImg ? '🖼️ ' : '📽️ ') + esc(it.title || 'عمل بلا عنوان') + '</h4>' +
         '<p class="pc-meta">' + (it.pending ? '⏳ محفوظ على الجهاز — بانتظار المزامنة<br>' : '') + (isImg ? 'مجموعة صور' : 'عرض تقديمي') +
           (count !== '' ? ' • ' + count + (isImg ? ' صورة' : ' شريحة') : '') +
@@ -2308,6 +2309,7 @@ function renderItems(okText){
     if(inp){ inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus(); }
     else { state.query = ''; renderItems(); }
   });
+  if(state.highlightId){ var hl=slot.querySelector('[data-pc-item-id="'+state.highlightId+'"]'); if(hl) setTimeout(function(){hl.scrollIntoView({block:'center',behavior:'smooth'});},80); }
   slot.querySelectorAll('[data-pc-view]').forEach(function(b){
     b.addEventListener('click', function(){ openWork(b.getAttribute('data-pc-view'), b); });
   });
@@ -2609,7 +2611,7 @@ function saveDraft(){
       cacheItem({id:res.item.id, committee:c.id, type:d.type, title:title, slides:slides,
         createdAt:res.item.createdAt, updatedAt:res.item.updatedAt});
     }
-    loadItems('حُفظ «' + title + '» مركزياً وعلى هذا الجهاز، ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
+    state.highlightId = res && res.item ? res.item.id : null; loadItems('✅ حُفظ «' + title + '» — مكانه في أول القائمة تحت «أعمال اللجنة» ومميّز بإطار ذهبي وزر ▶ عرض. حُفظ مركزياً وعلى هذا الجهاز، ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
   }).catch(function(err){
     if(err && err.status === 401){ if(btn) btn.disabled=false; storeCode(c.id,''); showGate('الرمز لم يعد صالحاً فلم يُحفظ العمل. أدخل الرمز من جديد ثم أعد الرفع.'); return; }
     if(err && err.network){
@@ -2620,7 +2622,7 @@ function saveDraft(){
         return idbPut('outbox', {kind:'create', committee:c.id, tempId:tempId, code:savedCode(c.id), payload:payload, at:Date.now()});
       }).then(function(){
         state.draft = null;
-        loadItems('لا إنترنت — حُفظ «' + title + '» على هذا الجهاز ويعمل كاملاً، وسيُرفع للخادم تلقائياً عند عودة الاتصال.');
+        state.highlightId = tempId; loadItems('✅ حُفظ «' + title + '» على الجهاز — مكانه في أول القائمة ومميّز بإطار ذهبي. لا إنترنت — حُفظ «' + title + '» على هذا الجهاز ويعمل كاملاً، وسيُرفع للخادم تلقائياً عند عودة الاتصال.');
       });
       return;
     }
@@ -2925,9 +2927,11 @@ function renderSlide(){
   });
 }
 function startAutoTimer(){
+  if(viewer.mode !== 'large' && viewer.mode !== 'film') setMode('large');
+  if(viewer.idx >= viewer.item.slides.length - 1){ viewer.idx = 0; renderSlide(); }
   viewer.timer = setInterval(function(){
-    if(viewer.idx >= viewer.item.slides.length - 1){ toggleAuto(); return; }
-    viewer.idx++; renderSlide();
+    viewer.idx = (viewer.idx + 1) % viewer.item.slides.length;
+    renderSlide();
   }, viewer.speed);
 }
 function toggleAuto(){
