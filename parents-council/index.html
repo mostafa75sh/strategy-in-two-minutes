@@ -363,7 +363,8 @@ button[disabled]{opacity:.55;cursor:wait}
 #pc-top-committees-btn .pc-top-main{display:block;font-size:clamp(27px,5.4vw,42px);font-weight:900;line-height:1.35}
 #pc-top-committees-btn .pc-top-sub{display:block;font-size:clamp(15px,2.8vw,21px);font-weight:800;line-height:1.6;opacity:.96}
 #pc-top-committees-btn:active{transform:scale(.99)}
-#wowToast{top:auto!important;bottom:96px!important}
+#wowToast{top:10px!important;bottom:auto!important;left:auto!important;right:10px!important;transform:translateY(-120px)!important;max-width:min(300px,84vw)!important;font-size:.88rem!important;padding:9px 15px!important;border-radius:16px!important}
+#wowToast.show{transform:none!important}
 @media print{#pc-top-committees-wrap{display:none!important}}
 </style>
 <div id="pc-top-committees-wrap"><a id="pc-top-committees-btn" href="committees.html" aria-label="فتح لجان مجلس أولياء الأمور"><span class="pc-top-ico" aria-hidden="true">🏛️</span><span><span class="pc-top-main">لجان مجلس أولياء الأمور</span><span class="pc-top-sub">التعليمية • الاجتماعية • الأنشطة • المالية — اضغط هنا للدخول برمز لجنتك</span></span></a></div>
@@ -1070,7 +1071,7 @@ c.classList.add('wow-tilt');c.style.transform='perspective(800px) rotateY('+(x*5
 /* حلقة تقدم القراءة حول الزر */
 addEventListener('scroll',function(){var h=document.documentElement,max=h.scrollHeight-innerHeight;
 fab.style.setProperty('--p',max>0?Math.round(scrollY/max*100):0);},{passive:true});
-setTimeout(function(){say(CFG.welcome);},900);
+/* الترحيب لا يظهر تلقائياً؛ يظهر داخل لوحة المساعدة فقط عند فتحها بضغطة المستخدم */
 })();
 </script>
 <!-- /WOW-LAYER-V1 -->
@@ -1131,47 +1132,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.
 })();
 </script>
 <!--
-  وحدة «لجان مجلس أولياء الأمور» — مقتطف يُلصق قبل 
-<!-- HELP-DRAG-V1 -->
-<style>
-#wowFab{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#wowFab:active{cursor:grabbing}
-#wowFab.wow-closed{width:auto;height:38px;border-radius:99px;padding:0 14px;font-size:14px;font-weight:900;animation:none}
-#wowFab.wow-closed .wow-ring{display:none}
-#wowClose{position:absolute;top:8px;inset-inline-end:10px;width:32px;height:32px;border-radius:50%;border:none;background:#fff;color:#76565C;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-@media print{#wowClose{display:none!important}}
-</style>
-<script>
-(function(){'use strict';
-function init(){var fab=document.getElementById('wowFab'),panel=document.getElementById('wowPanel');if(!fab||!panel)return;
-var KEY='parents_help_pos_v1',closedKey='parents_help_closed_v1';
-function clamp(x,y){var w=fab.offsetWidth,h=fab.offsetHeight;return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4,Math.min(innerHeight-h-4,y))];}
-function place(x,y){var c=clamp(x,y);fab.style.left=c[0]+'px';fab.style.top=c[1]+'px';fab.style.right='auto';fab.style.bottom='auto';fab.style.insetInlineEnd='auto';
- var pw=panel.offsetWidth||320,ph=panel.offsetHeight||300;
- panel.style.left=Math.max(8,Math.min(innerWidth-pw-8,c[0]+fab.offsetWidth-pw))+'px';
- panel.style.top=Math.max(8,Math.min(innerHeight-ph-8,c[1]-ph-12))+'px';
- panel.style.right='auto';panel.style.bottom='auto';panel.style.insetInlineEnd='auto';}
-function savePos(){try{localStorage.setItem(KEY,JSON.stringify({x:fab.offsetLeft,y:fab.offsetTop}))}catch(e){}}
-function setClosed(c){fab.classList.toggle('wow-closed',c);fab.innerHTML=c?'مساعدة':'<span class="wow-ring"></span>🤝';panel.classList.remove('open');try{localStorage.setItem(closedKey,c?'1':'0')}catch(e){}var r=fab.getBoundingClientRect();place(r.left,r.top);savePos();}
-var close=document.createElement('button');close.id='wowClose';close.type='button';close.textContent='✕';close.setAttribute('aria-label','إغلاق المساعدة');panel.appendChild(close);
-close.addEventListener('click',function(e){e.stopPropagation();setClosed(true);});
-var saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-var wasClosed=false;try{wasClosed=localStorage.getItem(closedKey)==='1'}catch(e){}
-if(wasClosed)setClosed(true);
-if(saved)place(saved.x,saved.y);else{var r=fab.getBoundingClientRect();place(r.left,r.top);}
-var drag=null,moved=false;
-fab.addEventListener('pointerdown',function(e){drag={id:e.pointerId,dx:e.clientX-fab.offsetLeft,dy:e.clientY-fab.offsetTop};moved=false;fab.setPointerCapture(e.pointerId);});
-fab.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;var x=e.clientX-drag.dx,y=e.clientY-drag.dy;if(Math.abs(x-fab.offsetLeft)+Math.abs(y-fab.offsetTop)>6)moved=true;if(moved)place(x,y);});
-function end(e){if(!drag)return;drag=null;if(moved){savePos();fab.dataset.dragged='1';setTimeout(function(){delete fab.dataset.dragged},50);}}
-fab.addEventListener('pointerup',end);fab.addEventListener('pointercancel',end);
-fab.addEventListener('click',function(e){if(fab.dataset.dragged){e.stopImmediatePropagation();e.preventDefault();return;}
- if(fab.classList.contains('wow-closed')){e.stopImmediatePropagation();setClosed(false);}},true);
-addEventListener('resize',function(){place(fab.offsetLeft,fab.offsetTop);savePos();});
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
-})();
-</script>
-</body> في منصة المجلس القائمة.
+  وحدة «لجان مجلس أولياء الأمور» — مقتطف يُلصق قبل نهاية صفحة منصة المجلس القائمة.
   - عند تحميل المنصة لا يُبنى إلا الزر العائم؛ لا طلبات API ولا مكتبات CDN قبل أول ضغطة.
   - لا عرض عام: أعمال كل لجنة لا تظهر إلا بعد الدخول برمزها (أو رمز المشرف العام)،
     وكل طلبات items تحمل الترويسة x-pc-code.
@@ -1502,6 +1463,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     .pc-card:hover,.pc-item:hover{transform:none}
     .pc-v-slide{animation:none}
   }
+
+  /* إصلاح 2026-12-19: العرض فوق اللجان + عرض الكل بحجم الشاشة + رجوع ثابت */
+  .pc-viewer{z-index:100050!important}
+  .pc-confirm{z-index:100060!important}
+  .pc-wrap{padding-top:76px}
+  .pc-fixed-nav{position:fixed;top:10px;right:10px;left:10px;z-index:100020;display:flex;justify-content:space-between;pointer-events:none;direction:rtl}
+  .pc-fixed-nav button{pointer-events:auto;font:inherit;font-size:19px;font-weight:900;border:3px solid #fff;border-radius:999px;padding:10px 20px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0277bd,#0c6b78);box-shadow:0 14px 34px rgba(2,80,120,.4);min-height:52px}
+  .pc-fixed-nav #pc-fixed-close{background:linear-gradient(135deg,#c62828,#8e1414);width:56px;padding:10px 0;font-size:24px}
+  .pc-view-all-btn{width:100%;font:inherit;font-size:25px;font-weight:900;color:#fff;cursor:pointer;border:3px solid #fff;border-radius:22px;padding:18px 14px;margin:0 0 14px;background:linear-gradient(135deg,#ef6c00,#f9a825 60%,#1a9e54);box-shadow:0 18px 40px rgba(239,108,0,.38)}
+  .pc-view-all-btn small{display:block;font-size:16.5px;font-weight:700;margin-top:2px}
+  .pc-v-stage{position:relative;padding:0}
+  .pc-v-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;opacity:.94}
+  .pc-v-nav:hover{transform:translateY(-50%) scale(1.06)}
+  #pc-v-prev{right:8px}#pc-v-next{left:8px}
+  #pc-v-slide-slot{width:100%}
+  .pc-v-slide.pc-imgmode{padding:0}
+  .pc-v-slide.pc-imgmode img{width:100%;height:100%;border-radius:0;background:#042f45}
+  .pc-v-cap{margin:0;padding:8px 14px;font-size:24px}
+  .pc-v-slide img.pc-v-img{max-height:82dvh}
+  .pc-viewer[data-mode="all"] .pc-v-bottom,.pc-viewer[data-mode="all"] .pc-v-nav{display:none}
+  .pc-viewer[data-mode="all"] .pc-v-stage{overflow-y:auto;align-items:flex-start}
+  .pc-v-all.pc-v-full{grid-template-columns:1fr;max-width:none;width:100%;padding:0;gap:0;margin:0}
+  .pc-v-all.pc-v-full .pc-v-card{border:0;border-radius:0;padding:0;background:#042f45;color:#fff;box-shadow:none}
+  .pc-v-all.pc-v-full .pc-v-card img{width:100%;height:calc(100dvh - 150px);min-height:420px;object-fit:contain;border-radius:0;background:#042f45}
+  .pc-v-all.pc-v-full .pc-v-card span{padding:10px 16px 16px;font-size:25px;margin:0}
+  #pc-v-close{font-size:20px;font-weight:900;background:#c62828;color:#fff;border-color:#fff}
+  @media(max-width:640px){.pc-v-top{padding:6px 8px;gap:5px}.pc-v-top .pc-v-title{font-size:17px;min-width:0}.pc-v-controls{gap:4px}.pc-v-btn,.pc-v-mode{font-size:14.5px;padding:5px 10px}#pc-v-speed,#pc-v-zoom-reset,.pc-v-zoomval{display:none}.pc-v-slide{padding:14px 12px;border-radius:0}.pc-v-all.pc-v-full .pc-v-card img{height:calc(100dvh - 150px)}}
 </style>
 
 <button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
@@ -1706,10 +1694,10 @@ function idbTx(store, mode, fn){
     });
   }).catch(function(){ return undefined; });
 }
-function idbPut(store, val){ return idbTx(store, 'readwrite', function(s){ return s.put(val); }); }
-function idbGet(store, key){ return idbTx(store, 'readonly', function(s){ return s.get(key); }); }
-function idbDel(store, key){ return idbTx(store, 'readwrite', function(s){ return s.delete(key); }); }
-function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.getAll(); }).then(function(v){ return v || []; }); }
+function idbPut(store, val){ return idbTx(store, 'readwrite', function(s){ return s.put(val); }).catch(function(){ return undefined; }); }
+function idbGet(store, key){ return idbTx(store, 'readonly', function(s){ return s.get(key); }).catch(function(){ return undefined; }); }
+function idbDel(store, key){ return idbTx(store, 'readwrite', function(s){ return s.delete(key); }).catch(function(){ return undefined; }); }
+function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.getAll(); }).then(function(v){ return v || []; }).catch(function(){ return []; }); }
 function summarizeLocal(item){
   return {id:item.id, committee:item.committee, type:item.type, title:item.title,
     createdAt:item.createdAt, updatedAt:item.updatedAt,
@@ -2002,8 +1990,11 @@ function headHtml(title, sub, buttons, opts){
 
 function buildOverlay(){
   overlay = el('<div class="pc-overlay" role="dialog" aria-modal="true" aria-label="لجان مجلس أولياء الأمور">' +
-    decorHtml() + '<div class="pc-wrap"></div></div>');
+    decorHtml() + '<div class="pc-fixed-nav"><button type="button" id="pc-fixed-back">→ رجوع للجان</button>' +
+    '<button type="button" id="pc-fixed-close" aria-label="إغلاق اللجان">✕</button></div><div class="pc-wrap"></div></div>');
   document.body.appendChild(overlay);
+  overlay.querySelector('#pc-fixed-back').addEventListener('click', showHome);
+  overlay.querySelector('#pc-fixed-close').addEventListener('click', closeSection);
   prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   showHome();
@@ -2206,6 +2197,7 @@ function renderItems(okText){
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
     '<span class="pc-spacer"></span>' +
     '</div>' +
+    '<button type="button" class="pc-view-all-btn" id="pc-view-all">👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small></button>' +
     '<div class="pc-upload-cta">' +
     '<button type="button" class="pc-upload-big" id="pc-new-pres">📽️ رفع PowerPoint / PDF<small>اضغط هنا لاختيار ملف العرض التقديمي</small></button>' +
     '<button type="button" class="pc-upload-big pc-img" id="pc-new-images">🖼️ رفع صور بعناوين<small>اضغط هنا لاختيار صور النشاط</small></button>' +
@@ -2231,6 +2223,7 @@ function renderItems(okText){
     }).join('') + '</div>';
   }
   slot.innerHTML = html;
+  slot.querySelector('#pc-view-all').addEventListener('click', function(){ openAllImages(this); });
   slot.querySelector('#pc-new-pres').addEventListener('click', function(){ showUpload('presentation'); });
   slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload('images'); });
   var clear2 = slot.querySelector('#pc-clear-search2');
@@ -2592,6 +2585,34 @@ function openWork(id, btn){
   });
 }
 
+function openAllImages(btn){
+  var c = state.committee;
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ تحميل كل الصور…'; }
+  var jobs = state.items.map(function(it){
+    return apiFetch('/api/items/' + encodeURIComponent(it.id), {code: savedCode(c.id)})
+      .then(function(d){ return d && d.item; })
+      .catch(function(){ return idbGet('items', it.id).catch(function(){ return null; }); });
+  });
+  Promise.all(jobs).then(function(items){
+    var slides = [];
+    items.forEach(function(item){
+      if(!item || !item.slides) return;
+      cacheItem(item);
+      item.slides.forEach(function(s){
+        if(s.image) slides.push({image:s.image, title:(item.title ? item.title + ' — ' : '') + (s.title || '')});
+      });
+    });
+    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.innerHTML = '👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small>'; }
+    if(!slides.length){
+      var slot = overlay.querySelector('#pc-list-slot');
+      if(slot) slot.insertAdjacentHTML('afterbegin', banner('err','لا توجد صور في أعمال هذه اللجنة بعد.'));
+      return;
+    }
+    showViewer({type:'images', title:'كل صور ' + c.name + ' (' + slides.length + ' صورة)', slides:slides});
+    setMode('all');
+  });
+}
+
 var viewer = {item:null, idx:0, timer:null, speed:4000, zoom:1, panX:0, panY:0, mode:'large'};
 function showViewer(item){
   closeViewer();
@@ -2608,6 +2629,7 @@ function showViewer(item){
             '<button type="button" class="pc-v-mode" data-pc-mode="grid">▦ معرض شبكي</button>' +
             '<button type="button" class="pc-v-mode" data-pc-mode="film">🎞️ شريط فيلمي</button>' +
             '<button type="button" class="pc-v-mode" data-pc-mode="vertical">↕ عمودي</button>' +
+            '<button type="button" class="pc-v-mode" data-pc-mode="all">👁️ عرض الكل</button>' +
           '</div>' +
           '<button type="button" class="pc-v-btn" id="pc-v-auto" aria-pressed="false">▶ تشغيل تلقائي</button>' +
           '<select class="pc-v-speed" id="pc-v-speed" aria-label="سرعة التشغيل التلقائي" title="سرعة التشغيل التلقائي">' +
@@ -2772,7 +2794,7 @@ function setMode(mode){
 }
 function renderAll(slot, vertical){
   var item = viewer.item;
-  slot.innerHTML = '<div class="pc-v-all' + (vertical ? ' pc-v-vert' : '') + '">' +
+  slot.innerHTML = '<div class="pc-v-all' + (viewer.mode === 'all' ? ' pc-v-full' : vertical ? ' pc-v-vert' : '') + '">' +
     item.slides.map(function(s, i){
       var cap = s.title || ((item.type === 'images' ? 'صورة ' : 'شريحة ') + (i+1));
       return '<button type="button" class="pc-v-card' + (i === viewer.idx ? ' pc-on' : '') +
@@ -2792,8 +2814,8 @@ function renderAll(slot, vertical){
 function renderSlide(){
   var item = viewer.item, s = item.slides[viewer.idx], n = item.slides.length;
   var slot = viewerEl.querySelector('#pc-v-slide-slot');
-  if(viewer.mode === 'grid' || viewer.mode === 'vertical'){
-    renderAll(slot, viewer.mode === 'vertical');
+  if(viewer.mode === 'grid' || viewer.mode === 'vertical' || viewer.mode === 'all'){
+    renderAll(slot, viewer.mode !== 'grid');
   } else if(item.type === 'images'){
     slot.innerHTML = '<div class="pc-v-slide pc-imgmode">' +
       (s.image ? '<img loading="lazy" decoding="async" src="' + s.image + '" alt="' + esc(s.title || '') + '">' : '') +
@@ -2868,5 +2890,63 @@ window.PCCommittees = {
 })();
 </script>
 
+<!-- HELP-DRAG-V2: الافتراضي مقفولة أعلى اليمين، والفتح داخل الصفحة فلا يغطي شيئاً -->
+<style>
+#wowFabHome{display:flex;justify-content:flex-start;direction:rtl;padding:8px 12px 2px;max-width:1060px;margin:0 auto}
+#wowFab{position:relative;bottom:auto;inset-inline-end:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:auto;height:38px;border-radius:99px;padding:0 16px;font-size:14px;font-weight:900;animation:none;font-family:inherit}
+#wowFab:active{cursor:grabbing}
+#wowFab .wow-ring{display:none}
+#wowFab.wow-floating{position:fixed;z-index:2147483640}
+#wowPanel{position:relative;bottom:auto;inset-inline-end:auto;width:min(560px,calc(100vw - 24px));margin:10px auto;transform:none;opacity:1;pointer-events:auto;display:none}
+#wowPanel.open{display:block}
+#wowPanel .wow-welcome{font-weight:900;font-size:1.02rem;margin-bottom:8px;color:#76565C}
+#wowClose{position:absolute;top:8px;inset-inline-end:10px;width:32px;height:32px;border-radius:50%;border:none;background:#fff;color:#76565C;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+@media print{#wowClose,#wowFabHome{display:none!important}}
+</style>
+<script>
+(function(){'use strict';
+function init(){var fab=document.getElementById('wowFab'),panel=document.getElementById('wowPanel');if(!fab||!panel)return;
+/* تجاهل أي موضع/حالة محفوظة قديمة: الافتراضي دائماً مقفولة أعلى اليمين */
+try{localStorage.removeItem('parents_help_pos_v2');localStorage.removeItem('parents_help_closed_v1');}catch(e){}
+var wrap=document.getElementById('pc-top-committees-wrap');
+var home=document.createElement('div');home.id='wowFabHome';
+if(wrap&&wrap.parentNode){wrap.parentNode.insertBefore(home,wrap);wrap.parentNode.insertBefore(panel,wrap);}
+home.appendChild(fab);
+var welcome=document.createElement('div');welcome.className='wow-welcome';
+welcome.textContent='🤝 أهلاً بكم في ملف مبادرات مجلس أولياء الأمور!';
+panel.insertBefore(welcome,panel.firstChild);
+var close=document.createElement('button');close.id='wowClose';close.type='button';close.textContent='✕';close.setAttribute('aria-label','إغلاق المساعدة');panel.appendChild(close);
+var isOpen=false,closing=false;
+function render(){fab.innerHTML=isOpen?'✕ إغلاق المساعدة':'🤝 مساعدة';
+ fab.setAttribute('aria-expanded',isOpen?'true':'false');
+ if(isOpen){panel.classList.add('open');}else{panel.classList.remove('open');}}
+function setOpen(o){isOpen=o;closing=!o;render();setTimeout(function(){closing=false;},60);
+ if(o){try{panel.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}}
+close.addEventListener('click',function(e){e.stopPropagation();setOpen(false);});
+/* لا تُغلق اللوحة بالضغط خارجها حتى لا تقفز الصفحة؛ الإغلاق بالزر فقط */
+new MutationObserver(function(){if(isOpen&&!closing&&!panel.classList.contains('open'))panel.classList.add('open');})
+ .observe(panel,{attributes:true,attributeFilter:['class']});
+render(); /* مقفولة افتراضياً */
+function clamp(x,y){var w=fab.offsetWidth,h=fab.offsetHeight;
+ return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4,Math.min(innerHeight-h-4,y))];}
+function place(x,y){var c=clamp(x,y);fab.classList.add('wow-floating');
+ fab.style.left=c[0]+'px';fab.style.top=c[1]+'px';fab.style.right='auto';fab.style.bottom='auto';}
+var drag=null,moved=false;
+fab.addEventListener('pointerdown',function(e){var r=fab.getBoundingClientRect();
+ drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY};moved=false;
+ try{fab.setPointerCapture(e.pointerId);}catch(err){}});
+fab.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;
+ if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>7)moved=true;
+ if(moved)place(e.clientX-drag.dx,e.clientY-drag.dy);});
+function end(){if(!drag)return;drag=null;
+ if(moved){fab.dataset.dragged='1';setTimeout(function(){delete fab.dataset.dragged;},80);}}
+fab.addEventListener('pointerup',end);fab.addEventListener('pointercancel',end);
+fab.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();
+ if(fab.dataset.dragged)return;setOpen(!isOpen);},true);
+addEventListener('resize',function(){if(fab.classList.contains('wow-floating'))place(fab.offsetLeft,fab.offsetTop);});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
+})();
+</script>
 </body>
 </html>

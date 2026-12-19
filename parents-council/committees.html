@@ -342,6 +342,33 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
     .pc-card:hover,.pc-item:hover{transform:none}
     .pc-v-slide{animation:none}
   }
+
+  /* إصلاح 2026-12-19: العرض فوق اللجان + عرض الكل بحجم الشاشة + رجوع ثابت */
+  .pc-viewer{z-index:100050!important}
+  .pc-confirm{z-index:100060!important}
+  .pc-wrap{padding-top:76px}
+  .pc-fixed-nav{position:fixed;top:10px;right:10px;left:10px;z-index:100020;display:flex;justify-content:space-between;pointer-events:none;direction:rtl}
+  .pc-fixed-nav button{pointer-events:auto;font:inherit;font-size:19px;font-weight:900;border:3px solid #fff;border-radius:999px;padding:10px 20px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0277bd,#0c6b78);box-shadow:0 14px 34px rgba(2,80,120,.4);min-height:52px}
+  .pc-fixed-nav #pc-fixed-close{background:linear-gradient(135deg,#c62828,#8e1414);width:56px;padding:10px 0;font-size:24px}
+  .pc-view-all-btn{width:100%;font:inherit;font-size:25px;font-weight:900;color:#fff;cursor:pointer;border:3px solid #fff;border-radius:22px;padding:18px 14px;margin:0 0 14px;background:linear-gradient(135deg,#ef6c00,#f9a825 60%,#1a9e54);box-shadow:0 18px 40px rgba(239,108,0,.38)}
+  .pc-view-all-btn small{display:block;font-size:16.5px;font-weight:700;margin-top:2px}
+  .pc-v-stage{position:relative;padding:0}
+  .pc-v-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;opacity:.94}
+  .pc-v-nav:hover{transform:translateY(-50%) scale(1.06)}
+  #pc-v-prev{right:8px}#pc-v-next{left:8px}
+  #pc-v-slide-slot{width:100%}
+  .pc-v-slide.pc-imgmode{padding:0}
+  .pc-v-slide.pc-imgmode img{width:100%;height:100%;border-radius:0;background:#042f45}
+  .pc-v-cap{margin:0;padding:8px 14px;font-size:24px}
+  .pc-v-slide img.pc-v-img{max-height:82dvh}
+  .pc-viewer[data-mode="all"] .pc-v-bottom,.pc-viewer[data-mode="all"] .pc-v-nav{display:none}
+  .pc-viewer[data-mode="all"] .pc-v-stage{overflow-y:auto;align-items:flex-start}
+  .pc-v-all.pc-v-full{grid-template-columns:1fr;max-width:none;width:100%;padding:0;gap:0;margin:0}
+  .pc-v-all.pc-v-full .pc-v-card{border:0;border-radius:0;padding:0;background:#042f45;color:#fff;box-shadow:none}
+  .pc-v-all.pc-v-full .pc-v-card img{width:100%;height:calc(100dvh - 150px);min-height:420px;object-fit:contain;border-radius:0;background:#042f45}
+  .pc-v-all.pc-v-full .pc-v-card span{padding:10px 16px 16px;font-size:25px;margin:0}
+  #pc-v-close{font-size:20px;font-weight:900;background:#c62828;color:#fff;border-color:#fff}
+  @media(max-width:640px){.pc-v-top{padding:6px 8px;gap:5px}.pc-v-top .pc-v-title{font-size:17px;min-width:0}.pc-v-controls{gap:4px}.pc-v-btn,.pc-v-mode{font-size:14.5px;padding:5px 10px}#pc-v-speed,#pc-v-zoom-reset,.pc-v-zoomval{display:none}.pc-v-slide{padding:14px 12px;border-radius:0}.pc-v-all.pc-v-full .pc-v-card img{height:calc(100dvh - 150px)}}
 </style>
 
 <button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
@@ -546,10 +573,10 @@ function idbTx(store, mode, fn){
     });
   }).catch(function(){ return undefined; });
 }
-function idbPut(store, val){ return idbTx(store, 'readwrite', function(s){ return s.put(val); }); }
-function idbGet(store, key){ return idbTx(store, 'readonly', function(s){ return s.get(key); }); }
-function idbDel(store, key){ return idbTx(store, 'readwrite', function(s){ return s.delete(key); }); }
-function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.getAll(); }).then(function(v){ return v || []; }); }
+function idbPut(store, val){ return idbTx(store, 'readwrite', function(s){ return s.put(val); }).catch(function(){ return undefined; }); }
+function idbGet(store, key){ return idbTx(store, 'readonly', function(s){ return s.get(key); }).catch(function(){ return undefined; }); }
+function idbDel(store, key){ return idbTx(store, 'readwrite', function(s){ return s.delete(key); }).catch(function(){ return undefined; }); }
+function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.getAll(); }).then(function(v){ return v || []; }).catch(function(){ return []; }); }
 function summarizeLocal(item){
   return {id:item.id, committee:item.committee, type:item.type, title:item.title,
     createdAt:item.createdAt, updatedAt:item.updatedAt,
@@ -842,8 +869,11 @@ function headHtml(title, sub, buttons, opts){
 
 function buildOverlay(){
   overlay = el('<div class="pc-overlay" role="dialog" aria-modal="true" aria-label="لجان مجلس أولياء الأمور">' +
-    decorHtml() + '<div class="pc-wrap"></div></div>');
+    decorHtml() + '<div class="pc-fixed-nav"><button type="button" id="pc-fixed-back">→ رجوع للجان</button>' +
+    '<button type="button" id="pc-fixed-close" aria-label="إغلاق اللجان">✕</button></div><div class="pc-wrap"></div></div>');
   document.body.appendChild(overlay);
+  overlay.querySelector('#pc-fixed-back').addEventListener('click', showHome);
+  overlay.querySelector('#pc-fixed-close').addEventListener('click', closeSection);
   prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   showHome();
@@ -1046,6 +1076,7 @@ function renderItems(okText){
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
     '<span class="pc-spacer"></span>' +
     '</div>' +
+    '<button type="button" class="pc-view-all-btn" id="pc-view-all">👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small></button>' +
     '<div class="pc-upload-cta">' +
     '<button type="button" class="pc-upload-big" id="pc-new-pres">📽️ رفع PowerPoint / PDF<small>اضغط هنا لاختيار ملف العرض التقديمي</small></button>' +
     '<button type="button" class="pc-upload-big pc-img" id="pc-new-images">🖼️ رفع صور بعناوين<small>اضغط هنا لاختيار صور النشاط</small></button>' +
@@ -1071,6 +1102,7 @@ function renderItems(okText){
     }).join('') + '</div>';
   }
   slot.innerHTML = html;
+  slot.querySelector('#pc-view-all').addEventListener('click', function(){ openAllImages(this); });
   slot.querySelector('#pc-new-pres').addEventListener('click', function(){ showUpload('presentation'); });
   slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload('images'); });
   var clear2 = slot.querySelector('#pc-clear-search2');
@@ -1432,6 +1464,34 @@ function openWork(id, btn){
   });
 }
 
+function openAllImages(btn){
+  var c = state.committee;
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ تحميل كل الصور…'; }
+  var jobs = state.items.map(function(it){
+    return apiFetch('/api/items/' + encodeURIComponent(it.id), {code: savedCode(c.id)})
+      .then(function(d){ return d && d.item; })
+      .catch(function(){ return idbGet('items', it.id).catch(function(){ return null; }); });
+  });
+  Promise.all(jobs).then(function(items){
+    var slides = [];
+    items.forEach(function(item){
+      if(!item || !item.slides) return;
+      cacheItem(item);
+      item.slides.forEach(function(s){
+        if(s.image) slides.push({image:s.image, title:(item.title ? item.title + ' — ' : '') + (s.title || '')});
+      });
+    });
+    if(btn && document.body.contains(btn)){ btn.disabled = false; btn.innerHTML = '👁️ عرض الكل<small>كل صور هذه اللجنة بحجم الشاشة، صورة تحت صورة</small>'; }
+    if(!slides.length){
+      var slot = overlay.querySelector('#pc-list-slot');
+      if(slot) slot.insertAdjacentHTML('afterbegin', banner('err','لا توجد صور في أعمال هذه اللجنة بعد.'));
+      return;
+    }
+    showViewer({type:'images', title:'كل صور ' + c.name + ' (' + slides.length + ' صورة)', slides:slides});
+    setMode('all');
+  });
+}
+
 var viewer = {item:null, idx:0, timer:null, speed:4000, zoom:1, panX:0, panY:0, mode:'large'};
 function showViewer(item){
   closeViewer();
@@ -1448,6 +1508,7 @@ function showViewer(item){
             '<button type="button" class="pc-v-mode" data-pc-mode="grid">▦ معرض شبكي</button>' +
             '<button type="button" class="pc-v-mode" data-pc-mode="film">🎞️ شريط فيلمي</button>' +
             '<button type="button" class="pc-v-mode" data-pc-mode="vertical">↕ عمودي</button>' +
+            '<button type="button" class="pc-v-mode" data-pc-mode="all">👁️ عرض الكل</button>' +
           '</div>' +
           '<button type="button" class="pc-v-btn" id="pc-v-auto" aria-pressed="false">▶ تشغيل تلقائي</button>' +
           '<select class="pc-v-speed" id="pc-v-speed" aria-label="سرعة التشغيل التلقائي" title="سرعة التشغيل التلقائي">' +
@@ -1612,7 +1673,7 @@ function setMode(mode){
 }
 function renderAll(slot, vertical){
   var item = viewer.item;
-  slot.innerHTML = '<div class="pc-v-all' + (vertical ? ' pc-v-vert' : '') + '">' +
+  slot.innerHTML = '<div class="pc-v-all' + (viewer.mode === 'all' ? ' pc-v-full' : vertical ? ' pc-v-vert' : '') + '">' +
     item.slides.map(function(s, i){
       var cap = s.title || ((item.type === 'images' ? 'صورة ' : 'شريحة ') + (i+1));
       return '<button type="button" class="pc-v-card' + (i === viewer.idx ? ' pc-on' : '') +
@@ -1632,8 +1693,8 @@ function renderAll(slot, vertical){
 function renderSlide(){
   var item = viewer.item, s = item.slides[viewer.idx], n = item.slides.length;
   var slot = viewerEl.querySelector('#pc-v-slide-slot');
-  if(viewer.mode === 'grid' || viewer.mode === 'vertical'){
-    renderAll(slot, viewer.mode === 'vertical');
+  if(viewer.mode === 'grid' || viewer.mode === 'vertical' || viewer.mode === 'all'){
+    renderAll(slot, viewer.mode !== 'grid');
   } else if(item.type === 'images'){
     slot.innerHTML = '<div class="pc-v-slide pc-imgmode">' +
       (s.image ? '<img src="' + s.image + '" alt="' + esc(s.title || '') + '">' : '') +
