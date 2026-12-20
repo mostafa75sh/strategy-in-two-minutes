@@ -877,42 +877,77 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
   @media(max-width:640px){.pc-act{align-items:flex-start}.pc-act img{width:52px;height:44px}
     .pc-act-btns{max-width:118px}.pc-rep-mini{grid-template-columns:repeat(3,1fr)}}
   .pc-dash .pc-tabs{flex-wrap:wrap}.pc-dash .pc-tab{flex:1 1 42%;min-width:0}
-  /* ===== طباعة الاختصاصات والأعضاء A4 ===== */
+  /* ===== تقارير الطباعة A4 — استايل هادئ احترافي (بطاقات بيضاء، أرقام ضخمة، رسوم واضحة) ===== */
   #pc-print-area{display:none}
   @media print{
-    @page{size:A4;margin:14mm 12mm}
-    body{background:#fff!important}body>*{display:none!important}
-    #pc-print-area{display:block!important;direction:rtl;text-align:right;color:#111;
-      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12.5pt;line-height:1.65;background:#fff}
-    #pc-print-area .pp-head{text-align:center;border-bottom:3px solid #0277bd;padding-bottom:10px;margin-bottom:14px}
-    #pc-print-area .pp-head img{width:54px;height:54px;object-fit:contain}
-    #pc-print-area h1{font-size:19pt;margin:4px 0 2px;color:#01579b}
-    #pc-print-area h2{font-size:15.5pt;margin:2px 0;color:#0277bd}
-    #pc-print-area .pp-meta{font-size:13pt;color:#333}
-    #pc-print-area h3{font-size:15.5pt;color:#01579b;margin:16px 0 6px}
-    #pc-print-area ol{margin:0;padding-right:24px}
-    #pc-print-area li{margin-bottom:5px;text-align:right}
-    #pc-print-area table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5pt}
-    #pc-print-area th,#pc-print-area td{border:1px solid #7fb8d8;padding:7px 10px;text-align:right}
-    #pc-print-area th{background:#e1f2fb}
-    #pc-print-area .pp-foot{margin-top:22px;font-size:14pt}
-    #pc-print-area .pp-task{border:1px solid #7fb8d8;border-radius:8px;padding:8px 12px;margin:0 0 10px;page-break-inside:avoid}
-    #pc-print-area .pp-task h4{margin:0 0 4px;font-size:14pt;color:#01579b}
-    #pc-print-area .pp-ev{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
-    #pc-print-area .pp-ev img{width:110px;height:82px;object-fit:cover;border-radius:6px}
-    #pc-print-area .pp-cover{text-align:center;padding:26mm 0 10mm;page-break-after:always}
-    #pc-print-area .pp-cover img{width:110px;height:110px;object-fit:contain}
-    #pc-print-area .pp-cover h1{font-size:26pt}
-    #pc-print-area .pp-cover h2{font-size:19pt}
+    @page{size:A4;margin:12mm 11mm 15mm;
+      @bottom-center{content:"مجلس أولياء الأمور — مدرسة حمزة بن عبد المطلب للبنين — صفحة " counter(page) " من " counter(pages);
+      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#5b7683}}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#eef6fa!important}body>*{display:none!important}
+    #pc-print-area{display:block!important;direction:rtl;text-align:right;color:#14313d;
+      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:14pt;line-height:1.75;background:#eef6fa}
+    #pc-print-area .pp-head{background:#fff;border:1.5px solid #cfe8f5;border-top:6px solid #0277bd;
+      border-radius:16px;box-shadow:0 3px 10px rgba(1,87,155,.13);padding:14px 18px 12px;margin-bottom:14px;
+      page-break-inside:avoid}
+    #pc-print-area .pp-logos{display:flex;justify-content:space-between;align-items:center}
+    #pc-print-area .pp-logos img{width:64px;height:64px;object-fit:contain}
+    #pc-print-area .pp-head h1,#pc-print-area .pp-cover h1{font-size:21pt;margin:2px 0;color:#01579b;text-align:center}
+    #pc-print-area .pp-head h2,#pc-print-area .pp-cover h2{font-size:17pt;margin:2px 0;color:#0277bd;text-align:center}
+    #pc-print-area .pp-meta{font-size:13.5pt;color:#3d5a66;text-align:center;margin:3px 0}
+    #pc-print-area h3{font-size:16.5pt;color:#01579b;margin:18px 0 8px;page-break-after:avoid;
+      border-right:6px solid #29b6f6;padding-right:10px}
+    #pc-print-area ol{margin:0;padding-right:26px}
+    #pc-print-area li{margin-bottom:6px;text-align:right;page-break-inside:avoid}
+    #pc-print-area p{margin:5px 0}
+    #pc-print-area .pp-card{background:#fff;border:1.5px solid #d7ecf7;border-radius:16px;
+      box-shadow:0 3px 10px rgba(1,87,155,.10);padding:14px 18px;margin:0 0 14px;page-break-inside:avoid}
+    #pc-print-area table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;
+      font-size:13pt;background:#fff;border:1.5px solid #b9ddef;border-radius:14px;overflow:hidden;
+      box-shadow:0 3px 10px rgba(1,87,155,.10);page-break-inside:avoid}
+    #pc-print-area thead{display:table-header-group}
+    #pc-print-area tr{page-break-inside:avoid}
+    #pc-print-area th,#pc-print-area td{border-bottom:1px solid #d7ecf7;padding:9px 12px;text-align:right;line-height:1.6}
+    #pc-print-area th{background:linear-gradient(180deg,#039be5,#0277bd);color:#fff;font-size:13.5pt}
+    #pc-print-area tbody tr:nth-child(even) td{background:#f2faff}
+    #pc-print-area .pp-foot{margin-top:22px;font-size:14.5pt;background:#fff;border:1.5px solid #d7ecf7;
+      border-radius:14px;padding:12px 18px;page-break-inside:avoid}
+    #pc-print-area .pp-task{background:#fff;border:1.5px solid #d7ecf7;border-right:7px solid #29b6f6;
+      border-radius:16px;box-shadow:0 3px 10px rgba(1,87,155,.10);padding:13px 18px;margin:0 0 13px;page-break-inside:avoid}
+    #pc-print-area .pp-task h4{margin:0 0 5px;font-size:15pt;color:#01579b;page-break-after:avoid}
+    #pc-print-area .pp-ev{display:flex;gap:10px;align-items:flex-start;margin:7px 0;page-break-inside:avoid}
+    #pc-print-area .pp-ev img{width:118px;height:88px;object-fit:cover;border-radius:10px}
+    #pc-print-area .pp-cover{background:#fff;border:1.5px solid #cfe8f5;border-top:8px solid #0277bd;border-radius:20px;
+      box-shadow:0 4px 14px rgba(1,87,155,.15);text-align:center;padding:20mm 14mm 14mm;page-break-after:always;page-break-inside:avoid}
+    #pc-print-area .pp-cover .pp-logos img{width:92px;height:92px}
+    #pc-print-area .pp-cover h1{font-size:27pt}
+    #pc-print-area .pp-cover h2{font-size:20pt}
     #pc-print-area .pp-comm{page-break-before:always}
     #pc-print-area .pp-comm.first{page-break-before:auto}
-    #pc-print-area .pp-kpis{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5pt}
-    #pc-print-area .pp-kpis td{border:1px solid #7fb8d8;background:#f2faff;text-align:center;padding:6px 4px}
-    #pc-print-area .pp-kpis b{display:block;font-size:17pt;color:#01579b}
-    #pc-print-area .pp-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
-    #pc-print-area .pp-thumbs img{width:74px;height:56px;object-fit:cover;border-radius:5px}
-    @page{margin:14mm 12mm 16mm;@bottom-center{content:"مجلس أولياء الأمور — تقرير المدير — صفحة " counter(page) " من " counter(pages);
-      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:10pt;color:#47626d}}
+    #pc-print-area .pp-kpirow{display:flex;gap:10px;margin:10px 0 14px;page-break-inside:avoid}
+    #pc-print-area .pp-kpi{flex:1;background:#fff;border:1.5px solid #d7ecf7;border-top:6px solid #29b6f6;
+      border-radius:16px;box-shadow:0 3px 10px rgba(1,87,155,.12);text-align:center;padding:12px 6px 10px}
+    #pc-print-area .pp-kpi b{display:block;font-size:26pt;line-height:1.15;color:#01579b}
+    #pc-print-area .pp-kpi span{font-size:12.5pt;color:#3d5a66;font-weight:700}
+    #pc-print-area .pp-kpis{width:100%;border-collapse:separate;border-spacing:8px;margin:4px 0;font-size:12.5pt;
+      background:transparent;border:0;box-shadow:none}
+    #pc-print-area .pp-kpis td{border:1.5px solid #d7ecf7;border-top:6px solid #29b6f6;border-radius:16px;
+      background:#fff;text-align:center;padding:12px 6px;box-shadow:0 3px 10px rgba(1,87,155,.12)}
+    #pc-print-area .pp-kpis b{display:block;font-size:24pt;line-height:1.15;color:#01579b}
+    #pc-print-area .pp-bars{background:#fff;border:1.5px solid #d7ecf7;border-radius:16px;
+      box-shadow:0 3px 10px rgba(1,87,155,.10);padding:16px 20px 8px;margin:0 0 14px;page-break-inside:avoid}
+    #pc-print-area .pp-bar-row{display:flex;align-items:center;gap:12px;margin:0 0 13px}
+    #pc-print-area .pp-bar-name{width:150px;font-size:13pt;font-weight:800;color:#14313d;text-align:right}
+    #pc-print-area .pp-bar-track{flex:1;height:30px;background:#e6f3fa;border-radius:9px;position:relative}
+    #pc-print-area .pp-bar-fill{height:30px;border-radius:9px;min-width:44px;
+      box-shadow:inset 0 -7px 0 rgba(0,0,0,.16),inset 0 6px 0 rgba(255,255,255,.35)}
+    #pc-print-area .pp-bar-val{width:64px;font-size:16pt;font-weight:900;color:#01579b}
+    #pc-print-area .pp-donutwrap{display:flex;align-items:center;gap:22px;background:#fff;border:1.5px solid #d7ecf7;
+      border-radius:16px;box-shadow:0 3px 10px rgba(1,87,155,.10);padding:14px 22px;margin:0 0 14px;page-break-inside:avoid}
+    #pc-print-area .pp-donutwrap .pp-donut-txt{font-size:14.5pt}
+    #pc-print-area .pp-donutwrap .pp-donut-txt b{font-size:24pt;color:#01579b}
+    #pc-print-area .pp-thumbs{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}
+    #pc-print-area .pp-thumbs img{width:82px;height:62px;object-fit:cover;border-radius:9px}
   }
 </style>
 
@@ -1841,6 +1876,39 @@ function saveMembers(slot){
       : 'حُفظ الأعضاء على هذا الجهاز، وسيُرفعون للخادم عند أول اتصال ناجح.');
   });
 }
+
+/* ===== مساعدات تقارير الطباعة: ترويسة بالشعارين وبطاقات ورسوم ===== */
+function ppYear(){ return '<span style="display:inline-flex;direction:ltr;gap:2px"><span>م</span><span>2027</span><span>/</span><span>2026</span></span>'; }
+function ppHead(title, sub){
+  return '<div class="pp-head"><div class="pp-logos"><img src="assets/school-logo.webp" alt="">' +
+    '<img src="assets/vision-logo.webp" alt=""></div>' +
+    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1><h2>مجلس أولياء الأمور — ' + title + '</h2>' +
+    '<p class="pp-meta">' + sub + '</p></div>';
+}
+function ppKpiRow(cards){
+  return '<div class="pp-kpirow">' + cards.map(function(cd){
+    return '<div class="pp-kpi" style="border-top-color:' + cd[2] + '"><b style="color:' + cd[2] + '">' +
+      cd[0] + '</b><span>' + cd[1] + '</span></div>';
+  }).join('') + '</div>';
+}
+function ppBars(title, rows){
+  var max = Math.max.apply(null, rows.map(function(r){ return r[1]; }).concat([1]));
+  return '<h3>' + title + '</h3><div class="pp-bars">' + rows.map(function(r){
+    var w = r[1] ? Math.max(9, Math.round(r[1] / max * 100)) : 0;
+    return '<div class="pp-bar-row"><div class="pp-bar-name">' + esc(r[0]) + '</div>' +
+      '<div class="pp-bar-track"><div class="pp-bar-fill" style="width:' + w + '%;' + (r[1] ? '' : 'min-width:0;') + 'background:' + r[2] + '"></div></div>' +
+      '<div class="pp-bar-val">' + r[1] + '</div></div>';
+  }).join('') + '</div>';
+}
+function ppDonut(pct, label, sub){
+  var r = 52, c = 2 * Math.PI * r, on = c * Math.max(0, Math.min(100, pct)) / 100;
+  return '<div class="pp-donutwrap"><svg width="140" height="140" viewBox="0 0 140 140">' +
+    '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#e6f3fa" stroke-width="17"/>' +
+    '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#1a9e54" stroke-width="17" stroke-linecap="round" ' +
+    'stroke-dasharray="' + on.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 70 70)"/>' +
+    '<text x="70" y="80" text-anchor="middle" font-size="30" font-weight="900" fill="#01579b">' + pct + '٪</text></svg>' +
+    '<div class="pp-donut-txt"><b>' + label + '</b><br>' + sub + '</div></div>';
+}
 function printCompetencies(opts){
   opts = opts || {};
   var c = state.committee, comp = compOf(c.id);
@@ -1848,11 +1916,8 @@ function printCompetencies(opts){
   var area = document.getElementById('pc-print-area');
   if(!area){ area = document.createElement('div'); area.id = 'pc-print-area'; document.body.appendChild(area); }
   area.innerHTML =
-    '<div class="pp-head"><img src="assets/school-logo.webp" alt="">' +
-    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
-    '<h2>مجلس أولياء الأمور — ' + esc(comp.officialName) + '</h2>' +
-    '<p class="pp-meta">اختصاصات اللجنة وأعضاؤها — العام الدراسي: ' +
-    '<span style="display:inline-flex;direction:rtl;gap:2px"><span>2026</span><span>/</span><span>2027</span><span>م</span></span></p></div>' +
+    ppHead(esc(comp.officialName), 'اختصاصات اللجنة وأعضاؤها — العام الدراسي: ' + ppYear()) +
+    ppKpiRow([[comp.tasks.length,'اختصاصات اللجنة','#0277bd'],[members.length,'أعضاء اللجنة','#00838f'],[esc(SCHOOL_PRINCIPAL),'مدير المدرسة','#1a9e54']]) +
     (opts.scope === 'members' || opts.summaryOnly ? '' :
       '<h3>مهام اللجنة</h3><ol>' + comp.tasks.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>') +
     (opts.scope === 'tasks' || opts.summaryOnly ? '' :
@@ -2644,11 +2709,11 @@ function ppKpis(x){
 }
 function ppMembers(x){
   return '<h3>👥 أعضاء ' + esc(x.c.name) + ' (' + x.members.length + ')</h3>' +
-    '<table><tr><th>الاسم</th><th>الوظيفة</th><th>الدور في اللجنة</th></tr>' +
+    '<table><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الدور في اللجنة</th></tr></thead><tbody>' +
     x.members.map(function(mb){
       return '<tr><td>' + esc(mb.name) + '</td><td>' + esc(mb.job || '') +
         '</td><td>' + esc(mb.role || '') + '</td></tr>';
-    }).join('') + '</table>';
+    }).join('') + '</tbody></table>';
 }
 function ppTasks(x, withIdeas, withImages){
   return '<h3>🎯 اختصاصات ' + esc(x.c.name) + ' — منفذ ' + x.doneTasks + '/' + x.tasks.length + '</h3>' +
@@ -2690,16 +2755,14 @@ function printPrincipalReport(scope, cid, opts){
   var year = '<span style="display:inline-flex;direction:rtl;gap:2px"><span>2026</span><span>/</span><span>2027</span><span>م</span></span>';
   var titles = { all:'تقرير المدير الكامل', summary:'ملخص تقرير المدير', members:'أعضاء اللجان',
     tasks:'اختصاصات اللجان', ideas:'الأفكار المقترحة ودلائل التنفيذ', committee:'تقرير لجنة' };
-  var head = '<div class="pp-head"><img src="assets/school-logo.webp" alt="">' +
-    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
-    '<h2>مجلس أولياء الأمور — ' + (titles[scope] || titles.all) +
-    (cid && comms[0] ? ': ' + esc(comms[0].c.name) : '') + '</h2>' +
-    '<p class="pp-meta">العام الدراسي: ' + year + ' — مدير المدرسة: ' + esc(SCHOOL_PRINCIPAL) + '</p></div>';
+  var head = ppHead((titles[scope] || titles.all) + (cid && comms[0] ? ': ' + esc(comms[0].c.name) : ''),
+    'العام الدراسي: ' + ppYear() + ' — مدير المدرسة: ' + esc(SCHOOL_PRINCIPAL));
   var cover = scope === 'all'
-    ? '<div class="pp-cover"><img src="assets/school-logo.webp" alt="">' +
+    ? '<div class="pp-cover"><div class="pp-logos"><img src="assets/school-logo.webp" alt="">' +
+      '<img src="assets/vision-logo.webp" alt=""></div>' +
       '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
       '<h2>مجلس أولياء الأمور — تقرير المدير الكامل</h2>' +
-      '<p class="pp-meta">العام الدراسي: ' + year + '</p>' +
+      '<p class="pp-meta">العام الدراسي: ' + ppYear() + '</p>' +
       '<p class="pp-meta">أعضاء اللجان والاختصاصات والأفكار المقترحة وحالة التنفيذ ودلائلها</p>' +
       '<p class="pp-meta">مدير المدرسة: <b>' + esc(SCHOOL_PRINCIPAL) + '</b></p></div>' : '';
   var summary = (scope === 'all' || scope === 'summary')
@@ -2709,12 +2772,15 @@ function printPrincipalReport(scope, cid, opts){
       '<td><b>' + m.doneIdeas + '/' + m.totalIdeas + '</b>أفكار منفذة</td>' +
       '<td><b>' + m.evidenceWorks + '</b>أعمال كدلائل</td>' +
       '<td><b>' + m.totalWorks + ' / ' + m.totalImages + '</b>أعمال / صور</td></tr></table>' +
-      '<table><tr><th>اللجنة</th><th>الأعضاء</th><th>الاختصاصات المنفذة</th><th>الأفكار المنفذة</th><th>الدلائل</th><th>الأعمال/الصور</th></tr>' +
+      ppDonut(m.totalTasks ? Math.round(m.doneTasks / m.totalTasks * 100) : 0, 'تغطية اختصاصات المجلس',
+        'منفذ ' + m.doneTasks + ' من ' + m.totalTasks + ' اختصاصاً — والباقي 🌱 في الخطة القادمة بأفكار جاهزة') +
+      ppBars('📊 أعمال اللجان', m.comms.map(function(x){ return [x.c.name, x.items.length, x.c.color]; })) +
+      '<table><thead><tr><th>اللجنة</th><th>الأعضاء</th><th>الاختصاصات المنفذة</th><th>الأفكار المنفذة</th><th>الدلائل</th><th>الأعمال/الصور</th></tr></thead><tbody>' +
       m.comms.map(function(x){
         return '<tr><td>' + esc(x.c.name) + '</td><td>' + x.members.length + '</td><td>' +
           x.doneTasks + '/' + x.tasks.length + '</td><td>' + x.doneIdeas + '/' + x.totalIdeas +
           '</td><td>' + x.evidenceWorks + '</td><td>' + x.items.length + ' / ' + x.images + '</td></tr>';
-      }).join('') + '</table>' : '';
+      }).join('') + '</tbody></table>' : '';
   var body = scope === 'summary' ? '' : comms.map(function(x, xi){
     var inner = '';
     if(scope === 'all' || scope === 'committee') inner = ppKpis(x) + ppMembers(x) + ppTasks(x, true, opts.images);
@@ -2934,12 +3000,12 @@ function printDashboard(opts){
   var area = document.getElementById('pc-print-area');
   if(!area){ area = document.createElement('div'); area.id = 'pc-print-area'; document.body.appendChild(area); }
   area.innerHTML =
-    '<div class="pp-head"><img src="assets/school-logo.webp" alt="">' +
-    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
-    '<h2>مجلس أولياء الأمور — ' + (single ? 'تحليل ' + esc(state.committee.name) : 'لوحة تحليل المجلس') + '</h2>' +
-    '<p class="pp-meta">العام الدراسي: <span style="display:inline-flex;direction:rtl;gap:2px"><span>2026</span><span>/</span><span>2027</span><span>م</span></span>' +
-    ' — إجمالي الأعمال: ' + a.totWorks + ' — الصور: ' + a.totImages +
-    ' — تغطية الاختصاصات: ' + a.coverage + '٪ — 🌱 اختصاصات قادمة: ' + a.neglectedTotal + '</p></div>' +
+    ppHead(single ? 'تحليل ' + esc(state.committee.name) : 'لوحة تحليل المجلس',
+      'العام الدراسي: ' + ppYear()) +
+    ppKpiRow([[a.totWorks,'إجمالي الأعمال','#0277bd'],[a.totImages,'إجمالي الصور','#00838f'],
+      [a.coverage + '٪','تغطية الاختصاصات','#1a9e54'],[a.neglectedTotal,'🌱 اختصاصات قادمة','#ef6c00']]) +
+    ppDonut(a.coverage, 'تغطية اختصاصات المجلس', 'والباقي 🌱 في الخطة القادمة بأفكار جاهزة للتنفيذ') +
+    ppBars('📊 أعمال اللجان', a.ranked.map(function(x){ return [x.c.name, x.works, x.c.color]; })) +
     '<h3>اللجان بالأرقام</h3><table><thead><tr><th>الترتيب</th><th>اللجنة</th><th>أعمال</th><th>صور</th>' +
     '<th>مساهمة</th><th>تغطية الاختصاصات</th><th>آخر نشاط</th><th>🌱 اختصاصات قادمة</th></tr></thead><tbody>' +
     a.ranked.map(function(x){
