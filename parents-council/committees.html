@@ -643,6 +643,62 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
     .pc-v-slide.pc-imgmode.pc-entering .pc-v-caption,.pc-v-slide.pc-imgmode.pc-leaving img,
     .pc-v-slide.pc-imgmode.pc-leaving .pc-v-caption{animation:none}
   }
+
+  /* ===== اختصاصات اللجنة وأعضاؤها ===== */
+  .pc-comp{background:#fff;border:2px solid #b3e0f7;border-radius:28px;padding:6px 22px 20px;margin:0 0 20px;
+    box-shadow:0 18px 40px rgba(2,119,189,.14);text-align:right}
+  .pc-comp>summary{cursor:pointer;list-style:none;font-family:'Kufi','SansAr',sans-serif;font-size:25px;
+    font-weight:900;color:#01579b;padding:16px 2px 8px}
+  .pc-comp>summary::-webkit-details-marker{display:none}
+  .pc-comp>summary::after{content:"▾";float:left;color:#039be5;font-size:24px}
+  .pc-comp:not([open])>summary::after{content:"▸"}
+  .pc-comp-sub{margin:0 0 10px;color:#47626d;font-size:17px}
+  .pc-comp h4{font-family:'Kufi','SansAr',sans-serif;color:#0277bd;font-size:21px;margin:18px 0 8px}
+  .pc-comp-tasks{margin:0;padding:0;list-style:none;counter-reset:pctask}
+  .pc-comp-tasks li{counter-increment:pctask;position:relative;padding:9px 52px 9px 10px;margin:0 0 8px;
+    background:linear-gradient(180deg,#f2faff,#e8f6fd);border:1px solid #d6eefb;border-radius:16px;
+    font-size:18.5px;line-height:1.8;text-align:right}
+  .pc-comp-tasks li::before{content:counter(pctask);position:absolute;right:10px;top:9px;width:32px;height:32px;
+    border-radius:50%;background:linear-gradient(135deg,#0288d1,#039be5);color:#fff;font-weight:900;
+    display:grid;place-items:center;font-size:17px}
+  .pc-comp-idea{display:block;margin-top:4px;color:#1a7a45;font-size:16.5px;font-weight:700}
+  .pc-members-wrap{overflow-x:auto;border:1px solid #cdeaf9;border-radius:16px}
+  table.pc-members{width:100%;border-collapse:collapse;font-size:18px;background:#fff}
+  table.pc-members th{background:linear-gradient(180deg,#0288d1,#0277bd);color:#fff;padding:11px 12px;
+    text-align:right;font-family:'Kufi','SansAr',sans-serif;white-space:nowrap}
+  table.pc-members td{padding:10px 12px;border-top:1px solid #e3f2fa;text-align:right;vertical-align:top}
+  table.pc-members tr:nth-child(even) td{background:#f4fbff}
+  .pc-role-badge{display:inline-block;background:#e1f5fe;color:#01579b;border:1.5px solid #81d4fa;
+    border-radius:999px;padding:1px 12px;font-weight:800;white-space:nowrap}
+  .pc-comp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .pc-comp-chip{display:inline-block;background:#e8f7ee;color:#146c3c;border:1.5px solid #9adbb5;
+    border-radius:999px;padding:2px 14px;font-size:15.5px;font-weight:800;margin-top:6px;line-height:1.7}
+  .pc-member-edit{display:grid;grid-template-columns:1.4fr 1.2fr .8fr auto;gap:8px;margin-bottom:8px;align-items:center}
+  .pc-member-edit input{font:inherit;font-size:17px;padding:9px 12px;border:2px solid #a8d8ef;border-radius:12px;
+    width:100%;text-align:right;background:#fff;color:#14313f}
+  @media(max-width:640px){.pc-member-edit{grid-template-columns:1fr 1fr}.pc-comp{padding:4px 14px 16px}
+    .pc-comp>summary{font-size:22px}table.pc-members{font-size:16.5px}}
+  select.pc-input{appearance:auto;background:#fff}
+  /* ===== طباعة الاختصاصات والأعضاء A4 ===== */
+  #pc-print-area{display:none}
+  @media print{
+    @page{size:A4;margin:14mm 12mm}
+    body{background:#fff!important}body>*{display:none!important}
+    #pc-print-area{display:block!important;direction:rtl;text-align:right;color:#111;
+      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12.5pt;line-height:1.65;background:#fff}
+    #pc-print-area .pp-head{text-align:center;border-bottom:3px solid #0277bd;padding-bottom:10px;margin-bottom:14px}
+    #pc-print-area .pp-head img{width:54px;height:54px;object-fit:contain}
+    #pc-print-area h1{font-size:19pt;margin:4px 0 2px;color:#01579b}
+    #pc-print-area h2{font-size:15.5pt;margin:2px 0;color:#0277bd}
+    #pc-print-area .pp-meta{font-size:13pt;color:#333}
+    #pc-print-area h3{font-size:15.5pt;color:#01579b;margin:16px 0 6px}
+    #pc-print-area ol{margin:0;padding-right:24px}
+    #pc-print-area li{margin-bottom:5px;text-align:right}
+    #pc-print-area table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5pt}
+    #pc-print-area th,#pc-print-area td{border:1px solid #7fb8d8;padding:7px 10px;text-align:right}
+    #pc-print-area th{background:#e1f2fb}
+    #pc-print-area .pp-foot{margin-top:22px;font-size:14pt}
+  }
 </style>
 
 <button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
@@ -881,7 +937,7 @@ function idbAll(store){ return idbTx(store, 'readonly', function(s){ return s.ge
 function summarizeLocal(item){
   return {id:item.id, committee:item.committee, type:'images', title:item.title,
     createdAt:item.createdAt, updatedAt:item.updatedAt,
-    slideCount:(item.slides||[]).length, pending:!!item.pending};
+    slideCount:(item.slides||[]).length, pending:!!item.pending, competency:item.competency||null};
 }
 function cacheItem(item){ if(item && item.id){ item.type='images'; return idbPut('items', item); } return Promise.resolve(); }
 function cacheList(committee, items){ return idbPut('lists', {committee:committee, items:items, at:Date.now()}); }
@@ -941,7 +997,7 @@ function syncOutbox(){
             return idbDel('items', op.tempId).then(function(){
               if(real){
                 var full = {id:real.id, committee:op.committee, type:'images',
-                  title:op.payload.title, slides:op.payload.slides,
+                  title:op.payload.title, slides:op.payload.slides, competency:op.payload.competency||null,
                   createdAt:real.createdAt, updatedAt:real.updatedAt};
                 return cacheItem(full);
               }
@@ -988,6 +1044,7 @@ function prefetchItems(committee, items){
   }, 12000);
 }
 window.addEventListener('online', function(){
+  if(state.committee) syncPendingMembers(state.committee.id);
   syncOutbox().then(function(n){
     if(n && state.committee && overlay && overlay.style.display!=='none') loadItems('عاد الإنترنت وتمت مزامنة '+n+' عملية معلّقة.');
   });
@@ -1097,6 +1154,248 @@ function shrinkSlides(slides, onStatus, targetMB){
   });
 }
 
+
+/* ===== اختصاصات اللجان وأعضاؤها — من سجل اللجان الرسمي 2026/2027م ===== */
+var SCHOOL_PRINCIPAL = 'يوسف محمد علي الشحي';
+var COMPETENCIES = {
+  social: { officialName:'اللجنة الاجتماعية',
+    tasks:[
+      'مد جسور التعاون بين المدرسة والجهات الحكومية والخاصة، وتنظيم أنشطة وبرامج فعالة تؤكد دور المدرسة في البيئة المحلية.',
+      'المشاركة في رعاية الطلبة ذوي الحالات الاجتماعية والصحية.',
+      'المساهمة في تنظيم برامج توعوية للطلبة وأفراد المجتمع تتعلق بالمشكلات والظواهر الاجتماعية والصحية.',
+      'بث روح التعاون بين مجلس المدرسة، وأولياء أمور الطلبة.',
+      'ترسيخ مفاهيم القيم المجتمعية في نفوس الطلبة.',
+      'غرس ثقافة العمل التطوعي لدى الطلبة، وتنفيذ برامج تطوعية متنوعة لخدمة المجتمع.',
+      'رفع تقرير في نهاية العام الدراسي إلى رئيس مجلس المدرسة عن أنشطة اللجنة، والصعوبات التي واجهتها، والمقترحات التطويرية.'],
+    ideas:['لقاء شراكة مع جهة محلية أو زيارة ميدانية تخدم المدرسة','متابعة حالة طالب اجتماعياً أو صحياً بالتنسيق مع الأخصائي','محاضرة توعية صحية أو اجتماعية للطلبة وأولياء الأمور','لقاء ودي مفتوح بين المجلس وأولياء الأمور','نشاط قيمي: الصدق، الاحترام، أو بر الوالدين','حملة تطوع: تنظيف شاطئ أو تشجير أو مساعدة كبار السن','جمع صور وأنشطة العام في ملف التقرير الختامي'],
+    members:[
+      {name:'أحمد درويش أحمد الشحي',job:'معلم',role:'الرئيس'},
+      {name:'عبدالله سالم علي الشحي',job:'معلم',role:'نائب الرئيس'},
+      {name:'علي حسن أحمد الشحي',job:'اخصائي شؤون اداريه وماليه',role:'عضو'},
+      {name:'علي خادم علي الشحي',job:'مشرف عقود ثانويه',role:'عضو'},
+      {name:'محمد علي خميس الشحي',job:'اداري اول',role:'المقرر'}]},
+  edu: { officialName:'اللجنة التعليمية',
+    tasks:[
+      'تقديم الاقتراحات لتجويد وتحسين العمل المدرسي، والمساهمة في تنفيذ خطة المدرسة.',
+      'متابعة مستوى التحصيل الدراسي للطلبة، واقتراح الخطط وتنفيذ البرامج والفعاليات للنهوض به.',
+      'توعية أولياء الأمور بالأنظمة واللوائح المنظمة للعمل المدرسي.',
+      'المشاركة في تكريم الطلبة المجيدين في التحصيل الدراسي على مستوى المدرسة.',
+      'حث أولياء الأمور في المدرسة على المشاركة في متابعة الأبناء، وتوفير المناخ الأسري الملائم للدراسة والتحصيل، ومشاركة المدرسة في خطط رعاية الفئات المختلفة من الطلبة.',
+      'رفع تقرير في نهاية العام الدراسي إلى رئيس مجلس المدرسة عن أنشطة اللجنة، والصعوبات التي واجهتها، والمقترحات التطويرية.'],
+    ideas:['اجتماع مقترحات لتحسين العمل المدرسي وخطة المدرسة','برنامج دعم للطلبة المتعثرين أو مسابقة تحصيلية','نشرة أو لقاء تعريف بالأنظمة واللوائح لأولياء الأمور','حفل تكريم المجيدين دراسياً','ورشة لولي الأمر: كيف تتابع ابنك في البيت؟','جمع صور وأنشطة العام في ملف التقرير الختامي'],
+    members:[
+      {name:'خميس درويش محمد الشحي',job:'نائب مسؤول حرس',role:'الرئيس'},
+      {name:'حسن محمد هلال الشحي',job:'معلم',role:'عضو'},
+      {name:'راشد المر أحمد الشحي',job:'رئيس قسم العياده البيطريه',role:'عضو'},
+      {name:'يوسف محمد علي الشحي',job:'مدير مدرسه',role:'عضو'},
+      {name:'محمد سالم علي الشحي',job:'مرشد ديني',role:'أمين السر'},
+      {name:'عبدالله أحمد محمد الشحي',job:'اخصائي توجيه مهني',role:'المقرر'}]},
+  finance: { officialName:'اللجنة المالية',
+    tasks:[
+      'رصد التبرعات المالية والعينية في السجلات المخصصة لها.',
+      'العمل على تحديد جوانب الصرف بناء على ما تم إقراره من قبل أعضاء المجلس.',
+      'مراجعة فواتير الشراء والصرف الخاصة بالمجلس للتأكد من صحتها، والاحتفاظ بها مصنفة حسب النظم المالية المعمول بها.',
+      'الإشراف على جرد عهدة المجلس، وحفظها، ومتابعة تفعيلها.'],
+    ideas:['تسجيل تبرع مالي أو عيني في سجل التبرعات','اجتماع اعتماد جوانب الصرف لمبادرة قادمة','مراجعة وتصنيف فواتير شراء وصرف المجلس','جرد عهدة المجلس والتأكد من حفظها وتفعيلها'],
+    members:[
+      {name:'أحمد درويش أحمد الشحي',job:'معلم',role:'الرئيس'},
+      {name:'أحمد اسماعيل محمد الشحي',job:'رئيس قسم التنميه السمكيه',role:'عضو'},
+      {name:'يوسف محمد علي الشحي',job:'مدير مدرسه',role:'عضو'},
+      {name:'علي حسن أحمد الشحي',job:'اخصائي شؤون اداريه وماليه',role:'المقرر'}]},
+  activities: { officialName:'لجنة الأنشطة المدرسية',
+    tasks:[
+      'المشاركة في التخطيط لبعض الفعاليات والأنشطة.',
+      'مشاركة المدرسة في تفعيل مختلف المسابقات والأنشطة المدرسية.',
+      'مشاركة المدرسة في تنظيم المحاضرات والندوات بهدف تثقيف الطلبة وتوعيتهم.',
+      'المساهمة في تنفيذ برامج مشتركة بين طلبة المدرسة، ونظرائهم في المدارس الأخرى بمشاركة أولياء الأمور لتعزيز السلوك السليم والقضاء على العادات غير المرغوب فيها.',
+      'تكريم أولياء الأمور الذين كانت لهم مشاركات وجهود مميزة في فعاليات المدرسة.',
+      'رفع تقرير في نهاية العام الدراسي إلى رئيس مجلس المدرسة عن أنشطة اللجنة، والصعوبات التي واجهتها، والمقترحات التطويرية.'],
+    ideas:['اجتماع تخطيط فعالية أو نشاط قادم','مسابقة مدرسية: ثقافية، رياضية، أو فنية','محاضرة أو ندوة تثقيفية للطلبة','برنامج مشترك مع مدرسة أخرى بمشاركة أولياء الأمور','تكريم ولي أمر مميز المشاركة في فعاليات المدرسة','جمع صور وأنشطة العام في ملف التقرير الختامي'],
+    members:[
+      {name:'أحمد محمد أحمد سيف الشحي',job:'اخصائي انشطه',role:'الرئيس'},
+      {name:'سالم أحمد سالم الشحي',job:'موظف',role:'عضو'},
+      {name:'محمد علي سليمان حريز',job:'متقاعد',role:'عضو'},
+      {name:'عبدالله يوسف عبدالله الشحي',job:'اخصائي اجتماعي',role:'المقرر'}]}
+};
+function compOf(id){ return COMPETENCIES[id] || {officialName:'',tasks:[],ideas:[],members:[]}; }
+function membersKey(id){ return 'pc_members_' + id; }
+function localMembers(id){
+  try{
+    var raw = localStorage.getItem(membersKey(id));
+    if(raw){ var arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length) return arr; }
+  }catch(e){}
+  return compOf(id).members.map(function(m){ return {name:m.name,job:m.job,role:m.role}; });
+}
+function storeLocalMembers(id, members){
+  try{ localStorage.setItem(membersKey(id), JSON.stringify(members)); }catch(e){}
+}
+/* جلب الأعضاء مركزياً؛ عند تعذر الشبكة أو خادم قديم تبقى النسخة المحلية/الرسمية */
+function fetchMembers(id){
+  state.members = localMembers(id);
+  return apiFetch('/api/members?committee=' + encodeURIComponent(id), {code:savedCode(id)})
+    .then(function(data){
+      if(data && Array.isArray(data.members) && data.members.length){
+        /* تعديل معلّق دون إنترنت أحدث من المركزي: لا نفقده */
+        var pending = false;
+        try{ pending = localStorage.getItem(membersKey(id)+'_pending') === '1'; }catch(e){}
+        if(!pending){ state.members = data.members; storeLocalMembers(id, data.members); }
+      }
+      return state.members;
+    }).catch(function(){ return state.members; });
+}
+function syncPendingMembers(id){
+  var pending = false;
+  try{ pending = localStorage.getItem(membersKey(id)+'_pending') === '1'; }catch(e){}
+  if(!pending || !navigator.onLine) return Promise.resolve(false);
+  return apiFetch('/api/members', {method:'POST', code:savedCode(id),
+    body:{committee:id, code:savedCode(id), members:localMembers(id)}})
+    .then(function(){
+      try{ localStorage.removeItem(membersKey(id)+'_pending'); }catch(e){}
+      return true;
+    }).catch(function(){ return false; });
+}
+function competencyChipHtml(it){
+  if(!it || !it.competency || !it.competency.text) return '';
+  return '<br><span class="pc-comp-chip">🎯 يخدم اختصاص: ' + esc(it.competency.text) + '</span>';
+}
+function compSectionHtml(){
+  var c = state.committee, comp = compOf(c.id);
+  var members = state.members && state.members.length ? state.members : localMembers(c.id);
+  var open = true;
+  try{ open = localStorage.getItem('pc_comp_open_' + c.id) !== '0'; }catch(e){}
+  var tasks = comp.tasks.map(function(t, i){
+    return '<li>' + esc(t) +
+      (state.showIdeas && comp.ideas[i] ? '<span class="pc-comp-idea">💡 فكرة نشاط: ' + esc(comp.ideas[i]) + '</span>' : '') +
+      '</li>';
+  }).join('');
+  var rows = members.map(function(m, i){
+    return '<tr><td>' + (i+1) + '</td><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.job) +
+      '</td><td><span class="pc-role-badge">' + esc(m.role) + '</span></td></tr>';
+  }).join('');
+  var editHtml = '';
+  if(state.editingMembers){
+    editHtml = '<h4>✏️ تعديل الأعضاء</h4><div id="pc-members-edit">' +
+      members.map(function(m){
+        return '<div class="pc-member-edit">' +
+          '<input data-mf="name" value="' + esc(m.name) + '" placeholder="الاسم" aria-label="اسم العضو">' +
+          '<input data-mf="job" value="' + esc(m.job) + '" placeholder="الوظيفة" aria-label="وظيفة العضو">' +
+          '<input data-mf="role" value="' + esc(m.role) + '" placeholder="المنصب" aria-label="منصب العضو">' +
+          '<button type="button" class="pc-btn pc-danger" data-mdel title="حذف العضو">🗑</button></div>';
+      }).join('') + '</div>' +
+      '<div class="pc-comp-actions">' +
+      '<button type="button" class="pc-btn" id="pc-member-add">➕ إضافة عضو</button>' +
+      '<button type="button" class="pc-btn pc-primary" id="pc-members-save">💾 حفظ الأعضاء</button>' +
+      '<button type="button" class="pc-btn" id="pc-members-cancel">إلغاء</button></div>' +
+      '<div id="pc-members-status"></div>';
+  }
+  return '<details class="pc-comp" id="pc-comp"' + (open ? ' open' : '') + '>' +
+    '<summary>📋 اختصاصات اللجنة وأعضاؤها</summary>' +
+    '<p class="pc-comp-sub">هذه مهام ' + esc(comp.officialName) + ' الرسمية في مجلس أولياء الأمور — اعرف اختصاصك، واربط كل نشاط تضيفه بالاختصاص الذي يخدمه.</p>' +
+    '<h4>مهام اللجنة</h4><ol class="pc-comp-tasks">' + tasks + '</ol>' +
+    '<h4>أعضاء اللجنة</h4><div class="pc-members-wrap"><table class="pc-members">' +
+    '<thead><tr><th>م</th><th>الاسم</th><th>الوظيفة</th><th>المنصب</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>' + editHtml +
+    '<div class="pc-comp-actions">' +
+    '<button type="button" class="pc-btn pc-primary" id="pc-comp-print">🖨️ طباعة الاختصاصات والأعضاء</button>' +
+    '<button type="button" class="pc-btn" id="pc-comp-edit">✏️ تعديل الأعضاء</button>' +
+    '<button type="button" class="pc-btn" id="pc-comp-ideas">💡 أفكار أنشطة من اختصاصاتنا</button>' +
+    '</div></details>';
+}
+function wireCompSection(slot){
+  var c = state.committee;
+  var det = slot.querySelector('#pc-comp');
+  if(!det) return;
+  det.addEventListener('toggle', function(){
+    try{ localStorage.setItem('pc_comp_open_' + c.id, det.open ? '1' : '0'); }catch(e){}
+  });
+  slot.querySelector('#pc-comp-print').addEventListener('click', printCompetencies);
+  slot.querySelector('#pc-comp-ideas').addEventListener('click', function(){
+    state.showIdeas = !state.showIdeas; renderItems();
+    var d = overlay.querySelector('#pc-comp'); if(d) d.scrollIntoView({block:'start'});
+  });
+  slot.querySelector('#pc-comp-edit').addEventListener('click', function(){
+    state.editingMembers = !state.editingMembers; renderItems();
+    var d = overlay.querySelector('#pc-comp'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); }
+  });
+  var addBtn = slot.querySelector('#pc-member-add');
+  if(addBtn) addBtn.addEventListener('click', function(){
+    collectMemberEdits(slot);
+    state.members.push({name:'',job:'',role:'عضو'});
+    renderItems();
+    var d = overlay.querySelector('#pc-comp'); if(d) d.open = true;
+  });
+  slot.querySelectorAll('[data-mdel]').forEach(function(b){
+    b.addEventListener('click', function(){
+      collectMemberEdits(slot);
+      var row = b.closest('.pc-member-edit');
+      var rows = Array.prototype.slice.call(slot.querySelectorAll('.pc-member-edit'));
+      state.members.splice(rows.indexOf(row), 1);
+      if(!state.members.length) state.members = [{name:'',job:'',role:'عضو'}];
+      renderItems();
+      var d = overlay.querySelector('#pc-comp'); if(d) d.open = true;
+    });
+  });
+  var cancel = slot.querySelector('#pc-members-cancel');
+  if(cancel) cancel.addEventListener('click', function(){
+    state.editingMembers = false; state.members = localMembers(c.id); renderItems();
+  });
+  var save = slot.querySelector('#pc-members-save');
+  if(save) save.addEventListener('click', function(){ saveMembers(slot); });
+}
+function collectMemberEdits(slot){
+  var rows = slot.querySelectorAll('.pc-member-edit');
+  if(!rows.length) return;
+  state.members = Array.prototype.map.call(rows, function(row){
+    function v(f){ var i = row.querySelector('[data-mf="' + f + '"]'); return i ? i.value.trim() : ''; }
+    return {name:v('name'), job:v('job'), role:v('role')};
+  });
+}
+function saveMembers(slot){
+  var c = state.committee;
+  collectMemberEdits(slot);
+  var members = state.members.filter(function(m){ return m.name; });
+  var status = slot.querySelector('#pc-members-status');
+  if(!members.length){
+    if(status) status.innerHTML = banner('err','اكتب اسم عضو واحد على الأقل قبل الحفظ.');
+    return;
+  }
+  state.members = members;
+  storeLocalMembers(c.id, members);
+  if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> جارٍ حفظ الأعضاء مركزياً…</div>';
+  apiFetch('/api/members', {method:'POST', code:savedCode(c.id),
+    body:{committee:c.id, code:savedCode(c.id), members:members}}).then(function(){
+    try{ localStorage.removeItem(membersKey(c.id)+'_pending'); }catch(e){}
+    state.editingMembers = false;
+    renderItems('حُفظ أعضاء ' + c.name + ' مركزياً — تظهر الأسماء الجديدة من أي جهاز بعد الدخول برمز اللجنة.');
+  }).catch(function(err){
+    if(err && err.status === 401){ storeCode(c.id,''); showGate('الرمز لم يعد صالحاً. أدخله من جديد.'); return; }
+    try{ localStorage.setItem(membersKey(c.id)+'_pending','1'); }catch(e){}
+    state.editingMembers = false;
+    renderItems(err && err.network
+      ? 'لا إنترنت — حُفظ الأعضاء على هذا الجهاز وسيُرفعون للخادم تلقائياً عند عودة الاتصال.'
+      : 'حُفظ الأعضاء على هذا الجهاز، وسيُرفعون للخادم عند أول اتصال ناجح.');
+  });
+}
+function printCompetencies(){
+  var c = state.committee, comp = compOf(c.id);
+  var members = state.members && state.members.length ? state.members : localMembers(c.id);
+  var area = document.getElementById('pc-print-area');
+  if(!area){ area = document.createElement('div'); area.id = 'pc-print-area'; document.body.appendChild(area); }
+  area.innerHTML =
+    '<div class="pp-head"><img src="assets/school-logo.webp" alt="">' +
+    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
+    '<h2>مجلس أولياء الأمور — ' + esc(comp.officialName) + '</h2>' +
+    '<p class="pp-meta">اختصاصات اللجنة وأعضاؤها — العام الدراسي: ' +
+    '<span style="display:inline-flex;direction:rtl;gap:2px"><span>2026</span><span>/</span><span>2027</span><span>م</span></span></p></div>' +
+    '<h3>مهام اللجنة</h3><ol>' + comp.tasks.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+    '<h3>أعضاء اللجنة</h3><table><thead><tr><th>م</th><th>الاسم</th><th>الوظيفة</th><th>المنصب</th></tr></thead><tbody>' +
+    members.map(function(m,i){
+      return '<tr><td>' + (i+1) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.job) + '</td><td>' + esc(m.role) + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<p class="pp-foot">مدير المدرسة: <b>' + esc(SCHOOL_PRINCIPAL) + '</b></p>';
+  setTimeout(function(){ window.print(); }, 350);
+}
+
 /* ===== الحالة وبناء الواجهة عند أول ضغطة فقط ===== */
 var overlay = null, prevHtmlOverflow = '', viewerEl = null;
 var state = {
@@ -1104,6 +1403,7 @@ var state = {
   items: [],
   draft: null,          /* صور فقط: {type:'images', title, slides:[{title,lines,image}]} */
   query: '',            /* بحث الأعمال داخل اللجنة */
+  members: [], editingMembers: false, showIdeas: false,
   online: null
 };
 var prevOverflow = '';
@@ -1292,6 +1592,8 @@ function loadItems(okText){
   wrap.querySelector('#pc-logout').addEventListener('click', logout);
   wireCubes(wrap);
   wireSearch(wrap, function(q){ state.query = q; renderItems(); });
+  syncPendingMembers(c.id);
+  fetchMembers(c.id).then(function(){ if(state.committee===c && overlay.querySelector('#pc-list-slot .pc-comp')) renderItems(); });
   syncOutbox().then(function(){
   return apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code: savedCode(c.id)});
   }).then(function(data){
@@ -1337,6 +1639,7 @@ function renderItems(okText){
   });
   var html = '';
   if(okText) html += banner('ok', '✅ ' + okText);
+  html += compSectionHtml();
   html += '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">' +
     '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
@@ -1359,7 +1662,7 @@ function renderItems(okText){
         '<h4>🖼️ ' + esc(it.title || 'عمل بلا عنوان') + '</h4>' +
         '<p class="pc-meta">' + (it.pending ? '⏳ محفوظ على الجهاز — بانتظار المزامنة<br>' : '') + 'مجموعة صور' +
           (count !== '' ? ' • ' + count + ' صورة' : '') +
-          (it.createdAt ? '<br>📅 ' + esc(fmtDate(it.createdAt)) : '') + '</p>' +
+          (it.createdAt ? '<br>📅 ' + esc(fmtDate(it.createdAt)) : '') + competencyChipHtml(it) + '</p>' +
         '<div class="pc-actions">' +
           '<button type="button" class="pc-btn pc-primary" data-pc-view="' + esc(it.id) + '">▶ عرض</button>' +
           '<button type="button" class="pc-btn pc-danger" data-pc-del="' + esc(it.id) + '">🗑 حذف</button>' +
@@ -1367,6 +1670,7 @@ function renderItems(okText){
     }).join('') + '</div>';
   }
   slot.innerHTML = html;
+  wireCompSection(slot);
   slot.querySelector('#pc-view-all').addEventListener('click', function(){ openAllImages(this); });
   slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload(); });
   var clear2 = slot.querySelector('#pc-clear-search2');
@@ -1437,7 +1741,7 @@ function confirmDialog(text, yesLabel, onYes){
 /* ===== شاشة الرفع ===== */
 function showUpload(){
   var c = state.committee;
-  if(!state.draft || state.draft.type !== 'images') state.draft = {type:'images', title:(state.draft && state.draft.title) || '', slides:[]};
+  if(!state.draft || state.draft.type !== 'images') state.draft = {type:'images', title:(state.draft && state.draft.title) || '', slides:[], competencyIndex:(state.draft && state.draft.competencyIndex!=null) ? state.draft.competencyIndex : null};
   var wrap = setView(
     headHtml('رفع صور — ' + c.name, 'صور فقط، بعرض احترافي أجمل من العروض التقليدية.',
       '<button type="button" class="pc-btn" id="pc-back-list">→ رجوع للأعمال</button>' +
@@ -1449,6 +1753,13 @@ function showUpload(){
       '<label class="pc-lbl" for="pc-work-title">عنوان الفعالية (يظهر أعلى كل صورة في العرض)</label>' +
       '<input class="pc-input pc-title-in" id="pc-work-title" type="text" maxlength="160" ' +
         'placeholder="مثال: اجتماع اللجنة — الفصل الأول" value="' + esc(state.draft.title) + '">' +
+      '<label class="pc-lbl" for="pc-work-comp">🎯 هذا النشاط يخدم أي اختصاص من اختصاصات لجنتنا؟</label>' +
+      '<select class="pc-input" id="pc-work-comp">' +
+      '<option value="">— اختر الاختصاص (اختياري) —</option>' +
+      compOf(c.id).tasks.map(function(t,i){
+        return '<option value="' + i + '"' + (state.draft.competencyIndex===i?' selected':'') + '>' +
+          (i+1) + '. ' + esc(t.length>90 ? t.slice(0,90)+'…' : t) + '</option>';
+      }).join('') + '</select>' +
       '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
         '<button type="button" class="pc-upload-big pc-img" id="pc-pick" style="margin-top:12px;width:100%">🖼️ اختيار صور الفعالية<small>يمكن اختيار أكثر من صورة مرة واحدة</small></button>' +
         '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
@@ -1477,6 +1788,10 @@ function showUpload(){
   drop.addEventListener('drop', function(e){
     var files = Array.prototype.slice.call(e.dataTransfer.files || []);
     if(files.length) handleFiles(files);
+  });
+  var compSel = wrap.querySelector('#pc-work-comp');
+  if(compSel) compSel.addEventListener('change', function(){
+    state.draft.competencyIndex = compSel.value === '' ? null : parseInt(compSel.value, 10);
   });
   renderDraft();
 }
@@ -1612,7 +1927,12 @@ function saveDraft(){
   });
   slides = slides.filter(function(s){ return !!s.image; });
   if(!slides.length){ fail('لا توجد صور صالحة لحفظها.'); return; }
-  var payload = {committee:c.id, code:savedCode(c.id), type:'images', title:title, slides:slides};
+  var compSel2 = overlay.querySelector('#pc-work-comp');
+  var compIdx = compSel2 && compSel2.value !== '' ? parseInt(compSel2.value, 10)
+    : (d.competencyIndex != null ? d.competencyIndex : null);
+  var competency = (compIdx != null && compOf(c.id).tasks[compIdx])
+    ? {index:compIdx, text:compOf(c.id).tasks[compIdx]} : null;
+  var payload = {committee:c.id, code:savedCode(c.id), type:'images', title:title, slides:slides, competency:competency};
   var payloadMB = JSON.stringify(payload).length / 1048576;
   if(payloadMB > LIMITS.payloadMB){
     if(status) status.innerHTML = '<div class="pc-busy"><span class="pc-spin"></span> العمل كبير — جارٍ ضغطه تلقائياً أكثر داخل متصفحك قبل الحفظ…</div>';
@@ -1626,7 +1946,7 @@ function saveDraft(){
   apiFetch('/api/items', {method:'POST', code:savedCode(c.id), body:payload, timeout:240000}).then(function(res){
     state.draft = null;
     if(res && res.item){
-      cacheItem({id:res.item.id, committee:c.id, type:'images', title:title, slides:slides,
+      cacheItem({id:res.item.id, committee:c.id, type:'images', title:title, slides:slides, competency:competency,
         createdAt:res.item.createdAt, updatedAt:res.item.updatedAt});
     }
     state.highlightId = res && res.item ? res.item.id : null; loadItems('✅ حُفظ «' + title + '» — مكانه في أول القائمة تحت «أعمال اللجنة» ومميّز بإطار ذهبي وزر ▶ عرض. حُفظ مركزياً وعلى هذا الجهاز، ويظهر من أي جهاز بعد الدخول برمز اللجنة.');
@@ -1634,7 +1954,7 @@ function saveDraft(){
     if(err && err.status === 401){ if(btn) btn.disabled=false; storeCode(c.id,''); showGate('الرمز لم يعد صالحاً فلم يُحفظ العمل. أدخل الرمز من جديد ثم أعد الرفع.'); return; }
     if(err && err.network){
       var tempId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
-      var item = {id:tempId, committee:c.id, type:'images', title:title, slides:slides,
+      var item = {id:tempId, committee:c.id, type:'images', title:title, slides:slides, competency:competency,
         createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), pending:true};
       cacheItem(item).then(function(){
         return idbPut('outbox', {kind:'create', committee:c.id, tempId:tempId, code:savedCode(c.id), payload:payload, at:Date.now()});
@@ -1768,7 +2088,7 @@ function showViewer(item){
   viewerEl = el(
     '<div class="pc-viewer" data-mode="' + viewer.mode + '" role="dialog" aria-modal="true" aria-label="' + esc(item.title || 'عرض العمل') + '">' +
       '<div class="pc-v-top">' +
-        '<p class="pc-v-title">🖼️ ' + esc(item.title || '') + '</p>' +
+        '<p class="pc-v-title">🖼️ ' + esc(item.title || '') + competencyChipHtml(item) + '</p>' +
         '<div class="pc-v-controls">' +
           '<button type="button" class="pc-v-btn" id="pc-v-auto" aria-pressed="false">▶ تشغيل تلقائي للشرائح</button>' +
           '<select class="pc-v-speed" id="pc-v-speed" aria-label="سرعة التشغيل التلقائي" title="سرعة التشغيل التلقائي">' +
