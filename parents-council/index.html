@@ -1776,6 +1776,160 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
     .pc-v-slide.pc-imgmode.pc-entering .pc-v-caption,.pc-v-slide.pc-imgmode.pc-leaving img,
     .pc-v-slide.pc-imgmode.pc-leaving .pc-v-caption{animation:none}
   }
+
+/* ===== اختصاصات اللجنة — هاتف أولاً مضغوط ===== */
+  .pc-comp{background:#fff;border:1.5px solid #b3e0f7;border-radius:18px;padding:8px 10px 10px;margin:0 0 12px;
+    box-shadow:0 8px 22px rgba(2,119,189,.10);text-align:right;font-size:15px}
+  .pc-comp-head{display:flex;align-items:center;gap:8px}
+  .pc-comp-head b{font-family:'Kufi','SansAr',sans-serif;font-size:16.5px;color:#01579b;flex:1}
+  .pc-comp-printbtn{border:1.5px solid #81d4fa;background:#e1f5fe;color:#01579b;border-radius:999px;
+    padding:4px 12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .pc-tabs{display:flex;gap:6px;margin:8px 0}
+  .pc-tab{flex:1;border:1.5px solid #b3e0f7;background:#f2faff;color:#0277bd;border-radius:999px;
+    padding:5px 4px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .pc-tab.on{background:linear-gradient(135deg,#0288d1,#039be5);color:#fff;border-color:#0288d1}
+  .pc-alert{background:#fff8e1;border:1px solid #ffe082;color:#7a5b00;border-radius:12px;
+    padding:7px 10px;font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  .pc-month{background:#e8f7ee;border:1px solid #9adbb5;color:#146c3c;border-radius:12px;
+    padding:7px 10px;font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  .pc-task{border:1px solid #d6eefb;border-radius:13px;margin:0 0 5px;background:#fbfdff;overflow:hidden}
+  .pc-task>button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+    font:inherit;text-align:right;padding:7px 9px;color:#14313f}
+  .pc-task .num{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#0288d1,#039be5);
+    color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px}
+  .pc-task .ttl{flex:1;font-weight:800;font-size:15px;line-height:1.45}
+  .pc-task .cnt{flex:none;font-size:12.5px;font-weight:800;color:#0277bd;background:#e1f5fe;
+    border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pc-task .cnt.zero{color:#b26a00;background:#fff3e0}
+  .pc-bar{height:4px;background:#e3f2fa;margin:0 10px 7px;border-radius:99px;overflow:hidden}
+  .pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#039be5,#1a9e54);border-radius:99px}
+  .pc-task-body{padding:0 12px 11px;font-size:14.5px;line-height:1.75;color:#33475b}
+  .pc-task-body .off{margin:0 0 8px}
+  .pc-mini-btn{border:1.5px solid #81d4fa;background:#e1f5fe;color:#01579b;border-radius:999px;
+    padding:5px 13px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .pc-member{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #e8f4fb}
+  .pc-member:last-child{border-bottom:0}
+  .pc-member .who{flex:1;min-width:0}
+  .pc-member .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .pc-member .jb{font-size:12.5px;color:#6b8595;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .pc-role-badge{flex:none;background:#e1f5fe;color:#01579b;border:1.5px solid #81d4fa;
+    border-radius:999px;padding:1px 10px;font-weight:800;white-space:nowrap;font-size:12.5px}
+  .pc-idea{border:1px solid #cdeeda;border-radius:13px;margin:0 0 5px;background:#fcfffd;overflow:hidden}
+  .pc-idea>button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+    font:inherit;text-align:right;padding:9px 10px;color:#14313f}
+  .pc-idea .ttl{flex:1;font-weight:800;font-size:15px;line-height:1.45}
+  .pc-idea .tag{flex:none;font-size:12px;font-weight:800;color:#146c3c;background:#e8f7ee;
+    border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pc-idea-body{padding:0 12px 11px;font-size:14.5px;line-height:1.7;color:#33475b}
+  .pc-idea-body ol{margin:4px 0 8px;padding-right:20px}
+  .pc-idea-body li{margin-bottom:2px}
+  .pc-idea-meta{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+  .pc-idea-meta span{font-size:12.5px;background:#f2faff;border:1px solid #d6eefb;color:#47626d;
+    border-radius:999px;padding:2px 10px}
+  .pc-comp-chip{display:inline-block;background:#e8f7ee;color:#146c3c;border:1.5px solid #9adbb5;
+    border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:800;margin-top:6px;line-height:1.6}
+  .pc-comp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pc-comp-actions .pc-btn{font-size:14px;padding:7px 14px}
+  .pc-member-edit{display:grid;grid-template-columns:1.4fr 1.2fr .8fr auto;gap:6px;margin-bottom:6px;align-items:center}
+  .pc-member-edit input{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #a8d8ef;border-radius:10px;
+    width:100%;text-align:right;background:#fff;color:#14313f}
+  @media(max-width:640px){.pc-member-edit{grid-template-columns:1fr 1fr}}
+  select.pc-input{appearance:auto;background:#fff}
+
+  /* ===== زر حذف المسودة الفوري + لوحة تحليل المجلس 3D (هاتف أولاً) ===== */
+  .pc-discard-btn{border-color:#c62828!important;color:#b71c1c!important;background:#fff5f5!important}
+  .pc-discard-btn:hover{background:#fdecec!important}
+  .pc-dash-cta{display:flex;width:100%;align-items:center;gap:10px;text-align:right;cursor:pointer;
+    border:0;border-radius:18px;padding:12px 16px;margin:0 0 14px;color:#fff;font:inherit;
+    background:linear-gradient(135deg,#01579b,#0288d1 55%,#29b6f6);
+    box-shadow:0 14px 30px rgba(2,119,189,.35),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 10px rgba(1,60,100,.35)}
+  .pc-dash-cta b{font-size:19px;font-family:'Kufi','SansAr',sans-serif}
+  .pc-dash-cta small{display:block;font-size:13.5px;opacity:.92;font-weight:600}
+  .pc-dash-cta .pc-dash-ico{font-size:30px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,40,80,.4))}
+  .pc-dash{font-size:15px;text-align:right}
+  .pc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 12px;perspective:700px}
+  @media(max-width:640px){.pc-kpis{grid-template-columns:repeat(2,1fr)}}
+  .pc-kpi{position:relative;border-radius:16px;padding:14px 10px 10px;text-align:center;color:#fff;
+    background:linear-gradient(160deg,var(--k1,#29b6f6),var(--k2,#0277bd));
+    transform:rotateX(7deg);transform-style:preserve-3d;
+    box-shadow:0 16px 26px rgba(2,90,140,.30),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 14px rgba(0,50,90,.35)}
+  .pc-kpi::before{content:"";position:absolute;top:-7px;right:8px;left:8px;height:12px;border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.12));transform:rotateX(38deg);transform-origin:bottom}
+  .pc-kpi .n{display:block;font-family:'Kufi','SansAr',sans-serif;font-size:38px;font-weight:900;line-height:1.15;
+    text-shadow:0 3px 0 rgba(0,60,100,.35),0 7px 14px rgba(0,60,100,.35)}
+  .pc-kpi .t{display:block;font-size:13.5px;font-weight:800;opacity:.96}
+  .pc-dash-card{background:#fff;border:1.5px solid #b3e0f7;border-radius:18px;padding:12px 14px;margin:0 0 12px;
+    box-shadow:0 10px 24px rgba(2,119,189,.10)}
+  .pc-dash-card h3{margin:0 0 8px;font-family:'Kufi','SansAr',sans-serif;font-size:17.5px;color:#01579b}
+  .pc-dash-card p{margin:5px 0}
+  .pc-donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .pc-donut{width:148px;height:148px;border-radius:50%;flex:none;position:relative;margin:4px auto;
+    box-shadow:0 18px 32px rgba(2,90,140,.30),inset 0 3px 8px rgba(255,255,255,.7),inset 0 -10px 18px rgba(0,50,90,.28)}
+  .pc-donut::after{content:attr(data-center);position:absolute;inset:26px;border-radius:50%;background:#fff;
+    display:grid;place-items:center;text-align:center;font-family:'Kufi','SansAr',sans-serif;
+    font-size:15px;font-weight:900;color:#01579b;line-height:1.35;padding:6px;
+    box-shadow:inset 0 3px 10px rgba(2,119,189,.18)}
+  .pc-legend{flex:1;min-width:180px}
+  .pc-legend div{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:700}
+  .pc-legend i{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.7),0 3px 6px rgba(0,60,100,.25)}
+  .pc-legend b{margin-inline-start:auto;font-family:'Kufi','SansAr',sans-serif}
+  .pc-bars3d{display:flex;align-items:flex-end;gap:12px;height:170px;padding:18px 6px 0;
+    border-bottom:3px solid #b3e0f7;perspective:600px}
+  .pc-col3d{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .pc-col3d .bar{width:min(58px,80%);border-radius:9px 9px 3px 3px;position:relative;min-height:5px;
+    background:linear-gradient(90deg,var(--pc-c),#fff8 55%,var(--pc-c));
+    box-shadow:7px 0 0 rgba(0,60,100,.16),0 12px 20px rgba(2,90,140,.25),inset 0 2px 0 rgba(255,255,255,.65);
+    transform:rotateY(-9deg);transform-origin:bottom}
+  .pc-col3d .bar::before{content:"";position:absolute;top:-9px;right:0;left:0;height:10px;border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg,#ffffffcc,var(--pc-c));transform:rotateX(42deg);transform-origin:bottom}
+  .pc-col3d .v{font-family:'Kufi','SansAr',sans-serif;font-size:24px;font-weight:900;color:#01579b;line-height:1.2;
+    text-shadow:0 2px 0 #b3e0f7}
+  .pc-col3d .lb{font-size:13px;font-weight:800;color:#3d5a66;text-align:center;line-height:1.35;padding-top:5px}
+  .pc-comm-row{display:flex;gap:12px;align-items:center;border:1.5px solid #d9eef9;border-radius:16px;
+    padding:8px 12px;margin-bottom:9px;background:linear-gradient(180deg,#fff,#f4fbff)}
+  .pc-comm-row .pc-scene{margin:0}
+  .pc-comm-main{flex:1;min-width:0}
+  .pc-comm-main b.nm{font-family:'Kufi','SansAr',sans-serif;font-size:16.5px;color:#014d7a}
+  .pc-comm-nums{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#3d5a66;font-weight:700}
+  .pc-comm-nums b{font-family:'Kufi','SansAr',sans-serif;font-size:19px;color:#01579b}
+  .pc-rank{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#3a2a00;
+    font-family:'Kufi','SansAr',sans-serif;font-size:19px;font-weight:900;
+    background:radial-gradient(circle at 35% 30%,#ffe082,#ffb300 65%,#f59e00);
+    box-shadow:0 8px 16px rgba(180,120,0,.35),inset 0 2px 3px #fff9}
+  .pc-cov{height:11px;border-radius:99px;background:#e1f2fb;overflow:hidden;margin:5px 0 3px;
+    box-shadow:inset 0 2px 5px rgba(2,119,189,.25)}
+  .pc-cov i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(180deg,#81d4fa,#0288d1 60%,#01579b);box-shadow:inset 0 2px 2px #fff9}
+  .pc-neg{color:#b71c1c;font-weight:800}
+  .pc-insight{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed #cfeaf8}
+  .pc-insight:last-child{border-bottom:0}
+  .pc-insight .ic{font-size:21px;flex:none}
+  .pc-comp-line{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #e3f2fa}
+  .pc-comp-line:last-child{border-bottom:0}
+  .pc-comp-line .ttl{flex:1;min-width:0;font-weight:700}
+  .pc-comp-line .cnt{font-family:'Kufi','SansAr',sans-serif;font-weight:900;color:#01579b;white-space:nowrap}
+  .pc-comp-line .cnt.zero{color:#b71c1c}
+  .pc-comp-line .pc-cov{flex:0 0 84px;margin:0}
+  /* ===== طباعة الاختصاصات والأعضاء A4 ===== */
+  #pc-print-area{display:none}
+  @media print{
+    @page{size:A4;margin:14mm 12mm}
+    body{background:#fff!important}body>*{display:none!important}
+    #pc-print-area{display:block!important;direction:rtl;text-align:right;color:#111;
+      font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12.5pt;line-height:1.65;background:#fff}
+    #pc-print-area .pp-head{text-align:center;border-bottom:3px solid #0277bd;padding-bottom:10px;margin-bottom:14px}
+    #pc-print-area .pp-head img{width:54px;height:54px;object-fit:contain}
+    #pc-print-area h1{font-size:19pt;margin:4px 0 2px;color:#01579b}
+    #pc-print-area h2{font-size:15.5pt;margin:2px 0;color:#0277bd}
+    #pc-print-area .pp-meta{font-size:13pt;color:#333}
+    #pc-print-area h3{font-size:15.5pt;color:#01579b;margin:16px 0 6px}
+    #pc-print-area ol{margin:0;padding-right:24px}
+    #pc-print-area li{margin-bottom:5px;text-align:right}
+    #pc-print-area table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5pt}
+    #pc-print-area th,#pc-print-area td{border:1px solid #7fb8d8;padding:7px 10px;text-align:right}
+    #pc-print-area th{background:#e1f2fb}
+    #pc-print-area .pp-foot{margin-top:22px;font-size:14pt}
+  }
 </style>
 
 <button type="button" class="pc-float-btn" id="pc-float-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18M3 18h18"/></svg>لجان المجلس</button>
@@ -2428,7 +2582,7 @@ function ideaToWork(idea){
     '👤 المسؤول المقترح: ' + idea.owner + ' — 🗓️ التوقيت: ' + idea.when,
     'طريقة التنفيذ:'].concat(idea.steps.map(function(s,i){ return (i+1) + '. ' + s; }))
     .concat(['📏 دليل النجاح: ' + idea.proof]);
-  state.draft = {type:'images', title:idea.title, slides:[], competencyIndex:idea.task, ideaLines:lines};
+  state.draft = {type:'images', title:idea.title, slides:[], competencyIndex:idea.task, ideaLines:lines, fromIdea:true};
   showUpload();
 }
 function wireCompSection(slot){
@@ -2551,6 +2705,287 @@ function printCompetencies(){
   setTimeout(function(){ window.print(); }, 350);
 }
 
+
+/* ===== 📊 لوحة تحليل المجلس — أرقام فعلية فقط، بلا عناوين/صور لجان أخرى ===== */
+function dashStatsFor(c, items){
+  items = items || [];
+  var comp = compOf(c.id), short = COMP_SHORT[c.id] || [];
+  var counts = comp.tasks.map(function(){ return 0; });
+  var images = 0, unlinked = 0, last = '';
+  items.forEach(function(it){
+    images += (it.slideCount != null ? it.slideCount : (it.slides ? it.slides.length : 0));
+    if(it.competency && typeof it.competency.index === 'number' && counts[it.competency.index] != null)
+      counts[it.competency.index]++;
+    else unlinked++;
+    if(it.createdAt && String(it.createdAt) > last) last = String(it.createdAt);
+  });
+  var covered = counts.filter(function(n){ return n > 0; }).length;
+  var neglected = counts.map(function(n,i){ return n === 0 ? i : -1; }).filter(function(i){ return i >= 0; });
+  var recIdx = neglected.length ? neglected[0]
+    : counts.indexOf(Math.min.apply(null, counts.concat([0])));
+  var recIdea = (COMP_IDEAS[c.id] || []).filter(function(x){ return x.task === recIdx; })[0];
+  return { c:c, works:items.length, images:images, counts:counts, covered:covered,
+    tasks:comp.tasks.length, coverage: comp.tasks.length ? Math.round(covered / comp.tasks.length * 100) : 0,
+    neglected:neglected, neglectedTitles:neglected.map(function(i){ return (short[i] || {}).title || comp.tasks[i]; }),
+    unlinked:unlinked, unlinkedPct: items.length ? Math.round(unlinked / items.length * 100) : 0,
+    last:last, recIdx:recIdx, recTitle:(short[recIdx] || {}).title || '',
+    recIdea: recIdea ? recIdea.title : '' };
+}
+function dashAnalyze(byCommittee){
+  var stats = COMMITTEES.map(function(c){ return dashStatsFor(c, byCommittee[c.id] || []); });
+  var totWorks = stats.reduce(function(a,x){ return a + x.works; }, 0);
+  var totImages = stats.reduce(function(a,x){ return a + x.images; }, 0);
+  var totTasks = stats.reduce(function(a,x){ return a + x.tasks; }, 0);
+  var totCovered = stats.reduce(function(a,x){ return a + x.covered; }, 0);
+  var totUnlinked = stats.reduce(function(a,x){ return a + x.unlinked; }, 0);
+  stats.forEach(function(x){ x.share = totWorks ? Math.round(x.works / totWorks * 100) : 0; });
+  var ranked = stats.slice().sort(function(a,b){ return b.works - a.works || b.images - a.images; });
+  ranked.forEach(function(x,i){ x.rank = i + 1; });
+  return { stats:stats, ranked:ranked, totWorks:totWorks, totImages:totImages,
+    active:stats.filter(function(x){ return x.works > 0; }).length,
+    coverage: totTasks ? Math.round(totCovered / totTasks * 100) : 0,
+    covered:totCovered, tasks:totTasks,
+    neglectedTotal:stats.reduce(function(a,x){ return a + x.neglected.length; }, 0),
+    unlinked:totUnlinked, unlinkedPct: totWorks ? Math.round(totUnlinked / totWorks * 100) : 0 };
+}
+function kpiHtml(n, t, k1, k2){
+  return '<div class="pc-kpi" style="--k1:' + k1 + ';--k2:' + k2 + '"><span class="n">' + n +
+    '</span><span class="t">' + t + '</span></div>';
+}
+function dashDonutHtml(a){
+  var acc = 0, parts = [];
+  a.stats.forEach(function(x){
+    if(!a.totWorks || !x.works) return;
+    var from = acc / a.totWorks * 360; acc += x.works;
+    var to = acc / a.totWorks * 360;
+    parts.push(x.c.color + ' ' + from.toFixed(1) + 'deg ' + to.toFixed(1) + 'deg');
+  });
+  var bg = parts.length ? 'conic-gradient(' + parts.join(',') + ')' : '#e1f2fb';
+  return '<div class="pc-donut-wrap"><div class="pc-donut" data-center="' + a.totWorks +
+    ' عملاً&#10;للمجلس" style="background:' + bg + '"></div><div class="pc-legend">' +
+    a.stats.map(function(x){
+      return '<div><i style="background:' + x.c.color + '"></i>' + esc(x.c.name) +
+        '<b>' + x.works + ' (' + x.share + '٪)</b></div>';
+    }).join('') + '</div></div>';
+}
+function dashBarsHtml(a){
+  var max = Math.max.apply(null, a.stats.map(function(x){ return x.works; }).concat([1]));
+  return '<div class="pc-bars3d">' + a.stats.map(function(x){
+    var h = Math.max(4, Math.round(x.works / max * 105));
+    return '<div class="pc-col3d" style="--pc-c:' + x.c.color + '"><span class="v">' + x.works + '</span>' +
+      '<div class="bar" style="height:' + h + 'px"></div>' +
+      '<span class="lb">' + esc(x.c.name.replace('اللجنة ','').replace('لجنة ','')) + '</span></div>';
+  }).join('') + '</div>';
+}
+function dashInsightsHtml(a, single){
+  var strong = a.ranked[0], weak = a.ranked[a.ranked.length - 1];
+  var rows = [];
+  if(single){
+    var x = a.stats[0];
+    rows.push(['🏆', '<b>وضع اللجنة:</b> ' + x.works + ' عملاً و' + x.images + ' صورة، وتغطية اختصاصات ' +
+      x.covered + '/' + x.tasks + ' (' + x.coverage + '٪).']);
+    if(x.neglected.length) rows.push(['⚠️', '<b>اختصاصات بلا نشاط:</b> ' + esc(x.neglectedTitles.join('، ')) + '.']);
+    else rows.push(['✅', 'كل اختصاصات اللجنة لها نشاط مرتبط — حافظوا على الإيقاع ووثّقوا الأثر.']);
+    if(x.unlinked) rows.push(['🔗', x.unlinked + ' من الأعمال (' + x.unlinkedPct +
+      '٪) غير مربوط باختصاص — اربطوا الأعمال القادمة باختصاصها عند الرفع لتظهر التغطية حقيقية.']);
+    rows.push(['👉', '<b>التوصية التالية:</b> اختصاص «' + esc(x.recTitle) + '»' +
+      (x.recIdea ? ' — ابدأوا بفكرة «' + esc(x.recIdea) + '» من تبويب أفكار للتنفيذ.' : '.')]);
+  } else {
+    rows.push(['🏆', '<b>أقوى لجنة:</b> ' + esc(strong.c.name) + ' بـ' + strong.works + ' أعمال (' +
+      strong.share + '٪ من أعمال المجلس) و' + strong.images + ' صورة.']);
+    rows.push([weak.works === 0 ? '🚨' : '💪', '<b>لجنة تحتاج دفعة:</b> ' + esc(weak.c.name) + ' بـ' +
+      weak.works + ' أعمال وتغطية ' + weak.coverage + '٪' +
+      (weak.recIdea ? ' — أول خطوة عملية: «' + esc(weak.recIdea) + '».' : '.')]);
+    rows.push(['⚠️', '<b>اختصاصات مهملة عبر المجلس:</b> ' + a.neglectedTotal + ' من ' + a.tasks +
+      ' اختصاصاً بلا نشاط مرتبط بعد.']);
+    if(a.unlinked) rows.push(['🔗', a.unlinked + ' من الأعمال (' + a.unlinkedPct +
+      '٪) غير مربوط باختصاص — الربط عند الرفع يجعل التغطية قابلة للقياس.']);
+    rows.push(['👉', '<b>توصيات عملية:</b><br>' + a.stats.map(function(x){
+      return '• ' + esc(x.c.name) + ': «' + esc(x.recTitle) + '»' +
+        (x.recIdea ? ' — ' + esc(x.recIdea) : '');
+    }).join('<br>')]);
+  }
+  return rows.map(function(r){
+    return '<div class="pc-insight"><span class="ic">' + r[0] + '</span><div>' + r[1] + '</div></div>';
+  }).join('');
+}
+function dashCommitteeRowsHtml(a){
+  return a.ranked.map(function(x){
+    return '<div class="pc-comm-row">' + cubeHtml(x.c, true) +
+      '<div class="pc-comm-main"><b class="nm">' + esc(x.c.name) + '</b>' +
+      '<div class="pc-comm-nums"><span><b>' + x.works + '</b> عمل</span><span><b>' + x.images +
+      '</b> صورة</span><span>مساهمة <b>' + x.share + '٪</b></span>' +
+      '<span>آخر نشاط: ' + (x.last ? esc(fmtDate(x.last)) : 'لا نشاط بعد') + '</span></div>' +
+      '<div class="pc-cov"><i style="width:' + x.coverage + '%"></i></div>' +
+      '<div style="font-size:13.5px;font-weight:700;color:#3d5a66">تغطية الاختصاصات ' + x.covered + '/' +
+      x.tasks + ' (' + x.coverage + '٪)' +
+      (x.neglected.length ? ' — <span class="pc-neg">مهمل: ' + esc(x.neglectedTitles.join('، ')) + '</span>' : ' — ✅ لا مهمل') +
+      (x.unlinked ? '<br>غير مربوط باختصاص: ' + x.unlinked + ' (' + x.unlinkedPct + '٪)' : '') +
+      '</div></div><span class="pc-rank" title="الترتيب">' + x.rank + '</span></div>';
+  }).join('');
+}
+function dashCompetenciesHtml(a){
+  return a.stats.map(function(x){
+    var short = COMP_SHORT[x.c.id] || [];
+    var max = Math.max.apply(null, x.counts.concat([1]));
+    return '<div class="pc-dash-card"><h3>' + esc(x.c.name) + ' — تغطية ' + x.covered + '/' + x.tasks +
+      ' (' + x.coverage + '٪)</h3>' +
+      x.counts.map(function(n, i){
+        return '<div class="pc-comp-line"><span class="ttl">' + ((short[i] || {}).icon || '🎯') + ' ' +
+          (i + 1) + '. ' + esc((short[i] || {}).title || '') + '</span>' +
+          '<span class="pc-cov"><i style="width:' + Math.round(n / max * 100) + '%"></i></span>' +
+          '<span class="cnt' + (n === 0 ? ' zero' : '') + '">' + (n === 0 ? 'لا نشاط' : n + ' نشاط') + '</span></div>';
+      }).join('') +
+      (x.unlinked ? '<p style="color:#3d5a66;font-weight:700">🔗 غير مربوط باختصاص: ' + x.unlinked +
+        ' عملاً (' + x.unlinkedPct + '٪)</p>' : '') + '</div>';
+  }).join('');
+}
+function renderDashboard(){
+  var single = state.dashScope === 'committee';
+  var a = state.dashData;
+  var title = single ? '📊 تحليل ' + state.committee.name : '📊 لوحة تحليل المجلس';
+  var tab = state.dashTab || 'overview';
+  var body = '';
+  if(tab === 'overview'){
+    body = '<div class="pc-kpis">' +
+      kpiHtml(a.totWorks, 'إجمالي الأعمال', '#29b6f6', '#0277bd') +
+      kpiHtml(a.totImages, 'إجمالي الصور', '#4db6ac', '#00838f') +
+      kpiHtml(single ? a.covered + '/' + a.tasks : a.active + '/4', single ? 'اختصاصات مغطاة' : 'لجان نشطة', '#ffb74d', '#ef6c00') +
+      kpiHtml(a.coverage + '٪', 'تغطية الاختصاصات', '#81c784', '#2e9e5b') +
+      kpiHtml(a.neglectedTotal, 'اختصاصات بلا نشاط', '#ef9a9a', '#c62828') +
+      kpiHtml(a.unlinkedPct + '٪', 'أعمال غير مربوطة', '#90caf9', '#1565c0') + '</div>' +
+      (single ? '' : '<div class="pc-dash-card"><h3>🥧 مساهمة كل لجنة من أعمال المجلس</h3>' + dashDonutHtml(a) + '</div>') +
+      '<div class="pc-dash-card"><h3>🧊 أعمال اللجان — أعمدة 3D بالأرقام</h3>' + dashBarsHtml(a) + '</div>' +
+      '<div class="pc-dash-card"><h3>🧠 خلاصة التحليل</h3>' + dashInsightsHtml(a, single) + '</div>';
+  } else if(tab === 'committees'){
+    body = dashCommitteeRowsHtml(a);
+  } else {
+    body = dashCompetenciesHtml(a);
+  }
+  var wrap = setView(
+    headHtml(title, (state.dashOffline ? 'دون إنترنت — أرقام النسخة المحفوظة على هذا الجهاز. ' : 'أرقام حية من أعمال اللجان الفعلية. ') +
+      (single ? '' : 'أرقام وتحليل فقط — لا عناوين ولا صور لأي لجنة.'),
+      '<button type="button" class="pc-btn" id="pc-dash-back">→ رجوع</button>' +
+      '<button type="button" class="pc-btn" id="pc-dash-print">🖨️ طباعة اللوحة</button>') +
+    '<div class="pc-dash"><div class="pc-tabs" role="tablist">' +
+    [['overview','👁️ نظرة عامة'],['committees','🏛️ اللجان'],['competencies','🎯 الاختصاصات']].map(function(t){
+      return '<button type="button" class="pc-tab' + (tab === t[0] ? ' on' : '') + '" data-dash-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>' + body + '</div>');
+  wireCubes(wrap);
+  wrap.querySelector('#pc-dash-back').addEventListener('click', function(){
+    if(single) loadItems(); else showHome();
+  });
+  wrap.querySelector('#pc-dash-print').addEventListener('click', printDashboard);
+  wrap.querySelectorAll('[data-dash-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ state.dashTab = b.getAttribute('data-dash-tab'); renderDashboard(); });
+  });
+}
+function showCommitteeDashboard(){
+  state.dashScope = 'committee'; state.dashTab = 'overview'; state.dashOffline = false;
+  var by = {}; by[state.committee.id] = state.items || [];
+  var full = dashAnalyze(by);
+  /* للجنة الواحدة: الإجماليات هي أرقامها وحدها */
+  var x = full.stats.filter(function(s){ return s.c.id === state.committee.id; })[0];
+  x.share = 100; x.rank = 1;
+  state.dashData = { stats:[x], ranked:[x], totWorks:x.works, totImages:x.images, active:x.works ? 1 : 0,
+    coverage:x.coverage, covered:x.covered, tasks:x.tasks, neglectedTotal:x.neglected.length,
+    unlinked:x.unlinked, unlinkedPct:x.unlinkedPct };
+  renderDashboard();
+}
+function showDashboardGate(errText){
+  state.dashScope = 'all';
+  if(state.dashCode){ loadDashboardAll(state.dashCode); return; }
+  var wrap = setView(
+    headHtml('📊 لوحة تحليل المجلس', 'تجمع اللجان الأربع في أرقام وتحليل واحد — بالرمز الرئيسي فقط.',
+      '<button type="button" class="pc-btn" id="pc-dash-back">→ رجوع للجان</button>') +
+    pledgeHtml() +
+    '<div class="pc-panel pc-gate"><div class="pc-lock" aria-hidden="true">' + iconSvg('lock') + '</div>' +
+    '<h3>رمز المشرف العام</h3>' +
+    '<p style="margin:0;color:#47626d">اللوحة الشاملة لا تظهر إلا برمز المشرف العام، وتعرض أرقاماً وتحليلاً فقط دون عناوين أعمال أو صور أي لجنة.</p>' +
+    '<label class="pc-lbl" for="pc-dash-code">رمز المشرف العام</label>' +
+    '<input class="pc-input pc-code-in" id="pc-dash-code" type="password" autocomplete="off" placeholder="••••••" aria-label="رمز المشرف العام">' +
+    '<p class="pc-msg ' + (errText ? 'pc-bad' : '') + '" id="pc-dash-msg" role="alert">' + esc(errText || '') + '</p>' +
+    '<button type="button" class="pc-btn pc-primary" id="pc-dash-login" style="font-size:21px;padding:12px 38px">فتح اللوحة</button></div>');
+  wrap.querySelector('#pc-dash-back').addEventListener('click', showHome);
+  var input = wrap.querySelector('#pc-dash-code'), btn = wrap.querySelector('#pc-dash-login'),
+      msg = wrap.querySelector('#pc-dash-msg');
+  function attempt(){
+    var code = input.value.trim();
+    if(!code){ msg.className = 'pc-msg pc-bad'; msg.textContent = 'اكتب رمز المشرف العام أولاً.'; input.focus(); return; }
+    btn.disabled = true; msg.className = 'pc-msg'; msg.textContent = 'جارٍ جمع أرقام اللجان الأربع…';
+    loadDashboardAll(code, function(err){
+      btn.disabled = false; msg.className = 'pc-msg pc-bad';
+      msg.textContent = err; input.select();
+    });
+  }
+  btn.addEventListener('click', attempt);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') attempt(); });
+  setTimeout(function(){ input.focus(); }, 60);
+}
+function loadDashboardAll(code, onErr){
+  var jobs = COMMITTEES.map(function(c){
+    return apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code:code})
+      .then(function(d){ return {id:c.id, items:(d && d.items) || []}; });
+  });
+  Promise.all(jobs).then(function(res){
+    var by = {}; res.forEach(function(r){ by[r.id] = r.items; });
+    state.dashCode = code; state.dashScope = 'all'; state.dashTab = 'overview'; state.dashOffline = false;
+    state.dashData = dashAnalyze(by);
+    sha256Hex(code.trim().toUpperCase()).then(function(h){
+      try{ if(h) localStorage.setItem('pc_master_hash', h); }catch(e){}
+    });
+    renderDashboard();
+  }).catch(function(err){
+    if(err && err.network){
+      /* دون إنترنت: لا تُفتح إلا إن كان الرمز هو الرئيسي المتحقق منه على هذا الجهاز من قبل */
+      sha256Hex(code.trim().toUpperCase()).then(function(h){
+        var saved = ''; try{ saved = localStorage.getItem('pc_master_hash') || ''; }catch(e){}
+        if(!h || h !== saved){
+          if(onErr) onErr('لا إنترنت، ورمز المشرف لم يُتحقق منه على هذا الجهاز من قبل. افتح اللوحة مرة واحدة بالإنترنت أولاً.');
+          else showDashboardGate('لا إنترنت حالياً.');
+          return;
+        }
+        Promise.all(COMMITTEES.map(function(c){
+          return localList(c.id).then(function(items){ return {id:c.id, items:items}; });
+        })).then(function(res){
+          var by = {}; res.forEach(function(r){ by[r.id] = r.items; });
+          state.dashCode = code; state.dashScope = 'all'; state.dashTab = 'overview'; state.dashOffline = true;
+          state.dashData = dashAnalyze(by);
+          renderDashboard();
+        });
+      });
+      return;
+    }
+    state.dashCode = '';
+    var text = 'الرمز غير صحيح — اللوحة الشاملة برمز المشرف العام فقط.';
+    if(onErr) onErr(text); else showDashboardGate(text);
+  });
+}
+function printDashboard(){
+  var a = state.dashData; if(!a) return;
+  var single = state.dashScope === 'committee';
+  var area = document.getElementById('pc-print-area');
+  if(!area){ area = document.createElement('div'); area.id = 'pc-print-area'; document.body.appendChild(area); }
+  area.innerHTML =
+    '<div class="pp-head"><img src="assets/school-logo.webp" alt="">' +
+    '<h1>مدرسة حمزة بن عبد المطلب للبنين (5-12)</h1>' +
+    '<h2>مجلس أولياء الأمور — ' + (single ? 'تحليل ' + esc(state.committee.name) : 'لوحة تحليل المجلس') + '</h2>' +
+    '<p class="pp-meta">العام الدراسي: <span style="display:inline-flex;direction:rtl;gap:2px"><span>2026</span><span>/</span><span>2027</span><span>م</span></span>' +
+    ' — إجمالي الأعمال: ' + a.totWorks + ' — الصور: ' + a.totImages +
+    ' — تغطية الاختصاصات: ' + a.coverage + '٪ — بلا نشاط: ' + a.neglectedTotal + '</p></div>' +
+    '<h3>اللجان بالأرقام</h3><table><thead><tr><th>الترتيب</th><th>اللجنة</th><th>أعمال</th><th>صور</th>' +
+    '<th>مساهمة</th><th>تغطية الاختصاصات</th><th>آخر نشاط</th><th>اختصاصات مهملة</th></tr></thead><tbody>' +
+    a.ranked.map(function(x){
+      return '<tr><td>' + x.rank + '</td><td>' + esc(x.c.name) + '</td><td>' + x.works + '</td><td>' + x.images +
+        '</td><td>' + x.share + '٪</td><td>' + x.covered + '/' + x.tasks + ' (' + x.coverage + '٪)</td><td>' +
+        (x.last ? esc(fmtDate(x.last)) : 'لا نشاط بعد') + '</td><td>' +
+        (x.neglectedTitles.length ? esc(x.neglectedTitles.join('، ')) : 'لا يوجد') + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<h3>خلاصة التحليل والتوصيات</h3>' + dashInsightsHtml(a, single) +
+    '<p class="pp-foot">مدير المدرسة: <b>' + esc(SCHOOL_PRINCIPAL) + '</b></p>';
+  setTimeout(function(){ window.print(); }, 350);
+}
+
 /* ===== الحالة وبناء الواجهة عند أول ضغطة فقط ===== */
 var overlay = null, prevHtmlOverflow = '', viewerEl = null;
 var state = {
@@ -2559,6 +2994,7 @@ var state = {
   draft: null,          /* صور فقط: {type:'images', title, slides:[{title,lines,image}]} */
   query: '',            /* بحث الأعمال داخل اللجنة */
   members: [], editingMembers: false, compTab: 'tasks', openTask: null, openIdea: null,
+  dashTab: 'overview', dashScope: null, dashData: null, dashCode: '', dashOffline: false,
   online: null
 };
 var prevOverflow = '';
@@ -2642,6 +3078,8 @@ function showHome(){
       'مدرسة حمزة بن عبد المطلب للبنين (5-12) — أعمال كل لجنة لا تظهر إلا برمزها.',
       '<button type="button" class="pc-btn" id="pc-close">✕ إغلاق</button>',
       {search:'ابحث عن لجنة بالاسم…'}) +
+    '<button type="button" class="pc-dash-cta" id="pc-dash-all"><span class="pc-dash-ico">📊</span>' +
+      '<span><b>لوحة تحليل المجلس</b><small>كل اللجان في نظرة واحدة: أعمال وصور وتغطية اختصاصات وترتيب — برمز المشرف العام</small></span></button>' +
     pledgeHtml() +
     '<div id="pc-health-slot"></div>' +
     '<div class="pc-cards">' + cards + '</div>' +
@@ -2659,6 +3097,7 @@ function showHome(){
     wrap.querySelector('#pc-no-results').classList.toggle('pc-show', shown === 0);
   });
   wrap.querySelector('#pc-close').addEventListener('click', closeSection);
+  wrap.querySelector('#pc-dash-all').addEventListener('click', function(){ showDashboardGate(); });
   wrap.querySelectorAll('[data-pc-committee]').forEach(function(card){
     function go(){ openCommittee(card.getAttribute('data-pc-committee')); }
     card.addEventListener('click', go);
@@ -2795,6 +3234,8 @@ function renderItems(okText){
   var html = '';
   if(okText) html += banner('ok', '✅ ' + okText);
   html += compSectionHtml();
+  html += '<button type="button" class="pc-dash-cta" id="pc-dash-mine"><span class="pc-dash-ico">📊</span>' +
+    '<span><b>تحليل لجنتنا</b><small>أرقام ' + esc(c.name) + ' وتغطية اختصاصاتها والمهمل منها وتوصية عملية تالية</small></span></button>';
   html += '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">' +
     '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
@@ -2826,6 +3267,8 @@ function renderItems(okText){
   }
   slot.innerHTML = html;
   wireCompSection(slot);
+  var dashMine = slot.querySelector('#pc-dash-mine');
+  if(dashMine) dashMine.addEventListener('click', function(){ showCommitteeDashboard(); });
   slot.querySelector('#pc-view-all').addEventListener('click', function(){ openAllImages(this); });
   slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload(); });
   var clear2 = slot.querySelector('#pc-clear-search2');
@@ -2894,16 +3337,33 @@ function confirmDialog(text, yesLabel, onYes){
 }
 
 /* ===== شاشة الرفع ===== */
+/* حذف/إلغاء مسودة النشاط فوراً من أول لحظة — بلا حفظ */
+function discardDraft(){
+  var d = state.draft;
+  function go(){
+    var fromIdea = !!(d && d.fromIdea);
+    state.draft = null;
+    if(fromIdea) state.compTab = 'ideas';
+    loadItems('🗑️ حُذفت مسودة النشاط ولم يُحفظ أي شيء.');
+  }
+  if(d && d.slides && d.slides.length){
+    confirmDialog('حذف هذا النشاط ومسودته (' + d.slides.length + ' صورة) دون حفظ؟', 'نعم، احذف النشاط', go);
+  } else go();
+}
 function showUpload(){
   var c = state.committee;
   if(!state.draft || state.draft.type !== 'images') state.draft = {type:'images', title:(state.draft && state.draft.title) || '', slides:[], competencyIndex:(state.draft && state.draft.competencyIndex!=null) ? state.draft.competencyIndex : null, ideaLines:(state.draft && state.draft.ideaLines) || null};
   var wrap = setView(
     headHtml('رفع صور — ' + c.name, 'صور فقط، بعرض احترافي أجمل من العروض التقليدية.',
+      '<button type="button" class="pc-btn pc-discard-btn" id="pc-discard-draft">🗑️ حذف/إلغاء هذا النشاط</button>' +
       '<button type="button" class="pc-btn" id="pc-back-list">→ رجوع للأعمال</button>' +
       '<button type="button" class="pc-btn" id="pc-logout">🔒 خروج ونسيان الرمز</button>',
       {cube:c}) +
     pledgeHtml() +
     '<div class="pc-panel">' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
+      '<strong style="font-size:17px;color:#01579b">مسودة نشاط جديد — لم تُحفظ بعد</strong><span class="pc-spacer"></span>' +
+      '<button type="button" class="pc-btn pc-discard-btn" id="pc-discard-draft2">🗑️ حذف/إلغاء هذا النشاط</button></div>' + +
       '<div class="pc-banner pc-info"><span>🖼️ اختر صور الفعالية، ثم اكتب <b>عنواناً وكلاماً تحت كل صورة</b> — وستظهر بخطوط مميزة وبأربع طرق عرض: سينمائية كبيرة، ومجلة تحت بعض، ومعرض شبكي، وعرض إنجاز اللجنة أمام اللجنة الخارجية بنشيد مدرسة حمزة.</span></div>' +
       '<label class="pc-lbl" for="pc-work-title">عنوان الفعالية (يظهر أعلى كل صورة في العرض)</label>' +
       '<input class="pc-input pc-title-in" id="pc-work-title" type="text" maxlength="160" ' +
@@ -2927,6 +3387,8 @@ function showUpload(){
   );
   wireCubes(wrap);
   wrap.querySelector('#pc-back-list').addEventListener('click', function(){ state.draft=null; loadItems(); });
+  wrap.querySelector('#pc-discard-draft').addEventListener('click', discardDraft);
+  wrap.querySelector('#pc-discard-draft2').addEventListener('click', discardDraft);
   wrap.querySelector('#pc-logout').addEventListener('click', logout);
   var fileInput = wrap.querySelector('#pc-file');
   var drop = wrap.querySelector('#pc-drop');
@@ -3030,7 +3492,7 @@ function renderDraft(){
     '<div class="pc-drafts">' + cards + '</div>' +
     '<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">' +
       '<button type="button" class="pc-btn pc-primary" id="pc-save" style="font-size:21px;padding:12px 34px">💾 حفظ مركزياً</button>' +
-      '<button type="button" class="pc-btn" id="pc-clear-draft">إلغاء المسودة</button>' +
+      '<button type="button" class="pc-btn pc-discard-btn" id="pc-clear-draft">🗑️ حذف/إلغاء هذا النشاط</button>' +
     '</div><div id="pc-save-status"></div>';
   slot.querySelectorAll('[data-pc-cap]').forEach(function(inp){
     inp.addEventListener('input', function(){
@@ -3061,9 +3523,7 @@ function renderDraft(){
       renderDraft();
     });
   });
-  slot.querySelector('#pc-clear-draft').addEventListener('click', function(){
-    state.draft.slides = []; upStatus(''); renderDraft();
-  });
+  slot.querySelector('#pc-clear-draft').addEventListener('click', discardDraft);
   slot.querySelector('#pc-save').addEventListener('click', saveDraft);
 }
 
@@ -3294,7 +3754,7 @@ function showViewer(item){
   thumbs.innerHTML = item.slides.map(function(s, i){
     var cap = s.title || ('صورة ' + (i+1));
     return '<button type="button" class="pc-v-thumb" data-pc-thumb="' + i + '" aria-label="الانتقال إلى ' + esc(cap) + '">' +
-      (s.image ? '<img loading="lazy" decoding="async" src="' + s.image + '" alt="">' : esc(cap.slice(0,40))) +
+      (s.image ? '<img src="' + s.image + '" alt="">' : esc(cap.slice(0,40))) +
       '<span>' + esc(cap) + '</span>' +
       '</button>';
   }).join('');
