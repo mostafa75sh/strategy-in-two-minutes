@@ -2294,6 +2294,9 @@ var COMPETENCIES = {
       {name:'محمد علي سليمان حريز',job:'متقاعد',role:'عضو'},
       {name:'عبدالله يوسف عبدالله الشحي',job:'اخصائي اجتماعي',role:'المقرر'}]}
 };
+
+var COMP_SHORT = {"edu": [{"icon": "🤝", "title": "تجويد العمل المدرسي"}, {"icon": "📈", "title": "رفع التحصيل الدراسي"}, {"icon": "📜", "title": "توعية أولياء الأمور بالأنظمة"}, {"icon": "🏆", "title": "تكريم المجيدين"}, {"icon": "👨‍👦", "title": "متابعة الأبناء ورعاية الفئات"}, {"icon": "🗂️", "title": "تقرير نهاية العام"}], "social": [{"icon": "🌉", "title": "جسور مع المجتمع"}, {"icon": "💚", "title": "رعاية الحالات الاجتماعية والصحية"}, {"icon": "🩺", "title": "برامج توعية مجتمعية"}, {"icon": "🤲", "title": "روح التعاون مع أولياء الأمور"}, {"icon": "⭐", "title": "ترسيخ القيم المجتمعية"}, {"icon": "🌱", "title": "ثقافة العمل التطوعي"}, {"icon": "🗂️", "title": "تقرير نهاية العام"}], "activities": [{"icon": "🗓️", "title": "تخطيط الفعاليات"}, {"icon": "🏅", "title": "المسابقات والأنشطة"}, {"icon": "🎤", "title": "المحاضرات والندوات"}, {"icon": "🤝", "title": "برامج مشتركة وسلوك سليم"}, {"icon": "🎖️", "title": "تكريم أولياء الأمور المميزين"}, {"icon": "🗂️", "title": "تقرير نهاية العام"}], "finance": [{"icon": "🧾", "title": "رصد التبرعات"}, {"icon": "🎯", "title": "تحديد جوانب الصرف"}, {"icon": "🗃️", "title": "مراجعة الفواتير وتصنيفها"}, {"icon": "📦", "title": "جرد العهدة وتفعيلها"}]};
+var COMP_IDEAS = {"edu": [{"task": 0, "title": "صندوق مقترحات المعلم وولي الأمر", "owner": "المقرر", "when": "بداية كل فصل", "proof": "عدد المقترحات المستلمة وما نُفذ منها موثقاً بالصور", "steps": ["ضع صندوقاً ورقياً عند مدخل المدرسة ورابطاً/رمزاً في لقاءات أولياء الأمور", "اجمع المقترحات أسبوعياً وصنّفها: تعليم، بيئة، تواصل", "اعرض أفضل 3 مقترحات على إدارة المدرسة واتفق على تنفيذ واحد", "وثّق التنفيذ بصور قبل/بعد وانشره في أعمال اللجنة"]}, {"task": 0, "title": "جولة تحسين واحدة كل شهر", "owner": "الرئيس", "when": "شهرياً", "proof": "قائمة ملاحظات منجزة بنسبة تنفيذ معلنة", "steps": ["اختر مرفقاً واحداً: مكتبة، مختبر، ساحة، أو ممرات", "جولة قصيرة مع عضوين لتدوين 5 ملاحظات قابلة للتنفيذ", "اتفق مع الإدارة على إصلاحين فوريين وموعد للباقي", "صوّر قبل/بعد واربط العمل بهذا الاختصاص"]}, {"task": 1, "title": "خطة إنقاذ المتعثرين", "owner": "عضو (معلم)", "when": "بعد كل تقويم", "proof": "تحسّن درجات مجموعة مستهدفة بعد 6 أسابيع", "steps": ["حدّد مادة وصفاً فيهما تعثر واضح من نتائج التقويم", "رتّب حصص دعم قصيرة أو مجموعات أقران أسبوعياً", "تابع الحضور والواجبات بجدول بسيط", "قارن النتيجة قبل/بعد ووثّقها دون أسماء طلاب"]}, {"task": 1, "title": "تحدي التحصيل بين الشعب", "owner": "الرئيس", "when": "منتصف الفصل", "proof": "نسبة مشاركة الشعب ومتوسط التحسن", "steps": ["اختر مهارة واحدة: قراءة، حساب ذهني، أو إملاء", "مسابقة قصيرة بين الشعب بجوائز رمزية", "انشر لوحة تقدم أسبوعية دون إحراج المتعثرين", "كرّم الشعب الأكثر تحسناً لا الأعلى فقط"]}, {"task": 2, "title": "نشرة ولي الأمر في صفحة واحدة", "owner": "أمين السر", "when": "بداية العام وقبل الاختبارات", "proof": "عدد أولياء الأمور المستلمين والمؤكدين الاطلاع", "steps": ["لخّص أهم 7 أنظمة: الحضور، الزي، الهاتف، الاستئذان", "صمّمها صفحة واحدة بلغة بسيطة وخط واضح", "وزّعها ورقياً وإلكترونياً مع تأكيد اطلاع", "اجمع الأسئلة المتكررة وأجب عنها في نشرة ثانية"]}, {"task": 2, "title": "اسأل الإدارة: لقاء مفتوح", "owner": "الرئيس", "when": "مرة كل فصل", "proof": "حضور لا يقل عن 30 ولي أمر وأسئلة موثقة", "steps": ["اجمع أسئلة أولياء الأمور قبل اللقاء بأسبوع", "صنّفها واختر الأكثر تكراراً للإجابة العلنية", "لقاء 45 دقيقة بإدارة المدرسة واللجنة", "انشر ملخص الأسئلة والأجوبة في أعمال اللجنة"]}, {"task": 3, "title": "نجوم التحصيل شهرياً", "owner": "المقرر", "when": "نهاية كل شهر", "proof": "عدد المكرمين وصور التكريم المنشورة", "steps": ["استلم أسماء المجيدين والمتحسنين من المعلمين", "شهادات وهدايا رمزية بدعم المجلس", "تكريم في الطابور أو لقاء قصير بحضور أولياء الأمور", "صوّر وانشر مع شكر أولياء أمورهم"]}, {"task": 3, "title": "قصص نجاح الطلاب", "owner": "عضو", "when": "كل فصل", "proof": "3 قصص موثقة منشورة", "steps": ["اختر طالباً تحسّن بشكل لافت وخذ موافقة ولي أمره", "حوار قصير: ماذا فعل؟ ومن ساعده؟", "اعرض قصته في لوحة المدرسة وقنواتها", "ادعُ الطلاب لتقليد خطواته العملية"]}, {"task": 4, "title": "ورشة: كيف تتابع ابنك في 15 دقيقة؟", "owner": "الرئيس", "when": "بداية الفصل الثاني", "proof": "حضور الورشة وتقييم رضا المشاركين", "steps": ["دعوة أولياء أمور صفوف مستهدفة برسالة قصيرة", "عرض عملي: جدول مذاكرة، سؤال يومي، ومتابعة واجب", "وزّع بطاقة متابعة أسبوعية جاهزة للبيت", "اجمع انطباعات الحضور وصوّر الورشة"]}, {"task": 4, "title": "رعاية فئة: خطة لكل مجموعة", "owner": "عضو (أخصائي توجيه مهني)", "when": "طوال العام", "proof": "خطط منجزة لكل فئة ومتابعة موثقة", "steps": ["حدّد فئة: متفوقون، متعثرون، أو ذوو احتياجات", "اتفق مع المدرسة على نشاط رعاية واحد لكل فئة", "شارك أولياء الأمور في التنفيذ والمتابعة", "قيّم الأثر بعد فصل ووثّق النتائج"]}, {"task": 5, "title": "ملف إنجاز اللجنة المصور", "owner": "المقرر", "when": "نهاية العام", "proof": "تقرير مصور مكتمل يُرفع لرئيس المجلس", "steps": ["اجمع أعمال العام من المنصة مرتبة بالاختصاصات", "اكتب لكل نشاط: الهدف، الأثر، والصعوبة", "أضف مقترحات تطويرية للعام القادم", "اعرضه في «عرض إنجاز اللجنة» وارفعه رسمياً"]}, {"task": 5, "title": "اجتماع تقييم وخطط العام القادم", "owner": "الرئيس", "when": "آخر أسبوعين", "proof": "محضر تقييم وخطة أولية موقعة", "steps": ["راجع شريط تقدم الاختصاصات في المنصة", "حدّد الاختصاصات المهملة وأسبابها", "اتفق على 5 أولويات للعام القادم", "وثّق المحضر وصوّره في أعمال اللجنة"]}], "social": [{"task": 0, "title": "شراكة جهة محلية واحدة", "owner": "الرئيس", "when": "بداية العام", "proof": "اتفاق/زيارة موثقة ونشاط مشترك منفذ", "steps": ["اختر جهة قريبة: بلدية، مركز صحي، أو جمعية", "زيارة تعريفية وطلب دعم محدد واحد", "نفّذ نشاطاً مشتركاً داخل المدرسة", "اشكر الجهة علناً ووثّق بالصور"]}, {"task": 0, "title": "يوم المدرسة في الحي", "owner": "المقرر", "when": "منتصف العام", "proof": "حضور أهالي الحي وتغطية مصورة", "steps": ["اختر خدمة مجانية: فحص نظر، توعية، أو معرض طلاب", "ادعُ أهالي الحي عبر أولياء الأمور والمسجد/المجلس", "نظّم اليوم بفرق طلابية منظمة", "اجمع انطباعات الزوار وانشرها"]}, {"task": 1, "title": "صندوق دعم الطالب", "owner": "عضو", "when": "طوال العام بسرية", "proof": "حالات مدعومة دون كشف أسماء", "steps": ["اتفق مع الأخصائي الاجتماعي على آلية سرية", "اجمع تبرعات عينية: زي، حقيبة، أدوات", "سلّم الدعم عبر الأخصائي فقط حفاظاً على الخصوصية", "وثّق العدد الإجمالي فقط دون أسماء أو صور وجوه"]}, {"task": 1, "title": "رفيق الطالب الجديد", "owner": "نائب الرئيس", "when": "بداية العام", "proof": "رضا الطلاب الجدد وأولياء أمورهم", "steps": ["حدّد الطلاب الجدد أو ذوي الظروف الخاصة", "عيّن طالباً رفيقاً ومتابعة أسبوعية قصيرة", "تواصل مع ولي الأمر للاطمئنان", "قيّم الاندماج بعد شهر ووثّق"]}, {"task": 2, "title": "أسبوع الصحة المدرسية", "owner": "عضو", "when": "قبل موسم الأمراض", "proof": "مشاركة كل الصفوف ومواد توعية منشورة", "steps": ["اتفق مع المركز الصحي على محاضرات قصيرة", "مواضيع: نظافة اليدين، النوم، والغذاء", "مسابقة ملصقات صحية بين الصفوف", "انشر أفضل الملصقات وصوّر الفعاليات"]}, {"task": 2, "title": "توعية الظواهر: التنمر والهاتف", "owner": "الرئيس", "when": "منتصف الفصل", "proof": "حضور الطلاب وأولياء الأمور واستبيان قبل/بعد", "steps": ["اختر ظاهرة واحدة رصدتها المدرسة فعلاً", "محاضرة تفاعلية للطلاب وأخرى لأولياء الأمور", "بطاقة تعهد سلوكي يوقعها الطالب وولي أمره", "تابع الحالات بعد شهر وقارن"]}, {"task": 3, "title": "قهوة المجلس مع أولياء الأمور", "owner": "الرئيس", "when": "مرة كل فصل", "proof": "حضور وتوصيات موثقة من اللقاء", "steps": ["دعوة مفتوحة قصيرة بعد الدوام أو قبله", "جدول أعمال من 3 نقاط فقط ووقت للأسئلة", "دوّن التوصيات واعرض ما نُفذ منها لاحقاً", "صوّر اللقاء وانشر ملخصه"]}, {"task": 3, "title": "جسر التواصل الرقمي", "owner": "المقرر", "when": "بداية العام", "proof": "نسبة أولياء الأمور المنضمين لقنوات المدرسة", "steps": ["اجمع روابط قنوات المدرسة والمجلس في بطاقة واحدة", "وزّعها برمز QR في اللقاءات والبوابة", "رسالة ترحيب أسبوعية قصيرة مفيدة", "تابع عدد المنضمين وذكّر غير المنضمين"]}, {"task": 4, "title": "قيمة الشهر", "owner": "عضو", "when": "شهرياً", "proof": "أنشطة قيمة منجزة ولوحة شرف محدثة", "steps": ["اختر قيمة: الصدق، الاحترام، الأمانة، أو بر الوالدين", "نشاط صفي قصير ومسابقة موقف قيمي", "كرّم الطلاب المتمثلين للقيمة", "اعرض أعمالهم في لوحة القيم"]}, {"task": 4, "title": "مجلس الطلاب القيمي", "owner": "نائب الرئيس", "when": "كل فصل", "proof": "مبادرات طلابية منفذة", "steps": ["شكّل فريق طلاب من صفوف مختلفة", "كل فريق يختار مشكلة سلوكية وحلاً عملياً", "نفّذ الحل أسبوعاً كاملاً في المدرسة", "قيّم وكرّم أفضل مبادرة"]}, {"task": 5, "title": "حملة تشجير وتنظيف", "owner": "الرئيس", "when": "في موسم مناسب", "proof": "مساحة منجزة وعدد المتطوعين", "steps": ["اختر موقعاً: فناء المدرسة أو شاطئ قريب", "وفّر أدوات السلامة والقفازات والأكياس", "فرق طلابية بإشراف أولياء أمور", "صوّر قبل/بعد واشكر المتطوعين"]}, {"task": 5, "title": "ساعة عطاء لكبار السن", "owner": "عضو", "when": "كل فصل", "proof": "زيارات منجزة وانطباعات موثقة", "steps": ["نسّق مع جهة اجتماعية وخذ الموافقات", "زيارة قصيرة: حوار، هدية رمزية، وخدمة بسيطة", "درّب الطلاب على آداب الزيارة قبلها", "وثّق بالصور بإذن واكتب انطباعات الطلاب"]}, {"task": 6, "title": "تقرير الأثر الاجتماعي", "owner": "المقرر", "when": "نهاية العام", "proof": "تقرير مرفوع بأرقام الأثر", "steps": ["اجمع الأنشطة من المنصة حسب الاختصاصات", "احسب المستفيدين والمتطوعين والشركاء", "اكتب الصعوبات والمقترحات", "اعرضه وارفعه لرئيس المجلس"]}, {"task": 6, "title": "لوحة شرف شركاء المجتمع", "owner": "الرئيس", "when": "نهاية العام", "proof": "تكريم الشركاء موثقاً بالصور", "steps": ["احصر الجهات والأفراد الداعمين طوال العام", "شهادات شكر باسم المجلس", "حفل قصير بحضور الطلاب", "انشر صور التكريم في أعمال اللجنة"]}], "activities": [{"task": 0, "title": "تقويم فعاليات الفصل", "owner": "الرئيس", "when": "بداية كل فصل", "proof": "تقويم معتمد منشور لأولياء الأمور", "steps": ["اجمع مقترحات المعلمين والطلاب وأولياء الأمور", "رتّب فعالية كبرى واحدة شهرياً حتى لا تُرهق المدرسة", "اعتمد التواريخ مع الإدارة وانشر التقويم", "راجع التنفيذ شهرياً ووثّق ما تم"]}, {"task": 0, "title": "فريق تنظيم الفعاليات", "owner": "المقرر", "when": "بداية العام", "proof": "فريق جاهز بمهام موزعة", "steps": ["اختر طلاباً منظمين ومصورين ومقدمين", "وزّع الأدوار وبطاقات مهام لكل فعالية", "درّبهم على الاستقبال وإدارة الوقت", "كرّم الفريق نهاية الفصل"]}, {"task": 1, "title": "دوري المدرسة الرياضي", "owner": "عضو", "when": "منتصف الفصل", "proof": "مباريات منجزة وروح رياضية موثقة", "steps": ["اختر لعبة واحدة وجدول مباريات بين الشعب", "حكام من المعلمين وجوائز رمزية", "لوحة نتائج محدثة أسبوعياً", "نهائي بحضور أولياء الأمور وصور التكريم"]}, {"task": 1, "title": "مسابقة المواهب والإبداع", "owner": "الرئيس", "when": "كل فصل", "proof": "عدد المشاركين والفائزين المكرمين", "steps": ["مجالات: إلقاء، رسم، خط، ابتكار، أو قرآن", "تصفيات صفية ثم نهائي مدرسي", "لجنة تحكيم من المعلمين وولي أمر", "اعرض أعمال الفائزين في معرض مصور"]}, {"task": 2, "title": "ضيف الشهر", "owner": "المقرر", "when": "شهرياً", "proof": "محاضرات منجزة وحضور موثق", "steps": ["اختر ضيفاً من المجتمع: طبيب، مهندس، أو رائد أعمال", "موضوع يربط الدراسة بالحياة والمهن", "أسئلة طلابية مجهزة مسبقاً", "اشكر الضيف ووثّق بالصور"]}, {"task": 2, "title": "ندوة أولياء الأمور التثقيفية", "owner": "عضو (أخصائي اجتماعي)", "when": "كل فصل", "proof": "حضور لا يقل عن 25 ولي أمر", "steps": ["موضوع عملي: المراهقة، الهاتف، أو المذاكرة", "متحدث متخصص ووقت أسئلة مفتوح", "بطاقة ملخص توزع على الحضور", "استبيان رضا قصير بعد الندوة"]}, {"task": 3, "title": "لقاء رياضي/ثقافي مع مدرسة جارة", "owner": "الرئيس", "when": "مرة في العام", "proof": "لقاء منجز بمشاركة أولياء أمور", "steps": ["اتفق مع مدرسة قريبة على نشاط مشترك", "فرق مختلطة تعزز التعارف لا التنافس فقط", "أولياء أمور في التنظيم والتشجيع", "صور جماعية وشهادات مشاركة للجميع"]}, {"task": 3, "title": "حملة السلوك السليم", "owner": "عضو", "when": "بداية الفصل الثاني", "proof": "انخفاض ملاحظات سلوكية مستهدفة", "steps": ["اختر عادة واحدة: التأخر، أو رمي المخلفات", "شعار وملصقات من تصميم الطلاب", "متابعة يومية ولوحة تقدم للشعب", "كرّم الشعب الأكثر التزاماً"]}, {"task": 4, "title": "وسام ولي الأمر الشريك", "owner": "الرئيس", "when": "نهاية كل فصل", "proof": "مكرمون موثقون بالصور والشهادات", "steps": ["احصر أولياء الأمور الأكثر مشاركة ودعماً", "شهادات وهدايا رمزية باسم المجلس", "تكريم في لقاء أو طابور بحضور أبنائهم", "انشر قصص مشاركتهم لتشجيع غيرهم"]}, {"task": 4, "title": "جدار الشكر", "owner": "المقرر", "when": "طوال العام", "proof": "جدار محدث شهرياً بأسماء الداعمين", "steps": ["لوحة في مدخل المدرسة بأسماء المساهمين", "حدّثها بعد كل فعالية مباشرة", "صوّرها وانشرها في قنوات المدرسة", "راجع الأسماء حتى لا يُنسى أحد"]}, {"task": 5, "title": "معرض إنجاز الأنشطة", "owner": "المقرر", "when": "نهاية العام", "proof": "معرض مصور وتقرير مرفوع", "steps": ["اجمع صور العام مرتبة بالفعاليات", "اعرضها في «عرض إنجاز اللجنة» بالنشيد", "اكتب الصعوبات والمقترحات", "ارفعه لرئيس المجلس ووثّق العرض"]}, {"task": 5, "title": "استبيان رضا الأنشطة", "owner": "عضو", "when": "نهاية العام", "proof": "نتائج استبيان وخطة تحسين", "steps": ["أسئلة قصيرة للطلاب وأولياء الأمور", "حلّل أكثر نشاط محبوب وأقلها", "اعرض النتائج على اللجنة والإدارة", "حوّلها لخطة أنشطة العام القادم"]}], "finance": [{"task": 0, "title": "سجل التبرعات الشفاف", "owner": "المقرر", "when": "عند كل تبرع", "proof": "سجل محدث وإيصالات محفوظة", "steps": ["سجّل كل تبرع مالي/عيني بتاريخه وقيمته والغرض", "إيصال شكر للمتبرع دون نشر مبلغه إن رغب", "راجع السجل شهرياً مع الرئيس", "لخّص الإجمالي في تقرير الفصل"]}, {"task": 0, "title": "حملة دعم مبادرة محددة", "owner": "الرئيس", "when": "قبل كل مبادرة", "proof": "هدف تمويلي محقق موثق", "steps": ["حدّد مبادرة وكلفة دقيقة واحدة", "رسالة قصيرة لأولياء الأمور بالهدف والمبلغ", "تابع المساهمات وأعلن نسبة الإنجاز", "اشكر المساهمين ووثّق التنفيذ بالصور"]}, {"task": 1, "title": "خطة صرف الفصل", "owner": "الرئيس", "when": "بداية كل فصل", "proof": "خطة معتمدة من المجلس", "steps": ["احصر الاحتياجات ورتّبها بالأولوية", "اعرض جوانب الصرف على أعضاء المجلس للاعتماد", "حدّد سقفاً لكل بند ومسؤولاً عنه", "راجع الالتزام بالخطة شهرياً"]}, {"task": 1, "title": "أولوية الشراء الذكي", "owner": "عضو", "when": "عند كل شراء", "proof": "توفير موثق بمقارنة عروض", "steps": ["اجمع 3 عروض أسعار قبل الشراء الكبير", "قارن الجودة والضمان لا السعر فقط", "اعتمد العرض بمحضر قصير", "احفظ العروض مع الفاتورة"]}, {"task": 2, "title": "ملف الفواتير المصنف", "owner": "المقرر", "when": "شهرياً", "proof": "ملف مكتمل بلا فواتير ناقصة", "steps": ["صنّف الفواتير: أنشطة، تكريم، صيانة، ضيافة", "طابق كل فاتورة مع اعتماد الصرف", "صوّر نسخة احتياطية واحفظها بأمان", "راجع الملف مع عضو آخر ووقّعا"]}, {"task": 2, "title": "مراجعة ربع سنوية", "owner": "عضو", "when": "كل 3 أشهر", "proof": "محضر مراجعة موقع", "steps": ["راجع الإيرادات والمصروفات والرصيد", "تحقق من عينة فواتير ومطابقتها للسجل", "دوّن الملاحظات وعالجها فوراً", "ارفع ملخصاً لرئيس المجلس"]}, {"task": 3, "title": "جرد العهدة السنوي", "owner": "المقرر", "when": "نهاية العام", "proof": "كشف جرد موقع ومصور", "steps": ["احصر عهدة المجلس: أجهزة، أدوات، أثاث", "افحص الحالة وعلّم التالف والمفقود", "صوّر العهدة ورقّمها بملصقات", "وقّع الكشف مع الرئيس والإدارة"]}, {"task": 3, "title": "تفعيل العهدة الراكدة", "owner": "الرئيس", "when": "منتصف العام", "proof": "أدوات مفعلة في أنشطة موثقة", "steps": ["حدّد أدوات لا تُستخدم منذ فصل", "اعرضها على اللجان لتوظيفها في فعاليات", "جدول استعارة بسيط باسم المستلم وتاريخ الإرجاع", "تابع الإرجاع والحالة بعد كل استخدام"]}]};
 function compOf(id){ return COMPETENCIES[id] || {officialName:'',tasks:[],ideas:[],members:[]}; }
 function membersKey(id){ return 'pc_members_' + id; }
 function localMembers(id){
@@ -2335,88 +2338,163 @@ function competencyChipHtml(it){
   if(!it || !it.competency || !it.competency.text) return '';
   return '<br><span class="pc-comp-chip">🎯 يخدم اختصاص: ' + esc(it.competency.text) + '</span>';
 }
+function compCounts(){
+  var counts = compOf(state.committee.id).tasks.map(function(){ return 0; });
+  (state.items || []).forEach(function(it){
+    if(it.competency && typeof it.competency.index === 'number' && counts[it.competency.index] != null)
+      counts[it.competency.index]++;
+  });
+  return counts;
+}
 function compSectionHtml(){
   var c = state.committee, comp = compOf(c.id);
   var members = state.members && state.members.length ? state.members : localMembers(c.id);
-  var open = true;
-  try{ open = localStorage.getItem('pc_comp_open_' + c.id) !== '0'; }catch(e){}
-  var tasks = comp.tasks.map(function(t, i){
-    return '<li>' + esc(t) +
-      (state.showIdeas && comp.ideas[i] ? '<span class="pc-comp-idea">💡 فكرة نشاط: ' + esc(comp.ideas[i]) + '</span>' : '') +
-      '</li>';
-  }).join('');
-  var rows = members.map(function(m, i){
-    return '<tr><td>' + (i+1) + '</td><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.job) +
-      '</td><td><span class="pc-role-badge">' + esc(m.role) + '</span></td></tr>';
-  }).join('');
-  var editHtml = '';
-  if(state.editingMembers){
-    editHtml = '<h4>✏️ تعديل الأعضاء</h4><div id="pc-members-edit">' +
-      members.map(function(m){
-        return '<div class="pc-member-edit">' +
-          '<input data-mf="name" value="' + esc(m.name) + '" placeholder="الاسم" aria-label="اسم العضو">' +
-          '<input data-mf="job" value="' + esc(m.job) + '" placeholder="الوظيفة" aria-label="وظيفة العضو">' +
-          '<input data-mf="role" value="' + esc(m.role) + '" placeholder="المنصب" aria-label="منصب العضو">' +
-          '<button type="button" class="pc-btn pc-danger" data-mdel title="حذف العضو">🗑</button></div>';
-      }).join('') + '</div>' +
-      '<div class="pc-comp-actions">' +
-      '<button type="button" class="pc-btn" id="pc-member-add">➕ إضافة عضو</button>' +
-      '<button type="button" class="pc-btn pc-primary" id="pc-members-save">💾 حفظ الأعضاء</button>' +
-      '<button type="button" class="pc-btn" id="pc-members-cancel">إلغاء</button></div>' +
-      '<div id="pc-members-status"></div>';
+  var tab = state.compTab || 'tasks';
+  var counts = compCounts();
+  var maxC = Math.max.apply(null, counts.concat([1]));
+  var zeros = counts.map(function(n,i){ return n===0 ? i : -1; }).filter(function(i){ return i>=0; });
+  var monthIdx = zeros.length ? zeros[0] : (new Date().getMonth() % comp.tasks.length);
+  var short = COMP_SHORT[c.id] || [];
+  var body = '';
+  if(tab === 'tasks'){
+    body = '<p class="pc-month">🌟 <b>اختصاص الشهر:</b> ' + esc((short[monthIdx]||{}).title || comp.tasks[monthIdx]) +
+      (zeros.length ? ' &nbsp;⚠️ بلا نشاط بعد: ' + zeros.map(function(i){ return (i+1); }).join('، ') : ' &nbsp;✅ كل الاختصاصات لها نشاط') +
+      ' <button type="button" class="pc-mini-btn" data-comp-goto-ideas>أفكاره 💡</button></p>' +
+      comp.tasks.map(function(t, i){
+        var s = short[i] || {icon:'🎯', title:t};
+        var open = state.openTask === i;
+        return '<div class="pc-task"><button type="button" data-comp-task="' + i + '" aria-expanded="' + open + '">' +
+          '<span class="num">' + (i+1) + '</span><span class="ttl">' + s.icon + ' ' + esc(s.title) + '</span>' +
+          '<span class="cnt' + (counts[i]===0?' zero':'') + '">' + (counts[i]===0 ? 'لا نشاط بعد' : counts[i] + ' نشاط') + '</span>' +
+          '<span>' + (open?'▾':'▸') + '</span></button>' +
+          '<div class="pc-bar"><i style="width:' + Math.round(counts[i]/maxC*100) + '%"></i></div>' +
+          (open ? '<div class="pc-task-body"><p class="off"><b>النص الرسمي:</b> ' + esc(t) + '</p>' +
+            '<button type="button" class="pc-mini-btn" data-comp-goto-ideas="' + i + '">💡 أفكار تنفيذ هذا الاختصاص</button></div>' : '') +
+          '</div>';
+      }).join('');
+  } else if(tab === 'members'){
+    body = members.map(function(m){
+      return '<div class="pc-member"><div class="who"><div class="nm">' + esc(m.name) + '</div>' +
+        '<div class="jb">' + esc(m.job) + '</div></div>' +
+        '<span class="pc-role-badge">' + esc(m.role) + '</span></div>';
+    }).join('');
+    if(state.editingMembers){
+      body += '<div id="pc-members-edit" style="margin-top:10px">' +
+        members.map(function(m){
+          return '<div class="pc-member-edit">' +
+            '<input data-mf="name" value="' + esc(m.name) + '" placeholder="الاسم" aria-label="اسم العضو">' +
+            '<input data-mf="job" value="' + esc(m.job) + '" placeholder="الوظيفة" aria-label="وظيفة العضو">' +
+            '<input data-mf="role" value="' + esc(m.role) + '" placeholder="المنصب" aria-label="منصب العضو">' +
+            '<button type="button" class="pc-btn pc-danger" data-mdel title="حذف العضو">🗑</button></div>';
+        }).join('') + '</div>' +
+        '<div class="pc-comp-actions">' +
+        '<button type="button" class="pc-btn" id="pc-member-add">➕ إضافة عضو</button>' +
+        '<button type="button" class="pc-btn pc-primary" id="pc-members-save">💾 حفظ الأعضاء</button>' +
+        '<button type="button" class="pc-btn" id="pc-members-cancel">إلغاء</button></div>' +
+        '<div id="pc-members-status"></div>';
+    } else {
+      body += '<div class="pc-comp-actions"><button type="button" class="pc-btn" id="pc-comp-edit">✏️ تعديل الأعضاء</button></div>';
+    }
+  } else {
+    var ideas = COMP_IDEAS[c.id] || [];
+    body = '<p class="pc-month">💡 ' + ideas.length + ' فكرة حقيقية مرتبطة باختصاصات لجنتكم — اضغط أي فكرة لطريقة تنفيذها، ثم «حوّلها لنشاط».</p>' +
+      ideas.map(function(idea, i){
+        var open = state.openIdea === i;
+        var s = short[idea.task] || {};
+        return '<div class="pc-idea"><button type="button" data-comp-idea="' + i + '" aria-expanded="' + open + '">' +
+          '<span class="ttl">' + esc(idea.title) + '</span>' +
+          '<span class="tag">اختصاص ' + (idea.task+1) + (counts[idea.task]===0?' ⚠️':'') + '</span>' +
+          '<span>' + (open?'▾':'▸') + '</span></button>' +
+          (open ? '<div class="pc-idea-body">' +
+            '<div class="pc-idea-meta"><span>🎯 ' + esc(s.title || '') + '</span>' +
+            '<span>👤 المسؤول: ' + esc(idea.owner) + '</span><span>🗓️ ' + esc(idea.when) + '</span></div>' +
+            '<b>طريقة التنفيذ:</b><ol>' + idea.steps.map(function(st){ return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' +
+            '<p style="margin:0 0 9px">📏 <b>دليل النجاح:</b> ' + esc(idea.proof) + '</p>' +
+            '<button type="button" class="pc-mini-btn" data-idea-to-work="' + i + '">➕ حوّلها لنشاط</button></div>' : '') +
+          '</div>';
+      }).join('');
   }
-  return '<details class="pc-comp" id="pc-comp"' + (open ? ' open' : '') + '>' +
-    '<summary>📋 اختصاصات اللجنة وأعضاؤها</summary>' +
-    '<p class="pc-comp-sub">هذه مهام ' + esc(comp.officialName) + ' الرسمية في مجلس أولياء الأمور — اعرف اختصاصك، واربط كل نشاط تضيفه بالاختصاص الذي يخدمه.</p>' +
-    '<h4>مهام اللجنة</h4><ol class="pc-comp-tasks">' + tasks + '</ol>' +
-    '<h4>أعضاء اللجنة</h4><div class="pc-members-wrap"><table class="pc-members">' +
-    '<thead><tr><th>م</th><th>الاسم</th><th>الوظيفة</th><th>المنصب</th></tr></thead>' +
-    '<tbody>' + rows + '</tbody></table></div>' + editHtml +
-    '<div class="pc-comp-actions">' +
-    '<button type="button" class="pc-btn pc-primary" id="pc-comp-print">🖨️ طباعة الاختصاصات والأعضاء</button>' +
-    '<button type="button" class="pc-btn" id="pc-comp-edit">✏️ تعديل الأعضاء</button>' +
-    '<button type="button" class="pc-btn" id="pc-comp-ideas">💡 أفكار أنشطة من اختصاصاتنا</button>' +
-    '</div></details>';
+  return '<section class="pc-comp" id="pc-comp">' +
+    '<div class="pc-comp-head"><b>📋 اختصاصات ' + esc(comp.officialName) + ' وأعضاؤها</b>' +
+    '<button type="button" class="pc-comp-printbtn" id="pc-comp-print">🖨️ طباعة</button></div>' +
+    '<div class="pc-tabs" role="tablist">' +
+    [['tasks','🎯 الاختصاصات'],['members','👥 الأعضاء'],['ideas','💡 أفكار للتنفيذ']].map(function(t){
+      return '<button type="button" class="pc-tab' + (tab===t[0]?' on':'') + '" data-comp-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>' + body + '</section>';
+}
+function ideaToWork(idea){
+  var c = state.committee;
+  var lines = ['🎯 الاختصاص: ' + compOf(c.id).tasks[idea.task],
+    '👤 المسؤول المقترح: ' + idea.owner + ' — 🗓️ التوقيت: ' + idea.when,
+    'طريقة التنفيذ:'].concat(idea.steps.map(function(s,i){ return (i+1) + '. ' + s; }))
+    .concat(['📏 دليل النجاح: ' + idea.proof]);
+  state.draft = {type:'images', title:idea.title, slides:[], competencyIndex:idea.task, ideaLines:lines};
+  showUpload();
 }
 function wireCompSection(slot){
   var c = state.committee;
-  var det = slot.querySelector('#pc-comp');
-  if(!det) return;
-  det.addEventListener('toggle', function(){
-    try{ localStorage.setItem('pc_comp_open_' + c.id, det.open ? '1' : '0'); }catch(e){}
+  var sec = slot.querySelector('#pc-comp');
+  if(!sec) return;
+  function rerender(keepScroll){
+    var y = overlay.scrollTop;
+    renderItems();
+    if(keepScroll) overlay.scrollTop = y;
+  }
+  sec.querySelector('#pc-comp-print').addEventListener('click', printCompetencies);
+  sec.querySelectorAll('[data-comp-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ state.compTab = b.getAttribute('data-comp-tab'); rerender(true); });
   });
-  slot.querySelector('#pc-comp-print').addEventListener('click', printCompetencies);
-  slot.querySelector('#pc-comp-ideas').addEventListener('click', function(){
-    state.showIdeas = !state.showIdeas; renderItems();
-    var d = overlay.querySelector('#pc-comp'); if(d) d.scrollIntoView({block:'start'});
+  sec.querySelectorAll('[data-comp-task]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-comp-task'), 10);
+      state.openTask = state.openTask === i ? null : i; rerender(true);
+    });
   });
-  slot.querySelector('#pc-comp-edit').addEventListener('click', function(){
-    state.editingMembers = !state.editingMembers; renderItems();
-    var d = overlay.querySelector('#pc-comp'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); }
+  sec.querySelectorAll('[data-comp-idea]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-comp-idea'), 10);
+      state.openIdea = state.openIdea === i ? null : i; rerender(true);
+    });
   });
-  var addBtn = slot.querySelector('#pc-member-add');
+  sec.querySelectorAll('[data-comp-goto-ideas]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.compTab = 'ideas';
+      var t = b.getAttribute('data-comp-goto-ideas');
+      if(t !== null && t !== ''){
+        var ti = parseInt(t, 10), ideas = COMP_IDEAS[c.id] || [];
+        for(var i=0;i<ideas.length;i++) if(ideas[i].task === ti){ state.openIdea = i; break; }
+      }
+      rerender(true);
+    });
+  });
+  sec.querySelectorAll('[data-idea-to-work]').forEach(function(b){
+    b.addEventListener('click', function(){
+      ideaToWork((COMP_IDEAS[c.id] || [])[parseInt(b.getAttribute('data-idea-to-work'), 10)]);
+    });
+  });
+  var editBtn = sec.querySelector('#pc-comp-edit');
+  if(editBtn) editBtn.addEventListener('click', function(){ state.editingMembers = true; rerender(true); });
+  var addBtn = sec.querySelector('#pc-member-add');
   if(addBtn) addBtn.addEventListener('click', function(){
     collectMemberEdits(slot);
     state.members.push({name:'',job:'',role:'عضو'});
-    renderItems();
-    var d = overlay.querySelector('#pc-comp'); if(d) d.open = true;
+    rerender(true);
   });
-  slot.querySelectorAll('[data-mdel]').forEach(function(b){
+  sec.querySelectorAll('[data-mdel]').forEach(function(b){
     b.addEventListener('click', function(){
       collectMemberEdits(slot);
       var row = b.closest('.pc-member-edit');
       var rows = Array.prototype.slice.call(slot.querySelectorAll('.pc-member-edit'));
       state.members.splice(rows.indexOf(row), 1);
       if(!state.members.length) state.members = [{name:'',job:'',role:'عضو'}];
-      renderItems();
-      var d = overlay.querySelector('#pc-comp'); if(d) d.open = true;
+      rerender(true);
     });
   });
-  var cancel = slot.querySelector('#pc-members-cancel');
+  var cancel = sec.querySelector('#pc-members-cancel');
   if(cancel) cancel.addEventListener('click', function(){
-    state.editingMembers = false; state.members = localMembers(c.id); renderItems();
+    state.editingMembers = false; state.members = localMembers(c.id); rerender(true);
   });
-  var save = slot.querySelector('#pc-members-save');
+  var save = sec.querySelector('#pc-members-save');
   if(save) save.addEventListener('click', function(){ saveMembers(slot); });
 }
 function collectMemberEdits(slot){
@@ -2480,7 +2558,7 @@ var state = {
   items: [],
   draft: null,          /* صور فقط: {type:'images', title, slides:[{title,lines,image}]} */
   query: '',            /* بحث الأعمال داخل اللجنة */
-  members: [], editingMembers: false, showIdeas: false,
+  members: [], editingMembers: false, compTab: 'tasks', openTask: null, openIdea: null,
   online: null
 };
 var prevOverflow = '';
@@ -2818,7 +2896,7 @@ function confirmDialog(text, yesLabel, onYes){
 /* ===== شاشة الرفع ===== */
 function showUpload(){
   var c = state.committee;
-  if(!state.draft || state.draft.type !== 'images') state.draft = {type:'images', title:(state.draft && state.draft.title) || '', slides:[], competencyIndex:(state.draft && state.draft.competencyIndex!=null) ? state.draft.competencyIndex : null};
+  if(!state.draft || state.draft.type !== 'images') state.draft = {type:'images', title:(state.draft && state.draft.title) || '', slides:[], competencyIndex:(state.draft && state.draft.competencyIndex!=null) ? state.draft.competencyIndex : null, ideaLines:(state.draft && state.draft.ideaLines) || null};
   var wrap = setView(
     headHtml('رفع صور — ' + c.name, 'صور فقط، بعرض احترافي أجمل من العروض التقليدية.',
       '<button type="button" class="pc-btn" id="pc-back-list">→ رجوع للأعمال</button>' +
@@ -2837,6 +2915,7 @@ function showUpload(){
         return '<option value="' + i + '"' + (state.draft.competencyIndex===i?' selected':'') + '>' +
           (i+1) + '. ' + esc(t.length>90 ? t.slice(0,90)+'…' : t) + '</option>';
       }).join('') + '</select>' +
+      (state.draft.ideaLines ? '<div class="pc-banner pc-info" id="pc-idea-plan"><span>💡 <b>خطة الفكرة جاهزة</b> — ستُكتب تلقائياً تحت أول صورة تضيفها، عدّلها كما تشاء:<br>' + state.draft.ideaLines.map(esc).join('<br>') + '</span></div>' : '') +
       '<div class="pc-drop" id="pc-drop" style="margin-top:18px">🖼️ اسحب الصور هنا أو<br>' +
         '<button type="button" class="pc-upload-big pc-img" id="pc-pick" style="margin-top:12px;width:100%">🖼️ اختيار صور الفعالية<small>يمكن اختيار أكثر من صورة مرة واحدة</small></button>' +
         '<input type="file" id="pc-file" accept="image/*" multiple hidden>' +
@@ -2907,6 +2986,7 @@ function handleImageFiles(files){
     chain = chain.then(function(){
       return compressImageBlob(f, 1400, 0.82).then(function(jpeg){
         state.draft.slides.push({title:'', lines:[], image:jpeg});
+        if(state.draft.ideaLines && state.draft.slides.length===1){ state.draft.slides[0].title = state.draft.title || ''; state.draft.slides[0].lines = state.draft.ideaLines.slice(); }
         added++;
       }).catch(function(){
         problems.push('«' + f.name + '» تالفة أو صيغتها غير مدعومة في هذا المتصفح');
@@ -3634,40 +3714,63 @@ window.PCCommittees = {
 #wowClose{position:absolute;top:8px;inset-inline-end:10px;width:32px;height:32px;border-radius:50%;border:none;background:#fff;color:#76565C;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 @media print{#wowClose,#wowFabHome{display:none!important}}
 
-  /* ===== اختصاصات اللجنة وأعضاؤها ===== */
-  .pc-comp{background:#fff;border:2px solid #b3e0f7;border-radius:28px;padding:6px 22px 20px;margin:0 0 20px;
-    box-shadow:0 18px 40px rgba(2,119,189,.14);text-align:right}
-  .pc-comp>summary{cursor:pointer;list-style:none;font-family:'Kufi','SansAr',sans-serif;font-size:25px;
-    font-weight:900;color:#01579b;padding:16px 2px 8px}
-  .pc-comp>summary::-webkit-details-marker{display:none}
-  .pc-comp>summary::after{content:"▾";float:left;color:#039be5;font-size:24px}
-  .pc-comp:not([open])>summary::after{content:"▸"}
-  .pc-comp-sub{margin:0 0 10px;color:#47626d;font-size:17px}
-  .pc-comp h4{font-family:'Kufi','SansAr',sans-serif;color:#0277bd;font-size:21px;margin:18px 0 8px}
-  .pc-comp-tasks{margin:0;padding:0;list-style:none;counter-reset:pctask}
-  .pc-comp-tasks li{counter-increment:pctask;position:relative;padding:9px 52px 9px 10px;margin:0 0 8px;
-    background:linear-gradient(180deg,#f2faff,#e8f6fd);border:1px solid #d6eefb;border-radius:16px;
-    font-size:18.5px;line-height:1.8;text-align:right}
-  .pc-comp-tasks li::before{content:counter(pctask);position:absolute;right:10px;top:9px;width:32px;height:32px;
-    border-radius:50%;background:linear-gradient(135deg,#0288d1,#039be5);color:#fff;font-weight:900;
-    display:grid;place-items:center;font-size:17px}
-  .pc-comp-idea{display:block;margin-top:4px;color:#1a7a45;font-size:16.5px;font-weight:700}
-  .pc-members-wrap{overflow-x:auto;border:1px solid #cdeaf9;border-radius:16px}
-  table.pc-members{width:100%;border-collapse:collapse;font-size:18px;background:#fff}
-  table.pc-members th{background:linear-gradient(180deg,#0288d1,#0277bd);color:#fff;padding:11px 12px;
-    text-align:right;font-family:'Kufi','SansAr',sans-serif;white-space:nowrap}
-  table.pc-members td{padding:10px 12px;border-top:1px solid #e3f2fa;text-align:right;vertical-align:top}
-  table.pc-members tr:nth-child(even) td{background:#f4fbff}
-  .pc-role-badge{display:inline-block;background:#e1f5fe;color:#01579b;border:1.5px solid #81d4fa;
-    border-radius:999px;padding:1px 12px;font-weight:800;white-space:nowrap}
-  .pc-comp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+/* ===== اختصاصات اللجنة — هاتف أولاً مضغوط ===== */
+  .pc-comp{background:#fff;border:1.5px solid #b3e0f7;border-radius:18px;padding:8px 10px 10px;margin:0 0 12px;
+    box-shadow:0 8px 22px rgba(2,119,189,.10);text-align:right;font-size:15px}
+  .pc-comp-head{display:flex;align-items:center;gap:8px}
+  .pc-comp-head b{font-family:'Kufi','SansAr',sans-serif;font-size:16.5px;color:#01579b;flex:1}
+  .pc-comp-printbtn{border:1.5px solid #81d4fa;background:#e1f5fe;color:#01579b;border-radius:999px;
+    padding:4px 12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .pc-tabs{display:flex;gap:6px;margin:8px 0}
+  .pc-tab{flex:1;border:1.5px solid #b3e0f7;background:#f2faff;color:#0277bd;border-radius:999px;
+    padding:5px 4px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .pc-tab.on{background:linear-gradient(135deg,#0288d1,#039be5);color:#fff;border-color:#0288d1}
+  .pc-alert{background:#fff8e1;border:1px solid #ffe082;color:#7a5b00;border-radius:12px;
+    padding:7px 10px;font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  .pc-month{background:#e8f7ee;border:1px solid #9adbb5;color:#146c3c;border-radius:12px;
+    padding:7px 10px;font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  .pc-task{border:1px solid #d6eefb;border-radius:13px;margin:0 0 5px;background:#fbfdff;overflow:hidden}
+  .pc-task>button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+    font:inherit;text-align:right;padding:7px 9px;color:#14313f}
+  .pc-task .num{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#0288d1,#039be5);
+    color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px}
+  .pc-task .ttl{flex:1;font-weight:800;font-size:15px;line-height:1.45}
+  .pc-task .cnt{flex:none;font-size:12.5px;font-weight:800;color:#0277bd;background:#e1f5fe;
+    border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pc-task .cnt.zero{color:#b26a00;background:#fff3e0}
+  .pc-bar{height:4px;background:#e3f2fa;margin:0 10px 7px;border-radius:99px;overflow:hidden}
+  .pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#039be5,#1a9e54);border-radius:99px}
+  .pc-task-body{padding:0 12px 11px;font-size:14.5px;line-height:1.75;color:#33475b}
+  .pc-task-body .off{margin:0 0 8px}
+  .pc-mini-btn{border:1.5px solid #81d4fa;background:#e1f5fe;color:#01579b;border-radius:999px;
+    padding:5px 13px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .pc-member{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #e8f4fb}
+  .pc-member:last-child{border-bottom:0}
+  .pc-member .who{flex:1;min-width:0}
+  .pc-member .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .pc-member .jb{font-size:12.5px;color:#6b8595;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .pc-role-badge{flex:none;background:#e1f5fe;color:#01579b;border:1.5px solid #81d4fa;
+    border-radius:999px;padding:1px 10px;font-weight:800;white-space:nowrap;font-size:12.5px}
+  .pc-idea{border:1px solid #cdeeda;border-radius:13px;margin:0 0 5px;background:#fcfffd;overflow:hidden}
+  .pc-idea>button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+    font:inherit;text-align:right;padding:9px 10px;color:#14313f}
+  .pc-idea .ttl{flex:1;font-weight:800;font-size:15px;line-height:1.45}
+  .pc-idea .tag{flex:none;font-size:12px;font-weight:800;color:#146c3c;background:#e8f7ee;
+    border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pc-idea-body{padding:0 12px 11px;font-size:14.5px;line-height:1.7;color:#33475b}
+  .pc-idea-body ol{margin:4px 0 8px;padding-right:20px}
+  .pc-idea-body li{margin-bottom:2px}
+  .pc-idea-meta{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+  .pc-idea-meta span{font-size:12.5px;background:#f2faff;border:1px solid #d6eefb;color:#47626d;
+    border-radius:999px;padding:2px 10px}
   .pc-comp-chip{display:inline-block;background:#e8f7ee;color:#146c3c;border:1.5px solid #9adbb5;
-    border-radius:999px;padding:2px 14px;font-size:15.5px;font-weight:800;margin-top:6px;line-height:1.7}
-  .pc-member-edit{display:grid;grid-template-columns:1.4fr 1.2fr .8fr auto;gap:8px;margin-bottom:8px;align-items:center}
-  .pc-member-edit input{font:inherit;font-size:17px;padding:9px 12px;border:2px solid #a8d8ef;border-radius:12px;
+    border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:800;margin-top:6px;line-height:1.6}
+  .pc-comp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pc-comp-actions .pc-btn{font-size:14px;padding:7px 14px}
+  .pc-member-edit{display:grid;grid-template-columns:1.4fr 1.2fr .8fr auto;gap:6px;margin-bottom:6px;align-items:center}
+  .pc-member-edit input{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #a8d8ef;border-radius:10px;
     width:100%;text-align:right;background:#fff;color:#14313f}
-  @media(max-width:640px){.pc-member-edit{grid-template-columns:1fr 1fr}.pc-comp{padding:4px 14px 16px}
-    .pc-comp>summary{font-size:22px}table.pc-members{font-size:16.5px}}
+  @media(max-width:640px){.pc-member-edit{grid-template-columns:1fr 1fr}}
   select.pc-input{appearance:auto;background:#fff}
   /* ===== طباعة الاختصاصات والأعضاء A4 ===== */
   #pc-print-area{display:none}
