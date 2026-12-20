@@ -19,8 +19,8 @@ const CODE_HASHES = {
   master: "5fbed164e5279c2d848efb5b6cbd3ac028111f6c8cb2d21646b42e5b1cd23abf",
 };
 
-// بصمة SHA-256 لكلمة سر مدير المدرسة — تفتح لوحة التحليل المجمعة فقط،
-// ولا تفتح أي لجنة ولا رفعاً ولا حذفاً ولا تصنيفاً.
+// بصمة SHA-256 لكلمة سر مدير المدرسة — تحكم كامل: لوحة وتقرير وإدارة
+// فعاليات وأعضاء وأفكار كل اللجان (إضافة/تعديل/حذف/ترتيب/تصنيف).
 const PRINCIPAL_CODE_HASH = "6c80cf1e44d265f12435bf5b72b846543dcc8e524319a16037fb37190fa17b65";
 // عدد الاختصاصات الرسمية لكل لجنة (للتحقق من فهرس التصنيف)
 const COMPETENCY_COUNTS = { edu: 6, social: 7, activities: 6, finance: 4 };
@@ -91,14 +91,22 @@ async function identifyCode(code) {
   for (const [owner, knownHash] of Object.entries(CODE_HASHES)) {
     if (hash === knownHash) return owner;
   }
+  if (hash === PRINCIPAL_CODE_HASH) return "principal";
   return null;
+}
+function editorLabel(owner) {
+  return owner === "principal" ? "مدير المدرسة" :
+    owner === "master" ? "المشرف العام" : `لجنة ${owner}`;
+}
+function canManageCommittee(owner, committee) {
+  return owner === committee || owner === "master" || owner === "principal";
 }
 
 // يتحقق أن الكود يخص اللجنة المطلوبة أو أنه الكود الرئيسي.
 async function verifyCode(committee, code) {
   if (!COMMITTEES.includes(committee)) return false;
   const owner = await identifyCode(code);
-  return owner === committee || owner === "master";
+  return canManageCommittee(owner, committee);
 }
 
 // صاحب رمز اللوحة المجمعة: لجنة أو "master" أو "principal" (مدير المدرسة)، أو null.
@@ -135,6 +143,10 @@ function summarize(item) {
     updatedAt: item.updatedAt,
     slideCount: Array.isArray(item.slides) ? item.slides.length : 0,
     competency: item.competency || null,
+    sortOrder: typeof item.sortOrder === "number" ? item.sortOrder : null,
+    createdBy: item.createdBy || null,
+    lastEditedBy: item.lastEditedBy || null,
+    lastEditedAt: item.lastEditedAt || null,
   };
 }
 
@@ -167,7 +179,8 @@ async function handleLogin(request) {
   if (!(await verifyCode(committee, data.code))) {
     return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
   }
-  return json(request, { ok: true, committee });
+  const owner = await identifyCode(data.code);
+  return json(request, { ok: true, committee, owner });
 }
 
 async function handleListItems(request, env) {
@@ -180,10 +193,10 @@ async function handleListItems(request, env) {
     return error(request, "لجنة غير معروفة", 400);
   }
   // بلا لجنة محددة: الرئيسي فقط. بلجنة محددة: صاحبها أو الرئيسي.
-  if (committee === null && owner !== "master") {
-    return error(request, "عرض عناصر كل اللجان متاح بالرمز الرئيسي فقط", 403);
+  if (committee === null && owner !== "master" && owner !== "principal") {
+    return error(request, "عرض عناصر كل اللجان متاح للمدير والمشرف العام فقط", 403);
   }
-  if (committee !== null && owner !== committee && owner !== "master") {
+  if (committee !== null && !canManageCommittee(owner, committee)) {
     return error(request, "رمز الدخول لا يخص هذه اللجنة", 403);
   }
 
@@ -207,7 +220,14 @@ async function handleListItems(request, env) {
   } while (cursor);
 
   // الأحدث أولاً.
-  items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  items.sort((a, b) => {
+    const ao = typeof a.sortOrder === "number" ? a.sortOrder : null;
+    const bo = typeof b.sortOrder === "number" ? b.sortOrder : null;
+    if (ao !== null && bo !== null && ao !== bo) return ao - bo;
+    if (ao !== null && bo === null) return -1;
+    if (ao === null && bo !== null) return 1;
+    return String(b.createdAt).localeCompare(String(a.createdAt));
+  });
   return json(request, { ok: true, items });
 }
 
@@ -225,7 +245,7 @@ async function handleGetItem(id, request, env) {
     return error(request, "بيانات العنصر تالفة", 500);
   }
 
-  if (owner !== item.committee && owner !== "master") {
+  if (!canManageCommittee(owner, item.committee)) {
     return error(request, "رمز الدخول لا يخص لجنة هذا العنصر", 403);
   }
   return json(request, { ok: true, item });
@@ -243,6 +263,35 @@ function cleanCompetency(request, committee, competency) {
     return { response: error(request, "بيانات اختصاص النشاط غير صالحة", 400) };
   }
   return { competency: { index: competency.index, text: competency.text.trim() } };
+}
+
+
+function cleanSlides(request, slides) {
+  if (!Array.isArray(slides) || slides.length < 1 || slides.length > MAX_SLIDES) {
+    return { response: error(request, `عدد الصور يجب أن يكون بين 1 و${MAX_SLIDES}`, 400) };
+  }
+  const clean = [];
+  for (let i = 0; i < slides.length; i++) {
+    const slide = slides[i];
+    if (slide === null || typeof slide !== "object" || Array.isArray(slide)) {
+      return { response: error(request, `الصورة رقم ${i + 1} غير صالحة`, 400) };
+    }
+    const slideTitle = slide.title ?? "";
+    if (typeof slideTitle !== "string" || slideTitle.length > 300) {
+      return { response: error(request, `عنوان الصورة رقم ${i + 1} غير صالح`, 400) };
+    }
+    const lines = slide.lines ?? [];
+    if (!Array.isArray(lines) || lines.length > 60 ||
+        lines.some((line) => typeof line !== "string" || line.length > 1200)) {
+      return { response: error(request, `كلام الصورة رقم ${i + 1} غير صالح`, 400) };
+    }
+    const image = slide.image ?? null;
+    if (typeof image !== "string" || !image.startsWith("data:image/")) {
+      return { response: error(request, `العنصر رقم ${i + 1} بلا صورة — الرفع للصور فقط`, 400) };
+    }
+    clean.push({ title: slideTitle, lines, image });
+  }
+  return { slides: clean };
 }
 
 async function handleCreateItem(request, env) {
@@ -266,30 +315,9 @@ async function handleCreateItem(request, env) {
   if (title.trim().length > MAX_TITLE_LENGTH) {
     return error(request, `العنوان أطول من الحد المسموح (${MAX_TITLE_LENGTH} حرف)`, 400);
   }
-  if (!Array.isArray(slides) || slides.length < 1 || slides.length > MAX_SLIDES) {
-    return error(request, `عدد الصور يجب أن يكون بين 1 و${MAX_SLIDES}`, 400);
-  }
-
-  const cleanSlides = [];
-  for (let i = 0; i < slides.length; i++) {
-    const slide = slides[i];
-    if (slide === null || typeof slide !== "object" || Array.isArray(slide)) {
-      return error(request, `الصورة رقم ${i + 1} غير صالحة`, 400);
-    }
-    const slideTitle = slide.title ?? "";
-    if (typeof slideTitle !== "string") {
-      return error(request, `عنوان الصورة رقم ${i + 1} يجب أن يكون نصاً`, 400);
-    }
-    const lines = slide.lines ?? [];
-    if (!Array.isArray(lines) || lines.some((line) => typeof line !== "string")) {
-      return error(request, `كلام الصورة رقم ${i + 1} يجب أن تكون قائمة نصوص`, 400);
-    }
-    const image = slide.image ?? null;
-    if (typeof image !== "string" || !image.startsWith("data:image/")) {
-      return error(request, `العنصر رقم ${i + 1} بلا صورة — الرفع للصور فقط`, 400);
-    }
-    cleanSlides.push({ title: slideTitle, lines, image });
-  }
+  const slidesResult = cleanSlides(request, slides);
+  if (slidesResult.response) return slidesResult.response;
+  const cleanSlidesList = slidesResult.slides;
 
   // اختصاص اللجنة الذي يخدمه النشاط (اختياري — الأعمال القديمة بلا اختصاص)
   const compResult = cleanCompetency(request, committee, competency);
@@ -297,13 +325,18 @@ async function handleCreateItem(request, env) {
   const cleanComp = compResult.competency;
 
   const now = new Date().toISOString();
+  const owner = await identifyCode(code);
   const item = {
     id: crypto.randomUUID(),
     committee,
     type,
     title: title.trim(),
     competency: cleanComp,
-    slides: cleanSlides,
+    slides: cleanSlidesList,
+    sortOrder: -Date.now(),
+    createdBy: editorLabel(owner),
+    lastEditedBy: editorLabel(owner),
+    lastEditedAt: now,
     createdAt: now,
     updatedAt: now,
   };
@@ -329,14 +362,12 @@ async function handleDeleteItem(id, request, env) {
   if (!(await verifyCode(item.committee, data.code))) {
     return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
   }
-
   await env.DB.delete(`item:${id}`);
   return json(request, { ok: true, deleted: id });
 }
 
 
-// تصنيف عمل قائم لاختصاص لجنته أو إزالة تصنيفه — برمز لجنة العمل أو الرئيسي فقط.
-// لا يمس العنوان ولا الصور. كلمة سر المدير لا تصلح هنا.
+// تصنيف عمل قائم لاختصاص لجنته أو إزالة تصنيفه — بلجنة العمل أو المدير أو الرئيسي.
 async function handleUpdateCompetency(id, request, env) {
   const raw = await env.DB.get(`item:${id}`);
   if (!raw) return error(request, "العنصر غير موجود", 404);
@@ -358,8 +389,88 @@ async function handleUpdateCompetency(id, request, env) {
   if (compResult.response) return compResult.response;
   item.competency = compResult.competency;
   item.updatedAt = new Date().toISOString();
+  item.lastEditedBy = editorLabel(await identifyCode(data.code));
+  item.lastEditedAt = item.updatedAt;
   await env.DB.put(`item:${item.id}`, JSON.stringify(item));
   return json(request, { ok: true, item: summarize(item) });
+}
+
+
+// تعديل فعالية قائمة كاملاً: عنوان/اختصاص/نصوص/صور (إضافة وحذف وإعادة ترتيب).
+// بلجنة العمل أو مدير المدرسة أو الرئيسي. لا يغيّر اللجنة ولا تاريخ الإنشاء.
+async function handleUpdateItem(id, request, env) {
+  const raw = await env.DB.get(`item:${id}`);
+  if (!raw) return error(request, "العنصر غير موجود", 404);
+  let item;
+  try { item = JSON.parse(raw); } catch { return error(request, "بيانات العنصر تالفة", 500); }
+  const { data, response } = await readJsonBody(request);
+  if (response) return response;
+  const owner = await identifyCode(data.code);
+  if (!canManageCommittee(owner, item.committee)) {
+    return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
+  }
+  if (data.title !== undefined) {
+    if (typeof data.title !== "string" || data.title.trim() === "" ||
+        data.title.trim().length > MAX_TITLE_LENGTH) {
+      return error(request, "عنوان الفعالية مطلوب وبحدود الطول المسموحة", 400);
+    }
+    item.title = data.title.trim();
+  }
+  if ("competency" in data) {
+    const compResult = cleanCompetency(request, item.committee, data.competency);
+    if (compResult.response) return compResult.response;
+    item.competency = compResult.competency;
+  }
+  if (data.slides !== undefined) {
+    const slidesResult = cleanSlides(request, data.slides);
+    if (slidesResult.response) return slidesResult.response;
+    item.slides = slidesResult.slides;
+  }
+  if (typeof data.sortOrder === "number" && Number.isFinite(data.sortOrder)) {
+    item.sortOrder = data.sortOrder;
+  }
+  item.type = "images";
+  item.updatedAt = new Date().toISOString();
+  item.lastEditedBy = editorLabel(owner);
+  item.lastEditedAt = item.updatedAt;
+  await env.DB.put(`item:${item.id}`, JSON.stringify(item));
+  return json(request, { ok: true, item: summarize(item) });
+}
+
+// حفظ الترتيب اليدوي لفعاليات لجنة: ids بالترتيب المطلوب، كلها من اللجنة نفسها.
+async function handleOrderItems(request, env) {
+  const { data, response } = await readJsonBody(request);
+  if (response) return response;
+  const { committee, code, ids } = data;
+  if (!COMMITTEES.includes(committee)) return error(request, "لجنة غير معروفة", 400);
+  const owner = await identifyCode(code);
+  if (!canManageCommittee(owner, committee)) {
+    return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
+  }
+  if (!Array.isArray(ids) || ids.length > 500 ||
+      ids.some((x) => typeof x !== "string" || !x) ||
+      new Set(ids).size !== ids.length) {
+    return error(request, "قائمة ترتيب الفعاليات غير صالحة", 400);
+  }
+  const items = [];
+  for (const id of ids) {
+    const raw = await env.DB.get(`item:${id}`);
+    if (!raw) return error(request, "فعالية في الترتيب غير موجودة", 404);
+    let item;
+    try { item = JSON.parse(raw); } catch { return error(request, "بيانات فعالية تالفة", 500); }
+    if (item.committee !== committee) {
+      return error(request, "فعالية في الترتيب لا تخص هذه اللجنة", 403);
+    }
+    items.push(item);
+  }
+  const now = new Date().toISOString();
+  for (let i = 0; i < items.length; i++) {
+    items[i].sortOrder = i;
+    items[i].lastEditedBy = editorLabel(owner);
+    items[i].lastEditedAt = now;
+    await env.DB.put(`item:${items[i].id}`, JSON.stringify(items[i]));
+  }
+  return json(request, { ok: true, committee, ordered: ids.length, updatedBy: editorLabel(owner) });
 }
 
 // ملخص لوحة التحليل المجمعة: أرقام فقط لكل اللجان (عدد صور/اختصاص/تواريخ)،
@@ -387,6 +498,8 @@ async function handleDashboardSummary(request, env) {
         committees[item.committee].push({
           slideCount: Array.isArray(item.slides) ? item.slides.length : 0,
           competency: item.competency || null,
+          sortOrder: typeof item.sortOrder === "number" ? item.sortOrder : null,
+          lastEditedBy: item.lastEditedBy || null,
           createdAt: item.createdAt || null,
           updatedAt: item.updatedAt || null,
         });
@@ -432,6 +545,10 @@ async function handlePrincipalReport(request, env) {
           createdAt: item.createdAt || null,
           updatedAt: item.updatedAt || null,
           competency: item.competency || null,
+          sortOrder: typeof item.sortOrder === "number" ? item.sortOrder : null,
+          createdBy: item.createdBy || null,
+          lastEditedBy: item.lastEditedBy || null,
+          lastEditedAt: item.lastEditedAt || null,
           slides: Array.isArray(item.slides) ? item.slides : [],
         });
       } catch {
@@ -441,7 +558,14 @@ async function handlePrincipalReport(request, env) {
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   for (const c of COMMITTEES) {
-    committees[c].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    committees[c].sort((a, b) => {
+      const ao = typeof a.sortOrder === "number" ? a.sortOrder : null;
+      const bo = typeof b.sortOrder === "number" ? b.sortOrder : null;
+      if (ao !== null && bo !== null && ao !== bo) return ao - bo;
+      if (ao !== null && bo === null) return -1;
+      if (ao === null && bo !== null) return 1;
+      return String(b.createdAt).localeCompare(String(a.createdAt));
+    });
   }
   // الأعضاء المعدَّلون مركزياً والأفكار المعدَّلة (إن وجدت) — للمدير/الرئيسي فقط هنا.
   const members = {};
@@ -469,7 +593,7 @@ async function handleGetMembers(request, env) {
   const url = new URL(request.url);
   const committee = url.searchParams.get("committee");
   if (!COMMITTEES.includes(committee)) return error(request, "لجنة غير معروفة", 400);
-  if (owner !== committee && owner !== "master") {
+  if (!canManageCommittee(owner, committee)) {
     return error(request, "رمز الدخول لا يخص هذه اللجنة", 403);
   }
   const raw = await env.DB.get(`members:${committee}`);
@@ -507,21 +631,20 @@ async function handleSaveMembers(request, env) {
     }
     clean.push({ name, job, role });
   }
-  const record = { committee, members: clean, updatedAt: new Date().toISOString() };
+  const record = { committee, members: clean, updatedAt: new Date().toISOString(), updatedBy: editorLabel(await identifyCode(code)) };
   await env.DB.put(`members:${committee}`, JSON.stringify(record));
   return json(request, { ok: true, committee, members: clean, updatedAt: record.updatedAt });
 }
 
 // أفكار كل لجنة: تُحفظ مركزياً بمفتاح ideas:<committee>، قراءة وكتابة
-// برمز اللجنة نفسها أو الرئيسي فقط. كلمة سر المدير تقرأها في تقريره فقط
-// (handlePrincipalReport) ولا تعدّل هنا. قائمة فارغة صالحة (حذف الكل).
+// برمز اللجنة نفسها أو مدير المدرسة أو الرئيسي. قائمة فارغة صالحة (حذف الكل).
 async function handleGetIdeas(request, env) {
   const { owner, response } = await authenticateReader(request);
   if (response) return response;
   const url = new URL(request.url);
   const committee = url.searchParams.get("committee");
   if (!COMMITTEES.includes(committee)) return error(request, "لجنة غير معروفة", 400);
-  if (owner !== committee && owner !== "master") {
+  if (!canManageCommittee(owner, committee)) {
     return error(request, "رمز الدخول لا يخص هذه اللجنة", 403);
   }
   const raw = await env.DB.get(`ideas:${committee}`);
@@ -572,7 +695,7 @@ async function handleSaveIdeas(request, env) {
     clean.push({ id, task: x.task, title, owner, when, proof,
       steps: x.steps.map((st) => st.trim()) });
   }
-  const record = { committee, ideas: clean, updatedAt: new Date().toISOString() };
+  const record = { committee, ideas: clean, updatedAt: new Date().toISOString(), updatedBy: editorLabel(await identifyCode(code)) };
   await env.DB.put(`ideas:${committee}`, JSON.stringify(record));
   return json(request, { ok: true, committee, ideas: clean, updatedAt: record.updatedAt });
 }
@@ -631,6 +754,10 @@ export default {
         if (request.method === "POST") return handleCreateItem(request, env);
         return error(request, "طريقة الطلب غير مسموحة", 405);
       }
+      if (path === "/api/items/order") {
+        if (request.method !== "POST") return error(request, "طريقة الطلب غير مسموحة", 405);
+        return handleOrderItems(request, env);
+      }
 
       // /api/items/:id  و  /api/items/:id/competency
       const rest = path.slice("/api/items/".length);
@@ -643,6 +770,7 @@ export default {
       }
       if (parts.length !== 1) return error(request, "المسار غير موجود", 404);
       if (request.method === "GET") return handleGetItem(id, request, env);
+      if (request.method === "PATCH") return handleUpdateItem(id, request, env);
       if (request.method === "DELETE") return handleDeleteItem(id, request, env);
       return error(request, "طريقة الطلب غير مسموحة", 405);
     } catch (err) {
