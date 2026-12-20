@@ -1,8 +1,8 @@
-/* تثبيت وعمل دون إنترنت — parents-council-v24-editable-ideas
+/* تثبيت وعمل دون إنترنت — parents-council-v27-manager-full-control
    إصلاح الكاش: الصفحات تُجلب من الشبكة دون كاش HTTP عند الاتصال، وعند تفعيل
    نسخة جديدة تُحدَّث الصفحات المفتوحة مرة واحدة تلقائياً حتى لا تبقى واجهة قديمة. */
-const CACHE="parents-council-v24-editable-ideas";
-const VERSION="24";
+const CACHE="parents-council-v27-manager-full-control";
+const VERSION="27";
 const CORE=["./","./index.html","./committees.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon-180.png","./assets/school-logo.webp","./assets/vision-logo.webp","./assets/cover.webp","./assets/kufi.woff2","./assets/sansar.woff2","./assets/sansar-bold.woff2"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(cache=>Promise.all(CORE.map(path=>
