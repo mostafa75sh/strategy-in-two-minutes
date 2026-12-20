@@ -19,6 +19,12 @@ const CODE_HASHES = {
   master: "5fbed164e5279c2d848efb5b6cbd3ac028111f6c8cb2d21646b42e5b1cd23abf",
 };
 
+// بصمة SHA-256 لكلمة سر مدير المدرسة — تفتح لوحة التحليل المجمعة فقط،
+// ولا تفتح أي لجنة ولا رفعاً ولا حذفاً ولا تصنيفاً.
+const PRINCIPAL_CODE_HASH = "6c80cf1e44d265f12435bf5b72b846543dcc8e524319a16037fb37190fa17b65";
+// عدد الاختصاصات الرسمية لكل لجنة (للتحقق من فهرس التصنيف)
+const COMPETENCY_COUNTS = { edu: 6, social: 7, activities: 6, finance: 4 };
+
 const MAX_BODY_BYTES = 24 * 1024 * 1024; // 24MB — تحت حد قيمة KV البالغ 25MiB
 const MAX_TITLE_LENGTH = 200;
 const MAX_SLIDES = 200;
@@ -49,7 +55,7 @@ function responseHeaders(request, extra = {}) {
   const origin = allowedOrigin(request);
   if (origin) {
     headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Content-Type, X-PC-Code";
     headers["Access-Control-Max-Age"] = "86400";
     headers["Vary"] = "Origin";
@@ -93,6 +99,15 @@ async function verifyCode(committee, code) {
   if (!COMMITTEES.includes(committee)) return false;
   const owner = await identifyCode(code);
   return owner === committee || owner === "master";
+}
+
+// صاحب رمز اللوحة المجمعة: لجنة أو "master" أو "principal" (مدير المدرسة)، أو null.
+async function identifyDashboardCode(code) {
+  const owner = await identifyCode(code);
+  if (owner) return owner;
+  if (typeof code !== "string" || code.trim() === "") return null;
+  const hash = await sha256Hex(code.trim().toUpperCase());
+  return hash === PRINCIPAL_CODE_HASH ? "principal" : null;
 }
 
 // مصادقة القراءة من ترويسة x-pc-code.
@@ -216,6 +231,20 @@ async function handleGetItem(id, request, env) {
   return json(request, { ok: true, item });
 }
 
+// تنظيف اختصاص نشاط: null مسموح (بلا اختصاص)، وإلا {index,text} ضمن اختصاصات اللجنة.
+// ترجع { competency } أو { response } عند الخطأ.
+function cleanCompetency(request, committee, competency) {
+  if (competency === undefined || competency === null) return { competency: null };
+  if (typeof competency !== "object" || Array.isArray(competency) ||
+      !Number.isInteger(competency.index) || competency.index < 0 ||
+      competency.index >= (COMPETENCY_COUNTS[committee] || 0) ||
+      typeof competency.text !== "string" || competency.text.trim() === "" ||
+      competency.text.trim().length > 400) {
+    return { response: error(request, "بيانات اختصاص النشاط غير صالحة", 400) };
+  }
+  return { competency: { index: competency.index, text: competency.text.trim() } };
+}
+
 async function handleCreateItem(request, env) {
   const { data, response } = await readJsonBody(request);
   if (response) return response;
@@ -263,16 +292,9 @@ async function handleCreateItem(request, env) {
   }
 
   // اختصاص اللجنة الذي يخدمه النشاط (اختياري — الأعمال القديمة بلا اختصاص)
-  let cleanCompetency = null;
-  if (competency !== undefined && competency !== null) {
-    if (typeof competency !== "object" || Array.isArray(competency) ||
-        !Number.isInteger(competency.index) || competency.index < 0 || competency.index > 30 ||
-        typeof competency.text !== "string" || competency.text.trim() === "" ||
-        competency.text.trim().length > 400) {
-      return error(request, "بيانات اختصاص النشاط غير صالحة", 400);
-    }
-    cleanCompetency = { index: competency.index, text: competency.text.trim() };
-  }
+  const compResult = cleanCompetency(request, committee, competency);
+  if (compResult.response) return compResult.response;
+  const cleanComp = compResult.competency;
 
   const now = new Date().toISOString();
   const item = {
@@ -280,7 +302,7 @@ async function handleCreateItem(request, env) {
     committee,
     type,
     title: title.trim(),
-    competency: cleanCompetency,
+    competency: cleanComp,
     slides: cleanSlides,
     createdAt: now,
     updatedAt: now,
@@ -312,6 +334,70 @@ async function handleDeleteItem(id, request, env) {
   return json(request, { ok: true, deleted: id });
 }
 
+
+// تصنيف عمل قائم لاختصاص لجنته أو إزالة تصنيفه — برمز لجنة العمل أو الرئيسي فقط.
+// لا يمس العنوان ولا الصور. كلمة سر المدير لا تصلح هنا.
+async function handleUpdateCompetency(id, request, env) {
+  const raw = await env.DB.get(`item:${id}`);
+  if (!raw) return error(request, "العنصر غير موجود", 404);
+  let item;
+  try {
+    item = JSON.parse(raw);
+  } catch {
+    return error(request, "بيانات العنصر تالفة", 500);
+  }
+  const { data, response } = await readJsonBody(request);
+  if (response) return response;
+  if (!(await verifyCode(item.committee, data.code))) {
+    return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
+  }
+  if (!("competency" in data)) {
+    return error(request, "بيانات اختصاص النشاط غير صالحة", 400);
+  }
+  const compResult = cleanCompetency(request, item.committee, data.competency);
+  if (compResult.response) return compResult.response;
+  item.competency = compResult.competency;
+  item.updatedAt = new Date().toISOString();
+  await env.DB.put(`item:${item.id}`, JSON.stringify(item));
+  return json(request, { ok: true, item: summarize(item) });
+}
+
+// ملخص لوحة التحليل المجمعة: أرقام فقط لكل اللجان (عدد صور/اختصاص/تواريخ)،
+// بلا عناوين وبلا صور وبلا معرفات أعمال. يقبل رمز أي لجنة أو الرئيسي أو مدير المدرسة.
+async function handleDashboardSummary(request, env) {
+  const code = request.headers.get("x-pc-code");
+  if (!code || code.trim() === "") {
+    return error(request, "رمز الدخول مطلوب لعرض لوحة التحليل", 401);
+  }
+  const owner = await identifyDashboardCode(code);
+  if (!owner) {
+    return error(request, "رمز الدخول غير صحيح", 401);
+  }
+  const committees = {};
+  for (const c of COMMITTEES) committees[c] = [];
+  let cursor;
+  do {
+    const page = await env.DB.list({ prefix: "item:", cursor });
+    for (const key of page.keys) {
+      const raw = await env.DB.get(key.name);
+      if (!raw) continue;
+      try {
+        const item = JSON.parse(raw);
+        if (!committees[item.committee]) continue;
+        committees[item.committee].push({
+          slideCount: Array.isArray(item.slides) ? item.slides.length : 0,
+          competency: item.competency || null,
+          createdAt: item.createdAt || null,
+          updatedAt: item.updatedAt || null,
+        });
+      } catch {
+        continue;
+      }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return json(request, { ok: true, committees });
+}
 
 // أعضاء كل لجنة: تُحفظ مركزياً بمفتاح members:<committee>، ولا تظهر
 // ولا تُعدَّل إلا برمز اللجنة نفسها أو الرمز الرئيسي.
@@ -379,7 +465,7 @@ export default {
         return json(request, { ok: true, service: "parents-council-committees" });
       }
 
-      const isApi = path === "/api/login" || path === "/api/members" || path === "/api/items" || path.startsWith("/api/items/");
+      const isApi = path === "/api/login" || path === "/api/members" || path === "/api/dashboard-summary" || path === "/api/items" || path.startsWith("/api/items/");
       if (!isApi) return error(request, "المسار غير موجود", 404);
 
       if (!env || !env.DB) {
@@ -397,15 +483,27 @@ export default {
         return error(request, "طريقة الطلب غير مسموحة", 405);
       }
 
+      if (path === "/api/dashboard-summary") {
+        if (request.method !== "GET") return error(request, "طريقة الطلب غير مسموحة", 405);
+        return handleDashboardSummary(request, env);
+      }
+
       if (path === "/api/items") {
         if (request.method === "GET") return handleListItems(request, env);
         if (request.method === "POST") return handleCreateItem(request, env);
         return error(request, "طريقة الطلب غير مسموحة", 405);
       }
 
-      // /api/items/:id
-      const id = decodeURIComponent(path.slice("/api/items/".length));
-      if (!id || id.includes("/")) return error(request, "المسار غير موجود", 404);
+      // /api/items/:id  و  /api/items/:id/competency
+      const rest = path.slice("/api/items/".length);
+      const parts = rest.split("/");
+      const id = decodeURIComponent(parts[0] || "");
+      if (!id) return error(request, "المسار غير موجود", 404);
+      if (parts.length === 2 && parts[1] === "competency") {
+        if (request.method !== "PATCH") return error(request, "طريقة الطلب غير مسموحة", 405);
+        return handleUpdateCompetency(id, request, env);
+      }
+      if (parts.length !== 1) return error(request, "المسار غير موجود", 404);
       if (request.method === "GET") return handleGetItem(id, request, env);
       if (request.method === "DELETE") return handleDeleteItem(id, request, env);
       return error(request, "طريقة الطلب غير مسموحة", 405);

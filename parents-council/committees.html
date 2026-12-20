@@ -777,6 +777,18 @@ header p{font-size:17px;color:#456;margin:0}a.back{display:inline-block;margin-t
   .pc-comp-line .cnt{font-family:'Kufi','SansAr',sans-serif;font-weight:900;color:#01579b;white-space:nowrap}
   .pc-comp-line .cnt.zero{color:#b71c1c}
   .pc-comp-line .pc-cov{flex:0 0 84px;margin:0}
+  /* ===== تصنيف عمل قائم لاختصاص ===== */
+  .pc-classify-box{max-width:560px!important;text-align:right;max-height:88vh;overflow-y:auto}
+  .pc-classify-box h3{margin:0 0 4px;font-family:'Kufi','SansAr',sans-serif;color:#01579b;font-size:19px}
+  .pc-classify-box .sub{margin:0 0 10px;color:#47626d;font-size:14.5px}
+  .pc-classify-opt{display:block;width:100%;text-align:right;cursor:pointer;font:inherit;
+    background:#f4fbff;border:1.5px solid #b3e0f7;border-radius:14px;padding:9px 12px;margin:0 0 8px;color:#14313f}
+  .pc-classify-opt:hover{background:#e1f2fb}
+  .pc-classify-opt.on{border-color:#2e9e5b;background:#e8f7ee;box-shadow:0 0 0 2px #9adbb5}
+  .pc-classify-opt b{font-size:16px;color:#014d7a}
+  .pc-classify-opt small{display:block;color:#47626d;font-size:13px;line-height:1.55}
+  .pc-classify-opt.none{border-style:dashed;background:#fff}
+  .pc-classify-opt:disabled{opacity:.55;cursor:wait}
   /* ===== طباعة الاختصاصات والأعضاء A4 ===== */
   #pc-print-area{display:none}
   @media print{
@@ -1101,6 +1113,15 @@ function syncOutbox(){
               }
             }).then(function(){ return idbDel('outbox', op.qid); }).then(function(){ done++; });
           });
+        }
+        if(op.kind==='competency'){
+          return apiFetch('/api/items/'+encodeURIComponent(op.id)+'/competency',
+            {method:'PATCH', code:op.code, body:{code:op.code, competency:op.competency||null}})
+            .then(function(){ return idbDel('outbox', op.qid); }).then(function(){ done++; })
+            .catch(function(err){
+              if(err && err.status===404) return idbDel('outbox', op.qid).then(function(){ done++; });
+              throw err;
+            });
         }
         if(op.kind==='delete'){
           return apiFetch('/api/items/'+encodeURIComponent(op.id),
@@ -1740,7 +1761,8 @@ function renderDashboard(){
     }).join('') + '</div>' + body + '</div>');
   wireCubes(wrap);
   wrap.querySelector('#pc-dash-back').addEventListener('click', function(){
-    if(single) loadItems(); else showHome();
+    if(single || (state.dashReturn === 'committee' && state.committee)) loadItems();
+    else showHome();
   });
   wrap.querySelector('#pc-dash-print').addEventListener('click', printDashboard);
   wrap.querySelectorAll('[data-dash-tab]').forEach(function(b){
@@ -1763,14 +1785,14 @@ function showDashboardGate(errText){
   state.dashScope = 'all';
   if(state.dashCode){ loadDashboardAll(state.dashCode); return; }
   var wrap = setView(
-    headHtml('📊 لوحة تحليل المجلس', 'تجمع اللجان الأربع في أرقام وتحليل واحد — بالرمز الرئيسي فقط.',
+    headHtml('📊 لوحة تحليل المجلس', 'تجمع اللجان الأربع في أرقام وتحليل واحد — برمز أي لجنة أو كلمة سر مدير المدرسة.',
       '<button type="button" class="pc-btn" id="pc-dash-back">→ رجوع للجان</button>') +
     pledgeHtml() +
     '<div class="pc-panel pc-gate"><div class="pc-lock" aria-hidden="true">' + iconSvg('lock') + '</div>' +
-    '<h3>رمز المشرف العام</h3>' +
-    '<p style="margin:0;color:#47626d">اللوحة الشاملة لا تظهر إلا برمز المشرف العام، وتعرض أرقاماً وتحليلاً فقط دون عناوين أعمال أو صور أي لجنة.</p>' +
-    '<label class="pc-lbl" for="pc-dash-code">رمز المشرف العام</label>' +
-    '<input class="pc-input pc-code-in" id="pc-dash-code" type="password" autocomplete="off" placeholder="••••••" aria-label="رمز المشرف العام">' +
+    '<h3>رمز الدخول للوحة</h3>' +
+    '<p style="margin:0;color:#47626d">ادخل برمز لجنتك، أو رمز المشرف العام، أو كلمة سر مدير المدرسة. اللوحة تعرض أرقاماً وتحليلاً فقط دون عناوين أعمال أو صور أي لجنة.</p>' +
+    '<label class="pc-lbl" for="pc-dash-code">رمز لجنتك أو كلمة سر المدير</label>' +
+    '<input class="pc-input pc-code-in" id="pc-dash-code" type="password" autocomplete="off" placeholder="••••••" aria-label="رمز دخول لوحة تحليل المجلس">' +
     '<p class="pc-msg ' + (errText ? 'pc-bad' : '') + '" id="pc-dash-msg" role="alert">' + esc(errText || '') + '</p>' +
     '<button type="button" class="pc-btn pc-primary" id="pc-dash-login" style="font-size:21px;padding:12px 38px">فتح اللوحة</button></div>');
   wrap.querySelector('#pc-dash-back').addEventListener('click', showHome);
@@ -1778,7 +1800,7 @@ function showDashboardGate(errText){
       msg = wrap.querySelector('#pc-dash-msg');
   function attempt(){
     var code = input.value.trim();
-    if(!code){ msg.className = 'pc-msg pc-bad'; msg.textContent = 'اكتب رمز المشرف العام أولاً.'; input.focus(); return; }
+    if(!code){ msg.className = 'pc-msg pc-bad'; msg.textContent = 'اكتب رمز لجنتك أو كلمة سر المدير أولاً.'; input.focus(); return; }
     btn.disabled = true; msg.className = 'pc-msg'; msg.textContent = 'جارٍ جمع أرقام اللجان الأربع…';
     loadDashboardAll(code, function(err){
       btn.disabled = false; msg.className = 'pc-msg pc-bad';
@@ -1790,25 +1812,27 @@ function showDashboardGate(errText){
   setTimeout(function(){ input.focus(); }, 60);
 }
 function loadDashboardAll(code, onErr){
-  var jobs = COMMITTEES.map(function(c){
-    return apiFetch('/api/items?committee=' + encodeURIComponent(c.id), {code:code})
-      .then(function(d){ return {id:c.id, items:(d && d.items) || []}; });
-  });
-  Promise.all(jobs).then(function(res){
-    var by = {}; res.forEach(function(r){ by[r.id] = r.items; });
+  apiFetch('/api/dashboard-summary', {code:code}).then(function(data){
+    var by = {};
+    COMMITTEES.forEach(function(c){ by[c.id] = (data && data.committees && data.committees[c.id]) || []; });
     state.dashCode = code; state.dashScope = 'all'; state.dashTab = 'overview'; state.dashOffline = false;
     state.dashData = dashAnalyze(by);
     sha256Hex(code.trim().toUpperCase()).then(function(h){
-      try{ if(h) localStorage.setItem('pc_master_hash', h); }catch(e){}
+      try{ if(h) localStorage.setItem('pc_dash_hash', h); }catch(e){}
     });
     renderDashboard();
   }).catch(function(err){
     if(err && err.network){
-      /* دون إنترنت: لا تُفتح إلا إن كان الرمز هو الرئيسي المتحقق منه على هذا الجهاز من قبل */
+      /* دون إنترنت: لا تُفتح إلا برمز تحقق على هذا الجهاز من قبل (لجنة/رئيسي/مدير) */
       sha256Hex(code.trim().toUpperCase()).then(function(h){
-        var saved = ''; try{ saved = localStorage.getItem('pc_master_hash') || ''; }catch(e){}
-        if(!h || h !== saved){
-          if(onErr) onErr('لا إنترنت، ورمز المشرف لم يُتحقق منه على هذا الجهاز من قبل. افتح اللوحة مرة واحدة بالإنترنت أولاً.');
+        var ok = false;
+        try{
+          ok = !!h && (h === (localStorage.getItem('pc_dash_hash') || '') ||
+                       h === (localStorage.getItem('pc_master_hash') || '') ||
+                       COMMITTEES.some(function(c){ return h === (localStorage.getItem('pc_codehash_' + c.id) || ''); }));
+        }catch(e){}
+        if(!ok){
+          if(onErr) onErr('لا إنترنت، وهذا الرمز لم يُتحقق منه على هذا الجهاز من قبل. افتح اللوحة مرة واحدة بالإنترنت أولاً.');
           else showDashboardGate('لا إنترنت حالياً.');
           return;
         }
@@ -1824,7 +1848,7 @@ function loadDashboardAll(code, onErr){
       return;
     }
     state.dashCode = '';
-    var text = 'الرمز غير صحيح — اللوحة الشاملة برمز المشرف العام فقط.';
+    var text = 'الرمز غير صحيح — ادخل برمز لجنتك أو كلمة سر مدير المدرسة.';
     if(onErr) onErr(text); else showDashboardGate(text);
   });
 }
@@ -1861,7 +1885,7 @@ var state = {
   draft: null,          /* صور فقط: {type:'images', title, slides:[{title,lines,image}]} */
   query: '',            /* بحث الأعمال داخل اللجنة */
   members: [], editingMembers: false, compTab: 'tasks', openTask: null, openIdea: null,
-  dashTab: 'overview', dashScope: null, dashData: null, dashCode: '', dashOffline: false,
+  dashTab: 'overview', dashScope: null, dashData: null, dashCode: '', dashOffline: false, dashReturn: null,
   online: null
 };
 var prevOverflow = '';
@@ -1946,7 +1970,7 @@ function showHome(){
       '<button type="button" class="pc-btn" id="pc-close">✕ إغلاق</button>',
       {search:'ابحث عن لجنة بالاسم…'}) +
     '<button type="button" class="pc-dash-cta" id="pc-dash-all"><span class="pc-dash-ico">📊</span>' +
-      '<span><b>لوحة تحليل المجلس</b><small>كل اللجان في نظرة واحدة: أعمال وصور وتغطية اختصاصات وترتيب — برمز المشرف العام</small></span></button>' +
+      '<span><b>لوحة تحليل المجلس</b><small>كل اللجان في نظرة واحدة: أعمال وصور وتغطية اختصاصات وترتيب — برمز لجنتك أو كلمة سر المدير</small></span></button>' +
     pledgeHtml() +
     '<div id="pc-health-slot"></div>' +
     '<div class="pc-cards">' + cards + '</div>' +
@@ -2103,6 +2127,8 @@ function renderItems(okText){
   html += compSectionHtml();
   html += '<button type="button" class="pc-dash-cta" id="pc-dash-mine"><span class="pc-dash-ico">📊</span>' +
     '<span><b>تحليل لجنتنا</b><small>أرقام ' + esc(c.name) + ' وتغطية اختصاصاتها والمهمل منها وتوصية عملية تالية</small></span></button>';
+  html += '<button type="button" class="pc-dash-cta" id="pc-dash-all-mine"><span class="pc-dash-ico">🏛️</span>' +
+    '<span><b>لوحة المجلس المجمعة</b><small>تحليل اللجان الأربع معاً بالأرقام — تفتح مباشرة برمز لجنتك</small></span></button>';
   html += '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">' +
     '<strong style="font-size:21px">أعمال اللجنة: ' + state.items.length +
     (nq ? ' — المعروض بالبحث: ' + shownItems.length : '') + '</strong>' +
@@ -2128,6 +2154,8 @@ function renderItems(okText){
           (it.createdAt ? '<br>📅 ' + esc(fmtDate(it.createdAt)) : '') + competencyChipHtml(it) + '</p>' +
         '<div class="pc-actions">' +
           '<button type="button" class="pc-btn pc-primary" data-pc-view="' + esc(it.id) + '">▶ عرض</button>' +
+          '<button type="button" class="pc-btn" data-pc-classify="' + esc(it.id) + '">' +
+            (it.competency ? '🏷️ غيّر الاختصاص' : '🏷️ صنّفه لاختصاص') + '</button>' +
           '<button type="button" class="pc-btn pc-danger" data-pc-del="' + esc(it.id) + '">🗑 حذف</button>' +
         '</div></div>';
     }).join('') + '</div>';
@@ -2136,6 +2164,14 @@ function renderItems(okText){
   wireCompSection(slot);
   var dashMine = slot.querySelector('#pc-dash-mine');
   if(dashMine) dashMine.addEventListener('click', function(){ showCommitteeDashboard(); });
+  var dashAllMine = slot.querySelector('#pc-dash-all-mine');
+  if(dashAllMine) dashAllMine.addEventListener('click', function(){
+    state.dashReturn = 'committee';
+    loadDashboardAll(savedCode(c.id), function(err){
+      var slot2 = overlay.querySelector('#pc-list-slot');
+      if(slot2) slot2.insertAdjacentHTML('afterbegin', banner('err', err));
+    });
+  });
   slot.querySelector('#pc-view-all').addEventListener('click', function(){ openAllImages(this); });
   slot.querySelector('#pc-new-images').addEventListener('click', function(){ showUpload(); });
   var clear2 = slot.querySelector('#pc-clear-search2');
@@ -2148,6 +2184,13 @@ function renderItems(okText){
   slot.querySelectorAll('[data-pc-view]').forEach(function(b){
     b.addEventListener('click', function(){ openWork(b.getAttribute('data-pc-view'), b); });
   });
+  slot.querySelectorAll('[data-pc-classify]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-pc-classify');
+      var it = state.items.filter(function(x){ return String(x.id) === String(id); })[0];
+      if(it) showClassifyPicker(it);
+    });
+  });
   slot.querySelectorAll('[data-pc-del]').forEach(function(b){
     b.addEventListener('click', function(){
       var id = b.getAttribute('data-pc-del');
@@ -2155,6 +2198,95 @@ function renderItems(okText){
       confirmDialog('حذف «' + (it ? it.title : 'هذا العمل') + '» نهائياً من الخادم المركزي؟ لا يمكن التراجع.',
         'نعم، احذف', function(){ deleteWork(id); });
     });
+  });
+}
+
+/* ===== تصنيف عمل قائم لاختصاص لجنته (أو تركه بلا اختصاص) ===== */
+function showClassifyPicker(it){
+  var c = state.committee, comp = compOf(c.id), short = COMP_SHORT[c.id] || [];
+  var cur = (it.competency && typeof it.competency.index === 'number') ? it.competency.index : -1;
+  var box = el('<div class="pc-confirm" role="alertdialog" aria-modal="true" aria-label="تصنيف العمل لاختصاص">' +
+    '<div class="pc-box pc-classify-box">' +
+    '<h3>🏷️ صنّف «' + esc(it.title || 'هذا العمل') + '»</h3>' +
+    '<p class="sub">اختر الاختصاص الرسمي الذي يخدمه هذا العمل في ' + esc(c.name) +
+    '، أو اتركه بلا اختصاص. يُحفظ اختيارك فوراً ويُحسب في تغطية الاختصاصات واللوحة.</p>' +
+    comp.tasks.map(function(t, i){
+      var s = short[i] || {};
+      return '<button type="button" class="pc-classify-opt' + (cur === i ? ' on' : '') +
+        '" data-classify-idx="' + i + '"><b>' + (s.icon || '🎯') + ' ' + (i + 1) + '. ' +
+        esc(s.title || t) + (cur === i ? ' ✅ الحالي' : '') + '</b><small>' + esc(t) + '</small></button>';
+    }).join('') +
+    '<button type="button" class="pc-classify-opt none' + (cur === -1 ? ' on' : '') +
+      '" data-classify-idx="-1"><b>🚫 اتركه بلا اختصاص' + (cur === -1 ? ' ✅ الحالي' : '') +
+      '</b><small>يبقى العمل كما هو دون ربط باختصاص، ويمكن تصنيفه في أي وقت لاحقاً.</small></button>' +
+    '<p class="pc-msg" id="pc-classify-msg" role="alert"></p>' +
+    '<div class="pc-row"><button type="button" class="pc-btn" data-classify-cancel>إلغاء</button></div>' +
+    '</div></div>');
+  document.body.appendChild(box);
+  box.querySelector('[data-classify-cancel]').addEventListener('click', function(){ box.remove(); });
+  box.addEventListener('click', function(e){ if(e.target === box) box.remove(); });
+  box.querySelectorAll('[data-classify-idx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var idx = parseInt(b.getAttribute('data-classify-idx'), 10);
+      if(idx === cur){ box.remove(); return; }
+      box.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+      var msg = box.querySelector('#pc-classify-msg');
+      msg.textContent = 'جارٍ الحفظ…';
+      saveCompetency(it, idx < 0 ? null : idx, function(errText){
+        if(errText){
+          box.querySelectorAll('button').forEach(function(x){ x.disabled = false; });
+          msg.className = 'pc-msg pc-bad'; msg.textContent = errText;
+        } else box.remove();
+      });
+    });
+  });
+}
+function applyCompetencyLocal(it, competency){
+  it.competency = competency;
+  var full = null;
+  return idbGet('items', it.id).then(function(have){
+    if(have){ have.competency = competency; full = have; return idbPut('items', have); }
+  }).then(function(){
+    cacheList(state.committee.id, state.items.filter(function(x){ return !x.pending; }));
+  });
+}
+function saveCompetency(it, idx, done){
+  var c = state.committee;
+  var competency = idx == null ? null : {index: idx, text: compOf(c.id).tasks[idx]};
+  var label = competency ? ('🎯 صُنّف «' + it.title + '» لاختصاص: ' + competency.text)
+                         : ('🚫 تُرك «' + it.title + '» بلا اختصاص.');
+  /* عمل محلي بانتظار المزامنة: حدّث نسخته وطلب رفعه المعلّق */
+  if(it.pending || String(it.id).indexOf('local-') === 0){
+    idbAll('outbox').then(function(ops){
+      var chain = Promise.resolve();
+      ops.forEach(function(op){
+        if(op.kind === 'create' && op.tempId === it.id){
+          op.payload.competency = competency;
+          chain = chain.then(function(){ return idbPut('outbox', op); });
+        }
+      });
+      return chain;
+    }).then(function(){ return applyCompetencyLocal(it, competency); })
+      .then(function(){ done(null); renderItems(label + ' وسيُحفظ مركزياً عند مزامنة العمل.'); });
+    return;
+  }
+  apiFetch('/api/items/' + encodeURIComponent(it.id) + '/competency', {
+    method: 'PATCH', code: savedCode(c.id),
+    body: {code: savedCode(c.id), competency: competency}
+  }).then(function(){
+    return applyCompetencyLocal(it, competency);
+  }).then(function(){
+    done(null); renderItems(label + ' حُفظ مركزياً ويظهر في التغطية واللوحة.');
+  }).catch(function(err){
+    if(err && err.status === 401){ done('الرمز لم يعد صالحاً. أغلق وأدخل رمز اللجنة من جديد.'); return; }
+    if(err && err.network){
+      idbPut('outbox', {kind:'competency', committee:c.id, id:it.id, code:savedCode(c.id),
+        competency:competency, at:Date.now()})
+        .then(function(){ return applyCompetencyLocal(it, competency); })
+        .then(function(){ done(null); renderItems(label + ' لا إنترنت — حُفظ على الجهاز وسيُزامَن مركزياً عند عودة الاتصال.'); });
+      return;
+    }
+    done(netMsg(err, 'تعذّر حفظ التصنيف. حاول مرة أخرى.'));
   });
 }
 
@@ -3027,7 +3159,6 @@ window.PCCommittees = {
 };
 })();
 </script>
-
 <script>window.addEventListener('load',function(){if(window.PCCommittees)PCCommittees.open();});</script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
   var pcHadController=!!navigator.serviceWorker.controller;
