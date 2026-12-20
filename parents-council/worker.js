@@ -396,7 +396,69 @@ async function handleDashboardSummary(request, env) {
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  return json(request, { ok: true, committees });
+  return json(request, { ok: true, owner, committees });
+}
+
+
+// تقرير المدير: عناوين وتواريخ وصور واختصاص كل الأعمال — لكلمة سر مدير
+// المدرسة أو الرمز الرئيسي فقط. رمز أي لجنة يُرفض (403) ولا يرى التقرير.
+async function handlePrincipalReport(request, env) {
+  const code = request.headers.get("x-pc-code");
+  if (!code || code.trim() === "") {
+    return error(request, "رمز الدخول مطلوب لعرض تقرير المدير", 401);
+  }
+  const owner = await identifyDashboardCode(code);
+  if (!owner) {
+    return error(request, "رمز الدخول غير صحيح", 401);
+  }
+  if (owner !== "principal" && owner !== "master") {
+    return error(request, "تقرير المدير متاح لمدير المدرسة والمشرف العام فقط", 403);
+  }
+  const committees = {};
+  for (const c of COMMITTEES) committees[c] = [];
+  let cursor;
+  do {
+    const page = await env.DB.list({ prefix: "item:", cursor });
+    for (const key of page.keys) {
+      const raw = await env.DB.get(key.name);
+      if (!raw) continue;
+      try {
+        const item = JSON.parse(raw);
+        if (!committees[item.committee]) continue;
+        committees[item.committee].push({
+          id: item.id,
+          committee: item.committee,
+          title: item.title,
+          createdAt: item.createdAt || null,
+          updatedAt: item.updatedAt || null,
+          competency: item.competency || null,
+          slides: Array.isArray(item.slides) ? item.slides : [],
+        });
+      } catch {
+        continue;
+      }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  for (const c of COMMITTEES) {
+    committees[c].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  }
+  // الأعضاء المعدَّلون مركزياً والأفكار المعدَّلة (إن وجدت) — للمدير/الرئيسي فقط هنا.
+  const members = {};
+  const ideas = {};
+  for (const c of COMMITTEES) {
+    members[c] = null;
+    ideas[c] = null;
+    try {
+      const rawM = await env.DB.get(`members:${c}`);
+      if (rawM) { const d = JSON.parse(rawM); if (Array.isArray(d.members)) members[c] = d.members; }
+    } catch {}
+    try {
+      const rawI = await env.DB.get(`ideas:${c}`);
+      if (rawI) { const d = JSON.parse(rawI); ideas[c] = Array.isArray(d) ? d : (d.ideas || null); }
+    } catch {}
+  }
+  return json(request, { ok: true, owner, committees, members, ideas });
 }
 
 // أعضاء كل لجنة: تُحفظ مركزياً بمفتاح members:<committee>، ولا تظهر
@@ -450,6 +512,71 @@ async function handleSaveMembers(request, env) {
   return json(request, { ok: true, committee, members: clean, updatedAt: record.updatedAt });
 }
 
+// أفكار كل لجنة: تُحفظ مركزياً بمفتاح ideas:<committee>، قراءة وكتابة
+// برمز اللجنة نفسها أو الرئيسي فقط. كلمة سر المدير تقرأها في تقريره فقط
+// (handlePrincipalReport) ولا تعدّل هنا. قائمة فارغة صالحة (حذف الكل).
+async function handleGetIdeas(request, env) {
+  const { owner, response } = await authenticateReader(request);
+  if (response) return response;
+  const url = new URL(request.url);
+  const committee = url.searchParams.get("committee");
+  if (!COMMITTEES.includes(committee)) return error(request, "لجنة غير معروفة", 400);
+  if (owner !== committee && owner !== "master") {
+    return error(request, "رمز الدخول لا يخص هذه اللجنة", 403);
+  }
+  const raw = await env.DB.get(`ideas:${committee}`);
+  if (!raw) return json(request, { ok: true, committee, ideas: null });
+  try {
+    const data = JSON.parse(raw);
+    const ideas = Array.isArray(data) ? data : data.ideas;
+    return json(request, { ok: true, committee, ideas: Array.isArray(ideas) ? ideas : null,
+      updatedAt: data.updatedAt || null });
+  } catch {
+    return error(request, "بيانات الأفكار تالفة", 500);
+  }
+}
+
+async function handleSaveIdeas(request, env) {
+  const { data, response } = await readJsonBody(request);
+  if (response) return response;
+  const { committee, code, ideas } = data;
+  if (!COMMITTEES.includes(committee)) return error(request, "لجنة غير معروفة", 400);
+  if (!(await verifyCode(committee, code))) {
+    return error(request, "رمز الدخول غير صحيح لهذه اللجنة", 401);
+  }
+  if (!Array.isArray(ideas) || ideas.length > 60) {
+    return error(request, "قائمة الأفكار يجب ألا تتجاوز 60 فكرة", 400);
+  }
+  const clean = [];
+  for (let i = 0; i < ideas.length; i++) {
+    const x = ideas[i];
+    if (x === null || typeof x !== "object" || Array.isArray(x)) {
+      return error(request, `بيانات الفكرة رقم ${i + 1} غير صالحة`, 400);
+    }
+    const title = typeof x.title === "string" ? x.title.trim() : "";
+    const owner = typeof x.owner === "string" ? x.owner.trim() : "";
+    const when = typeof x.when === "string" ? x.when.trim() : "";
+    const proof = typeof x.proof === "string" ? x.proof.trim() : "";
+    const id = typeof x.id === "string" && x.id.trim() ? x.id.trim().slice(0, 80)
+      : `idea-${Date.now().toString(36)}-${i}`;
+    if (!title || title.length > 160 || owner.length > 80 || when.length > 80 || proof.length > 300) {
+      return error(request, `اسم الفكرة رقم ${i + 1} مطلوب وبحدود الطول المسموحة`, 400);
+    }
+    if (!Number.isInteger(x.task) || x.task < 0 || x.task >= (COMPETENCY_COUNTS[committee] || 0)) {
+      return error(request, `اختصاص الفكرة رقم ${i + 1} خارج اختصاصات اللجنة`, 400);
+    }
+    if (!Array.isArray(x.steps) || x.steps.length < 1 || x.steps.length > 12 ||
+        x.steps.some((st) => typeof st !== "string" || !st.trim() || st.trim().length > 300)) {
+      return error(request, `خطوات الفكرة رقم ${i + 1} يجب أن تكون 1–12 خطوة قصيرة`, 400);
+    }
+    clean.push({ id, task: x.task, title, owner, when, proof,
+      steps: x.steps.map((st) => st.trim()) });
+  }
+  const record = { committee, ideas: clean, updatedAt: new Date().toISOString() };
+  await env.DB.put(`ideas:${committee}`, JSON.stringify(record));
+  return json(request, { ok: true, committee, ideas: clean, updatedAt: record.updatedAt });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -465,7 +592,7 @@ export default {
         return json(request, { ok: true, service: "parents-council-committees" });
       }
 
-      const isApi = path === "/api/login" || path === "/api/members" || path === "/api/dashboard-summary" || path === "/api/items" || path.startsWith("/api/items/");
+      const isApi = path === "/api/login" || path === "/api/members" || path === "/api/ideas" || path === "/api/dashboard-summary" || path === "/api/principal-report" || path === "/api/items" || path.startsWith("/api/items/");
       if (!isApi) return error(request, "المسار غير موجود", 404);
 
       if (!env || !env.DB) {
@@ -483,9 +610,20 @@ export default {
         return error(request, "طريقة الطلب غير مسموحة", 405);
       }
 
+      if (path === "/api/ideas") {
+        if (request.method === "GET") return handleGetIdeas(request, env);
+        if (request.method === "POST") return handleSaveIdeas(request, env);
+        return error(request, "طريقة الطلب غير مسموحة", 405);
+      }
+
       if (path === "/api/dashboard-summary") {
         if (request.method !== "GET") return error(request, "طريقة الطلب غير مسموحة", 405);
         return handleDashboardSummary(request, env);
+      }
+
+      if (path === "/api/principal-report") {
+        if (request.method !== "GET") return error(request, "طريقة الطلب غير مسموحة", 405);
+        return handlePrincipalReport(request, env);
       }
 
       if (path === "/api/items") {
