@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراجعة التقويم الذاتي</title>
+<meta name="description" content="صفحة تثبيت وفتح منصة مراجعة التقويم الذاتي">
+<meta name="theme-color" content="#0b5e3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef5f1;color:#17352a;min-height:100svh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,520px);background:#fff;border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 18px 50px rgba(11,94,62,.16)}
+img{width:112px;height:112px;border-radius:26px}
+h1{font-size:34px;line-height:1.35;margin:18px 0 8px}
+p{font-size:20px;line-height:1.8;margin:0 0 24px;color:#426154}
+a,button{display:block;width:100%;border:0;border-radius:18px;padding:19px 16px;font:inherit;font-size:23px;font-weight:800;text-decoration:none;cursor:pointer}
+.open{background:#0b7a4b;color:#fff}
+.install{background:#e7f3ec;color:#0b5e3e;margin-top:14px;border:2px solid #0b7a4b}
+.steps{display:none;text-align:right;background:#fff8e6;border:2px solid #e3b341;border-radius:18px;padding:18px 20px;margin-top:18px;font-size:19px;line-height:1.9}
+.steps.show{display:block}
+ol{margin:0;padding-inline-start:26px}
+.done{display:none;background:#e7f3ec;border-radius:14px;padding:14px;margin-top:18px;font-size:19px;font-weight:700}
+.done.show{display:block}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="">
+<h1>مراجعة التقويم الذاتي</h1>
+<p>ثبّت الأيقونة على جهازك، ثم افتح المنصة منها مباشرة.</p>
+<a class="open" href="https://muse.ai/s/mns-mrj-ltqwym-ldhty-rxn6xzxudxzxjxdqxz/aO7i_BcaqQvLu3LLgFJDsQv0lfi0x6gNlfvEwOfYVv8">فتح المنصة</a>
+<button class="install" id="install" type="button">📲 تثبيت على الجهاز</button>
+<div class="done" id="done">تم التثبيت. افتح «مراجعة التقويم الذاتي» من شاشة جهازك.</div>
+<section class="steps" id="steps" aria-live="polite">
+<strong>للتثبيت من Chrome:</strong>
+<ol>
+<li>افتح هذه الصفحة في Chrome نفسه، لا داخل واتساب أو تطبيق آخر.</li>
+<li>اضغط النقاط الثلاث في Chrome.</li>
+<li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+<li>اضغط «تثبيت» أو «إضافة» للتأكيد.</li>
+</ol>
+</section>
+</main>
+<script>
+const platform='https://muse.ai/s/mns-mrj-ltqwym-ldhty-rxn6xzxudxzxjxdqxz/aO7i_BcaqQvLu3LLgFJDsQv0lfi0x6gNlfvEwOfYVv8';
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+document.getElementById('install').addEventListener('click',async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
+  document.getElementById('steps').classList.add('show');
+  document.getElementById('steps').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+addEventListener('appinstalled',()=>{document.getElementById('done').classList.add('show');document.getElementById('steps').classList.remove('show');});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){
+  setTimeout(()=>location.replace(platform),700);
+}
+</script>
+</body>
+</html>
