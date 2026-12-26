@@ -1,4 +1,4 @@
-const C='hallucination-lab-v16-real-cartoon-video';
+const C='hallucination-lab-v17-magic-v1';
 const CORE=['./','index.html','manifest.webmanifest',
 'videos/stage-1.mp4','videos/stage-2.mp4','videos/stage-3.mp4','videos/stage-4.mp4',
 'videos/stage-5.mp4','videos/stage-6.mp4','videos/stage-7.mp4','videos/stage-8.mp4',
