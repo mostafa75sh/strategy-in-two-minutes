@@ -1,6 +1,6 @@
 /* منصة تحليل درجات التقويم المستمر — عامل خدمة التثبيت والعمل دون إنترنت.
    الشبكة أولاً دائماً حتى لا تظهر نسخة قديمة، والذاكرة احتياط عند انقطاع النت. */
-var CACHE = 'grades-analysis-pwa-v1';
+var CACHE = 'grades-analysis-pwa-v2';
 var CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
