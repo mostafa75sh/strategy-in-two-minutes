@@ -1,4 +1,4 @@
-const CACHE = 'self-eval-install-v1';
+const CACHE = 'self-eval-install-v2';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {
