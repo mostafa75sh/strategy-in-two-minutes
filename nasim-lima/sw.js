@@ -1,5 +1,5 @@
-/* تثبيت وعمل دون إنترنت — nasim-lima-v5 */
-const CACHE="nasim-lima-v5";
+/* تثبيت وعمل دون إنترنت — nasim-lima-v6 */
+const CACHE="nasim-lima-v6";
 const CORE=["./","./index.html","./manifest.webmanifest","./hero.jpg","./poster.jpg",
 "./poster-cover.jpg","./poster-holes.jpg","./poster-clay.jpg","./poster-gap.jpg","./poster-shutter.jpg","./poster-frame.jpg",
 "./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon-180.png"];
