@@ -49,6 +49,9 @@ function repairKey(key) {
   if ((cleaned.match(/-/g) || []).length < 4 && /^[A-Z]{3}[A-Z0-9]{28}$/.test(compact)) {
     return `${compact.slice(0, 3)}-${compact.slice(3, 10)}-${compact.slice(10, 17)}-${compact.slice(17, 24)}-${compact.slice(24, 31)}`;
   }
+  if ((cleaned.match(/-/g) || []).length < 2 && /^[A-Z]{3}[A-Z0-9]{14}$/.test(compact)) {
+    return `${compact.slice(0, 3)}-${compact.slice(3, 10)}-${compact.slice(10, 17)}`;
+  }
   return cleaned;
 }
 
