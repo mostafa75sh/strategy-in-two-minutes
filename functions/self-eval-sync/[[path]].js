@@ -27,6 +27,31 @@ function corsHeaders(request) {
   };
 }
 
+// A platform code copied out of a chat message can lose a dash
+// (Mustafa's pasted code was 34 characters, one dash short,
+// 2026-12-28) and then the same correct code is refused. The
+// gateway rebuilds the canonical XXX-7-7-7-7 shape when dashes are
+// missing but every letter and digit is present, exactly like the
+// platform's own normalizeKey; a code with its four dashes passes
+// untouched, and no other part of the request changes.
+function repairKey(key) {
+  if (typeof key !== "string") return key;
+  const cleaned = key
+    .replace(/[\u200b-\u200f\ufeff]/g, "")
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[\u2010-\u2015\u2212_]/g, "-")
+    .trim()
+    .replace(/^["'«»[\](){}<>]+|["'«»[\](){}<>]+$/g, "")
+    .toUpperCase()
+    .replace(/\s+/g, "");
+  const compact = cleaned.replace(/-/g, "");
+  if ((cleaned.match(/-/g) || []).length < 4 && /^[A-Z]{3}[A-Z0-9]{28}$/.test(compact)) {
+    return `${compact.slice(0, 3)}-${compact.slice(3, 10)}-${compact.slice(10, 17)}-${compact.slice(17, 24)}-${compact.slice(24, 31)}`;
+  }
+  return cleaned;
+}
+
 export async function onRequest(context) {
   const { request } = context;
   if (request.method === "OPTIONS") {
@@ -40,6 +65,21 @@ export async function onRequest(context) {
   const init = { method: request.method, headers, redirect: "manual" };
   if (request.method !== "GET" && request.method !== "HEAD") {
     init.body = await request.arrayBuffer();
+    if (rest === "/actions") {
+      try {
+        const parsed = JSON.parse(new TextDecoder().decode(init.body));
+        if (parsed && parsed.args && typeof parsed.args.key === "string") {
+          const repaired = repairKey(parsed.args.key);
+          if (repaired !== parsed.args.key) {
+            parsed.args.key = repaired;
+            init.body = new TextEncoder().encode(JSON.stringify(parsed));
+            headers.set("content-type", "application/json");
+          }
+        }
+      } catch {
+        // Not a JSON action body: forward it exactly as it arrived.
+      }
+    }
   }
   let upstream;
   try {
