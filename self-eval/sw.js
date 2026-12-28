@@ -5,7 +5,7 @@
 // server; nothing sensitive is cached here, and action calls are
 // never intercepted — the vault layer answers them locally when the
 // server cannot be reached.
-const CACHE = "hamza-self-eval-shell-v3";
+const CACHE = "hamza-self-eval-shell-v4";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(["./", "./manifest.webmanifest"])).catch(() => undefined),
