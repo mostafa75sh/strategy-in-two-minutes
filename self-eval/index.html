@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="manifest" href="./assets/manifest.webmanifest" />
+    <script>
+      // Capture the browser's own install offer the moment it arrives,
+      // before the platform bundle downloads: Chrome can fire
+      // beforeinstallprompt while the bundle is still loading, and a
+      // listener attached only when React mounts misses it, leaving the
+      // install button with nothing direct to launch. The app reads
+      // this stored event and launches it from the install button.
+      window.__platformInstallPrompt = null;
+      window.__platformInstalled = false;
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        window.__platformInstallPrompt = event;
+        window.dispatchEvent(new Event("platform-install-offer"));
+      });
+      window.addEventListener("appinstalled", function () {
+        window.__platformInstallPrompt = null;
+        window.__platformInstalled = true;
+        window.dispatchEvent(new Event("platform-install-offer"));
+      });
+    </script>
+    <link rel="apple-touch-icon" href="../self-eval-install/icon-192.png" />
+    <meta name="theme-color" content="#0d5468" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="التقويم الذاتي" />
+    <link rel="icon" href="data:," />
+    <title>مراجعة التقويم الذاتي</title>
+    <style>
+      /* Instant loading screen (Mustafa 2026-12-27): a committee member
+         opening the shared link in a plain browser saw a blank white
+         page while the platform bundle downloaded — and forever if the
+         bundle failed on their device. This static screen paints with
+         the HTML itself, before any script, and React replaces it the
+         moment the platform mounts. Inline styles only: no file has to
+         arrive for it to show. */
+      body { margin: 0; background: #f3f4f1; font-family: Tahoma, "Segoe UI", system-ui, sans-serif; }
+      .platform-loading {
+        min-height: 100vh; min-height: 100dvh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 24px; box-sizing: border-box; text-align: center; color: #2e332e;
+      }
+      .platform-loading .spinner {
+        width: 52px; height: 52px; border-radius: 50%;
+        border: 6px solid #d9c08a; border-top-color: #556b4a;
+        animation: platform-loading-spin 0.9s linear infinite;
+      }
+      @keyframes platform-loading-spin { to { transform: rotate(360deg); } }
+      .platform-loading h1 { font-size: 26px; margin: 0; }
+      .platform-loading p { font-size: 18px; line-height: 1.8; margin: 0; color: #535c52; max-width: 520px; }
+      .platform-loading button {
+        min-height: 52px; padding: 10px 28px; font-size: 18px; font-weight: bold;
+        font-family: inherit; color: #ffffff; background: #556b4a;
+        border: 0; border-radius: 14px; cursor: pointer;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .platform-loading .spinner { animation: none; }
+      }
+    </style>
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-t010j4y7.css"><script type="module" crossorigin src="./assets/index-eyh6n0gq.js"></script></head>
+  <body>
+    <div data-generated-space-root="">
+      <div class="platform-loading" data-platform-loading="" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>منصة مراجعة التقويم الذاتي</h1>
+        <p data-platform-loading-text="">جارٍ فتح المنصة… لحظات وتظهر شاشة الدخول. لا حاجة لتسجيل دخول Muse؛ دخولك بمفتاح مجالك فقط.</p>
+      </div>
+    </div>
+    <script>
+      // Watchdog for the loading screen above: if the platform has not
+      // mounted within 25 seconds (bundle failed, very slow network, an
+      // old browser), the member gets a plain Arabic explanation and a
+      // reload button instead of a silent white page. Once the platform
+      // mounts it marks the document and this watchdog stands down.
+      // Plain ES5 on purpose: it must run even where the bundle cannot.
+      (function () {
+        var started = Date.now();
+        var timer = setInterval(function () {
+          if (document.documentElement.getAttribute("data-app-mounted") === "1") {
+            clearInterval(timer);
+            return;
+          }
+          if (Date.now() - started < 25000) return;
+          clearInterval(timer);
+          var box = document.querySelector("[data-platform-loading]");
+          if (!box) return;
+          var text = box.querySelector("[data-platform-loading-text]");
+          if (text) {
+            text.textContent =
+              "تأخر فتح المنصة على هذا الجهاز. تأكد من اتصال الإنترنت ثم أعد التحميل، وستظهر شاشة الدخول بمفتاح مجالك دون تسجيل دخول Muse.";
+          }
+          var spinner = box.querySelector(".spinner");
+          if (spinner) spinner.style.display = "none";
+          var button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "إعادة تحميل المنصة";
+          button.onclick = function () { window.location.reload(); };
+          box.appendChild(button);
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>
