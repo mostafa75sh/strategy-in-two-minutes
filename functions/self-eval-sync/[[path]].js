@@ -3559,6 +3559,7 @@ async function hashQuery(sql, params) {
   const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   return hashHex;
 }
+
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/sqlite-core/session.js
 class ExecuteResultSync extends QueryPromise {
   constructor(resultCb) {
@@ -3731,6 +3732,7 @@ class SQLiteTransaction extends BaseSQLiteDatabase {
     throw new TransactionRollbackError;
   }
 }
+
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/d1/session.js
 class SQLiteD1Session extends SQLiteSession {
   constructor(client, dialect, schema, options = {}) {
@@ -10014,6 +10016,24 @@ var Actions = {
       }
       ctx.invalidateQueries();
       return { inserted, skipped };
+    }
+  }),
+  markManagerNotesSeen: defineAction({
+    description: "Records server-side that the manager saw and closed the one-time notes on his domain's phrases, so they never show again on any device. Manager or support key only; phrase texts are untouched.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({ ok: boolean2() }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role !== "manager" && access.role !== "owner")
+        throw new Error("إقفال ملاحظات المدير بكود المدير أو الدعم فقط.");
+      const db = ctx.db();
+      const existing = await db.select().from(settings).where(eq(settings.key, "manager_notes_seen"));
+      if (existing.length > 0) {
+        await db.update(settings).set({ value: "1" }).where(eq(settings.key, "manager_notes_seen"));
+      } else {
+        await db.insert(settings).values({ key: "manager_notes_seen", value: "1" });
+      }
+      return { ok: true };
     }
   }),
   pullStateFromOriginal: defineAction({
