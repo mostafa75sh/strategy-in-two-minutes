@@ -11460,3 +11460,11 @@ var src_default = {
 export {
   src_default as default
 };
+
+// Pages Functions adapter: strip the /self-eval-sync gateway prefix
+// and hand the request to the sync worker handler above.
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  url.pathname = url.pathname.replace(/^\/self-eval-sync/, "") || "/";
+  return src_default.fetch(new Request(url, context.request), context.env);
+}
