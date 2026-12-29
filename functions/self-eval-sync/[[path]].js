@@ -9914,6 +9914,107 @@ var Actions = {
       return roster;
     }
   }),
+  exportStatePackage: defineAction({
+    description: "Exports every encrypted entry and discharge setting as a state package for the support key, so the mirror's workflow state can be restored from the original without touching saved entries there.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({
+      entries: array(object({
+        domainId: number2(),
+        kind: string2(),
+        status: string2(),
+        indicator: string2(),
+        rowKey: string2(),
+        authorRole: string2(),
+        iv: string2(),
+        ciphertext: string2(),
+        createdAtMs: number2()
+      })),
+      settings: record(string2(), string2())
+    }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("تصدير حالة المنصة لدعم فني والمدير فقط.");
+      const db = ctx.db();
+      const rows = await db.select().from(entries);
+      const allSettings = await readSettings(ctx);
+      const settings2 = {};
+      for (const [k, v] of allSettings) {
+        if (k.startsWith("domain_discharge_"))
+          settings2[k] = v;
+      }
+      return {
+        entries: rows.map((r) => ({
+          domainId: r.domainId,
+          kind: r.kind,
+          status: r.status,
+          indicator: r.indicator,
+          rowKey: r.rowKey,
+          authorRole: r.authorRole,
+          iv: r.iv,
+          ciphertext: r.ciphertext,
+          createdAtMs: r.createdAt.getTime()
+        })),
+        settings: settings2
+      };
+    }
+  }),
+  importStatePackage: defineAction({
+    description: "Restores encrypted entries and discharge settings from a state package exported from the other copy, inserting only entries not already present so saved work on this copy is never overwritten or duplicated.",
+    request: object({
+      key: string2().min(4).max(80),
+      entries: array(object({
+        domainId: number2().int().min(1).max(6),
+        kind: string2().min(1).max(40),
+        status: string2().min(1).max(40),
+        indicator: string2().max(20),
+        rowKey: string2().max(200),
+        authorRole: string2().min(1).max(20),
+        iv: string2().min(8).max(64),
+        ciphertext: string2().min(8).max(400000),
+        createdAtMs: number2().int().min(0)
+      })).max(5000),
+      settings: record(string2(), string2()).default({})
+    }),
+    response: object({ inserted: number2(), skipped: number2() }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("استعادة حالة المنصة لدعم فني والمدير فقط.");
+      const db = ctx.db();
+      const existing = await db.select().from(entries);
+      const seen = new Set(existing.map((r) => `${r.domainId}|${r.kind}|${r.iv}|${r.ciphertext}`));
+      let inserted = 0;
+      let skipped = 0;
+      const sorted = [...args.entries].sort((a, b) => a.createdAtMs - b.createdAtMs);
+      for (const e of sorted) {
+        const id = `${e.domainId}|${e.kind}|${e.iv}|${e.ciphertext}`;
+        if (seen.has(id)) {
+          skipped++;
+          continue;
+        }
+        seen.add(id);
+        await db.insert(entries).values({
+          domainId: e.domainId,
+          kind: e.kind,
+          status: e.status,
+          indicator: e.indicator,
+          rowKey: e.rowKey,
+          authorRole: e.authorRole,
+          iv: e.iv,
+          ciphertext: e.ciphertext,
+          createdAt: new Date(e.createdAtMs)
+        });
+        inserted++;
+      }
+      for (const [k, v] of Object.entries(args.settings)) {
+        if (k.startsWith("domain_discharge_"))
+          await writeSetting(ctx, k, v);
+      }
+      ctx.invalidateQueries();
+      return { inserted, skipped };
+    }
+  }),
   recordDomainDischarge: defineAction({
     description: "Records that one domain was discharged alone into the shared file (or reopens that discharge with a written reason); the manager and technical support keys only.",
     request: object({
