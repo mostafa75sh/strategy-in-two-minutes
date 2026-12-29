@@ -10007,12 +10007,105 @@ var Actions = {
         });
         inserted++;
       }
+      const currentSettings = await readSettings(ctx);
       for (const [k, v] of Object.entries(args.settings)) {
-        if (k.startsWith("domain_discharge_"))
+        if (k.startsWith("domain_discharge_") && !currentSettings.has(k))
           await writeSetting(ctx, k, v);
       }
       ctx.invalidateQueries();
       return { inserted, skipped };
+    }
+  }),
+  pullStateFromOriginal: defineAction({
+    description: "Pulls every encrypted entry from the original Muse copy server-to-server with the support or manager key and inserts only the entries missing on this copy, restoring approvals and sends without touching saved work.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({
+      inserted: number2(),
+      skipped: number2(),
+      perDomain: record(string2(), number2()),
+      settingsImported: number2()
+    }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("نقل حالة المنصة لدعم فني والمدير فقط.");
+      const ORIGINAL_ACTIONS = "https://muse.ai/s/mns-mrj-ltqwym-ldhty-rxn6xzxudxzxjxdqxz/aO7i_BcaqQvLu3LLgFJDsQv0lfi0x6gNlfvEwOfYVv8/actions";
+      const callOriginal = async (action, actionArgs) => {
+        const res = await fetch(ORIGINAL_ACTIONS, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action, args: actionArgs })
+        });
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.error || body.data === undefined) {
+          throw new Error(`تعذر الوصول إلى خادم المنصة الأصلية (${action}): ${body?.error ?? res.status}. لم يُنقل شيء ولم يُمس أي إدخال.`);
+        }
+        return body.data;
+      };
+      const pulled = [];
+      for (let domainId = 1;domainId <= 6; domainId++) {
+        const data = await callOriginal("listEntries", { key: args.key, domainId });
+        const list = data.entries ?? [];
+        for (const e of list) {
+          pulled.push({
+            domainId,
+            kind: String(e.kind ?? ""),
+            status: String(e.status ?? ""),
+            indicator: String(e.indicator ?? ""),
+            rowKey: String(e.rowKey ?? ""),
+            authorRole: String(e.authorRole ?? ""),
+            iv: String(e.iv ?? ""),
+            ciphertext: String(e.ciphertext ?? ""),
+            createdAtMs: Date.parse(String(e.createdAt ?? "")) || 0
+          });
+        }
+      }
+      if (pulled.length === 0) {
+        throw new Error("خادم المنصة الأصلية رد بلا أي إدخال، فلم يُنقل شيء. تحقق أن الكود هو كود الدعم أو المدير نفسه على الأصلية.");
+      }
+      const db = ctx.db();
+      const existing = await db.select().from(entries);
+      const seen = new Set(existing.map((r) => `${r.domainId}|${r.kind}|${r.iv}|${r.ciphertext}`));
+      let inserted = 0;
+      let skipped = 0;
+      const perDomain = {};
+      for (const e of [...pulled].sort((a, b) => a.createdAtMs - b.createdAtMs)) {
+        const id = `${e.domainId}|${e.kind}|${e.iv}|${e.ciphertext}`;
+        if (seen.has(id)) {
+          skipped++;
+          continue;
+        }
+        seen.add(id);
+        await db.insert(entries).values({
+          domainId: e.domainId,
+          kind: e.kind,
+          status: e.status,
+          indicator: e.indicator,
+          rowKey: e.rowKey,
+          authorRole: e.authorRole,
+          iv: e.iv,
+          ciphertext: e.ciphertext,
+          createdAt: new Date(e.createdAtMs)
+        });
+        inserted++;
+        perDomain[String(e.domainId)] = (perDomain[String(e.domainId)] ?? 0) + 1;
+      }
+      let settingsImported = 0;
+      try {
+        const pkg = await callOriginal("exportStatePackage", { key: args.key });
+        const settings2 = pkg.settings ?? {};
+        const current = await readSettings(ctx);
+        for (const [k, v] of Object.entries(settings2)) {
+          if (k.startsWith("domain_discharge_") && !current.has(k)) {
+            await writeSetting(ctx, k, v);
+            settingsImported++;
+          }
+        }
+      } catch {
+        settingsImported = 0;
+      }
+      ctx.invalidateQueries();
+      return { inserted, skipped, perDomain, settingsImported };
     }
   }),
   recordDomainDischarge: defineAction({
@@ -11364,9 +11457,6 @@ var src_default = {
     return json(request, { error: "غير موجود." }, 404);
   }
 };
-export async function onRequest(context) {
-  const url = new URL(context.request.url);
-  url.pathname = url.pathname.replace(/^\/self-eval-sync/, "") || "/";
-  const request = new Request(url.toString(), context.request);
-  return src_default.fetch(request, context.env);
-}
+export {
+  src_default as default
+};
