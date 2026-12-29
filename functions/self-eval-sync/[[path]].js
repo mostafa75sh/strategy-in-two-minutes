@@ -25,6 +25,7 @@ __export(exports_schema, {
   libraryBackups: () => libraryBackups,
   loginEvents: () => loginEvents,
   settings: () => settings,
+  syncMeta: () => syncMeta,
   wrappedKeys: () => wrappedKeys
 });
 
@@ -3559,7 +3560,6 @@ async function hashQuery(sql, params) {
   const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   return hashHex;
 }
-
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/sqlite-core/session.js
 class ExecuteResultSync extends QueryPromise {
   constructor(resultCb) {
@@ -3732,7 +3732,6 @@ class SQLiteTransaction extends BaseSQLiteDatabase {
     throw new TransactionRollbackError;
   }
 }
-
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/d1/session.js
 class SQLiteD1Session extends SQLiteSession {
   constructor(client, dialect, schema, options = {}) {
@@ -8456,6 +8455,10 @@ var settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull()
 });
+var syncMeta = sqliteTable("sync_meta", {
+  id: integer("id").primaryKey(),
+  version: integer("version").notNull().default(0)
+});
 var libraryBackups = sqliteTable("library_backups", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   domainId: integer("domain_id").notNull(),
@@ -9216,6 +9219,11 @@ function normalizeKey(key) {
 }
 var failedAttemptsByKey = new Map;
 var recentFailures = [];
+var SYNC_SERVER_LIMIT_MESSAGE = "خادم مزامنة المنصة وصل حد القراءة اليومي المجاني وتوقف مؤقتاً، ويعود تلقائياً الساعة 4 فجراً بتوقيت مسقط. كودك صحيح وعملكم المحفوظ لم يُمس؛ إن دخلت المنصة من هذا الجهاز قبلاً فادخل بمفتاحك نفسه وستعمل من نسخة جهازك وتحفظ فيها حتى يعود الخادم.";
+function isDbLimitError(err) {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /Failed query|free tier|row read limit|D1.*limit|exceeded.*limit/i.test(message);
+}
 async function authenticate(ctx, rawKey) {
   const now = Date.now();
   const key = normalizeKey(rawKey);
@@ -9226,7 +9234,14 @@ async function authenticate(ctx, rawKey) {
     throw new Error("محاولات كثيرة غير صحيحة. انتظر قليلاً ثم حاول مرة أخرى.");
   }
   const db = ctx.db();
-  const rows = await db.select().from(accessKeys).where(eq(accessKeys.keyHash, hash));
+  let rows;
+  try {
+    rows = await db.select().from(accessKeys).where(eq(accessKeys.keyHash, hash));
+  } catch (err) {
+    if (isDbLimitError(err))
+      throw new Error(SYNC_SERVER_LIMIT_MESSAGE);
+    throw err;
+  }
   const row = rows[0];
   if (!row) {
     attempts.push(now);
@@ -9344,6 +9359,7 @@ function validSyncServerUrl(raw) {
 function syncServerBaseString(base) {
   return `${base.origin}${base.pathname.replace(/\/$/, "")}`;
 }
+var legacyFreshnessCache = new Map;
 var Actions = {
   platformStatus: defineAction({
     description: "Reports whether the platform is initialized, whether generated keys still await the owner's receipt, and whether support activated opening the GitHub link from the old Muse copy (only after sync, download and data were verified live in the browser; the browser re-checks GitHub and its sync server live on every open before forwarding).",
@@ -9579,10 +9595,15 @@ var Actions = {
     }
   }),
   freshnessStatus: defineAction({
-    description: "Returns the server time, current feature settings, and each accessible domain's lock state and latest entry marker, so an open session can prove its data is current without logging in again.",
-    request: object({ key: string2().min(4).max(80) }),
+    description: "Returns the sync version, and — only when it changed since the caller's known version — the current feature settings and each accessible domain's lock state and latest entry marker, so an open session can prove its data is current without logging in again or scanning whole tables on every poll.",
+    request: object({
+      key: string2().min(4).max(80),
+      knownVersion: number2().int().min(0).optional()
+    }),
     response: object({
       serverTime: string2(),
+      version: number2(),
+      unchanged: boolean2(),
       settings: record(string2(), string2()),
       domains: array(object({
         domainId: number2(),
@@ -9594,6 +9615,33 @@ var Actions = {
     async handler(ctx, args) {
       const access = await authenticate(ctx, args.key);
       const db = ctx.db();
+      let version = 0;
+      try {
+        const metaRows = await db.select().from(syncMeta).where(eq(syncMeta.id, 1));
+        if (metaRows[0]) {
+          version = metaRows[0].version;
+        } else {
+          await db.insert(syncMeta).values({ id: 1, version: 0 });
+        }
+      } catch (err) {
+        if (isDbLimitError(err))
+          throw new Error(SYNC_SERVER_LIMIT_MESSAGE);
+        version = 0;
+      }
+      if (args.knownVersion !== undefined && args.knownVersion === version) {
+        return {
+          serverTime: new Date().toISOString(),
+          version,
+          unchanged: true,
+          settings: {},
+          domains: []
+        };
+      }
+      const cacheKey = `${access.role}:${access.domainId ?? "all"}`;
+      const cached = legacyFreshnessCache.get(cacheKey);
+      if (args.knownVersion === undefined && cached && cached.version === version && Date.now() - cached.at < 4000) {
+        return { ...cached.body, serverTime: new Date().toISOString() };
+      }
       const states = await db.select().from(domainState).orderBy(asc(domainState.domainId));
       const settingRows = await db.select().from(settings);
       const entryAgg = await db.select({
@@ -9611,11 +9659,17 @@ var Actions = {
           latestEntryId: own?.latestEntryId ?? null
         };
       });
-      return {
+      const body = {
         serverTime: new Date().toISOString(),
+        version,
+        unchanged: false,
         settings: Object.fromEntries(settingRows.map((row) => [row.key, row.value])),
         domains
       };
+      if (args.knownVersion === undefined) {
+        legacyFreshnessCache.set(cacheKey, { version, at: Date.now(), body });
+      }
+      return body;
     }
   }),
   listLoginEvents: defineAction({
@@ -11349,6 +11403,11 @@ function corsHeaders(request) {
     vary: "origin"
   };
 }
+var LIMIT_MESSAGE = "خادم مزامنة المنصة وصل حد القراءة اليومي المجاني وتوقف مؤقتاً، ويعود تلقائياً الساعة 4 فجراً بتوقيت مسقط. كودك صحيح وعملكم المحفوظ لم يُمس؛ إن دخلت المنصة من هذا الجهاز قبلاً فادخل بمفتاحك نفسه وستعمل من نسخة جهازك وتحفظ فيها حتى يعود الخادم.";
+function isLimitError(err) {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /حد القراءة اليومي|Failed query|free tier|row read limit|D1.*limit|exceeded.*limit/i.test(message);
+}
 function json(request, body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -11366,7 +11425,30 @@ var SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', role TEXT NOT NULL, domain_id INTEGER, label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS content_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, domain_id INTEGER NOT NULL, from_version INTEGER NOT NULL, iv TEXT NOT NULL, ciphertext TEXT NOT NULL, replaced_by_role TEXT NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS library_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, domain_id INTEGER NOT NULL, from_version INTEGER NOT NULL, iv TEXT NOT NULL, ciphertext TEXT NOT NULL, replaced_by_role TEXT NOT NULL, created_at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS hosted_files (key TEXT PRIMARY KEY, data_b64 TEXT NOT NULL, created_at_ms INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS hosted_files (key TEXT PRIMARY KEY, data_b64 TEXT NOT NULL, created_at_ms INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS sync_meta (id INTEGER PRIMARY KEY, version INTEGER NOT NULL DEFAULT 0)`,
+  `INSERT OR IGNORE INTO sync_meta (id, version) VALUES (1, 0)`,
+  `CREATE INDEX IF NOT EXISTS idx_access_keys_key_hash ON access_keys (key_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_entries_domain_id ON entries (domain_id, id)`,
+  `CREATE INDEX IF NOT EXISTS idx_wrapped_keys_access ON wrapped_keys (access_key_id)`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_insert AFTER INSERT ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_update AFTER UPDATE ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_delete AFTER DELETE ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_insert AFTER INSERT ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_update AFTER UPDATE ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_delete AFTER DELETE ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_insert AFTER INSERT ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_update AFTER UPDATE ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_delete AFTER DELETE ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_insert AFTER INSERT ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_update AFTER UPDATE ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_delete AFTER DELETE ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_insert AFTER INSERT ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_update AFTER UPDATE ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_delete AFTER DELETE ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_insert AFTER INSERT ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_update AFTER UPDATE ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_delete AFTER DELETE ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`
 ];
 var schemaReadyByDb = new WeakMap;
 function ensureSchema(env) {
@@ -11374,6 +11456,9 @@ function ensureSchema(env) {
   if (!ready) {
     ready = env.DB.batch(SCHEMA_STATEMENTS.map((sql) => env.DB.prepare(sql))).then(() => {
       return;
+    }, (err) => {
+      schemaReadyByDb.delete(env.DB);
+      throw err;
     });
     schemaReadyByDb.set(env.DB, ready);
   }
@@ -11432,20 +11517,31 @@ var src_default = {
     }
     try {
       await ensureSchema(env);
-    } catch {
-      return json(request, { error: "قاعدة بيانات خادم المزامنة غير مربوطة بعد (ربط D1 باسم DB)." }, 503);
+    } catch (err) {
+      return json(request, {
+        error: isLimitError(err) ? LIMIT_MESSAGE : "قاعدة بيانات خادم المزامنة غير مربوطة بعد (ربط D1 باسم DB)."
+      }, 503);
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_keys").first();
-      return json(request, {
-        ok: true,
-        service: "hamza-self-eval-sync",
-        initialized: (row?.n ?? 0) > 0
-      });
+      try {
+        const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_keys").first();
+        return json(request, {
+          ok: true,
+          service: "hamza-self-eval-sync",
+          initialized: (row?.n ?? 0) > 0
+        });
+      } catch (err) {
+        return json(request, { ok: false, service: "hamza-self-eval-sync", error: LIMIT_MESSAGE }, 503);
+      }
     }
     if (url.pathname.startsWith("/download/") && (request.method === "GET" || request.method === "HEAD")) {
       const key = decodeURIComponent(url.pathname.slice("/download/".length));
-      const row = await env.DB.prepare("SELECT data_b64, created_at_ms FROM hosted_files WHERE key = ?").bind(key).first();
+      let row;
+      try {
+        row = await env.DB.prepare("SELECT data_b64, created_at_ms FROM hosted_files WHERE key = ?").bind(key).first();
+      } catch {
+        return json(request, { error: LIMIT_MESSAGE }, 503);
+      }
       if (!row || Date.now() - row.created_at_ms > 24 * 60 * 60 * 1000) {
         return json(request, { error: "هذا الملف لم يعد موجوداً؛ أعد تنزيله من المنصة." }, 404);
       }
@@ -11475,6 +11571,9 @@ var src_default = {
         const data = await definition.handler(makeCtx(request, env), args);
         return json(request, { data });
       } catch (err) {
+        if (isLimitError(err)) {
+          return json(request, { error: LIMIT_MESSAGE }, 503);
+        }
         const message = err instanceof Error && err.message ? err.message : "تعذرت الخطوة على خادم المزامنة. حاول مرة أخرى.";
         const clean = message.startsWith("[") ? "بيانات الخطوة ناقصة أو غير صحيحة. حدّث الصفحة ثم حاول مرة أخرى." : message;
         return json(request, { error: clean }, 400);

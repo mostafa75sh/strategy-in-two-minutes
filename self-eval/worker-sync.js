@@ -25,6 +25,7 @@ __export(exports_schema, {
   libraryBackups: () => libraryBackups,
   loginEvents: () => loginEvents,
   settings: () => settings,
+  syncMeta: () => syncMeta,
   wrappedKeys: () => wrappedKeys
 });
 
@@ -8454,6 +8455,10 @@ var settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull()
 });
+var syncMeta = sqliteTable("sync_meta", {
+  id: integer("id").primaryKey(),
+  version: integer("version").notNull().default(0)
+});
 var libraryBackups = sqliteTable("library_backups", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   domainId: integer("domain_id").notNull(),
@@ -9214,6 +9219,11 @@ function normalizeKey(key) {
 }
 var failedAttemptsByKey = new Map;
 var recentFailures = [];
+var SYNC_SERVER_LIMIT_MESSAGE = "خادم مزامنة المنصة وصل حد القراءة اليومي المجاني وتوقف مؤقتاً، ويعود تلقائياً الساعة 4 فجراً بتوقيت مسقط. كودك صحيح وعملكم المحفوظ لم يُمس؛ إن دخلت المنصة من هذا الجهاز قبلاً فادخل بمفتاحك نفسه وستعمل من نسخة جهازك وتحفظ فيها حتى يعود الخادم.";
+function isDbLimitError(err) {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /Failed query|free tier|row read limit|D1.*limit|exceeded.*limit/i.test(message);
+}
 async function authenticate(ctx, rawKey) {
   const now = Date.now();
   const key = normalizeKey(rawKey);
@@ -9224,7 +9234,14 @@ async function authenticate(ctx, rawKey) {
     throw new Error("محاولات كثيرة غير صحيحة. انتظر قليلاً ثم حاول مرة أخرى.");
   }
   const db = ctx.db();
-  const rows = await db.select().from(accessKeys).where(eq(accessKeys.keyHash, hash));
+  let rows;
+  try {
+    rows = await db.select().from(accessKeys).where(eq(accessKeys.keyHash, hash));
+  } catch (err) {
+    if (isDbLimitError(err))
+      throw new Error(SYNC_SERVER_LIMIT_MESSAGE);
+    throw err;
+  }
   const row = rows[0];
   if (!row) {
     attempts.push(now);
@@ -9342,6 +9359,7 @@ function validSyncServerUrl(raw) {
 function syncServerBaseString(base) {
   return `${base.origin}${base.pathname.replace(/\/$/, "")}`;
 }
+var legacyFreshnessCache = new Map;
 var Actions = {
   platformStatus: defineAction({
     description: "Reports whether the platform is initialized, whether generated keys still await the owner's receipt, and whether support activated opening the GitHub link from the old Muse copy (only after sync, download and data were verified live in the browser; the browser re-checks GitHub and its sync server live on every open before forwarding).",
@@ -9438,6 +9456,32 @@ var Actions = {
       }
       ctx.invalidateQueries();
       return { initialized: true, alreadyInitialized: false };
+    }
+  }),
+  keyFingerprints: defineAction({
+    description: "Returns only the first 8 hex characters of each access key's stored hash, by role, to the artifact owner viewer, so the original and the mirror can be compared without revealing any key value.",
+    request: object({}),
+    response: object({
+      keys: array(object({
+        role: string2(),
+        domainId: number2().nullable(),
+        label: string2(),
+        hash8: string2()
+      }))
+    }),
+    async handler(ctx) {
+      if (ctx.viewer?.isOwner !== true)
+        throw new Error("هذه الشاشة لصاحب المنصة فقط.");
+      const db = ctx.db();
+      const rows = await db.select().from(accessKeys);
+      return {
+        keys: rows.map((r) => ({
+          role: r.role,
+          domainId: r.domainId,
+          label: r.label,
+          hash8: r.keyHash.slice(0, 8)
+        }))
+      };
     }
   }),
   getPendingKeys: defineAction({
@@ -9551,10 +9595,15 @@ var Actions = {
     }
   }),
   freshnessStatus: defineAction({
-    description: "Returns the server time, current feature settings, and each accessible domain's lock state and latest entry marker, so an open session can prove its data is current without logging in again.",
-    request: object({ key: string2().min(4).max(80) }),
+    description: "Returns the sync version, and — only when it changed since the caller's known version — the current feature settings and each accessible domain's lock state and latest entry marker, so an open session can prove its data is current without logging in again or scanning whole tables on every poll.",
+    request: object({
+      key: string2().min(4).max(80),
+      knownVersion: number2().int().min(0).optional()
+    }),
     response: object({
       serverTime: string2(),
+      version: number2(),
+      unchanged: boolean2(),
       settings: record(string2(), string2()),
       domains: array(object({
         domainId: number2(),
@@ -9566,6 +9615,33 @@ var Actions = {
     async handler(ctx, args) {
       const access = await authenticate(ctx, args.key);
       const db = ctx.db();
+      let version = 0;
+      try {
+        const metaRows = await db.select().from(syncMeta).where(eq(syncMeta.id, 1));
+        if (metaRows[0]) {
+          version = metaRows[0].version;
+        } else {
+          await db.insert(syncMeta).values({ id: 1, version: 0 });
+        }
+      } catch (err) {
+        if (isDbLimitError(err))
+          throw new Error(SYNC_SERVER_LIMIT_MESSAGE);
+        version = 0;
+      }
+      if (args.knownVersion !== undefined && args.knownVersion === version) {
+        return {
+          serverTime: new Date().toISOString(),
+          version,
+          unchanged: true,
+          settings: {},
+          domains: []
+        };
+      }
+      const cacheKey = `${access.role}:${access.domainId ?? "all"}`;
+      const cached = legacyFreshnessCache.get(cacheKey);
+      if (args.knownVersion === undefined && cached && cached.version === version && Date.now() - cached.at < 4000) {
+        return { ...cached.body, serverTime: new Date().toISOString() };
+      }
       const states = await db.select().from(domainState).orderBy(asc(domainState.domainId));
       const settingRows = await db.select().from(settings);
       const entryAgg = await db.select({
@@ -9583,11 +9659,17 @@ var Actions = {
           latestEntryId: own?.latestEntryId ?? null
         };
       });
-      return {
+      const body = {
         serverTime: new Date().toISOString(),
+        version,
+        unchanged: false,
         settings: Object.fromEntries(settingRows.map((row) => [row.key, row.value])),
         domains
       };
+      if (args.knownVersion === undefined) {
+        legacyFreshnessCache.set(cacheKey, { version, at: Date.now(), body });
+      }
+      return body;
     }
   }),
   listLoginEvents: defineAction({
@@ -9886,6 +9968,224 @@ var Actions = {
       await writeSetting(ctx, "team_roster", JSON.stringify(roster));
       ctx.invalidateQueries();
       return roster;
+    }
+  }),
+  exportStatePackage: defineAction({
+    description: "Exports every encrypted entry and discharge setting as a state package for the support key, so the mirror's workflow state can be restored from the original without touching saved entries there.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({
+      entries: array(object({
+        domainId: number2(),
+        kind: string2(),
+        status: string2(),
+        indicator: string2(),
+        rowKey: string2(),
+        authorRole: string2(),
+        iv: string2(),
+        ciphertext: string2(),
+        createdAtMs: number2()
+      })),
+      settings: record(string2(), string2())
+    }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("تصدير حالة المنصة لدعم فني والمدير فقط.");
+      const db = ctx.db();
+      const rows = await db.select().from(entries);
+      const allSettings = await readSettings(ctx);
+      const settings2 = {};
+      for (const [k, v] of allSettings) {
+        if (k.startsWith("domain_discharge_"))
+          settings2[k] = v;
+      }
+      return {
+        entries: rows.map((r) => ({
+          domainId: r.domainId,
+          kind: r.kind,
+          status: r.status,
+          indicator: r.indicator,
+          rowKey: r.rowKey,
+          authorRole: r.authorRole,
+          iv: r.iv,
+          ciphertext: r.ciphertext,
+          createdAtMs: r.createdAt.getTime()
+        })),
+        settings: settings2
+      };
+    }
+  }),
+  importStatePackage: defineAction({
+    description: "Restores encrypted entries and discharge settings from a state package exported from the other copy, inserting only entries not already present so saved work on this copy is never overwritten or duplicated.",
+    request: object({
+      key: string2().min(4).max(80),
+      entries: array(object({
+        domainId: number2().int().min(1).max(6),
+        kind: string2().min(1).max(40),
+        status: string2().min(1).max(40),
+        indicator: string2().max(20),
+        rowKey: string2().max(200),
+        authorRole: string2().min(1).max(20),
+        iv: string2().min(8).max(64),
+        ciphertext: string2().min(8).max(400000),
+        createdAtMs: number2().int().min(0)
+      })).max(5000),
+      settings: record(string2(), string2()).default({})
+    }),
+    response: object({ inserted: number2(), skipped: number2() }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("استعادة حالة المنصة لدعم فني والمدير فقط.");
+      const db = ctx.db();
+      const existing = await db.select().from(entries);
+      const seen = new Set(existing.map((r) => `${r.domainId}|${r.kind}|${r.iv}|${r.ciphertext}`));
+      let inserted = 0;
+      let skipped = 0;
+      const sorted = [...args.entries].sort((a, b) => a.createdAtMs - b.createdAtMs);
+      for (const e of sorted) {
+        const id = `${e.domainId}|${e.kind}|${e.iv}|${e.ciphertext}`;
+        if (seen.has(id)) {
+          skipped++;
+          continue;
+        }
+        seen.add(id);
+        await db.insert(entries).values({
+          domainId: e.domainId,
+          kind: e.kind,
+          status: e.status,
+          indicator: e.indicator,
+          rowKey: e.rowKey,
+          authorRole: e.authorRole,
+          iv: e.iv,
+          ciphertext: e.ciphertext,
+          createdAt: new Date(e.createdAtMs)
+        });
+        inserted++;
+      }
+      const currentSettings = await readSettings(ctx);
+      for (const [k, v] of Object.entries(args.settings)) {
+        if (k.startsWith("domain_discharge_") && !currentSettings.has(k))
+          await writeSetting(ctx, k, v);
+      }
+      ctx.invalidateQueries();
+      return { inserted, skipped };
+    }
+  }),
+  markManagerNotesSeen: defineAction({
+    description: "Records server-side that the manager saw and closed the one-time notes on his domain's phrases, so they never show again on any device. Manager or support key only; phrase texts are untouched.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({ ok: boolean2() }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role !== "manager" && access.role !== "owner")
+        throw new Error("إقفال ملاحظات المدير بكود المدير أو الدعم فقط.");
+      const db = ctx.db();
+      const existing = await db.select().from(settings).where(eq(settings.key, "manager_notes_seen"));
+      if (existing.length > 0) {
+        await db.update(settings).set({ value: "1" }).where(eq(settings.key, "manager_notes_seen"));
+      } else {
+        await db.insert(settings).values({ key: "manager_notes_seen", value: "1" });
+      }
+      return { ok: true };
+    }
+  }),
+  pullStateFromOriginal: defineAction({
+    description: "Pulls every encrypted entry from the original Muse copy server-to-server with the support or manager key and inserts only the entries missing on this copy, restoring approvals and sends without touching saved work.",
+    request: object({ key: string2().min(4).max(80) }),
+    response: object({
+      inserted: number2(),
+      skipped: number2(),
+      perDomain: record(string2(), number2()),
+      settingsImported: number2()
+    }),
+    async handler(ctx, args) {
+      const access = await authenticate(ctx, args.key);
+      if (access.role === "domain")
+        throw new Error("نقل حالة المنصة لدعم فني والمدير فقط.");
+      const ORIGINAL_ACTIONS = "https://muse.ai/s/mns-mrj-ltqwym-ldhty-rxn6xzxudxzxjxdqxz/aO7i_BcaqQvLu3LLgFJDsQv0lfi0x6gNlfvEwOfYVv8/actions";
+      const callOriginal = async (action, actionArgs) => {
+        const res = await fetch(ORIGINAL_ACTIONS, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json",
+            referer: "https://muse.ai/",
+            origin: "https://muse.ai",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"
+          },
+          body: JSON.stringify({ action, args: actionArgs })
+        });
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.error || body.data === undefined) {
+          throw new Error(`تعذر الوصول إلى خادم المنصة الأصلية (${action}): ${body?.error ?? res.status}. لم يُنقل شيء ولم يُمس أي إدخال.`);
+        }
+        return body.data;
+      };
+      const pulled = [];
+      for (let domainId = 1;domainId <= 6; domainId++) {
+        const data = await callOriginal("listEntries", { key: args.key, domainId });
+        const list = data.entries ?? [];
+        for (const e of list) {
+          pulled.push({
+            domainId,
+            kind: String(e.kind ?? ""),
+            status: String(e.status ?? ""),
+            indicator: String(e.indicator ?? ""),
+            rowKey: String(e.rowKey ?? ""),
+            authorRole: String(e.authorRole ?? ""),
+            iv: String(e.iv ?? ""),
+            ciphertext: String(e.ciphertext ?? ""),
+            createdAtMs: Date.parse(String(e.createdAt ?? "")) || 0
+          });
+        }
+      }
+      if (pulled.length === 0) {
+        throw new Error("خادم المنصة الأصلية رد بلا أي إدخال، فلم يُنقل شيء. تحقق أن الكود هو كود الدعم أو المدير نفسه على الأصلية.");
+      }
+      const db = ctx.db();
+      const existing = await db.select().from(entries);
+      const seen = new Set(existing.map((r) => `${r.domainId}|${r.kind}|${r.iv}|${r.ciphertext}`));
+      let inserted = 0;
+      let skipped = 0;
+      const perDomain = {};
+      for (const e of [...pulled].sort((a, b) => a.createdAtMs - b.createdAtMs)) {
+        const id = `${e.domainId}|${e.kind}|${e.iv}|${e.ciphertext}`;
+        if (seen.has(id)) {
+          skipped++;
+          continue;
+        }
+        seen.add(id);
+        await db.insert(entries).values({
+          domainId: e.domainId,
+          kind: e.kind,
+          status: e.status,
+          indicator: e.indicator,
+          rowKey: e.rowKey,
+          authorRole: e.authorRole,
+          iv: e.iv,
+          ciphertext: e.ciphertext,
+          createdAt: new Date(e.createdAtMs)
+        });
+        inserted++;
+        perDomain[String(e.domainId)] = (perDomain[String(e.domainId)] ?? 0) + 1;
+      }
+      let settingsImported = 0;
+      try {
+        const pkg = await callOriginal("exportStatePackage", { key: args.key });
+        const settings2 = pkg.settings ?? {};
+        const current = await readSettings(ctx);
+        for (const [k, v] of Object.entries(settings2)) {
+          if (k.startsWith("domain_discharge_") && !current.has(k)) {
+            await writeSetting(ctx, k, v);
+            settingsImported++;
+          }
+        }
+      } catch {
+        settingsImported = 0;
+      }
+      ctx.invalidateQueries();
+      return { inserted, skipped, perDomain, settingsImported };
     }
   }),
   recordDomainDischarge: defineAction({
@@ -11103,6 +11403,11 @@ function corsHeaders(request) {
     vary: "origin"
   };
 }
+var LIMIT_MESSAGE = "خادم مزامنة المنصة وصل حد القراءة اليومي المجاني وتوقف مؤقتاً، ويعود تلقائياً الساعة 4 فجراً بتوقيت مسقط. كودك صحيح وعملكم المحفوظ لم يُمس؛ إن دخلت المنصة من هذا الجهاز قبلاً فادخل بمفتاحك نفسه وستعمل من نسخة جهازك وتحفظ فيها حتى يعود الخادم.";
+function isLimitError(err) {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /حد القراءة اليومي|Failed query|free tier|row read limit|D1.*limit|exceeded.*limit/i.test(message);
+}
 function json(request, body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -11120,7 +11425,30 @@ var SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', role TEXT NOT NULL, domain_id INTEGER, label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS content_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, domain_id INTEGER NOT NULL, from_version INTEGER NOT NULL, iv TEXT NOT NULL, ciphertext TEXT NOT NULL, replaced_by_role TEXT NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS library_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, domain_id INTEGER NOT NULL, from_version INTEGER NOT NULL, iv TEXT NOT NULL, ciphertext TEXT NOT NULL, replaced_by_role TEXT NOT NULL, created_at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS hosted_files (key TEXT PRIMARY KEY, data_b64 TEXT NOT NULL, created_at_ms INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS hosted_files (key TEXT PRIMARY KEY, data_b64 TEXT NOT NULL, created_at_ms INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS sync_meta (id INTEGER PRIMARY KEY, version INTEGER NOT NULL DEFAULT 0)`,
+  `INSERT OR IGNORE INTO sync_meta (id, version) VALUES (1, 0)`,
+  `CREATE INDEX IF NOT EXISTS idx_access_keys_key_hash ON access_keys (key_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_entries_domain_id ON entries (domain_id, id)`,
+  `CREATE INDEX IF NOT EXISTS idx_wrapped_keys_access ON wrapped_keys (access_key_id)`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_insert AFTER INSERT ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_update AFTER UPDATE ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_entries_delete AFTER DELETE ON entries BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_insert AFTER INSERT ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_update AFTER UPDATE ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_state_delete AFTER DELETE ON domain_state BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_insert AFTER INSERT ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_update AFTER UPDATE ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_settings_delete AFTER DELETE ON settings BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_insert AFTER INSERT ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_update AFTER UPDATE ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_access_keys_delete AFTER DELETE ON access_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_insert AFTER INSERT ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_update AFTER UPDATE ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_wrapped_keys_delete AFTER DELETE ON wrapped_keys BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_insert AFTER INSERT ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_update AFTER UPDATE ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`,
+  `CREATE TRIGGER IF NOT EXISTS sync_meta_domain_payloads_delete AFTER DELETE ON domain_payloads BEGIN UPDATE sync_meta SET version = version + 1 WHERE id = 1; END`
 ];
 var schemaReadyByDb = new WeakMap;
 function ensureSchema(env) {
@@ -11128,6 +11456,9 @@ function ensureSchema(env) {
   if (!ready) {
     ready = env.DB.batch(SCHEMA_STATEMENTS.map((sql) => env.DB.prepare(sql))).then(() => {
       return;
+    }, (err) => {
+      schemaReadyByDb.delete(env.DB);
+      throw err;
     });
     schemaReadyByDb.set(env.DB, ready);
   }
@@ -11186,20 +11517,31 @@ var src_default = {
     }
     try {
       await ensureSchema(env);
-    } catch {
-      return json(request, { error: "قاعدة بيانات خادم المزامنة غير مربوطة بعد (ربط D1 باسم DB)." }, 503);
+    } catch (err) {
+      return json(request, {
+        error: isLimitError(err) ? LIMIT_MESSAGE : "قاعدة بيانات خادم المزامنة غير مربوطة بعد (ربط D1 باسم DB)."
+      }, 503);
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_keys").first();
-      return json(request, {
-        ok: true,
-        service: "hamza-self-eval-sync",
-        initialized: (row?.n ?? 0) > 0
-      });
+      try {
+        const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_keys").first();
+        return json(request, {
+          ok: true,
+          service: "hamza-self-eval-sync",
+          initialized: (row?.n ?? 0) > 0
+        });
+      } catch (err) {
+        return json(request, { ok: false, service: "hamza-self-eval-sync", error: LIMIT_MESSAGE }, 503);
+      }
     }
     if (url.pathname.startsWith("/download/") && (request.method === "GET" || request.method === "HEAD")) {
       const key = decodeURIComponent(url.pathname.slice("/download/".length));
-      const row = await env.DB.prepare("SELECT data_b64, created_at_ms FROM hosted_files WHERE key = ?").bind(key).first();
+      let row;
+      try {
+        row = await env.DB.prepare("SELECT data_b64, created_at_ms FROM hosted_files WHERE key = ?").bind(key).first();
+      } catch {
+        return json(request, { error: LIMIT_MESSAGE }, 503);
+      }
       if (!row || Date.now() - row.created_at_ms > 24 * 60 * 60 * 1000) {
         return json(request, { error: "هذا الملف لم يعد موجوداً؛ أعد تنزيله من المنصة." }, 404);
       }
@@ -11229,6 +11571,9 @@ var src_default = {
         const data = await definition.handler(makeCtx(request, env), args);
         return json(request, { data });
       } catch (err) {
+        if (isLimitError(err)) {
+          return json(request, { error: LIMIT_MESSAGE }, 503);
+        }
         const message = err instanceof Error && err.message ? err.message : "تعذرت الخطوة على خادم المزامنة. حاول مرة أخرى.";
         const clean = message.startsWith("[") ? "بيانات الخطوة ناقصة أو غير صحيحة. حدّث الصفحة ثم حاول مرة أخرى." : message;
         return json(request, { error: clean }, 400);
