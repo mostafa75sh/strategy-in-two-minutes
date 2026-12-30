@@ -3560,6 +3560,7 @@ async function hashQuery(sql, params) {
   const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   return hashHex;
 }
+
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/sqlite-core/session.js
 class ExecuteResultSync extends QueryPromise {
   constructor(resultCb) {
@@ -3732,6 +3733,7 @@ class SQLiteTransaction extends BaseSQLiteDatabase {
     throw new TransactionRollbackError;
   }
 }
+
 // ../ts-spaces/mns-mrj-ltqwym-ldhty/node_modules/drizzle-orm/d1/session.js
 class SQLiteD1Session extends SQLiteSession {
   constructor(client, dialect, schema, options = {}) {
@@ -10217,9 +10219,6 @@ var Actions = {
         } catch {
           existing = null;
         }
-      }
-      if (args.action === "discharged" && existing?.status === "discharged" && existingRaw) {
-        return { ok: true, record: existingRaw };
       }
       const record2 = {
         status: args.action,
