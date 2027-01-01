@@ -24,6 +24,15 @@ var slug=(location.pathname.match(/grade12-exams\/([^\/]+)\//)||location.pathnam
 if(SUBJECTS.every(function(s){return s.slug!==slug}))slug="home";
 var PKEY="jarrab-state-"+slug;
 var state=load(PKEY,{fields:{},opts:{},scroll:0,remain:null,ts:0});
+/* موضع «أكمل من حيث وقفت»: يُلتقط عند فتح الصفحة قبل أن يمسحه الحفظ
+   الدوري بموضع التمرير الحالي، ويتقدم كلما أجاب الطالب أعمق. */
+var resumeY=state.scroll||0;
+function goResumePlace(){
+ userNavigated=true;
+ if(resumeY<=80){showDua("ابدأ الحل أولاً، وبعدها أكمل من حيث وقفت 🌅");return}
+ if(Math.abs((window.scrollY||0)-resumeY)<40){showDua("أنت عند آخر مكان وقفت عنده ✓ أكمل من هنا");return}
+ window.scrollTo({top:resumeY,behavior:"smooth"});
+}
 
 /* ---------- حفظ دائم: إجابات + مؤقت + موضع ---------- */
 function fieldKey(el,i){return el.id||el.name||(el.tagName+":"+i+":"+(el.placeholder||"").slice(0,30))}
@@ -41,11 +50,12 @@ function collect(){
 }
 var collectT=null;
 function collectSoon(){clearTimeout(collectT);collectT=setTimeout(collect,250)}
-document.addEventListener("input",collectSoon,true);
+document.addEventListener("input",function(){resumeY=Math.max(resumeY,window.scrollY||0);collectSoon()},true);
 document.addEventListener("change",collectSoon,true);
 document.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest(".opt,[role=radio]");
  if(b){var card=b.closest("section,article,div");var q=card?(card.querySelector("h1,h2,h3,h4,p")||{}).textContent||"":"";
+  resumeY=Math.max(resumeY,window.scrollY||0);
   state.opts[(q||"").trim().slice(0,120)]=b.textContent.trim().slice(0,200);collectSoon()}
  else collectSoon();
 },true);
@@ -130,10 +140,10 @@ function injectResumeAndBadge(){
   if(s){var b=document.createElement("span");b.className="jarrab-subject-badge";
    b.style.setProperty("--jc",s.color+"33");
    b.innerHTML='<span class="ji">'+s.ico+'</span>'+s.name;bar.appendChild(b);}
-  if(state.ts>0&&(state.scroll>80||Object.keys(state.opts||{}).length||subjectDone(slug)>0)){
+  if(state.ts>0&&(resumeY>80||Object.keys(state.opts||{}).length||subjectDone(slug)>0)){
    var r=document.createElement("button");r.id="jarrabResume";r.type="button";
    r.textContent="▶ أكمل من حيث وقفت";
-   r.onclick=function(){userNavigated=true;window.scrollTo({top:state.scroll||0,behavior:"smooth"})};
+   r.onclick=goResumePlace;
    bar.appendChild(r);}
  }else{
   var last=lastSubject();
@@ -430,6 +440,43 @@ document.addEventListener("click",function(e){
  document.head.appendChild(st);
 
  function toast(t){showDua(t)}
+ /* نقطة رجوع «تقدمي»: العرض الظاهر وموضع التمرير قبل فتح اللوحة،
+    وزر ✕ داخل اللوحة يرجع الطالب لنفس مكانه بالضبط (طلب مصطفى). */
+ var progReturn=null;
+ function viewEls(){return [].slice.call(document.querySelectorAll('section[id],[id^="view-"],#dashboard'))}
+ function progView(){return document.getElementById("dashboard")||document.getElementById("view-progress")||document.getElementById("view-dash")}
+ function ensureProgX(host){
+  if(!host)return;
+  var x=document.getElementById("jarrabProgX");
+  if(!x){
+   x=document.createElement("button");x.id="jarrabProgX";x.type="button";
+   x.textContent="✕ رجوع لمكاني";
+   x.style.cssText="position:sticky;top:8px;z-index:70;display:block;margin:0 0 10px auto;background:#e11d48;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:900 16px system-ui,Tahoma,sans-serif;box-shadow:0 10px 24px rgba(225,29,72,.4);cursor:pointer";
+   x.onclick=closeProgress;
+  }
+  if(x.parentNode!==host)host.insertBefore(x,host.firstChild);
+  x.style.display=progReturn?"block":"none";
+ }
+ function closeProgress(){
+  if(!progReturn)return;
+  var r=progReturn;progReturn=null;
+  var x=document.getElementById("jarrabProgX");if(x)x.style.display="none";
+  userNavigated=true;
+  /* أعد العرض السابق بزر قائمته إن وُجد، وإلا أعد حالات العرض كما كانت */
+  var clicked=false;
+  if(r.btnSel){var b=document.querySelector(r.btnSel);if(b){b.click();clicked=true}}
+  if(!clicked)viewEls().forEach(function(el){
+   if(el.id in r.vis)el.style.display=r.vis[el.id]?"":"none";});
+  /* زر قائمة المادة نفسه يمرّر بعد ضغطه، فثبّت الموضع حتى يستقر،
+     وتوقف فوراً لو لمس الطالب الشاشة أو مرّر بنفسه */
+  var n=0,iv=setInterval(function(){
+   window.scrollTo(0,r.y);
+   if(++n>16)clearInterval(iv);
+  },60);
+  var cancel=function(){clearInterval(iv)};
+  window.addEventListener("touchstart",cancel,{once:true,passive:true});
+  window.addEventListener("wheel",cancel,{once:true,passive:true});
+ }
  function goProgress(){
   userNavigated=true;
   function scrollToEl(el){
@@ -439,26 +486,49 @@ document.addEventListener("click",function(e){
    }
    return false;
   }
-  if(slug==="home"){scrollToEl(document.getElementById("grid"));return}
+  if(slug==="home"){
+   var grid=document.getElementById("grid");
+   if(!progReturn)progReturn={y:window.scrollY||0,vis:{},btnSel:null};
+   ensureProgX(grid&&grid.parentNode);
+   var x=document.getElementById("jarrabProgX");
+   if(x&&grid&&x.parentNode===grid.parentNode)grid.parentNode.insertBefore(x,grid);
+   scrollToEl(grid);return;
+  }
   /* داخل المادة: افتح لوحة التقدم نفسها بزر قائمتها (عربية data-menu،
-     إنجليزية data-view=dash، باقي المواد data-view=progress) ثم مرّر إليها.
-     قبل الإصلاح كانت اللوحة مخفية فيُطرد طالب العربية للرئيسية،
-     وباقي المواد تصعد لشريط التقدم العلوي الصغير لا للوحة. */
-  var view=document.getElementById("dashboard")||document.getElementById("view-progress")||document.getElementById("view-dash");
+     إنجليزية data-view=dash، باقي المواد data-view=progress) ثم مرّر إليها. */
+  var view=progView();
+  var alreadyOpen=view&&getComputedStyle(view).display!=="none";
+  if(!alreadyOpen||!progReturn){
+   var vis={};viewEls().forEach(function(el){vis[el.id]=getComputedStyle(el).display!=="none"});
+   /* زر العرض الظاهر حالياً لإعادته عند ✕: الزر النشط أولاً
+      (العربية عرضها الافتراضي sim بلا section ظاهر) */
+   var btnSel=null;
+   var act=document.querySelector('[data-menu].active,[data-view].active,[data-menu][aria-selected="true"],[data-view][aria-selected="true"]');
+   if(act){
+    var ak=act.getAttribute("data-menu")||act.getAttribute("data-view");
+    if(ak&&["dashboard","progress","dash"].indexOf(ak)<0)
+     btnSel='[data-menu="'+ak+'"],[data-view="'+ak+'"]';
+   }
+   viewEls().forEach(function(el){
+    if(btnSel||!vis[el.id]||el===view)return;
+    var key=el.id.replace(/^view-/,"");
+    var cand=document.querySelector('[data-view="'+key+'"],[data-menu="'+key+'"]');
+    if(cand)btnSel='[data-view="'+key+'"],[data-menu="'+key+'"]';
+   });
+   if(!alreadyOpen)progReturn={y:window.scrollY||0,vis:vis,btnSel:btnSel};
+  }
   if(view&&getComputedStyle(view).display==="none"){
    var btn=document.querySelector('[data-menu="dashboard"],[data-view="progress"],[data-view="dash"]');
    if(btn)btn.click();
   }
+  ensureProgX(view);
   setTimeout(function(){
    if(!scrollToEl(view))scrollToEl(document.getElementById("jarrabTopProg"));
   },80);
  }
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&progReturn)closeProgress()});
  function goResume(){
-  if(slug!=="home"){
-   var r=document.getElementById("jarrabResume");
-   if(r){r.click();return}
-   userNavigated=true;window.scrollTo({top:state.scroll||0,behavior:"smooth"});return;
-  }
+  if(slug!=="home"){goResumePlace();return}
   var last=lastSubject();
   if(last&&!sched.hidden[last.slug])location.href=last.slug+"/";
   else toast("ابدأ مادة أولاً، وبعدها أكمل من حيث وقفت 🌅");
