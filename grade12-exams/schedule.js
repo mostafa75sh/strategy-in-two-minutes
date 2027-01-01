@@ -174,8 +174,8 @@ function celebrate(){
   setTimeout(function(x){x.remove()},2200,e);}
 }
 function showDua(t){var d=document.getElementById("jarrabDua");if(!d){d=document.createElement("div");d.id="jarrabDua";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none"},4200);d.onclick=function(){d.style.display="none"}}
-var DUA_OPEN="🤲 اللهم افتح عليه فتوح العارفين، ويسّر له كل عسير";
-var DUA_DONE="🤲 بارك الله فيك، وجعل تعبك نجاحاً وتوفيقاً";
+var DUA_OPEN="🤲 اللهم افتح عليّ فتوح العارفين، ويسّر لي كل عسير، ووفقني";
+var DUA_DONE="🤲 بارك الله فيّ، وجعل تعبي نجاحاً وتوفيقاً";
 btn.onclick=function(){render();modal.classList.add("open")};
 modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
 var bar=document.createElement("div");bar.id="jarrabBar";bar.appendChild(btn);document.body.insertBefore(bar,document.body.firstChild);document.body.appendChild(modal);
