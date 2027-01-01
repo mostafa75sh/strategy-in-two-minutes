@@ -486,3 +486,184 @@ document.addEventListener("click",function(e){
  document.body.appendChild(nav);
 })();
 })();
+
+/* ---------- محاكاة ورقة اختبار حقيقية: شكل الورقة وعددها ودرجاتها ومؤقّتها ----------
+   مصطفى دخل كل مادة ولم يجد ورقة بشكل الورقة الحقيقية: كانت بطاقات «تدريب»
+   مدفونة تحت الغلاف والمواصفات. هنا زر بدء بارز أعلى كل مادة، والورقة
+   المفتوحة تُعاد صياغتها ورقة امتحان: ترويسة رسمية الشكل، تعليمات، جدول
+   توزيع درجات، أسئلة رئيسة بدرجاتها، مفردات مرقمة، مساحات إجابة مسطرة،
+   ونهاية أسئلة. كل الميزات باقية: مؤقّت، تصحيح فوري، اعرض الإجابة،
+   مراجعة، سابقة، تقدم، حفظ، جدول، بحث، أيقونات 3D. */
+(function(){
+"use strict";
+if(window.__jarrabExamPaper)return;window.__jarrabExamPaper=1;
+var NAMES={"math-basic":"الرياضيات الأساسية","math-advanced":"الرياضيات المتقدمة","arabic":"اللغة العربية","history":"التاريخ (العالم من حولي)","biology":"الأحياء","social-studies":"الدراسات الاجتماعية (هذا وطني)","physics":"الفيزياء","environmental-science":"العلوم البيئية","english":"اللغة الإنجليزية","chemistry":"الكيمياء","islamic":"التربية الإسلامية","geography":"الجغرافيا والتقنيات الحديثة"};
+var slug=(location.pathname.match(/grade12-exams\/([^\/]+)\//)||location.pathname.match(/\/([^\/]+)\/?$/)||[])[1]||"home";
+if(!NAMES[slug])return;
+var ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر"];
+var st=document.createElement("style");
+st.textContent=
+"#jarrabExamStart{display:block;width:calc(100% - 24px);margin:10px auto 4px;min-height:64px;border:0;border-radius:20px;background:linear-gradient(120deg,#1d6fb8,#177a63);color:#fff;font:900 19px/1.5 system-ui,Tahoma,sans-serif;box-shadow:0 16px 32px rgba(29,111,184,.35),inset 0 2px 3px rgba(255,255,255,.45);cursor:pointer;padding:12px 16px}"+
+"#jarrabExamStart small{display:block;font-size:13.5px;font-weight:800;color:#e8f6ff}"+
+"#jarrabExamStart:active{transform:scale(.98)}"+
+"#paperArea.examSheet{background:#fff;border:2.5px solid #16324f;border-radius:8px;padding:6px 14px 18px;margin-top:14px;box-shadow:0 18px 40px rgba(22,50,79,.18);color:#10283f}"+
+"#paperArea.examSheet #timerBar{position:sticky;top:6px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#16324f!important;color:#fff;border-radius:12px;padding:10px 12px;font-weight:900}"+
+"#paperArea.examSheet #timerBar button{border:0;border-radius:999px;padding:8px 14px;font:900 14px system-ui,Tahoma,sans-serif;cursor:pointer;background:#fff;color:#16324f}"+
+"#paperArea.examSheet .examHead{border-bottom:3px double #16324f;padding:14px 2px 12px;text-align:center}"+
+"#paperArea.examSheet .examHead .logos{display:flex;justify-content:space-between;align-items:center;gap:10px}"+
+"#paperArea.examSheet .examHead img{max-height:74px;object-fit:contain}"+
+"#paperArea.examSheet .examGov{font-weight:900;font-size:17px;margin-top:6px}"+
+"#paperArea.examSheet .examTitle{font-weight:900;font-size:clamp(21px,5.6vw,28px);line-height:1.5;margin:4px 0}"+
+"#paperArea.examSheet .examMeta{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-weight:800;font-size:15px}"+
+"#paperArea.examSheet .examName{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-weight:800;text-align:right}"+
+"#paperArea.examSheet .examName span{border-bottom:1.5px dotted #16324f;flex:1;min-width:150px;padding-bottom:4px}"+
+"#paperArea.examSheet .examInst{border:1.5px solid #16324f;border-radius:8px;padding:10px 14px;margin:14px 0;text-align:right;line-height:2;font-weight:700;background:#fbfdff}"+
+"#paperArea.examSheet table.examMarks{width:100%;border-collapse:collapse;margin:10px 0 4px;font-weight:800}"+
+"#paperArea.examSheet table.examMarks th,#paperArea.examSheet table.examMarks td{border:1.5px solid #16324f;padding:7px 10px;text-align:right}"+
+"#paperArea.examSheet table.examMarks td:last-child,#paperArea.examSheet table.examMarks th:last-child{text-align:center;width:90px}"+
+"#paperArea.examSheet .examSec{background:#16324f;color:#fff;font-weight:900;font-size:18px;border-radius:8px;padding:10px 14px;margin:22px 0 6px;line-height:1.7}"+
+"#paperArea.examSheet .examSec small{display:block;font-size:13.5px;font-weight:800;color:#cfe6ff}"+
+"#paperArea.examSheet article.card{background:#fff!important;border:0!important;border-bottom:1.5px solid #c9d8e4!important;border-radius:0!important;box-shadow:none!important;padding:16px 2px!important;margin:0!important}"+
+"#paperArea.examSheet .meta{color:#16324f!important;font-weight:900;font-size:15px}"+
+"#paperArea.examSheet .q{font-size:18.5px;line-height:2;color:#10283f}"+
+"#paperArea.examSheet .opt{background:#fff!important;border:1.5px solid #9fb8cc!important;border-radius:10px!important;text-align:right;font-size:17px;line-height:1.8;color:#10283f}"+
+"#paperArea.examSheet textarea{width:100%;box-sizing:border-box;border:1.5px solid #9fb8cc!important;border-radius:8px!important;line-height:34px;font-size:17px;padding:6px 12px;background:repeating-linear-gradient(#fff,#fff 33px,#d7e6ee 34px)!important}"+
+"#paperArea.examSheet .examEnd{text-align:center;font-weight:900;font-size:19px;border-top:3px double #16324f;padding:16px 0 6px;margin-top:18px}"+
+"#paperArea.examSheet .examNote{text-align:center;color:#43586b;font-size:12.5px;font-weight:700;margin-top:8px}";
+document.head.appendChild(st);
+
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return (Math.round(n*10)/10).toString().replace(/\.0$/,"")}
+
+function transform(){
+ var area=document.getElementById("paperArea");if(!area)return;
+ var cards=[].slice.call(area.querySelectorAll(":scope > article.card"));
+ if(!cards.length||area.dataset.examDone===String(cards.length)+":"+ (cards[0].querySelector(".meta")||{}).textContent) {
+   if(cards.length)area.classList.add("examSheet");return;}
+ var items=cards.map(function(card){
+  var meta=(card.querySelector(".meta")||{}).textContent||"";
+  var m=meta.match(/السؤال\s*(\d+)\s*·\s*(.+?)\s*·\s*([\d.]+)\s*درجة/);
+  return {card:card,n:m?+m[1]:0,branch:m?m[2].trim():"",marks:m?parseFloat(m[3]):0,
+          obj:!!card.querySelector(".opt")};
+ });
+ var total=items.reduce(function(a,i){return a+i.marks},0);
+ var obj=items.filter(function(i){return i.obj}),ess=items.filter(function(i){return !i.obj});
+ var objMarks=obj.reduce(function(a,i){return a+i.marks},0);
+ var essMarks=total-objMarks;
+ var branches=[],bmap={};
+ items.forEach(function(i){if(!(i.branch in bmap)){bmap[i.branch]=0;branches.push(i.branch)}bmap[i.branch]+=i.marks});
+ /* ترويسة الورقة: أول بطاقة غير سؤال */
+ var head=area.querySelector(":scope > div.card");
+ var imgs=head?[].slice.call(head.querySelectorAll("img")):[];
+ var examNo="";var h2=head?head.querySelector("h2"):null;
+ if(h2){var nm=h2.textContent.match(/رقم\s*(\d+)|الاختبار\s*(\d+)|الورقة\s*(\d+)/);if(nm)examNo=nm[1]||nm[2]||nm[3]||""}
+ var rows=branches.map(function(b){return "<tr><td>"+esc(b)+"</td><td>"+fmt(bmap[b])+"</td></tr>"}).join("");
+ var headHtml=
+  '<div class="logos">'+imgs.map(function(im){return '<img src="'+im.src+'" alt="'+esc(im.alt||"")+'">'}).join("")+"</div>"+
+  '<div class="examGov">وزارة التعليم – سلطنة عُمان</div>'+
+  '<div class="examTitle">امتحان نهاية الفصل الدراسي الأول'+(examNo?" — ورقة المحاكاة "+examNo:"")+"<br>"+esc(NAMES[slug])+"</div>"+
+  '<div class="examMeta"><span>الصف الثاني عشر</span><span>العام الدراسي: <bdi>2026/2027</bdi>م</span>'+
+  "<span>الزمن: ثلاث ساعات</span><span>الدرجة الكلية: "+fmt(total)+" درجة</span>"+
+  "<span>عدد المفردات: "+items.length+" (موضوعي "+obj.length+" + مقالي "+ess.length+")</span></div>"+
+  '<div class="examName"><span>اسم الطالب: </span><span>الشعبة: </span></div>'+
+  '<div class="examInst"><b>تعليمات:</b> أجب عن <b>جميع</b> الأسئلة. الأسئلة الموضوعية: اختر إجابة واحدة صحيحة لكل مفردة. '+
+  "الأسئلة المقالية: اكتب إجابتك في مساحة الإجابة أو في ورقة خارجية أولاً، ثم قارن بالنموذجية عند ضغط «اعرض الإجابة (اختياري)» بعد كل سؤال. "+
+  "درجة كل مفردة مكتوبة بجانبها، ومجموع الدرجات "+fmt(total)+". ابدأ المؤقّت مع أول سؤال.</div>"+
+  '<table class="examMarks"><tr><th>توزيع الدرجات حسب الوحدات / الفروع</th><th>الدرجة</th></tr>'+rows+
+  "<tr><td><b>المجموع</b></td><td><b>"+fmt(total)+"</b></td></tr></table>";
+ if(head){head.className="examHead";head.innerHTML=headHtml;}
+ else{var d=document.createElement("div");d.className="examHead";d.innerHTML=headHtml;
+      area.insertBefore(d,area.firstChild);}
+ /* عناوين الأسئلة الرئيسة */
+ function secBefore(card,title,sub){
+  var s=document.createElement("div");s.className="examSec";
+  s.innerHTML=esc(title)+(sub?"<small>"+esc(sub)+"</small>":"");
+  card.parentNode.insertBefore(s,card);
+ }
+ if(slug==="islamic"){
+  var segs=[18,21,10,10,11],acc=0,si=0;
+  items.forEach(function(it,idx){
+   if(idx===0||acc>=segs[si]-0.001){if(idx>0){si++;acc=0}
+    secBefore(it.card,"السؤال "+(ORD[si]||si+1)+" ("+segs[si]+" درجة)",
+     si===0?"أجب عن جميع مفردات هذا السؤال.":"أجب عن جميع مفردات هذا السؤال.");}
+   acc+=it.marks;});
+ }else{
+  if(obj.length)secBefore(obj[0].card,
+   "السؤال الأول: الأسئلة الموضوعية ("+fmt(objMarks)+" درجة)",
+   obj.length+" مفردة — اختر الإجابة الصحيحة من البدائل، درجة كل مفردة بجانبها.");
+  if(ess.length){
+   if(objMarks===14&&essMarks===56){
+    var acc2=0,qi=1;
+    ess.forEach(function(it,idx){
+     if(idx===0||acc2>=8-0.001){if(idx>0){qi++;acc2=0}
+      secBefore(it.card,"السؤال "+(ORD[qi]||qi+1)+" ("+fmt(Math.min(8,essMarks-qi*0))+" درجات)",
+       "أجب عن جميع مفردات هذا السؤال، ودرجة كل مفردة بجانبها.");}
+     acc2+=it.marks;});
+   }else{
+    secBefore(ess[0].card,"الأسئلة المقالية ("+fmt(essMarks)+" درجة)",
+     ess.length+" مفردة — اكتب إجابتك في مساحة الإجابة، ودرجة كل مفردة بجانبها، والتوزيع على الوحدات في جدول الترويسة.");
+   }
+  }
+ }
+ /* ترقيم المفردات ومساحات الإجابة */
+ items.forEach(function(it){
+  var meta=it.card.querySelector(".meta");
+  if(meta)meta.textContent="المفردة "+it.n+" · "+it.branch+" · ("+fmt(it.marks)+" درجة)";
+  var ta=it.card.querySelector("textarea");
+  if(ta)ta.style.minHeight=Math.max(76,it.marks*40)+"px";
+ });
+ var finish=[].slice.call(area.querySelectorAll(":scope > button")).pop();
+ var end=document.createElement("div");end.className="examEnd";
+ end.innerHTML="انتهت الأسئلة — مجموع الدرجات: "+fmt(total)+" درجة"+
+  '<div class="examNote">محاكاة تدريبية بمواصفات الورقة وأوزانها وعدد مفرداتها — ليست ورقة رسمية صادرة عن الوزارة.</div>';
+ if(finish)area.insertBefore(end,finish);else area.appendChild(end);
+ area.classList.add("examSheet");
+ area.dataset.examDone=String(cards.length)+":"+(cards[0].querySelector(".meta")||{}).textContent;
+}
+function renamePapers(){
+ document.querySelectorAll("#paperList .paperBtn").forEach(function(b,i){
+  if(b.dataset.examNamed)return;b.dataset.examNamed="1";
+  var done=/أنجزته/.test(b.textContent);
+  b.innerHTML="📝 ورقة محاكاة "+(i+1)+"<br><small>"+(done?"✅ أنجزتها":"70 درجة · 3 ساعات · بالمؤقّت")+"</small>";
+ });
+ var nav=document.querySelector('.nav [data-view="papers"]');
+ if(nav&&!/محاكاة/.test(nav.textContent))nav.textContent="📝 محاكاة ورقة الاختبار";
+}
+function watch(){
+ renamePapers();transform();
+ var area=document.getElementById("paperArea");
+ if(area&&!area.__examObs){area.__examObs=1;
+  new MutationObserver(function(){renamePapers();transform()})
+   .observe(area,{childList:true});}
+ var list=document.getElementById("paperList");
+ if(list&&!list.__examObs){list.__examObs=1;
+  new MutationObserver(renamePapers).observe(list,{childList:true});}
+}
+/* زر بدء بارز أعلى المادة */
+var start=document.createElement("button");
+start.id="jarrabExamStart";start.type="button";
+start.innerHTML="📝 محاكاة ورقة الاختبار الحقيقية — ابدأ الآن"+
+ "<small>"+esc(NAMES[slug])+" · ورقة كاملة بنفس المواصفات وعدد المفردات · 70 درجة · مؤقّت 3 ساعات</small>";
+start.onclick=function(){
+ var nav=document.querySelector('.nav [data-view="papers"]');
+ var eng=document.querySelector('#menu [data-view="paper"]');
+ var arb=document.querySelector('[data-menu="sim"]');
+ if(nav){nav.click();
+  var area=document.getElementById("paperArea");
+  if(area&&!area.querySelector("article.card")&&typeof window.openPaper==="function")window.openPaper(0);
+  setTimeout(function(){watch();
+   var a=document.getElementById("paperArea");
+   if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});},250);
+ }else if(eng){eng.click();
+  setTimeout(function(){var v=document.getElementById("view-paper");
+   if(v)window.scrollTo({top:Math.max(0,v.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});},250);
+ }else if(arb){arb.click();
+  setTimeout(function(){var v=document.getElementById("book");
+   if(v)window.scrollTo({top:Math.max(0,v.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});},250);
+ }
+};
+var bar=document.getElementById("jarrabBar");
+if(bar&&bar.parentNode)bar.parentNode.insertBefore(start,bar.nextSibling);
+else document.body.insertBefore(start,document.body.firstChild);
+watch();setTimeout(watch,800);setTimeout(watch,2000);
+})();
