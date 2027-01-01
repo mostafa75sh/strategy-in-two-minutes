@@ -255,6 +255,10 @@ css.textContent=
 ".jarrab-subject-badge .ji{animation:jarrabFloat3d 3.6s ease-in-out infinite;transform-style:preserve-3d;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -6px 10px rgba(10,42,94,.14),0 8px 16px rgba(10,42,94,.22)!important}"+
 ".cover .cico,.page .pico{display:inline-block;animation:jarrabFloat3d 3.6s ease-in-out infinite;transform-style:preserve-3d;filter:drop-shadow(0 8px 10px rgba(10,42,94,.30))}"+
 "@media(prefers-reduced-motion:reduce){.card .ico,.jarrab-subject-badge .ji,.cover .cico,.page .pico{animation:none!important}}"+
+"/* ---------- خلفية ثابتة: لا شيء يتحرك خلف الورقة مع التمرير (مصطفى) ---------- */"+
+"html,body{background-attachment:scroll!important;overscroll-behavior-y:none}"+
+"body::before,body::after{display:none!important;animation:none!important;transform:none!important}"+
+".subjectCard,.paperBtn,.hero,.goalStrip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"+
 "";
 document.head.appendChild(css);
 
