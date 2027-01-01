@@ -979,3 +979,85 @@ function build(){
 }
 if(!build()){var n=0,t=setInterval(function(){if(build()||++n>40)clearInterval(t)},500)}
 })();
+
+/* ---------- إصلاح أزرار الاختيارات (مصطفى 2027-01-01): قواعد المظهر الهادئ
+   وشكل الورقة أعلاه كانت تفرض خلفية بيضاء بـ!important على .opt فتغطي
+   ألوان الصح/الغلط/المختار في كل المواد، فيضغط الطالب ولا يرى أي أثر.
+   هذه القواعد أخيرة وبأولوية أعلى: الصح أخضر بعلامة ✓ والغلط أحمر بـ✗. */
+(function(){
+ var st=document.createElement("style");st.id="jarrabOptFix";
+ st.textContent=
+ ".opt,.ropt{cursor:pointer!important;-webkit-tap-highlight-color:rgba(22,163,74,.28);touch-action:manipulation}"+
+ ".opt:active,.ropt:active{transform:scale(.985)}"+
+ "#paperArea.examSheet .opt.sel,body .opt.sel,body .ropt.sel{background:#fef3c7!important;border:2.5px solid #f59e0b!important;color:#7c4a03!important}"+
+ "#paperArea.examSheet .opt.right,#paperArea.examSheet .opt.correct,body .opt.right,body .opt.correct,body .ropt.correct{background:#dcfce7!important;border:2.5px solid #16a34a!important;color:#14532d!important;font-weight:800!important;opacity:1!important}"+
+ "#paperArea.examSheet .opt.wrong,body .opt.wrong,body .ropt.wrong{background:#fee2e2!important;border:2.5px solid #dc2626!important;color:#7f1d1d!important;font-weight:800!important;opacity:1!important}"+
+ ".opt.right::after,.opt.correct::after,.ropt.correct::after{content:' ✓';color:#16a34a;font-weight:900}"+
+ ".opt.wrong::after,.ropt.wrong::after{content:' ✗';color:#dc2626;font-weight:900}"+
+ ".opt.right:disabled,.opt.correct:disabled,.ropt.correct:disabled{color:#14532d!important;-webkit-text-fill-color:#14532d!important;opacity:1!important}"+
+ ".opt.wrong:disabled,.ropt.wrong:disabled{color:#7f1d1d!important;-webkit-text-fill-color:#7f1d1d!important;opacity:1!important}"+
+ "textarea{color:#10283f!important;-webkit-text-fill-color:#10283f!important;font-size:17px;caret-color:#0a5c2e}"+
+ "textarea:focus{outline:3px solid #7dd3fc!important;outline-offset:1px}";
+ (document.head||document.documentElement).appendChild(st);
+})();
+
+/* ---------- أماكن كتابة حقيقية للعربية والإنجليزية (مصطفى: راجع أماكن
+   الكتابة بتجربة بشرية): كانت خطوطاً شكلية/ورقة خارجية فقط بلا كتابة على
+   الشاشة، بخلاف باقي المواد. تُحقن مساحة كتابة فعلية تُحفظ تلقائياً
+   بنظام الحفظ نفسه، مع بقاء خيار الورقة الخارجية. */
+(function(){
+ function inject(){
+  document.querySelectorAll(".writeBox .answerLines:not([data-jarrab-write])").forEach(function(el){
+   el.dataset.jarrabWrite="1";
+   var ta=document.createElement("textarea");
+   ta.className="jarrabWrite";ta.rows=4;
+   ta.placeholder="اكتب إجابتك هنا (اختياري) أو في ورقة خارجية…";
+   ta.setAttribute("aria-label","مساحة كتابة الإجابة");
+   ta.style.cssText="width:100%;box-sizing:border-box;min-height:110px;border:1.5px solid #b9a67f;border-radius:10px;padding:8px 12px;font:inherit;font-size:17px;line-height:1.9;background:repeating-linear-gradient(#fffdf7,#fffdf7 33px,#e7dcc3 34px)";
+   el.replaceWith(ta);
+   var wb=ta.closest(".writeBox");
+   var fb=wb&&wb.parentElement?wb.parentElement.querySelector(".flipBtn"):null;
+   if(fb&&/ورقة خارجية/.test(fb.textContent))fb.textContent="👁 اعرض الإجابة (اختياري) — كتبت إجابتي";
+  });
+  document.querySelectorAll(".writeFirst:not([data-jarrab-write])").forEach(function(el){
+   el.dataset.jarrabWrite="1";
+   var card=el.closest("article,section,div");
+   var isWriting=card&&/Writing/.test(card.textContent||"");
+   var ta=document.createElement("textarea");
+   ta.className="jarrabWrite";ta.dir="ltr";ta.rows=isWriting?8:4;
+   ta.placeholder="Write your answer here (optional) or on external paper…";
+   ta.setAttribute("aria-label","Write your answer here");
+   ta.style.cssText="display:block;width:100%;box-sizing:border-box;min-height:"+(isWriting?180:100)+"px;margin:10px 0;border:1.5px solid #9fb8cc;border-radius:10px;padding:8px 12px;font:inherit;font-size:17px;line-height:1.8;text-align:left;background:repeating-linear-gradient(#fff,#fff 33px,#d7e6ee 34px)";
+   var btn=el.querySelector("button");
+   if(btn){el.insertBefore(ta,btn);
+    if(/ورقة خارجية/.test(btn.textContent))btn.textContent="👁 اعرض الإجابة (اختياري) — كتبت إجابتي";
+   }else el.appendChild(ta);
+  });
+ }
+ inject();
+ var pending=false;
+ new MutationObserver(function(){
+  if(pending)return;pending=true;
+  setTimeout(function(){pending=false;inject()},250);
+ }).observe(document.body,{childList:true,subtree:true});
+ setInterval(inject,3000);
+})();
+
+/* ---------- إصلاح تغطية المحتوى في العربية (مصطفى) ----------
+   القائمة الرئيسية والمؤقّت كانا position:fixed فيغطيان زر الورقة
+   الكاملة والمحتوى مع التمرير. صارا داخل تدفق الصفحة يدفعان المحتوى
+   ولا يغطيان أي كلام، وأُلغيت حشوات التعويض العلوية. داخل وضع
+   التركيز يبقى المؤقّت لاصقاً كما هو بقاعدة #jarrabFocus الأقوى. */
+(function(){
+"use strict";
+if(!document.getElementById("mainMenu"))return;
+var st=document.createElement("style");
+st.textContent=
+"#mainMenu{position:static!important}"+
+"#simTimer{position:static!important}"+
+"#crumbBar{position:static!important}"+
+"#stage,body.simTimerOn #stage{padding-top:12px!important}"+
+"#intro{padding-top:16px!important}"+
+"#jarrabFocus #simTimer{position:sticky!important;top:60px!important}";
+document.head.appendChild(st);
+})();
