@@ -587,6 +587,15 @@ function transform(){
     secBefore(it.card,"السؤال "+(ORD[si]||si+1)+" ("+segs[si]+" درجة)",
      si===0?"أجب عن جميع مفردات هذا السؤال.":"أجب عن جميع مفردات هذا السؤال.");}
    acc+=it.marks;});
+ }else if(["biology","physics","chemistry","environmental-science","math-basic","math-advanced"].indexOf(slug)>=0){
+  /* أوراق العلوم والرياضيات الحقيقية: أسئلة متسلسلة عبر الوحدات بترتيب
+     الكتاب، والموضوعي موزع داخلها لا قسماً منفصلاً في أولها. */
+  var lastBranch=null;
+  items.forEach(function(it){
+   if(it.branch!==lastBranch){lastBranch=it.branch;
+    secBefore(it.card,it.branch+" ("+fmt(bmap[it.branch])+" درجة)",
+     "أجب عن جميع مفردات هذه الوحدة، ودرجة كل مفردة بجانبها.");}
+  });
  }else{
   if(obj.length)secBefore(obj[0].card,
    "السؤال الأول: الأسئلة الموضوعية ("+fmt(objMarks)+" درجة)",
@@ -666,4 +675,60 @@ var bar=document.getElementById("jarrabBar");
 if(bar&&bar.parentNode)bar.parentNode.insertBefore(start,bar.nextSibling);
 else document.body.insertBefore(start,document.body.firstChild);
 watch();setTimeout(watch,800);setTimeout(watch,2000);
+
+/* ---------- الإنجليزية: بنية الورقة الحقيقية بالضبط ----------
+   مصدرها SAH سبتمبر 2026 ص43 وورقة زاويتي 2025/2026: Listening 1 فقط
+   (1-7) وListening 2 فقط بجزأيه (8-11 ثم 12-15) — لا Listening 3/4.
+   ثم Grammar ‏16-20، Vocabulary ‏21-25، Reading 1 ‏26-32، Reading 2
+   ‏33-40، Reading 3 بمهمتيه 41-46 ثم 47-50، Writing 1 و2. */
+function transformEnglish(){
+ if(slug!=="english")return;
+ var v=document.getElementById("view-paper");if(!v)return;
+ var items=[].slice.call(v.querySelectorAll("article.item"));
+ if(items.length!==52||v.querySelector(".jarrabExactSec"))return;
+ var heads={
+  0:["Listening 1 — Questions 1–7 (7 marks)","Listen to the dialogue twice. Choose the correct answer (A, B or C)."],
+  7:["Listening 2 · Part One — Questions 8–11 (4 marks)","Listen to the first part of the talk twice. Answer with short answers."],
+  11:["Listening 2 · Part Two — Questions 12–15 (4 marks)","Listen to the second part of the talk twice. Choose the correct answer (A, B or C)."],
+  15:["Grammar — Questions 16–20 (5 marks)","Choose the correct word for each gap in the dialogue (2 options)."],
+  20:["Vocabulary — Questions 21–25 (5 marks)","Choose the correct word for each gap in the text (3 options)."],
+  25:["Reading 1 — Questions 26–32 (7 marks)","Read the seven short texts. Write True or False for each statement."],
+  32:["Reading 2 — Questions 33–40 (8 marks)","Read the text. Choose the correct answer (A, B or C)."],
+  40:["Reading 3 · Task 1 — Questions 41–46 (6 marks)","Read the text. Answer with short answers."],
+  46:["Reading 3 · Task 2 — Questions 47–50 (4 marks)","Choose the correct answer (A, B or C)."],
+  50:["Writing 1 (10 marks)","Write an evaluative text giving your opinion with reasons. Write at least 100 words."],
+  51:["Writing 2 (10 marks)","Write a narrative text (a story). Write at least 100 words."]
+ };
+ items.forEach(function(card,idx){
+  var meta=card.querySelector(".meta");
+  if(meta)meta.innerHTML='<span class="qnum">Question '+(idx<50?idx+1:(idx===50?"Writing 1":"Writing 2"))+"</span><span>"+(idx<50?"1 mark":"10 marks")+"</span>";
+  var ctx=card.querySelector(".ctx");if(ctx)ctx.style.display="none";
+  if(heads[idx]){
+   var target=card,prev=card.previousElementSibling;
+   if(prev&&prev.classList.contains("textbox"))target=prev;
+   var h=document.createElement("div");h.className="examSec jarrabExactSec";
+   h.style.cssText="background:#177a63;color:#fff;font-weight:900;font-size:18px;border-radius:8px;padding:10px 14px;margin:22px 0 6px;line-height:1.7;text-align:left";
+   h.innerHTML='<span dir="ltr">'+esc(heads[idx][0])+'</span><small dir="ltr" style="display:block;font-size:13.5px;font-weight:800;color:#d8fff2">'+esc(heads[idx][1])+"</small>";
+   target.parentNode.insertBefore(h,target);
+  }
+ });
+ var boxes=[].slice.call(v.querySelectorAll(".textbox h3"));
+ if(boxes[0]&&!/Listening 1/.test(boxes[0].textContent))boxes[0].innerHTML="🎧 <span class=\"ltr\">Listening 1</span> — "+boxes[0].innerHTML.replace("🎧","");
+ if(boxes[1]&&!/Listening 2/.test(boxes[1].textContent))boxes[1].innerHTML="🎧 <span class=\"ltr\">Listening 2</span> — "+boxes[1].innerHTML.replace("🎧","");
+ var paper=v.querySelector(".paper");
+ if(paper&&!paper.querySelector(".jarrabExactNote")){
+  var note=document.createElement("div");note.className="instructions jarrabExactNote";
+  note.innerHTML="<b>بنية الورقة الحقيقية:</b> <span dir=\"ltr\">Listening 1 (1–7) · Listening 2 (8–15) · Grammar (16–20) · Vocabulary (21–25) · Reading 1 (26–32) · Reading 2 (33–40) · Reading 3 (41–50) · Writing 1 + Writing 2</span> — 50 مفردة + مهمتا كتابة = 70 درجة في 3 ساعات. لا يوجد Listening 3 أو 4 في الورقة.";
+  var head=paper.querySelector(".paperhead");
+  if(head&&head.nextSibling)paper.insertBefore(note,head.nextSibling);else paper.appendChild(note);
+ }
+}
+var __engObs=null;
+function watchEnglish(){
+ transformEnglish();
+ var v=document.getElementById("view-paper");
+ if(v&&!v.__exactObs){v.__exactObs=1;
+  new MutationObserver(function(){transformEnglish()}).observe(v,{childList:true});}
+}
+watchEnglish();setTimeout(watchEnglish,800);setTimeout(watchEnglish,2000);
 })();
