@@ -196,7 +196,7 @@ function renderTerm(term){
   var open=(term===1)||!!s.term2;
   var a=document.createElement(open?'a':'div');
   a.className='card'+(s.en?' en':'')+(open?'':' soon');
-  if(open)a.href=(term===1?s.slug:s.term2)+'/?v=20270101h';
+  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+(s.slug.startsWith('math-')?'20270101i':'20270101h');
   else{a.setAttribute('aria-disabled','true')}
   a.style.setProperty('--tint',s.tint);
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
