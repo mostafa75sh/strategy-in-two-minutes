@@ -117,6 +117,10 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
   </header>
   <p class="schoolname">مدرسة حمزة بن عبد المطلب للبنين <span class="range">(5 - 12)</span></p>
   <p class="byline">إعداد وتصميم: الأستاذ مصطفى شعبان</p>
+  <section class="initiative" aria-label="اسم المبادرة وهدفها" style="margin:16px auto 4px;max-width:620px;text-align:center;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(219,234,254,.62));border:1px solid rgba(20,86,217,.28);border-radius:26px;padding:16px 20px 14px;box-shadow:0 22px 38px -18px rgba(10,42,94,.55),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(10px)">
+    <div style="font-weight:900;font-size:clamp(28px,7vw,44px);line-height:1.35;color:#0a2a5e">✍️ جرّب ورقتك</div>
+    <p style="margin:4px 0 0;font-weight:700;font-size:clamp(15px,4.2vw,20px);line-height:1.9;color:#1456d9">محاكاة ذكية لاختبارات الدبلوم العام بمواصفات <span dir="rtl"><bdi>2026</bdi> / <bdi>2027</bdi></span> لرفع التحصيل</p>
+  </section>
 
   <section class="hero">
     <div class="hero-in">
@@ -163,9 +167,9 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
   </div>
   <nav class="grid" id="grid" aria-label="مواد الصف الثاني عشر"></nav>
 
-  <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 زيارات المنصة: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · 🏁 أنهوا اختباراً: <span id="hcFinish">…</span><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
+  <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 الزيارات: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · 🏁 أنهوا اختباراً: <span id="hcFinish">…</span><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
 <div id="reportBox" dir="rtl" style="margin:14px auto 4px;max-width:560px;text-align:center">
- <div style="font-weight:900;color:#0a2a5e;font-size:17px;margin-bottom:8px">📊 تقرير المنصة الشامل</div>
+ <div style="font-weight:900;color:#0a2a5e;font-size:17px;margin-bottom:8px">📊 التقرير الشامل</div>
  <button id="btnReportPdf" style="background:#0e9f6e;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;font-size:15px;margin:4px;cursor:pointer">⬇ تنزيل التقرير PDF</button>
  <button id="btnReportImg" style="background:#1456d9;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;font-size:15px;margin:4px;cursor:pointer">🖼 تنزيل صورة إنفوجرافيك اليوم</button>
  <div id="reportMsg" style="font-size:13px;color:#33415c;margin-top:6px"></div>
@@ -184,10 +188,10 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
   getCounts().then(function(c){
    var tr=rows(c).map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>"+r[4]+"</td><td>"+r[5]+"</td></tr>";}).join("");
    var w=window.open("","_blank");
-   w.document.write("<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8><title>تقرير منصة اختبارات الصف الثاني عشر</title><style>body{font-family:Tahoma,Arial;text-align:center;color:#0a2a5e}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cfe2fb;padding:8px}th{background:#1456d9;color:#fff}.big{font-size:20px;font-weight:900}</style></head><body>"
-   +"<div class=big>محاكاة اختبارات الصف الثاني عشر — تقرير المنصة الشامل</div>"
+   w.document.write("<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8><title>تقرير اختبارات الصف الثاني عشر</title><style>body{font-family:Tahoma,Arial;text-align:center;color:#0a2a5e}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cfe2fb;padding:8px}th{background:#1456d9;color:#fff}.big{font-size:20px;font-weight:900}</style></head><body>"
+   +"<div class=big>محاكاة اختبارات الصف الثاني عشر — التقرير الشامل</div>"
    +"<div>مدرسة حمزة بن عبد المطلب للبنين (5 - 12) · إعداد وتصميم: الأستاذ مصطفى شعبان · "+today()+"</div>"
-   +"<p>إجمالي زيارات المنصة: <b>"+(c.visit||0)+"</b> · بدأوا اختباراً: <b>"+(c.start||0)+"</b> · أنهوا اختباراً: <b>"+(c.finish||0)+"</b> · سجّلوا إجابة صحيحة: <b>"+(c.correct||0)+"</b> · راجعوا الإجابة: <b>"+(c.review||0)+"</b></p>"
+   +"<p>إجمالي الزيارات: <b>"+(c.visit||0)+"</b> · بدأوا اختباراً: <b>"+(c.start||0)+"</b> · أنهوا اختباراً: <b>"+(c.finish||0)+"</b> · سجّلوا إجابة صحيحة: <b>"+(c.correct||0)+"</b> · راجعوا الإجابة: <b>"+(c.review||0)+"</b></p>"
    +"<table><tr><th>المادة</th><th>زيارات</th><th>بدأوا</th><th>أنهوا</th><th>حلّوا صح</th><th>راجعوا</th></tr>"+tr+"</table>"
    +"<p>أعداد إجمالية فقط — بلا أي بيانات شخصية. عدّ كل مادة يبدأ من تفعيله، فما قبل التفعيل غير محسوب.</p>"
    +"<script>window.onload=function(){window.print();}<\/script></body></html>");
@@ -209,11 +213,11 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
      x.fillStyle="rgba(255,255,255,.10)";x.beginPath();x.roundRect(gx+3,gy+3,gw-6,gh/2,r);x.fill();
    }
    function T(t,tx,ty,font,color,align){x.font=font;x.fillStyle=color||"#fff";x.textAlign=align||"center";x.direction="rtl";x.fillText(t,tx,ty);}
-   T("تقرير المنصة الشامل",540,300,"900 72px Tahoma,Arial");
+   T("التقرير الشامل",540,300,"900 72px Tahoma,Arial");
    T("محاكاة اختبارات الصف الثاني عشر",540,366,"700 44px Tahoma,Arial","#bae6fd");
    T("مدرسة حمزة بن عبد المطلب للبنين للصفوف 5 إلى 12",540,420,"700 36px Tahoma,Arial");
    T("تقرير اليوم "+today()+" - إعداد وتصميم: الأستاذ مصطفى شعبان",540,468,"700 30px Tahoma,Arial","#cbe1ff");
-   var kpis=[["زيارات المنصة",c.visit||0,"#38bdf8"],["بدأوا اختباراً",c.start||0,"#34d399"],["أنهوا اختباراً",c.finish||0,"#fbbf24"],["حلّوا صح",c.correct||0,"#f472b6"],["راجعوا الإجابة",c.review||0,"#a78bfa"]];
+   var kpis=[["الزيارات",c.visit||0,"#38bdf8"],["بدأوا اختباراً",c.start||0,"#34d399"],["أنهوا اختباراً",c.finish||0,"#fbbf24"],["حلّوا صح",c.correct||0,"#f472b6"],["راجعوا الإجابة",c.review||0,"#a78bfa"]];
    glass(60,500,960,210,40);
    T(kpis[0][0],540,568,"700 40px Tahoma,Arial","#bae6fd");
    T(String(kpis[0][1]),540,672,"900 92px Tahoma,Arial");
@@ -225,7 +229,7 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
      T(String(k[1]),gx+235,gy+162,"900 68px Tahoma,Arial");
    });
    glass(60,1200,960,300,40);
-   T("رحلة الطالب على المنصة",540,1268,"700 40px Tahoma,Arial");
+   T("رحلة الطالب",540,1268,"700 40px Tahoma,Arial");
    var vals=[["زيارات",kpis[0][1],"#38bdf8"],["بدأوا",kpis[1][1],"#34d399"],["أنهوا",kpis[2][1],"#fbbf24"]];
    var mx=Math.max.apply(null,vals.map(function(v){return v[1];}).concat([1]));
    vals.forEach(function(v,i){
@@ -253,7 +257,7 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
    T("أعداد إجمالية فقط - بلا أي بيانات شخصية",540,1870,"700 30px Tahoma,Arial","#cbe1ff");
    var imgs=document.querySelectorAll("img"),list=[],drawn=0;
    imgs.forEach(function(im){if(im.src&&list.length<2)list.push(im);});
-   function finish(){var a=document.createElement("a");a.download="تقرير-منصة-اختبارات-ثاني-عشر.png";a.href=cv.toDataURL("image/png");a.click();msg("نزلت صورة الإنفوجرافيك، ارفعها على واتساب أو إنستغرام.");}
+   function finish(){var a=document.createElement("a");a.download="تقرير-اختبارات-ثاني-عشر.png";a.href=cv.toDataURL("image/png");a.click();msg("نزلت صورة الإنفوجرافيك، ارفعها على واتساب أو إنستغرام.");}
    if(!list.length){finish();return;}
    list.forEach(function(im,i){
      var im2=new Image();
@@ -282,13 +286,13 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
 var SUBJECTS=[
  {slug:"math-basic",tag:"تدريب فقط — 1040 مفردة / 191 قالباً",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
  {slug:"math-advanced",tag:"تدريب فقط — 908 / 246 قالباً",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
- {slug:"arabic",tag:"✓ مجتازة بوابة التدقيق",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
+ {slug:"arabic",tag:"✓ مجتازة التدقيق",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
  {slug:"history",tag:"تدريب فقط — 521 / 80 مفهوماً",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
  {slug:"biology",tag:"تدريب فقط — 939 / 133 مصطلحاً",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
  {slug:"social-studies",tag:"تدريب فقط — 136 / 66 حقيقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
  {slug:"physics",tag:"تدريب حسابي — 3033 / 84 هيكلاً",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
  {slug:"environmental-science",tag:"محاكاة تدريبية — 1810 لا 3000",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
- {slug:"english",tag:"✓ مجتازة بوابة التدقيق",tagcls:"ok",ico:"🔤",name:"اللغة الإنجليزية",desc:"محاكاة ومراجعة واستماع وتصحيح ذاتي",tint:"#e1f5fe",en:true},
+ {slug:"english",tag:"✓ مجتازة التدقيق",tagcls:"ok",ico:"🔤",name:"اللغة الإنجليزية",desc:"محاكاة ومراجعة واستماع وتصحيح ذاتي",tint:"#e1f5fe",en:true},
  {slug:"chemistry",tag:"تدريب — 3000 / 666 هيكلاً",tagcls:"",ico:"🧪",name:"الكيمياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#fff8e1"},
  {slug:"islamic",tag:"تدريب فقط — 605 مفردات",tagcls:"",ico:"🕌",name:"التربية الإسلامية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f7fa"},
  {slug:"geography",tag:"تدريب فقط — 3000 / 93 مفهوماً",tagcls:"",ico:"🌍",name:"الجغرافيا والتقنيات الحديثة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"}
@@ -296,7 +300,7 @@ var SUBJECTS=[
 /* بنية تستقبل كل جديد: لإضافة مادة أضف عنصراً واحداً في SUBJECTS أعلاه
    (slug/ico/name/desc/tag/tint) فتظهر في تبويب الفصل الأول، ويظهر اسمها
    تلقائياً في تبويب الفصل الثاني بوسم قيد الإعداد حتى تُبنى أسئلتها وتجتاز
-   بوابة التغطية، عندها يُضاف مسارها term2 فيفتح رابطها. */
+   تدقيق التغطية، عندها يُضاف مسارها term2 فيفتح رابطها. */
 var grid=document.getElementById('grid');
 var GLOWS=['rgba(2,132,199,.5)','rgba(99,102,241,.5)','rgba(13,148,136,.5)','rgba(217,119,6,.5)','rgba(22,163,74,.5)','rgba(219,39,119,.45)','rgba(124,58,237,.5)','rgba(101,163,13,.5)','rgba(14,165,233,.55)','rgba(234,179,8,.55)','rgba(8,145,178,.5)','rgba(37,99,235,.5)'];
 function renderTerm(term){
@@ -311,7 +315,7 @@ function renderTerm(term){
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
   a.style.setProperty('--d',(i%6)*0.35+'s');
   a.setAttribute('aria-label',open?('افتح صفحة '+s.name):(s.name+' — الفصل الثاني قيد الإعداد'));
-  var tag=open?s.tag:'قيد الإعداد — تُضاف أسئلة الفصل الثاني بعد بوابة التغطية، بلا أسئلة مخترعة';
+  var tag=open?s.tag:'قيد الإعداد — تُضاف أسئلة الفصل الثاني بعد تدقيق التغطية، بلا أسئلة مخترعة';
   var go=open?'ادخل المادة ←':'قريباً بإذن الله';
   a.innerHTML='<span class="ico" aria-hidden="true">'+s.ico+'</span><span class="name">'+s.name+'</span><span class="desc">'+s.desc+'</span><span class="tag '+(open?s.tagcls:'')+'">'+tag+'</span><span class="go">'+go+'</span>';
   grid.appendChild(a);
