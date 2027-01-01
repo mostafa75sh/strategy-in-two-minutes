@@ -790,7 +790,9 @@ document.head.appendChild(st);})();
    ولا مؤقّت ولا مستمع) إلى طبقة ملء الشاشة: لا قوائم ولا شريط سفلي،
    شريط علوي صغير فيه زر ✕ للخروج والمؤقّت، والخروج يعيد كل عقدة
    لمكانها بالضبط ويعيد موضع التمرير. الضغط على الورقة نفسها يدخل
-   التركيز أيضاً، وزر «⛶ تركيز» صغير للرجوع بعد الخروج. */
+   التركيز أيضاً. زر «⛶ تركيز الورقة» للرجوع بعد الخروج شريط داخل
+   تدفق الصفحة قبل الورقة/المؤقّت يدفع المحتوى ولا يغطي أي كلام
+   (كان عائماً ثابتاً أسفل الشاشة فحجب نصاً — شكوى مصطفى). */
 (function(){
 "use strict";
 if(window.__jarrabFocus)return;window.__jarrabFocus=1;
@@ -800,7 +802,7 @@ if(!NAMES[slug])return;
 var st=document.createElement("style");
 st.textContent=
 "#jarrabFocus{position:fixed;inset:0;z-index:99999;background:#e9f3fa;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}"+
-"#jarrabFocusHead{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;background:#16324f;color:#fff;padding:8px 12px;box-shadow:0 6px 18px rgba(22,50,79,.35)}"+
+"#jarrabFocusHead{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;background:#0b6e63;color:#fff;padding:8px 12px;box-shadow:0 6px 18px rgba(11,110,99,.35)}"+
 "#jarrabFocusHead .jfTitle{font:900 16px/1.4 system-ui,Tahoma,sans-serif;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
 "#jarrabFocusX{border:0;border-radius:999px;background:#dc2626;color:#fff;font:900 15px system-ui,Tahoma,sans-serif;padding:10px 18px;cursor:pointer;flex:none;box-shadow:0 4px 12px rgba(220,38,38,.45)}"+
 "#jarrabFocusX:active{transform:scale(.96)}"+
@@ -815,9 +817,12 @@ st.textContent=
 "#jarrabFocus #nav{position:sticky;bottom:0;z-index:90;background:#e9f3fa;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}"+
 "#jarrabFocus #view-paper{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}"+
 "#jarrabFocus #view-paper .paper{width:100%!important;max-width:none!important;box-sizing:border-box}"+
-"#jarrabFocusBtn{position:fixed;inset-inline-start:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:9990;border:0;border-radius:999px;background:#16324f;color:#fff;font:900 14px system-ui,Tahoma,sans-serif;padding:11px 16px;cursor:pointer;box-shadow:0 10px 24px rgba(22,50,79,.4);display:none}"+
+"#jarrabFocusBar{display:none;width:min(920px,calc(100% - 20px));margin:12px auto;box-sizing:border-box}"+
+"#jarrabFocusBtn{display:block;width:100%;box-sizing:border-box;border:2px solid #084f47;border-radius:14px;background:#0b6e63;color:#fff;font:900 16px/1.5 system-ui,Tahoma,sans-serif;padding:12px 16px;cursor:pointer;box-shadow:0 6px 16px rgba(11,110,99,.35)}"+
+"#jarrabFocusBtn:active{transform:scale(.99)}"+
+"#jarrabFocusBtn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}"+
 "body.jarrabFocusing{overflow:hidden!important}"+
-"body.jarrabFocusing #jarrabFocusBtn{display:none!important}";
+"body.jarrabFocusing #jarrabFocusBar{display:none!important}";
 document.head.appendChild(st);
 
 function nodes(){
@@ -829,9 +834,10 @@ function nodes(){
 }
 function paperReady(){
  if(slug==="arabic"){var b=document.getElementById("book"),r=document.getElementById("review");
-  return !!((b&&b.children.length)||(r&&r.classList.contains("open")));}
+  return !!(((b&&b.children.length&&getComputedStyle(b).display!=="none")||
+   (r&&r.classList.contains("open"))));}
  if(slug==="english"){var v=document.getElementById("view-paper");
-  return !!(v&&v.querySelector("article.item"));}
+  return !!(v&&v.querySelector("article.item")&&getComputedStyle(v).display!=="none");}
  var a=document.getElementById("paperArea");
  return !!(a&&a.querySelector("article.card"));
 }
@@ -857,6 +863,7 @@ function enter(){
  });
  document.body.appendChild(overlay);
  document.body.classList.add("jarrabFocusing");
+ if(typeof refreshBar==="function")refreshBar();
  overlay.scrollTop=0;
  return true;
 }
@@ -870,19 +877,53 @@ function exit(){
  overlay.parentNode&&overlay.parentNode.removeChild(overlay);
  overlay=null;
  document.body.classList.remove("jarrabFocusing");
+ if(typeof refreshBar==="function")refreshBar();
  window.scrollTo(0,savedScroll);
+ /* إن عاد الشريط داخل الشاشة لكن خلف قائمة/مؤقّت ثابتين (العربية
+    والإنجليزية) حرّك التمرير قليلاً ليظهر كاملاً تحتها؛ وإن كان خارج
+    الشاشة أصلاً (المستخدم عميق في الورقة) لا تلمس موضعه. */
+ if(typeof fbar!=="undefined"&&fbar&&fbar.style.display!=="none"){
+  var r=fbar.getBoundingClientRect();
+  var targetTop=(slug==="arabic")?445:(slug==="english")?350:12;
+  if(r.bottom>0&&r.top<window.innerHeight&&
+     (r.top<targetTop-4||r.bottom>window.innerHeight-160))
+   window.scrollBy(0,r.top-targetTop);
+ }
 }
 window.__jarrabFocusEnter=enter;window.__jarrabFocusExit=exit;
 document.addEventListener("keydown",function(e){if(e.key==="Escape")exit();});
 
-/* زر تركيز صغير للرجوع بعد الخروج، يظهر فقط وورقة مفتوحة */
+/* شريط تركيز داخل تدفق الصفحة للرجوع بعد الخروج: يُدرج قبل الورقة
+   نفسها فيدفع المحتوى لأسفل ولا يغطي أي نص، ويظهر فقط وورقة مفتوحة
+   وخارج وضع التركيز. المرساة: العربية قبل الكتاب داخل المسرح (قائمتها
+   ومؤقّتها ثابتان أعلى الشاشة فأي موضع قبلهما يختفي خلفهما)،
+   والإنجليزية قبل الورقة بعد المؤقّت اللاصق، وباقي المواد قبل منطقة
+   الورقة. لا يُعاد إدراجه أثناء التركيز حتى لا ينتقل داخل الطبقة
+   (وفي العربية ينتقل مع المسرح لكنه مخفي بقاعدة jarrabFocusing). */
+var fbar=document.createElement("div");
+fbar.id="jarrabFocusBar";
 var fbtn=document.createElement("button");
 fbtn.id="jarrabFocusBtn";fbtn.type="button";fbtn.textContent="⛶ تركيز الورقة";
+fbtn.setAttribute("aria-label","فتح ورقة الاختبار ملء الشاشة");
 fbtn.onclick=function(){enter()};
-document.body.appendChild(fbtn);
-setInterval(function(){
- fbtn.style.display=(!overlay&&paperReady())?"block":"none";
-},700);
+fbar.appendChild(fbtn);
+function placeBar(){
+ var anchor=null;
+ if(slug==="arabic")anchor=document.getElementById("book")||document.getElementById("stage");
+ else if(slug==="english")anchor=document.getElementById("view-paper")||document.getElementById("simTimer");
+ else anchor=document.getElementById("paperArea");
+ if(!anchor||!anchor.parentNode)return false;
+ if(fbar.parentNode!==anchor.parentNode||fbar.nextSibling!==anchor)
+  anchor.parentNode.insertBefore(fbar,anchor);
+ return true;
+}
+function refreshBar(){
+ if(!fbar)return;
+ var show=!overlay&&paperReady()&&placeBar();
+ fbar.style.display=show?"block":"none";
+}
+refreshBar();
+setInterval(refreshBar,700);
 
 /* الدخول التلقائي عند بدء المحاكاة أو فتح ورقة، والضغط على الورقة نفسها */
 document.addEventListener("click",function(e){
@@ -894,4 +935,47 @@ document.addEventListener("click",function(e){
  var interactive=t.closest&&t.closest("button,input,textarea,select,a,label,.opt,.revealBtn");
  if(!interactive&&t.closest&&t.closest(".examHead,.paperhead,#book .page,#paperArea"))enter();
 },true);
+})();
+
+/* ---------- اختبارات الأعوام السابقة من زاويتي الرسمية (مصطفى) ----------
+   توسيع مركزي: كل ما في مكتبة زاويتي لوزارة التعليم للثاني عشر
+   (2023/2024 إلى 2025/2026، دبلوم التعليم العام) بروابط رسمية فقط،
+   الفصل الثاني منفصل، ولا تكرار لرابط موجود أصلاً في الصفحة. */
+(function(){
+"use strict";if(window.__jarrabPast)return;window.__jarrabPast=1;
+var DATA={"math-basic":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/626/show/933",""],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/515/show/1008",""],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/404/show/1127",""],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/404/show/1128",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/566/show/1073","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/458/show/1237","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"math-advanced":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/627/show/934",""],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/516/show/1009",""],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/405/show/1129",""],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/405/show/1130",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/567/show/1074","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/459/show/1238","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"arabic":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/634/show/931","ملف 2025/2026 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني داخل الملف نفسه؛ نموذج 2023/2024 دور أول ومواصفاته مختلفة (سؤال حفظ) — انظر متن الملف أعلاه"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/522/show/1006","ملف 2025/2026 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني داخل الملف نفسه؛ نموذج 2023/2024 دور أول ومواصفاته مختلفة (سؤال حفظ) — انظر متن الملف أعلاه"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/411/show/1123","ملف 2025/2026 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني داخل الملف نفسه؛ نموذج 2023/2024 دور أول ومواصفاته مختلفة (سؤال حفظ) — انظر متن الملف أعلاه"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/411/show/1124",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/573/show/1071","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/465/show/1235","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"history":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/621/show/949","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني؛ فئة 2024/2025 باسم «التاريخ» وفئة 2023/2024 باسم «التاريخ (العالم من حولي) - الظاهرة» في زاويتي"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/509/show/1026","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني؛ فئة 2024/2025 باسم «التاريخ» وفئة 2023/2024 باسم «التاريخ (العالم من حولي) - الظاهرة» في زاويتي"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/399/show/1149","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ+نموذج إجابة الدور الثاني؛ فئة 2024/2025 باسم «التاريخ» وفئة 2023/2024 باسم «التاريخ (العالم من حولي) - الظاهرة» في زاويتي"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/399/show/1150",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/562/show/1083","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/454/show/1247","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"biology":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/620/show/935","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ في ملف واحد؛ أوزان 2023/2024 مختلفة"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/508/show/1010","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ في ملف واحد؛ أوزان 2023/2024 مختلفة"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/398/show/1131","ملف 2024/2025 قُرئ سابقاً: دور أول+دور ثانٍ في ملف واحد؛ أوزان 2023/2024 مختلفة"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/398/show/1132",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/561/show/1075","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/453/show/1239","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"social-studies":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/639/show/948","فئتا 2024/2025 و2023/2024 فصل أول باسم «الدراسات الاجتماعية» في زاويتي لا «هذا وطني»؛ لا يُجزم تطابق منهجهما مع «هذا وطني» الحالي دون قراءة الملفين — تُعرض بشارة تحذير"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/512/show/1025","فئتا 2024/2025 و2023/2024 فصل أول باسم «الدراسات الاجتماعية» في زاويتي لا «هذا وطني»؛ لا يُجزم تطابق منهجهما مع «هذا وطني» الحالي دون قراءة الملفين — تُعرض بشارة تحذير"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/402/show/1147","فئتا 2024/2025 و2023/2024 فصل أول باسم «الدراسات الاجتماعية» في زاويتي لا «هذا وطني»؛ لا يُجزم تطابق منهجهما مع «هذا وطني» الحالي دون قراءة الملفين — تُعرض بشارة تحذير"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/402/show/1148",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/577/show/1082","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/469/show/1246","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"physics":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/630/show/937","2023/2024 فيها أيضاً امتحان تجريبي ونموذجه منفصلين (أدناه)"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/518/show/1012","2023/2024 فيها أيضاً امتحان تجريبي ونموذجه منفصلين (أدناه)"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/407/show/1135","2023/2024 فيها أيضاً امتحان تجريبي ونموذجه منفصلين (أدناه)"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/407/show/1136",""],["2023/2024","امتحان تجريبي (ليس نهائياً)","https://home.moe.gov.om/ar/zawity/407/show/1138",""],["2023/2024","نموذج إجابة التجريبي","https://home.moe.gov.om/ar/zawity/407/show/1137",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/569/show/1077","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/461/show/1241","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"environmental-science":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/628/show/938","زاويتي لا تعرض العلوم البيئية في دبلوم التعليم العام إلا 2025/2026 فصل أول؛ لا ملف لها 2024/2025 ولا 2023/2024 ولا فصل ثانٍ في أي عام معروض (المادة السابقة «العلوم والبيئة» مسار/منهج مختلف) — لا بديل رسمي آخر مثبت هنا"]],"s2":[],"x":[]},"english":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/633/show/939","تسجيلات الاستماع الرسمية منفصلة أدناه"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/521/show/1013","تسجيلات الاستماع الرسمية منفصلة أدناه"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/410/show/1139","تسجيلات الاستماع الرسمية منفصلة أدناه"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/410/show/1140",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/572/show/1078","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/464/show/1242","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[["2025/2026","تسجيل استماع","https://home.moe.gov.om/ar/zawity/633/show/940",""],["2025/2026","تسجيل استماع","https://home.moe.gov.om/ar/zawity/633/show/941",""],["2024/2025","تسجيل استماع","https://home.moe.gov.om/ar/zawity/521/show/1014",""],["2024/2025","تسجيل استماع","https://home.moe.gov.om/ar/zawity/521/show/1015",""],["2023/2024","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1321","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"],["2024/2025","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1322","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"],["2025/2026","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1323","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"],["2023/2024","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1324","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"],["2024/2025","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1325","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"],["2025/2026","تسجيل استماع (Grad 12cor)","https://home.moe.gov.om/ar/zawity/633/show/1326","قد يطابق تسجيل الدور نفسه أعلاه؛ يُتحقق قبل العرض المكرر"]]},"chemistry":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/631/show/936",""],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/519/show/1011",""],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/408/show/1133",""],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/408/show/1134",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/570/show/1076","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/462/show/1240","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"islamic":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/622/show/932","رابط ملف أسئلة 2023/2024 المفرد غير مثبت (تعذر فتحه بحد الطلبات)؛ صفحة فئته الرسمية مثبتة وفيها الملفان، فلا يُخترع رابط"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/510/show/1007","رابط ملف أسئلة 2023/2024 المفرد غير مثبت (تعذر فتحه بحد الطلبات)؛ صفحة فئته الرسمية مثبتة وفيها الملفان، فلا يُخترع رابط"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/400","رابط ملف أسئلة 2023/2024 المفرد غير مثبت (تعذر فتحه بحد الطلبات)؛ صفحة فئته الرسمية مثبتة وفيها الملفان، فلا يُخترع رابط"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/400/show/1126",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/563/show/1072","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/455/show/1236","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]},"geography":{"s1":[["2025/2026","امتحان","https://home.moe.gov.om/ar/zawity/623/show/950","فئة 2024/2025 باسم «الجغرافيا» في زاويتي؛ ورقتها قُرئت سابقاً ببنية الجغرافيا والتقنيات الحديثة"],["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/511/show/1027","فئة 2024/2025 باسم «الجغرافيا» في زاويتي؛ ورقتها قُرئت سابقاً ببنية الجغرافيا والتقنيات الحديثة"],["2023/2024","أسئلة","https://home.moe.gov.om/ar/zawity/401/show/1151","فئة 2024/2025 باسم «الجغرافيا» في زاويتي؛ ورقتها قُرئت سابقاً ببنية الجغرافيا والتقنيات الحديثة"],["2023/2024","نموذج إجابة","https://home.moe.gov.om/ar/zawity/401/show/1152",""]],"s2":[["2024/2025","امتحان","https://home.moe.gov.om/ar/zawity/564/show/1084","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"],["2023/2024","امتحان","https://home.moe.gov.om/ar/zawity/456/show/1248","فصل ثانٍ — موضوعات مختلفة عن الفصل الأول، يُعرض منفصلاً"]],"x":[]}};
+var slug=(location.pathname.match(/grade12-exams\/([^\/]+)\//)||location.pathname.match(/\/([^\/]+)\/?$/)||[])[1]||"";
+var D=DATA[slug];if(!D)return;
+var st=document.createElement("style");
+st.textContent="#jarrabPastBox{margin:14px 0;padding:14px;border:2px solid #0b6e63;border-radius:18px;background:#f2fbf8;color:#123}"+
+"#jarrabPastBox h3{margin:0 0 6px;font-size:19px;color:#0b6e63}"+
+"#jarrabPastBox .jpNote{font-size:13px;color:#345;margin:0 0 10px;line-height:1.8}"+
+"#jarrabPastBox .jpRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 10px;margin:7px 0;background:#fff;border:1px solid #cfe6df;border-radius:12px}"+
+"#jarrabPastBox .jpYear{font-weight:900;color:#0b6e63}"+
+"#jarrabPastBox .jpKind{font-weight:700}"+
+"#jarrabPastBox a.jpBtn{margin-inline-start:auto;background:#0b6e63;color:#fff!important;text-decoration:none;font-weight:900;padding:9px 16px;border-radius:999px}"+
+"#jarrabPastBox .jpWarn{flex-basis:100%;font-size:12.5px;color:#8a5a00;line-height:1.7}"+
+"#jarrabPastBox h4{margin:14px 0 4px;color:#7c4a03;font-size:16px}";
+document.head.appendChild(st);
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function build(){
+ var host=document.getElementById("pastList")||document.getElementById("pastBody")||document.getElementById("view-past");
+ if(!host||document.getElementById("jarrabPastBox"))return false;
+ var existing={};document.querySelectorAll("a[href]").forEach(function(a){existing[a.href]=1});
+ function rows(list){
+  return list.filter(function(r){return !existing[r[2]]}).map(function(r){
+   return '<div class="jpRow"><span class="jpYear">'+esc(r[0])+'</span><span class="jpKind">'+esc(r[1])+'</span>'+
+   '<a class="jpBtn" target="_blank" rel="noopener" href="'+esc(r[2])+'">افتح من زاويتي الرسمية ↗</a>'+
+   (r[3]?'<span class="jpWarn">⚠ '+esc(r[3])+'</span>':"")+"</div>"}).join("");
+ }
+ var s1=rows(D.s1),x=rows(D.x),s2=rows(D.s2);
+ var total=D.s1.length+D.x.length;
+ var box=document.createElement("div");box.id="jarrabPastBox";
+ box.innerHTML="<h3>🗂 كل اختبارات الأعوام السابقة من زاويتي الرسمية</h3>"+
+ '<p class="jpNote">المصدر الرئيسي: مكتبة زاويتي — وزارة التعليم (الصف الثاني عشر، أعوام 2023/2024 إلى 2025/2026، وهي كل ما تعرضه زاويتي). فصل أول: '+total+' ملفاً رسمياً'+(s1||x?"":" — وكلها معروضة أعلاه أصلاً")+'.</p>'+
+ s1+x+
+ (s2?'<h4>فصل ثانٍ (منفصل — موضوعات مختلفة، للاطلاع فقط)</h4>'+s2:"");
+ host.appendChild(box);return true;
+}
+if(!build()){var n=0,t=setInterval(function(){if(build()||++n>40)clearInterval(t)},500)}
 })();
