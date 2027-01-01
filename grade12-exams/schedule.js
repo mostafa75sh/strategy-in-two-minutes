@@ -30,7 +30,7 @@ function fieldKey(el,i){return el.id||el.name||(el.tagName+":"+i+":"+(el.placeho
 function collect(){
  var f={};
  document.querySelectorAll("textarea,input,select,[contenteditable=true]").forEach(function(el,i){
-  if(el.type==="password"||el.type==="file")return;
+  if(el.type==="password"||el.type==="file"||el.id==="jarrabSearchInput")return;
   var k=fieldKey(el,i);
   f[k]=(el.type==="checkbox"||el.type==="radio")?el.checked:(el.isContentEditable?el.innerHTML:el.value);
  });
@@ -259,6 +259,37 @@ css.textContent=
 "html,body{background-attachment:scroll!important;overscroll-behavior-y:none}"+
 "body::before,body::after{display:none!important;animation:none!important;transform:none!important}"+
 ".subjectCard,.paperBtn,.hero,.goalStrip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"+
+"/* ---------- تباين النصوص: لا نص فاتح على فاتح في أي مادة (مصطفى) ---------- */"+
+".coverCard{color:#16324f!important}"+
+".coverCard h1,.coverCard h2,.coverCard h3{color:#0f3552!important}"+
+".coverCard p,.coverCard div,.coverCard span,.coverCard small{color:#2c4f6b!important}"+
+".coverCard .coverIco{color:#16324f!important}"+
+".hero{color:#16324f!important}"+
+".hero h1,.hero h2,.hero h3,.hero p,.hero div,.hero span,.hero small{color:#1d435f!important}"+
+".hero #simTimer,.hero #simTimer *,.hero #timerBar,.hero #timerBar *{color:#fff!important}"+
+".btn.primary,.nav button.on,nav.menu button.on,.bigbtn,#jarrabResume,#timerBar,#simTimer,#nav button{background:linear-gradient(120deg,#1d6fb8,#177a63)!important;color:#fff!important}"+
+".bigbtn *,.btn.primary *{color:#fff!important}"+
+"#tab1.on{background:linear-gradient(120deg,#0b6e5d,#0e7c5f)!important;color:#fff!important}"+
+"#tab2.on{background:linear-gradient(120deg,#a83a08,#c2410c)!important;color:#fff!important}"+
+".termtabs button.on small,#tab1.on small,#tab2.on small{color:#fff!important}"+
+".cover{background:linear-gradient(150deg,#14707e,#1d6fb8)!important;color:#fff!important}"+
+".cover .ct,.cover .cs,.cover .cico{color:#fff!important}"+
+".hint,.byline,.pick,.sub,footer,.desc{color:#3f5a70!important}"+
+"small,.src,.source,.sourceLine{color:#3f5a70!important}"+
+".termBadge{background:linear-gradient(120deg,#0b6e5d,#0e7c5f)!important;color:#fff!important}"+
+".chip,.count{background:linear-gradient(120deg,#14666e,#1d6fb8)!important;color:#fff!important}"+
+".chip *,.count *{color:#fff!important}"+
+"a{color:#0b5fa5}"+
+"::placeholder{color:#526b7d!important;opacity:1}"+
+".hero .cover,.hero .cover *{color:#fff!important}"+
+".hero .chip,.hero .chip *{color:#fff!important}"+
+"#cover{background:linear-gradient(150deg,#0d5c63,#14666e 55%,#1d6fb8)!important}"+
+"#cover .coverSchool,#cover .coverSchool span,#cover h1,#cover .sub,#cover .kicker,#cover .meta,#cover small{color:#fff!important}"+
+".srcLine{color:#43586b!important}"+
+"#jarrabBottomNav button.on{background:linear-gradient(120deg,#1d6fb8,#177a63)!important;color:#fff!important}"+
+"#jarrabBottomNav button.on .ni{color:#fff!important}"+
+"button:disabled{color:#526b7d!important;opacity:.75}"+
+".bigbtn small,.btn small,.cover small,.chip small,.count small{color:#fff!important}"+
 "";
 document.head.appendChild(css);
 
@@ -369,4 +400,85 @@ document.addEventListener("click",function(e){
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
  },ms);});
 });
+
+/* ---------- شريط إبحار سفلي + بحث سريع (معتمد مصطفى) ----------
+   ثابت أسفل الشاشة، وحشوة سفلية للصفحة بنفس ارتفاعه فلا يغطي
+   أي محتوى أو سؤال: آخر عنصر في الصفحة يظهر فوقه كاملاً. */
+(function(){
+ var st=document.createElement("style");
+ st.textContent=
+ "body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}"+
+ "html{scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}"+
+ "#jarrabBtn{display:none!important}"+
+ "#jarrabBottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99990;display:flex;gap:2px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(127,179,217,.55);border-radius:999px;padding:6px;box-shadow:0 18px 40px rgba(31,90,140,.28),inset 0 2px 3px rgba(255,255,255,.9);direction:rtl;font-family:system-ui,Tahoma,sans-serif;max-width:calc(100vw - 16px)}"+
+ "#jarrabBottomNav button{border:0;background:transparent;color:#0b3b5e;border-radius:999px;padding:7px 11px;font:900 12.5px system-ui,Tahoma,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;min-width:56px}"+
+ "#jarrabBottomNav button .ni{font-size:19px;line-height:1}"+
+ "#jarrabBottomNav button.on{background:linear-gradient(120deg,#7fb3d9,#8fc7b0);color:#fff;box-shadow:0 8px 18px rgba(110,160,180,.4)}"+
+ "#jarrabBottomNav button:active{transform:scale(.94)}"+
+ "#jarrabSearch{position:fixed;inset:0;z-index:99992;background:rgba(11,59,94,.45);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 14px}"+
+ "#jarrabSearch.open{display:flex}"+
+ ".jarrab-search-box{background:#fff;width:min(520px,100%);border-radius:26px;padding:18px;box-shadow:0 24px 60px rgba(11,59,94,.35);direction:rtl;font-family:system-ui,Tahoma,sans-serif;color:#0b3b5e;max-height:72vh;overflow:auto}"+
+ ".jarrab-search-box h3{margin:0 0 12px;font-size:20px;font-weight:900}"+
+ "#jarrabSearchInput{width:100%;box-sizing:border-box;padding:14px 18px;font:800 17px system-ui,Tahoma,sans-serif;color:#0b3b5e;border:2px solid #7fb3d9;border-radius:999px;background:#f2f9ff;outline:none}"+
+ ".jarrab-search-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:right;background:#f7fbff;border:1.5px solid #d7e6ee;border-radius:18px;padding:12px 16px;margin-top:10px;font:900 16px system-ui,Tahoma,sans-serif;color:#0b3b5e;cursor:pointer;text-decoration:none}"+
+ ".jarrab-search-item:active{transform:scale(.98)}"+
+ ".jarrab-search-none{text-align:center;font-weight:800;color:#33566e;padding:18px 0 6px}";
+ document.head.appendChild(st);
+
+ function toast(t){showDua(t)}
+ function goProgress(){
+  userNavigated=true;
+  var el=slug==="home"?document.getElementById("grid"):
+   (document.getElementById("dashboard")||document.getElementById("jarrabTopProg"));
+  if(el&&getComputedStyle(el).display!=="none"){
+   window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});
+  }else if(slug!=="home"){location.href="../#grid"}
+ }
+ function goResume(){
+  if(slug!=="home"){
+   var r=document.getElementById("jarrabResume");
+   if(r){r.click();return}
+   userNavigated=true;window.scrollTo({top:state.scroll||0,behavior:"smooth"});return;
+  }
+  var last=lastSubject();
+  if(last&&!sched.hidden[last.slug])location.href=last.slug+"/";
+  else toast("ابدأ مادة أولاً، وبعدها أكمل من حيث وقفت 🌅");
+ }
+ var search=document.createElement("div");search.id="jarrabSearch";
+ search.innerHTML='<div class="jarrab-search-box"><h3>🔍 ابحث عن مادتك</h3>'+
+  '<input id="jarrabSearchInput" type="search" placeholder="مثال: فيزياء" autocomplete="off">'+
+  '<div id="jarrabSearchList"></div></div>';
+ document.body.appendChild(search);
+ var input=search.querySelector("#jarrabSearchInput"),list=search.querySelector("#jarrabSearchList");
+ function norm(t){return (t||"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim().toLowerCase()}
+ function renderSearch(){
+  var q=norm(input.value),hits=SUBJECTS.filter(function(s){
+   return !sched.hidden[s.slug]&&(!q||norm(s.name).indexOf(q)>-1||s.slug.indexOf(q)>-1)});
+  list.innerHTML=hits.length?hits.map(function(s){
+   return '<a class="jarrab-search-item" href="'+base()+s.slug+'/">'+s.ico+" "+s.name+"</a>"}).join("")
+   :'<p class="jarrab-search-none">لا توجد مادة بهذا الاسم</p>';
+ }
+ input.addEventListener("input",renderSearch);
+ search.addEventListener("click",function(e){if(e.target===search)search.classList.remove("open")});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){search.classList.remove("open");modal.classList.remove("open")}});
+
+ var nav=document.createElement("nav");nav.id="jarrabBottomNav";
+ nav.setAttribute("aria-label","الإبحار");
+ var items=[
+  {id:"home",ico:"🏠",label:"الرئيسية",on:slug==="home",fn:function(){
+    if(slug==="home"){userNavigated=true;window.scrollTo({top:0,behavior:"smooth"})}else location.href="../";}},
+  {id:"sched",ico:"📅",label:"الجدول",fn:function(){render();modal.classList.add("open")}},
+  {id:"resume",ico:"▶️",label:"أكمل",fn:goResume},
+  {id:"prog",ico:"📊",label:"تقدمي",fn:goProgress},
+  {id:"search",ico:"🔍",label:"بحث",fn:function(){renderSearch();search.classList.add("open");
+    setTimeout(function(){input.focus()},60)}}
+ ];
+ items.forEach(function(it){
+  var b=document.createElement("button");b.type="button";b.dataset.nav=it.id;
+  if(it.on)b.className="on";
+  b.innerHTML='<span class="ni">'+it.ico+"</span>"+it.label;
+  b.onclick=it.fn;nav.appendChild(b);
+ });
+ document.body.appendChild(nav);
+})();
 })();
