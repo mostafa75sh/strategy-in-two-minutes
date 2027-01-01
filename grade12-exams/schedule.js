@@ -432,11 +432,26 @@ document.addEventListener("click",function(e){
  function toast(t){showDua(t)}
  function goProgress(){
   userNavigated=true;
-  var el=slug==="home"?document.getElementById("grid"):
-   (document.getElementById("dashboard")||document.getElementById("jarrabTopProg"));
-  if(el&&getComputedStyle(el).display!=="none"){
-   window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});
-  }else if(slug!=="home"){location.href="../#grid"}
+  function scrollToEl(el){
+   if(el&&getComputedStyle(el).display!=="none"){
+    window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+(window.scrollY||0)-8),behavior:"smooth"});
+    return true;
+   }
+   return false;
+  }
+  if(slug==="home"){scrollToEl(document.getElementById("grid"));return}
+  /* داخل المادة: افتح لوحة التقدم نفسها بزر قائمتها (عربية data-menu،
+     إنجليزية data-view=dash، باقي المواد data-view=progress) ثم مرّر إليها.
+     قبل الإصلاح كانت اللوحة مخفية فيُطرد طالب العربية للرئيسية،
+     وباقي المواد تصعد لشريط التقدم العلوي الصغير لا للوحة. */
+  var view=document.getElementById("dashboard")||document.getElementById("view-progress")||document.getElementById("view-dash");
+  if(view&&getComputedStyle(view).display==="none"){
+   var btn=document.querySelector('[data-menu="dashboard"],[data-view="progress"],[data-view="dash"]');
+   if(btn)btn.click();
+  }
+  setTimeout(function(){
+   if(!scrollToEl(view))scrollToEl(document.getElementById("jarrabTopProg"));
+  },80);
  }
  function goResume(){
   if(slug!=="home"){
