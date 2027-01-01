@@ -379,5 +379,5 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(fu
  fetch(API+(first?"/hit":"/counts"),opts).then(function(r){return r.json();}).then(function(c){if(timer)clearTimeout(timer);show(c);}).catch(function(){if(timer)clearTimeout(timer);});
 })();
 </script>
-</body>
+<script src="schedule.js?v=20270101k"></script></body>
 </html>
