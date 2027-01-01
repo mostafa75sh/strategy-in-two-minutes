@@ -783,3 +783,115 @@ document.head.appendChild(st);
 (function(){"use strict";var st=document.createElement("style");
 st.textContent=".rcount b,.rcount small,.rcount span,.rcount.total b,.rcount.total small{color:#16324f!important}";
 document.head.appendChild(st);})();
+
+/* ---------- وضع تركيز الورقة ملء الشاشة (مصطفى) ----------
+   القوائم كانت تأخذ جزءاً كبيراً والورقة تحتها جزءاً بسيطاً. عند بدء
+   المحاكاة/فتح ورقة تنتقل الورقة نفسها (بنفس عقد DOM فلا تضيع إجابة
+   ولا مؤقّت ولا مستمع) إلى طبقة ملء الشاشة: لا قوائم ولا شريط سفلي،
+   شريط علوي صغير فيه زر ✕ للخروج والمؤقّت، والخروج يعيد كل عقدة
+   لمكانها بالضبط ويعيد موضع التمرير. الضغط على الورقة نفسها يدخل
+   التركيز أيضاً، وزر «⛶ تركيز» صغير للرجوع بعد الخروج. */
+(function(){
+"use strict";
+if(window.__jarrabFocus)return;window.__jarrabFocus=1;
+var NAMES={"math-basic":"الرياضيات الأساسية","math-advanced":"الرياضيات المتقدمة","arabic":"اللغة العربية","history":"التاريخ (العالم من حولي)","biology":"الأحياء","social-studies":"الدراسات الاجتماعية (هذا وطني)","physics":"الفيزياء","environmental-science":"العلوم البيئية","english":"اللغة الإنجليزية","chemistry":"الكيمياء","islamic":"التربية الإسلامية","geography":"الجغرافيا والتقنيات الحديثة"};
+var slug=(location.pathname.match(/grade12-exams\/([^\/]+)\//)||location.pathname.match(/\/([^\/]+)\/?$/)||[])[1]||"home";
+if(!NAMES[slug])return;
+var st=document.createElement("style");
+st.textContent=
+"#jarrabFocus{position:fixed;inset:0;z-index:99999;background:#e9f3fa;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}"+
+"#jarrabFocusHead{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;background:#16324f;color:#fff;padding:8px 12px;box-shadow:0 6px 18px rgba(22,50,79,.35)}"+
+"#jarrabFocusHead .jfTitle{font:900 16px/1.4 system-ui,Tahoma,sans-serif;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+"#jarrabFocusX{border:0;border-radius:999px;background:#dc2626;color:#fff;font:900 15px system-ui,Tahoma,sans-serif;padding:10px 18px;cursor:pointer;flex:none;box-shadow:0 4px 12px rgba(220,38,38,.45)}"+
+"#jarrabFocusX:active{transform:scale(.96)}"+
+"#jarrabFocusBody{max-width:920px;margin:0 auto;padding:10px 10px 28px;box-sizing:border-box}"+
+"#jarrabFocus #paperArea{margin-top:0!important}"+
+"#jarrabFocus #paperArea.examSheet #timerBar{top:64px}"+
+"#jarrabFocus #simTimer{position:sticky;top:60px;z-index:90;margin:0 0 10px}"+
+"#jarrabFocus #stage{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}"+
+"#jarrabFocus #coverWrap,#jarrabFocus #dashboard,#jarrabFocus #pastPapers{display:none!important}"+
+"#jarrabFocus #book{width:100%!important;max-width:none!important}"+
+"#jarrabFocus #book .page{min-height:calc(100dvh - 210px)!important}"+
+"#jarrabFocus #nav{position:sticky;bottom:0;z-index:90;background:#e9f3fa;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}"+
+"#jarrabFocus #view-paper{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}"+
+"#jarrabFocus #view-paper .paper{width:100%!important;max-width:none!important;box-sizing:border-box}"+
+"#jarrabFocusBtn{position:fixed;inset-inline-start:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:9990;border:0;border-radius:999px;background:#16324f;color:#fff;font:900 14px system-ui,Tahoma,sans-serif;padding:11px 16px;cursor:pointer;box-shadow:0 10px 24px rgba(22,50,79,.4);display:none}"+
+"body.jarrabFocusing{overflow:hidden!important}"+
+"body.jarrabFocusing #jarrabFocusBtn{display:none!important}";
+document.head.appendChild(st);
+
+function nodes(){
+ var list=[];
+ if(slug==="arabic"){list=["simTimer","stage","nav"];}
+ else if(slug==="english"){list=["simTimer","view-paper"];}
+ else{list=["paperArea"];}
+ return list.map(function(id){return document.getElementById(id)}).filter(Boolean);
+}
+function paperReady(){
+ if(slug==="arabic"){var b=document.getElementById("book"),r=document.getElementById("review");
+  return !!((b&&b.children.length)||(r&&r.classList.contains("open")));}
+ if(slug==="english"){var v=document.getElementById("view-paper");
+  return !!(v&&v.querySelector("article.item"));}
+ var a=document.getElementById("paperArea");
+ return !!(a&&a.querySelector("article.card"));
+}
+var overlay=null,moved=[],savedScroll=0;
+function enter(){
+ if(overlay||!paperReady())return false;
+ var ns=nodes();if(!ns.length)return false;
+ savedScroll=window.scrollY||0;
+ overlay=document.createElement("div");overlay.id="jarrabFocus";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-label","ورقة الاختبار ملء الشاشة");
+ var head=document.createElement("div");head.id="jarrabFocusHead";
+ head.innerHTML='<span class="jfTitle">📝 '+NAMES[slug]+' — ورقة الاختبار</span>';
+ var x=document.createElement("button");x.id="jarrabFocusX";x.type="button";
+ x.textContent="✕ خروج";x.setAttribute("aria-label","الخروج من وضع تركيز الورقة");
+ x.onclick=exit;head.appendChild(x);
+ var body=document.createElement("div");body.id="jarrabFocusBody";
+ overlay.appendChild(head);overlay.appendChild(body);
+ moved=ns.map(function(n){
+  var ph=document.createComment("jarrab-focus-anchor");
+  n.parentNode.insertBefore(ph,n);
+  body.appendChild(n);
+  return {node:n,ph:ph};
+ });
+ document.body.appendChild(overlay);
+ document.body.classList.add("jarrabFocusing");
+ overlay.scrollTop=0;
+ return true;
+}
+function exit(){
+ if(!overlay)return;
+ moved.forEach(function(m){
+  if(m.ph.parentNode)m.ph.parentNode.insertBefore(m.node,m.ph);
+  if(m.ph.parentNode)m.ph.parentNode.removeChild(m.ph);
+ });
+ moved=[];
+ overlay.parentNode&&overlay.parentNode.removeChild(overlay);
+ overlay=null;
+ document.body.classList.remove("jarrabFocusing");
+ window.scrollTo(0,savedScroll);
+}
+window.__jarrabFocusEnter=enter;window.__jarrabFocusExit=exit;
+document.addEventListener("keydown",function(e){if(e.key==="Escape")exit();});
+
+/* زر تركيز صغير للرجوع بعد الخروج، يظهر فقط وورقة مفتوحة */
+var fbtn=document.createElement("button");
+fbtn.id="jarrabFocusBtn";fbtn.type="button";fbtn.textContent="⛶ تركيز الورقة";
+fbtn.onclick=function(){enter()};
+document.body.appendChild(fbtn);
+setInterval(function(){
+ fbtn.style.display=(!overlay&&paperReady())?"block":"none";
+},700);
+
+/* الدخول التلقائي عند بدء المحاكاة أو فتح ورقة، والضغط على الورقة نفسها */
+document.addEventListener("click",function(e){
+ if(overlay)return;
+ var t=e.target;
+ var trigger=t.closest&&t.closest("#jarrabExamStart,#paperList .paperBtn,#openBtn,"+
+  '[data-menu="sim"],[data-menu="papers"],#menu [data-view="paper"]');
+ if(trigger){setTimeout(enter,500);setTimeout(enter,1200);return;}
+ var interactive=t.closest&&t.closest("button,input,textarea,select,a,label,.opt,.revealBtn");
+ if(!interactive&&t.closest&&t.closest(".examHead,.paperhead,#book .page,#paperArea"))enter();
+},true);
+})();
