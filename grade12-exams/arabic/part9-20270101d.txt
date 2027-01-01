@@ -1,0 +1,645 @@
+c=state.choices[g.dataset.group];if(c&&c===g.dataset.correct)right++;});
+  const selfVals=Object.values(state.self||{});$('#score').textContent='كُشفت إجابات '+rev+' من 36 مفردة · الموضوعي الصحيح '+right+' من '+total+' · تعليمك الذاتي: صحيحة '+selfVals.filter(v=>v==='correct').length+' · جزئية '+selfVals.filter(v=>v==='partial').length+' · خطأ '+selfVals.filter(v=>v==='wrong').length;
+  renderResult();
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const colors=['#c79a3b','#1f4a73','#177245','#e8c877','#b3261e'];
+  for(let i=0;i<46;i++){const d=document.createElement('div');d.className='confetti';
+    d.style.right=(Math.random()*100)+'vw';d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*.5)+'s';d.style.borderRadius='3px';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
+}
+const celebrated={};
+function checkBranch(card){
+  const b=card.dataset.branch;
+  const cards=[...document.querySelectorAll('.card[data-branch="'+b+'"]')];
+  if(cards.every(c=>c.classList.contains('done'))&&!celebrated[b]){celebrated[b]=1;celebrate();sFanfare();const t=$('#branchToast');t.textContent='🎉 أحسنت! أكملت فرع '+BSHORT[+card.dataset.bi];t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+}
+function setFlipped(card,on){
+  card.classList.toggle('flipped',on);
+  card.querySelector('.face.back').setAttribute('aria-hidden',on?'false':'true');
+  card.querySelector('.face.front').setAttribute('aria-hidden',on?'true':'false');
+  if(on){card.classList.add('done');state.revealed[card.id.replace('card-','')]=1;save();updateScore();checkBranch(card);}
+}
+function refreshObjective(card){
+  const groups=card.querySelectorAll('.opts');
+  if(!groups.length)return;
+  const all=[...groups].every(g=>state.choices[g.dataset.group]);
+  const btn=card.querySelector('[data-flip]');
+  btn.disabled=!all;
+  btn.textContent=all?'👁 اعرض الإجابة (اختياري)':'👁 اعرض الإجابة (اختياري) — اختر إجابتك أولاً';
+}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('[data-selfmark="main"]');
+  if(sm){
+    if(!state.self)state.self={};
+    state.self[sm.dataset.selfid]=sm.dataset.selfval;save();sPop();
+    sm.closest('.selfBtns').querySelectorAll('button').forEach(b=>b.classList.remove('sel-correct','sel-partial','sel-wrong'));
+    sm.classList.add('sel-'+sm.dataset.selfval);
+    updateScore();return;
+  }
+  const opt=e.target.closest('.opt');
+  if(opt&&!opt.disabled){
+    const g=opt.closest('.opts'),key=g.dataset.group,correct=g.dataset.correct;
+    state.choices[key]=opt.dataset.val;save();
+    g.querySelectorAll('.opt').forEach(o=>{o.disabled=true;
+      if(o.dataset.val===correct)o.classList.add('correct');
+      else if(o===opt)o.classList.add('wrong');});
+    const fb=document.querySelector('[data-fb="'+key+'"]');
+    const ok=opt.dataset.val===correct;
+    fb.textContent=ok?'✓ أحسنت، إجابة صحيحة':'✗ ليست الصحيحة — الصحيحة مظللة بالأخضر';
+    fb.className='feedback '+(ok?'ok':'bad');
+    if(ok)sCoin();else sWrong();
+    refreshObjective(opt.closest('.card'));updateScore();return;
+  }
+  const flip=e.target.closest('[data-flip]');
+  if(flip&&!flip.disabled){whoosh();setTimeout(sPop,340);setFlipped(flip.closest('.card'),true);return;}
+  const un=e.target.closest('[data-unflip]');
+  if(un){whoosh();setFlipped(un.closest('.card'),false);return;}
+  const jump=e.target.closest('[data-jump]');
+  if(jump){const v=jump.dataset.jump;show(v==='weights'?weightsPage:branchStart[+v],1);return;}
+  if(e.target.id==='toIndexBtn'){show(1,-1);return;}
+  if(e.target.id==='resetBtn'){
+    state={revealed:{},choices:{},self:{}};save();
+    document.querySelectorAll('.selfBtns button').forEach(b=>b.classList.remove('sel-correct','sel-partial','sel-wrong'));
+    document.querySelectorAll('.card').forEach(c=>{c.classList.remove('done');setFlipped(c,false);});
+    document.querySelectorAll('.opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+    document.querySelectorAll('.feedback').forEach(f=>{f.textContent='';f.className='feedback';});
+    document.querySelectorAll('.card').forEach(refreshObjective);
+    Object.keys(celebrated).forEach(k=>delete celebrated[k]);sPop();
+    show(0,-1);
+  }
+});
+document.querySelectorAll('.opts').forEach(g=>{
+  const c=state.choices[g.dataset.group];if(!c)return;
+  g.querySelectorAll('.opt').forEach(o=>{o.disabled=true;
+    if(o.dataset.val===g.dataset.correct)o.classList.add('correct');
+    else if(o.dataset.val===c)o.classList.add('wrong');});
+  const fb=document.querySelector('[data-fb="'+g.dataset.group+'"]');
+  const ok=c===g.dataset.correct;
+  fb.textContent=ok?'✓ أحسنت، إجابة صحيحة':'✗ ليست الصحيحة — الصحيحة مظللة بالأخضر';
+  fb.className='feedback '+(ok?'ok':'bad');
+});
+document.querySelectorAll('.card').forEach(c=>{
+  refreshObjective(c);
+  if(state.revealed[c.id.replace('card-','')])c.classList.add('done');
+});
+renderResult();updateScore();
+$('#openBtn').addEventListener('click',()=>{
+  if(opened)return;opened=true;sPop();
+  $('#cover').classList.add('open');
+  setTimeout(()=>{$('#coverWrap').style.display='none';book.style.display='block';$('#nav').style.display='block';show(0,1);},1050);
+});
+$('#nextBtn').addEventListener('click',()=>show(cur+1,1));
+$('#prevBtn').addEventListener('click',()=>show(cur-1,-1));
+document.addEventListener('keydown',e=>{
+  if(!opened||reviewOpen)return;
+  if(e.key==='ArrowLeft')show(cur+1,1);
+  if(e.key==='ArrowRight')show(cur-1,-1);
+});
+let tx=null,ty=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!opened||reviewOpen||tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){if(dx>0)show(cur+1,1);else show(cur-1,-1);}
+  tx=null;
+},{passive:true});
+
+/* ===== المراجعة الضخمة حسب نوع السؤال (بنك BANK المضمّن) ===== */
+(function(){
+  const RB=['المطالعة','الأدب والنصوص — شعري','الأدب والنصوص — نثري','الأدب والنصوص — تدريبات قصيرة','النحو والصرف','البلاغة'];
+  const RSHORT={'المطالعة':'المطالعة','الأدب والنصوص — شعري':'الأدب الشعري','الأدب والنصوص — نثري':'الأدب النثري','الأدب والنصوص — تدريبات قصيرة':'الأدب — تدريبات قصيرة','النحو والصرف':'النحو والصرف','البلاغة':'البلاغة'};
+  const RCOL={'المطالعة':BCOLORS[0],'الأدب والنصوص — شعري':BCOLORS[1],'الأدب والنصوص — نثري':BCOLORS[2],'الأدب والنصوص — تدريبات قصيرة':'#2e7d5b','النحو والصرف':BCOLORS[3],'البلاغة':BCOLORS[4]};
+  const items=(BANK&&BANK.items)||[];
+  const texts={};((BANK&&BANK.texts)||[]).forEach(t=>texts[t.id]=t);
+  const PAGE=1;
+  let rstate={revealed:{},choices:{},self:{}};
+  try{rstate=Object.assign(rstate,JSON.parse(localStorage.getItem('g12-arabic-review-v1')||'{}'));}catch(e){}
+  if(!rstate.self)rstate.self={};
+  function rsave(){try{localStorage.setItem('g12-arabic-review-v1',JSON.stringify(rstate));}catch(e){}}
+  const norm=s=>String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase().trim();
+  let filtered=items.slice(), rpage=0;
+
+  /* العدادات الحقيقية من البيانات */
+  function countBy(list,key){const m={};list.forEach(i=>{m[i[key]]=(m[i[key]]||0)+1;});return m;}
+  const byBranch=countBy(items,'branch'), byKind=countBy(items,'kind');
+  const TARGET=(BANK&&BANK.target)||2960;
+  const paperItems=items.filter(i=>i.exam);
+  const targetPct=Math.min(100,Math.round(items.length/TARGET*1000)/10);
+  $('#rCounts').innerHTML=
+    '<div class="rcount total" style="--bc:#0e7c86">مجموع المراجعة الضخمة <b id="rTotalNum">'+items.length+'</b> مفردة من نحو '+TARGET+'<div class="targetBar" role="img" aria-label="التقدم نحو الهدف '+targetPct+' بالمئة"><i style="width:'+targetPct+'%"></i></div><small>اكتمل '+targetPct+'٪ من الهدف المعلن؛ والنقص سببه حذف غير اليقيني وغير المقابل لنمط الامتحان وغير المثبت المصدر، فالمحسوب ما اجتاز التدقيق فقط · موضوعي '+(byKind['موضوعي']||0)+' · مقالي '+(byKind['مقالي']||0)+' · '+(BANK.texts||[]).length+' نصاً معروضاً كاملاً</small></div>'+
+    RB.map(b=>'<div class="rcount" style="--bc:'+RCOL[b]+'">'+RSHORT[b]+'<br><b>'+(byBranch[b]||0)+'</b> مفردة</div>').join('')+
+    '<div class="rcount" style="--bc:#16324f">أوراق محاكاة كاملة<br><b>'+paperItems.length+'</b> مفردة · '+new Set(paperItems.map(i=>i.exam)).size+' أوراق × 36</div>';
+  const coverBtn=$('#openReviewBtn');
+  if(coverBtn)coverBtn.innerHTML='المراجعة الضخمة حسب نوع السؤال 📚<small>'+items.length+' مفردة من نحو '+TARGET+' · نحو وصرف '+(byBranch['النحو والصرف']||0)+' · بلاغة '+(byBranch['البلاغة']||0)+' · مطالعة '+(byBranch['المطالعة']||0)+' · أدب شعري '+(byBranch['الأدب والنصوص — شعري']||0)+' · أدب نثري '+(byBranch['الأدب والنصوص — نثري']||0)+' · تدريبات قصيرة '+(byBranch['الأدب والنصوص — تدريبات قصيرة']||0)+' · '+new Set(paperItems.map(i=>i.exam)).size+' أوراق محاكاة كاملة</small>';
+
+  /* قوائم الفلاتر من البيانات الفعلية */
+  function fillSelect(sel,values,allLabel,counts){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">'+allLabel+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+' ('+(counts[v]||0)+')</option>').join('');
+    sel.value=values.includes(cur)?cur:'';
+  }
+  items.forEach(i=>{i._search=norm(i.question+' '+i.type+' '+i.topic+' '+(i.context||'')+' '+(i.exam?('ورقة محاكاة '+i.exam):''));});
+  function examScope(){
+    const e=$('#rExam').value;
+    if(e==='papers')return items.filter(i=>i.exam);
+    if(e==='review')return items.filter(i=>!i.exam);
+    if(e)return items.filter(i=>String(i.exam)===e);
+    return items;
+  }
+  function refreshFilterOptions(){
+    const scope0=examScope();
+    fillSelect($('#rBranch'),RB.filter(b=>scope0.some(i=>i.branch===b)),'كل الفروع ('+scope0.length+' مفردة)',countBy(scope0,'branch'));
+    const b=$('#rBranch').value;
+    const scope=b?scope0.filter(i=>i.branch===b):scope0;
+    fillSelect($('#rType'),[...new Set(scope.map(i=>i.type))],'كل أنواع الأسئلة',countBy(scope,'type'));
+    fillSelect($('#rTopic'),[...new Set(scope.map(i=>i.topic))],'كل الموضوعات والدروس',countBy(scope,'topic'));
+  }
+  (function fillExam(){
+    const per=n=>items.filter(i=>i.exam===n).length;
+    $('#rExam').innerHTML='<option value="">كل المراجعة ('+items.length+' مفردة)</option>'+
+      '<option value="papers">أوراق المحاكاة المتتابعة فقط ('+paperItems.length+' مفردة)</option>'+
+      [...new Set(paperItems.map(i=>i.exam))].sort((a,b)=>a-b).map(n=>'<option value="'+n+'">ورقة محاكاة كاملة رقم '+n+' ('+per(n)+' مفردة · 70 درجة)</option>').join('')+
+      '<option value="review">المراجعة دون أوراق المحاكاة ('+(items.length-paperItems.length)+' مفردة)</option>';
+  })();
+  refreshFilterOptions();
+
+  function applyFilters(){
+    const b=$('#rBranch').value,t=$('#rType').value,top=$('#rTopic').value,k=$('#rKind').value,q=norm($('#rSearch').value);
+    filtered=examScope().filter(i=>
+      (!b||i.branch===b)&&(!t||i.type===t)&&(!top||i.topic===top)&&(!k||i.kind===k)&&
+      (!q||i._search.includes(q)));
+    rpage=0;renderCards();
+  }
+
+  function textHTML(it){
+    if(it.textId&&texts[it.textId]){
+      const t=texts[it.textId];let h='<div class="rtext"><h4>'+esc(t.title)+(t.author?' — '+esc(t.author):'')+'</h4>';
+      if(t.paragraphs&&t.paragraphs.length)h+=t.paragraphs.map((p,i)=>'<p>('+(i+1)+') '+esc(p)+'</p>').join('');
+      if(t.verses&&t.verses.length)h+=t.verses.map(v=>'<p class="verse">'+esc(v)+'</p>').join('');
+      if(t.glossary&&t.glossary.length)h+='<div class="gloss"><b>إضاءة معجمية:</b> '+t.glossary.map(g=>esc(g.word)+': '+esc(g.meaning)).join(' · ')+'</div>';
+      if(t.source)h+='<p class="srcnote">'+esc(t.source)+'</p>';
+      return h+'</div>';
+    }
+    if(it.context&&String(it.context).trim())return '<div class="rcontext">'+esc(it.context)+'</div>';
+    return '';
+  }
+  function questionHTML(q){
+    const lines=String(q).split('\n');let h='',tbl=[];
+    function flush(){
+      if(!tbl.length)return;
+      const rows=tbl.filter(r=>!/^\|[\s\-|]+\|$/.test(r.trim())).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+      h+='<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+      tbl=[];
+    }
+    lines.forEach(line=>{
+      if(line.trim().startsWith('|'))tbl.push(line);
+      else{flush();if(line.trim())h+='<p class="qtext">'+esc(line)+'</p>';}
+    });
+    flush();return h;
+  }
+  function answerListHTML(val){
+    if(val===undefined||val===null||val===''||(Array.isArray(val)&&!val.length))return null;
+    const arr=Array.isArray(val)?val:[val];
+    return '<ul>'+arr.map(x=>{
+      if(typeof x==='string')return '<li>'+esc(x)+'</li>';
+      if(x&&typeof x==='object'){
+        const a=x.answer||x.text||x.value||x.accepted||x.rejected||'';
+        const r=x.reason||x.why||x.note||'';
+        return '<li>'+esc(a)+(r?' — <b>السبب:</b> '+esc(r):'')+'</li>';
+      }
+      return '<li>'+esc(String(x))+'</li>';
+    }).join('')+'</ul>';
+  }
+  function acceptRejectHTML(it){
+    const acc=answerListHTML(it.acceptedAnswers), rej=answerListHTML(it.rejectedAnswers);
+    let h='<div class="acceptBox"><b>إجابات مقبولة أخرى:</b>'+(acc||(' <span class="notRecorded">'+esc(it.acceptedAnswersNote||'لم تُسجَّل بعد في بيانات هذه المفردة، فلا تُخترع هنا؛ قارن بمعنى النموذجية وتوزيع درجاتها.')+'</span>'))+'</div>';
+    h+='<div class="rejectBox"><b>إجابات غير مقبولة وسبب عدم قبولها:</b>'+(rej||' <span class="notRecorded">لم تُسجَّل بعد في بيانات هذه المفردة، فلا تُخترع هنا.</span>')+'</div>';
+    return h;
+  }
+  function reviewSelfMarkHTML(it){
+    const cur=rstate.self[it.id];
+    return '<div class="selfMark"><p>قارن إجابتك المكتوبة بالنموذجية والمقبولة وغير المقبولة، ثم علّم نفسك بصدق:</p><div class="selfBtns">'+
+     '<button class="sm-correct'+(cur==='correct'?' sel-correct':'')+'" data-rself="'+esc(it.id)+'" data-selfval="correct">✓ صحيحة</button>'+
+     '<button class="sm-partial'+(cur==='partial'?' sel-partial':'')+'" data-rself="'+esc(it.id)+'" data-selfval="partial">◐ جزئية</button>'+
+     '<button class="sm-wrong'+(cur==='wrong'?' sel-wrong':'')+'" data-rself="'+esc(it.id)+'" data-selfval="wrong">✗ خطأ</button>'+
+     '</div></div>';
+  }
+  function isMultiObj(it){return it.kind==='موضوعي'&&it.options&&!Array.isArray(it.options);}
+  function objAnswered(it){
+    const c=rstate.choices[it.id];
+    if(isMultiObj(it))return !!c&&Object.keys(it.options).every(k=>c[k]!==undefined&&c[k]!==null);
+    return c!==undefined&&c!==null;
+  }
+  function objRight(it){
+    const c=rstate.choices[it.id];
+    if(isMultiObj(it))return !!c&&Object.keys(it.options).every(k=>c[k]===it.answerIndex[k]);
+    return c===it.answerIndex;
+  }
+  function cardHTML(it){
+    const isObj=it.kind==='موضوعي'&&(Array.isArray(it.options)||isMultiObj(it));
+    const chosen=rstate.choices[it.id];
+    const examNo=it.exam?parseInt(String(it.id).split('-')[1],10):0;
+    let front=(it.exam?'<span class="examBadge">ورقة محاكاة كاملة رقم '+it.exam+' — المفردة '+examNo+' من 36</span>':'')+
+      '<div class="qhead"><span class="qnum">'+esc(RSHORT[it.branch]||it.branch)+'</span><span class="rdone">'+(rstate.self[it.id]==='correct'?'✓ علّمتها صحيحة':rstate.self[it.id]==='partial'?'◐ علّمتها جزئية':rstate.self[it.id]==='wrong'?'✗ علّمتها خطأ':'✓ كُشفت إجابتها')+'</span><span class="qmarks">'+marksWord(it.marks)+'</span></div>'+
+      '<p class="rmeta"><b>نوع السؤال:</b> '+esc(it.type)+' · <b>الموضوع:</b> '+esc(it.topic)+'<br><b>المستوى:</b> '+esc(it.level)+' · <b>'+esc(it.kind)+'</b> · رمز المفردة <span class="rid">'+esc(it.id)+'</span></p>'+
+      textHTML(it)+questionHTML(it.question);
+    if(isObj&&Array.isArray(it.options)){
+      front+='<div class="ropts" data-rid="'+esc(it.id)+'">'+it.options.map((o,i)=>{
+        const prefixed=/^[أبجد]\.\s/.test(o);
+        let cls='ropt';
+        if(chosen!==undefined&&chosen!==null){if(i===it.answerIndex)cls+=' correct';else if(i===chosen)cls+=' wrong';}
+        return '<button class="'+cls+'" data-ridx="'+i+'" '+(chosen!==undefined&&chosen!==null?'disabled':'')+'>'+(prefixed?esc(o):'<span class="lt">'+LETTERS[i]+')</span> '+esc(o))+'</button>';
+      }).join('')+'</div><div class="rfeedback '+(chosen===undefined||chosen===null?'':(chosen===it.answerIndex?'ok':'bad'))+'" data-rfb="'+esc(it.id)+'">'+
+        (chosen===undefined||chosen===null?'':(chosen===it.answerIndex?'✓ أحسنت، إجابة صحيحة':'✗ ليست الصحيحة — الصحيحة مظللة بالأخضر'))+'</div>';
+    }
+    if(isMultiObj(it)){
+      front+=Object.keys(it.options).map(k=>{
+        const c=chosen?chosen[k]:undefined;
+        return '<p class="rsubq">الفرع ('+esc(k)+') — اختر البديل الصحيح:</p><div class="ropts" data-rsub="'+esc(k)+'">'+
+          it.options[k].map((o,i)=>{
+            let cls='ropt';
+            if(c!==undefined&&c!==null){if(i===it.answerIndex[k])cls+=' correct';else if(i===c)cls+=' wrong';}
+            return '<button class="'+cls+'" data-rsubkey="'+esc(k)+'" data-ridx="'+i+'" '+(c!==undefined&&c!==null?'disabled':'')+'><span class="lt">'+LETTERS[i]+')</span> '+esc(o)+'</button>';
+          }).join('')+'</div>';
+      }).join('')+'<div class="rfeedback '+(objAnswered(it)?(objRight(it)?'ok':'bad'):'')+'" data-rfb="'+esc(it.id)+'">'+
+        (objAnswered(it)?(objRight(it)?'✓ أحسنت، كل الفروع صحيحة':'اكتملت الفروع — الصحيحة في كل فرع مظللة بالأخضر'):'صحّح كل فرع فوراً باختياره، ثم اعرض الإجابة النموذجية')+'</div>';
+    }
+    const canFlip=!isObj||objAnswered(it);
+    if(!isObj)front+='<div class="writeBox"><p class="writeInst">✍ اكتب إجابتك في ورقة خارجية أولاً</p><div class="answerLines" aria-hidden="true"></div></div>';
+    front+='<button class="flipBtn" data-rflip="'+esc(it.id)+'" '+(canFlip?'':'disabled')+'>'+(canFlip?(!isObj?'👁 اعرض الإجابة (اختياري) — كتبت إجابتي في ورقة خارجية':'👁 اعرض الإجابة (اختياري)'):(isMultiObj(it)?'👁 اعرض الإجابة (اختياري) — أجب عن كل الفروع أولاً':'👁 اعرض الإجابة (اختياري) — اختر إجابتك أولاً'))+'</button>';
+    const back=(it.exam?'<span class="examBadge">ورقة محاكاة كاملة رقم '+it.exam+' — المفردة '+examNo+' من 36</span>':'')+'<div class="qhead"><span class="qnum">'+esc(RSHORT[it.branch]||it.branch)+'</span><span class="qmarks">'+marksWord(it.marks)+'</span></div>'+
+      '<h3 class="ansTitle">الإجابة النموذجية وتوزيع الدرجات</h3>'+
+      '<p class="ans">'+esc(it.answer)+'</p>'+
+      '<p class="srcLine">'+esc(it.sourceLine||('المصدر: '+it.sourceRef))+(it.patternRef?' · مرجع نمط الامتحان: '+esc(it.patternRef):'')+'</p>'+
+      '<div class="rwhy"><b>لماذا هذه الإجابة؟</b> '+esc(it.why)+'</div>'+
+      acceptRejectHTML(it)+
+      (isObj?'':reviewSelfMarkHTML(it))+
+      '<button class="flipBtn" data-runflip="'+esc(it.id)+'">أعد البطاقة لمكانها — ارجع للسؤال</button>';
+    return '<article class="rcard'+(rstate.revealed[it.id]?' done':'')+'" data-rid-card="'+esc(it.id)+'" style="--bc:'+RCOL[it.branch]+'"><div class="card-inner">'+
+      '<section class="face front">'+front+'</section>'+
+      '<section class="face back" aria-hidden="true">'+back+'</section></div></article>';
+  }
+
+  function renderPaperHead(){
+    const e=$('#rExam').value, box=$('#rPaperHead');
+    if(!/^\d+$/.test(e)){box.innerHTML='';return;}
+    const paper=items.filter(i=>String(i.exam)===e);
+    box.innerHTML='<div class="paperHead"><div class="schoolLine"><img class="schoolLogo" src="'+LOGO_SRC+'" alt="شعار مدرسة حمزة بن عبد المطلب للبنين (5-12)"><img class="visionLogo" src="'+VISION_SRC+'" alt="شعار رؤية عُمان 2040"></div><div class="schoolName" style="text-align:center;margin-bottom:8px">مدرسة حمزة بن عبد المطلب للبنين <span class="graderange" aria-label="من الصف الخامس إلى الثاني عشر"><span>5</span><span aria-hidden="true">-</span><span>12</span></span> · إعداد وتصميم: الأستاذ مصطفى شعبان</div><div class="phTitle">امتحان دبلوم التعليم العام — ورقة محاكاة كاملة رقم '+e+'<br>اللغة العربية · الصف الثاني عشر · الفصل الدراسي الأول</div>'+
+     '<p><b>العام الدراسي:</b> <span class="yearline"><span>2026</span><span>/</span><span>2027</span><span>م</span></span> · <b>الزمن:</b> ثلاث ساعات · <b>الدرجة الكلية:</b> 70 درجة (مقالي 59 + موضوعي 11) · <b>المفردات:</b> 36</p>'+
+     '<p><b>التعليمات:</b> أجب عن جميع الأسئلة الآتية. الكتابي اكتبه في ورقة خارجية أولاً ثم أظهر النموذجية وقارن وعلّم نفسك؛ والموضوعي اختر بديلاً واحداً فيُصحَّح فوراً. درجة كل مفردة مكتوبة بجانبها.</p>'+
+     '<p><b>اضغط رقم المفردة لفتح محاولتها:</b></p><div class="paperNums">'+
+     paper.map((it,i)=>{
+       const cls=rstate.self[it.id]==='correct'||(it.kind==='موضوعي'&&objRight(it))?'done':rstate.self[it.id]==='partial'?'partial':rstate.self[it.id]==='wrong'?'wrong':'';
+       return '<button class="'+cls+'" data-paper-jump="'+esc(it.id)+'">'+(i+1)+'</button>';
+     }).join('')+'</div>'+
+     '<div class="seqBar"><div class="seqText">🧭 اختبارات متتابعة: أنت في الاختبار '+e+' من 28 — أنجزت '+paper.filter(i=>rstate.revealed[i.id]).length+' من 36 مفردة. خلّص هذا الاختبار كاملاً ثم انتقل للي بعده، وتقدمك محفوظ على جهازك.</div>'+(parseInt(e,10)<28?'<button data-next-exam="'+(parseInt(e,10)+1)+'" '+(paper.every(i=>rstate.revealed[i.id])?'':'disabled')+'>'+(paper.every(i=>rstate.revealed[i.id])?'✅ أنهيت الاختبار '+e+' — انتقل للاختبار '+(parseInt(e,10)+1):'أكمل مفردات الاختبار '+e+' كلها ليُفتح الاختبار '+(parseInt(e,10)+1))+'</button>':'<button disabled>🏁 هذا آخر اختبار في السلسلة — راجع لوحة تقدمك</button>')+'</div></div>';
+  }
+  function renderCards(){
+    renderPaperHead();
+    const total=filtered.length,pages=Math.max(1,Math.ceil(total/PAGE));
+    rpage=Math.max(0,Math.min(pages-1,rpage));
+    const slice=filtered.slice(rpage*PAGE,rpage*PAGE+PAGE);
+    $('#rResultCount').textContent='النتائج: '+total+' مفردة';
+    $('#rCards').innerHTML=total?slice.map(cardHTML).join(''):'<div class="rempty">لا مفردة تطابق هذه الفلاتر.<br>غيّر كلمة البحث أو اضغط «صفِّر الفلاتر».</div>';
+    $('#rPageInfo').textContent=total?('صفحة '+(rpage+1)+' من '+pages+' · تعرض '+(rpage*PAGE+1)+'–'+(rpage*PAGE+slice.length)+' من '+total):'لا نتائج';
+    $('#rPrev').disabled=rpage===0;$('#rNext').disabled=rpage>=pages-1;
+  }
+
+  function progressHTML(groups){
+    return groups.map(g=>{
+      const list=g.list,done=list.filter(i=>rstate.revealed[i.id]).length;
+      const objs=list.filter(i=>i.kind==='موضوعي');
+      const right=objs.filter(objRight).length;
+      const pct=list.length?Math.round(done/list.length*100):0;
+      const sv=list.map(i=>rstate.self[i.id]);
+      const sc=sv.filter(v=>v==='correct').length,sp=sv.filter(v=>v==='partial').length,sw=sv.filter(v=>v==='wrong').length;
+      return '<div class="bprog" style="--bc:'+g.color+'"><div class="bprog-head"><span>'+esc(g.name)+'</span><span>كُشف '+done+' من '+list.length+' ('+pct+'٪)'+(objs.length?' · موضوعي صحيح '+right+' من '+objs.length:'')+((sc+sp+sw)?' · ذاتي: ✓'+sc+' ◐'+sp+' ✗'+sw:'')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+    }).join('');
+  }
+  function renderProgress(){
+    const done=items.filter(i=>rstate.revealed[i.id]).length;
+    const objs=items.filter(i=>i.kind==='موضوعي');
+    const right=objs.filter(objRight).length;
+    const selfVals=Object.values(rstate.self);
+    $('#rProgress').innerHTML='<p class="rsub" style="margin-bottom:12px"><b>المجموع:</b> كُشفت '+done+' من '+items.length+' مفردة · الموضوعي الصحيح '+right+' من '+objs.length+' · تعليمك الذاتي للكتابي: صحيحة '+selfVals.filter(v=>v==='correct').length+' · جزئية '+selfVals.filter(v=>v==='partial').length+' · خطأ '+selfVals.filter(v=>v==='wrong').length+'</p>'+
+      progressHTML(RB.map(b=>({name:RSHORT[b]+' ('+(byBranch[b]||0)+')',color:RCOL[b],list:items.filter(i=>i.branch===b)})));
+    $('#rExamProgress').innerHTML=progressHTML([...new Set(paperItems.map(i=>i.exam))].sort((a,b)=>a-b).map(n=>({name:'ورقة محاكاة كاملة رقم '+n+' (36 مفردة · 70 درجة)',color:'#16324f',list:items.filter(i=>i.exam===n)})));
+    const types=[...new Set(items.map(i=>i.type))];
+    $('#rTypeProgress').innerHTML=progressHTML(types.map(t=>({name:t,color:'#0e7c86',list:items.filter(i=>i.type===t)})));
+  }
+
+  const CRUMB={sim:'المحاكاة الكاملة',review:'المراجعة حسب نوع السؤال',papers:'أوراق المحاكاة',dashboard:'لوحة التقدم',past:'الاختبارات السابقة الرسمية'};
+  $('#crumbBar').appendChild($('#soundBtn'));
+  function setCrumb(name){const el=$('#crumbPath');if(el)el.textContent='الرئيسية › الفصل الدراسي الأول › اللغة العربية › '+(CRUMB[name]||name);}
+  function syncMenuH(){const m=$('#mainMenu');if(m)document.documentElement.style.setProperty('--menuH',m.offsetHeight+'px');}
+  window.addEventListener('resize',syncMenuH);
+  function goHome(){document.body.classList.add('homeMode');document.body.classList.remove('simTimerOn');window.scrollTo(0,0);}
+  function enterArabic(){document.body.classList.remove('homeMode');syncMenuH();openReview('');}
+  document.querySelector('[data-subject="arabic"]').addEventListener('click',enterArabic);
+  document.querySelector('[data-subject="english"]').addEventListener('click',()=>{location.href='english/';});
+  ['history','biology','social-studies'].forEach(function(slug){var b=document.querySelector('[data-subject="'+slug+'"]');if(b)b.addEventListener('click',function(){location.href=slug+'/';});});
+  document.querySelector('[data-start="arabic"]').addEventListener('click',enterArabic);
+  document.querySelector('[data-start="english"]').addEventListener('click',()=>{location.href='english/';});
+  $('#backBtn').addEventListener('click',goHome);
+  $('#guideBtn').addEventListener('click',()=>{$('#guidePanel').classList.add('open');});
+  $('#guideClose').addEventListener('click',()=>{$('#guidePanel').classList.remove('open');});
+  $('#guidePanel').addEventListener('click',e=>{if(e.target.id==='guidePanel')e.target.classList.remove('open');});
+  document.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-guide]').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-guidebody]').forEach(x=>x.classList.toggle('on',x.dataset.guidebody===b.dataset.guide));
+  }));
+  /* الرابط الجذري يفتح شاشة المواد دائماً: لا استرجاع لآخر مادة عند جلسة جديدة أو رجوع من ذاكرة المتصفح */
+  document.body.classList.add('homeMode');document.body.classList.remove('simTimerOn');
+  window.addEventListener('pageshow',e=>{if(e.persisted)goHome();});
+  function setMenuActive(name){setCrumb(name);syncMenuH();
+    document.body.classList.toggle('simTimerOn',name==='sim'||name==='papers');
+    document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('active',b.dataset.menu===name));
+  }
+  function openReview(examVal){
+    dismissIntro(false);reviewOpen=true;sPop();
+    if(examVal!==undefined){$('#rExam').value=examVal;refreshFilterOptions();applyFilters();}
+    $('#coverWrap').style.display='none';
+    book.style.display='none';$('#nav').style.display='none';
+    $('#dashboard').classList.remove('open');$('#pastPapers').classList.remove('open');
+    $('#review').classList.add('open');
+    setMenuActive(examVal==='papers'||/^\d+$/.test($('#rExam').value)?'papers':'review');
+    renderProgress();renderCards();
+    springCounter();
+    window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
+  }
+  function springCounter(){
+    const el=document.querySelector('#rTotalNum');if(!el||REDUCED)return;
+    const target=items.length;let t0=null;
+    function frame(ts){
+      if(!t0)t0=ts;const pr=Math.min(1,(ts-t0)/950);
+      if(pr>=1){el.textContent=target;return;}
+      const e=1+2.2*Math.pow(pr-1,3)+1.2*Math.pow(pr-1,2);
+      el.textContent=Math.max(0,Math.round(target*e));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function closeReview(){
+    reviewOpen=false;sPop();
+    $('#review').classList.remove('open');
+    $('#dashboard').classList.remove('open');
+    $('#pastPapers').classList.remove('open');
+    if(opened){book.style.display='block';$('#nav').style.display='block';show(cur,0);}
+    else{$('#coverWrap').style.display='';}
+    setMenuActive('sim');
+    window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
+  }
+  function renderDashboard(){
+    const done=items.filter(i=>rstate.revealed[i.id]).length;
+    const objs=items.filter(i=>i.kind==='موضوعي'), right=objs.filter(objRight).length;
+    const answeredObj=objs.filter(objAnswered).length;
+    const sv=Object.values(rstate.self);
+    const sc=sv.filter(v=>v==='correct').length,sp=sv.filter(v=>v==='partial').length,sw=sv.filter(v=>v==='wrong').length;
+    const mainRev=Object.keys(state.revealed||{}).length;
+    const mainSelf=Object.values(state.self||{});
+    const types=[...new Set(items.map(i=>i.type))];
+    $('#dashBody').innerHTML=
+     '<div class="rcounts">'+
+     '<div class="rcount total" style="--bc:#0e7c86">حللت وكشفت <b>'+done+'</b> من '+items.length+' مفردة مراجعة<br><small>موضوعي أجبت عنه '+answeredObj+' من '+objs.length+' · صحيح '+right+' · تعليمك الذاتي للكتابي: صحيحة '+sc+' · جزئية '+sp+' · خطأ '+sw+'</small></div>'+
+     '<div class="rcount" style="--bc:#1f6fb2">المحاكاة الكاملة الأولى<br><b>'+mainRev+'</b> من 36 كُشفت<br><small>تعليم ذاتي: صحيحة '+mainSelf.filter(v=>v==='correct').length+' · جزئية '+mainSelf.filter(v=>v==='partial').length+' · خطأ '+mainSelf.filter(v=>v==='wrong').length+'</small></div>'+
+     '<div class="rcount" style="--bc:#16324f">أوراق المحاكاة المتتابعة<br><b>'+items.filter(i=>i.exam&&rstate.revealed[i.id]).length+'</b> من '+paperItems.length+' كُشفت</div></div>'+
+     '<details class="fold"><summary>نسب الفروع</summary><div class="rprogBox">'+progressHTML(RB.map(b=>({name:RSHORT[b]+' ('+(byBranch[b]||0)+')',color:RCOL[b],list:items.filter(i=>i.branch===b)})))+'</div>'+
+     '</div></details><details class="fold"><summary>أوراق المحاكاة الكاملة</summary><div class="rprogBox">'+progressHTML([...new Set(paperItems.map(i=>i.exam))].sort((a,b)=>a-b).map(n=>({name:'ورقة محاكاة كاملة رقم '+n+' (36 مفردة · 70 درجة)',color:'#16324f',list:items.filter(i=>i.exam===n)})))+'</div>'+
+     '</div></details><details class="fold"><summary>نسب أنواع الأسئلة</summary><div class="rprogBox">'+progressHTML(types.map(t=>({name:t,color:'#0e7c86',list:items.filter(i=>i.type===t)})))+'</div></details>';
+  }
+  function openDashboard(){
+    dismissIntro(false);reviewOpen=true;sPop();
+    $('#coverWrap').style.display='none';
+    book.style.display='none';$('#nav').style.display='none';
+    $('#review').classList.remove('open');
+    $('#pastPapers').classList.remove('open');
+    renderDashboard();
+    $('#dashboard').classList.add('open');
+    setMenuActive('dashboard');
+    window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
+  }
+  function renderPast(){
+    const cols=['#0ea5a4','#8b5cf6','#f97316'];
+    const papers=(PAST&&PAST.papers)||[];
+    $('#pastBody').innerHTML=papers.map((pp,i)=>{
+      const links=[];
+      if(pp.officialPdfUrl)links.push('<a href="'+esc(pp.officialPdfUrl)+'" target="_blank" rel="noopener">⬇ تحميل PDF الرسمي</a>');
+      if(pp.answerKey&&pp.answerKey.officialPdfUrl&&pp.answerKey.officialPdfUrl!==pp.officialPdfUrl)links.push('<a href="'+esc(pp.answerKey.officialPdfUrl)+'" target="_blank" rel="noopener">⬇ نموذج الإجابة الرسمي PDF</a>');
+      if(pp.officialPageUrl)links.push('<a href="'+esc(pp.officialPageUrl)+'" target="_blank" rel="noopener">صفحة المادة الرسمية (فيها التحميل)</a>');
+      if(pp.officialFilePageUrl)links.push('<a href="'+esc(pp.officialFilePageUrl)+'" target="_blank" rel="noopener">صفحة الملف الرسمية</a>');
+      const changed=pp.specsVs2026_2027&&pp.specsVs2026_2027.changed;
+      return '<article class="pastCard" style="--bc:'+cols[i%3]+'"><h3>'+esc(pp.year)+' — '+esc(pp.term)+' — '+esc((pp.sessions||[]).join(' و'))+'</h3><details class="fold"><summary>حالة المواصفات ونموذج الإجابة والروابط الرسمية</summary>'+
+       (changed?'<p class="pastWarn">⚠ تنبيه: مواصفات هذه الورقة مختلفة عن 2026/2027 (فيها سؤال حفظ وتقسيم أدب قديم)؛ تدرّب عليها ولا تقس درجتك بأوزان اليوم.</p>':'')+
+       '<p><b>حالة المواصفات:</b> '+esc(pp.specsVs2026_2027?pp.specsVs2026_2027.verdict:'')+'</p>'+
+       '<p><b>الدليل:</b> '+esc(pp.specsVs2026_2027?pp.specsVs2026_2027.evidence:'')+'</p>'+
+       '<p><b>نموذج الإجابة:</b> '+esc(pp.answerKey?pp.answerKey.status:'')+'</p>'+
+       '<p><b>محتوى الملف:</b> '+esc(pp.pdfContentsVerified||'')+'</p>'+
+       '<p><b>الاستخدام الموصى به:</b> '+esc(pp.recommendedUse||'')+'</p>'+
+       '<div class="pastLinks">'+links.join('')+'</div></details></article>';
+    }).join('')+'<p class="rsub"><b>الحل online بالتصحيح الذاتي:</b> للدور الثاني 2025/2026 أسئلته ونموذج إجابته مثبتان رسمياً داخل الملف نفسه؛ حالياً حمّل الملف وحلّ في ورقة خارجية ثم قارن بنموذج الإجابة الرسمي داخل الملف وعلّم نفسك، وبناء مفرداته داخل المنصة تحديث قادم. لا حل online لأي ورقة لم يثبت نموذجها رسمياً.</p>';
+  }
+  function openPast(){
+    dismissIntro(false);reviewOpen=true;sPop();
+    $('#coverWrap').style.display='none';
+    book.style.display='none';$('#nav').style.display='none';
+    $('#review').classList.remove('open');$('#dashboard').classList.remove('open');
+    renderPast();
+    $('#pastPapers').classList.add('open');
+    setMenuActive('past');
+    window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
+  }
+
+  /* ===== مؤقت محاكاة ورقة الاختبار: 3 ساعات ===== */
+  const SIM_TOTAL=3*60*60;
+  let simLeft=SIM_TOTAL,simInt=null,simWarned={};
+  function simFmt(sec){sec=Math.max(0,sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+  function simPaint(){
+    const c=$('#simTimerClock');if(c)c.textContent=simFmt(simLeft);
+    const bar=$('#simTimer');
+    if(bar){bar.classList.toggle('danger',simLeft<=600);bar.classList.toggle('warn',simLeft>600&&simLeft<=1800);}
+    const st=$('#simTimerStart'),pa=$('#simTimerPause');
+    if(st)st.disabled=!!simInt||simLeft<=0;
+    if(pa)pa.disabled=!simInt;
+    if(st)st.textContent=simLeft<SIM_TOTAL&&simLeft>0&&!simInt?'▶ أكمل المؤقت':'▶ ابدأ المؤقت';
+  }
+  function simAlert(msg){
+    const m=$('#simTimerMsg');if(m){m.textContent=msg;m.classList.add('show');}
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+    try{tone(880,880,.25,'triangle',.2);tone(880,880,.25,'triangle',.2,.35);}catch(e){}
+  }
+  function simTick(){
+    simLeft--;simPaint();
+    if(simLeft===1800&&!simWarned[30]){simWarned[30]=1;simAlert('⚠ تنبيه: تبقّى 30 دقيقة على انتهاء زمن المحاكاة.');}
+    if(simLeft===600&&!simWarned[10]){simWarned[10]=1;simAlert('⚠ تنبيه: تبقّى 10 دقائق فقط. راجع إجاباتك.');}
+    if(simLeft<=0){simStop();simLeft=0;simPaint();simAlert('⏰ انتهى زمن المحاكاة (ثلاث ساعات). توقّف عن الكتابة وصحّح نفسك الآن.');}
+  }
+  function simStop(){if(simInt){clearInterval(simInt);simInt=null;}simPaint();}
+  function simResetTimer(){simStop();simLeft=SIM_TOTAL;simWarned={};const m=$('#simTimerMsg');if(m){m.textContent='';m.classList.remove('show');}simPaint();}
+  $('#simTimerStart').addEventListener('click',()=>{if(simInt||simLeft<=0)return;ensureAudio();simInt=setInterval(simTick,1000);simPaint();});
+  $('#simTimerPause').addEventListener('click',simStop);
+  $('#simTimerReset').addEventListener('click',simResetTimer);
+  simPaint();
+  $('#resetAllBtn').addEventListener('click',()=>{
+    if(!confirm('هل أنت متأكد؟ سيُمسح تقدمك كله (المحاكاة والمراجعة والتصحيح الذاتي) وتبدأ من الصفر. الأسئلة لن تُمس.'))return;
+    try{['g12-arabic-book','g12-arabic-review-v1'].forEach(k=>localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k=>k.startsWith('g12-arabic-past')).forEach(k=>localStorage.removeItem(k));}catch(e){}
+    state.revealed={};state.self={};state.choices={};
+    rstate.revealed={};rstate.self={};rstate.choices={};
+    simResetTimer();
+    save();rsave();renderDashboard();renderProgress();renderCards();
+    alert('تم مسح التقدم. بدأت من جديد والأسئلة كلها باقية كما هي.');
+  });
+  document.querySelectorAll('#mainMenu button').forEach(b=>b.addEventListener('click',()=>{
+    const m=b.dataset.menu;
+    if(m==='review')openReview('');
+    else if(m==='papers')openReview('papers');
+    else if(m==='dashboard')openDashboard();
+    else if(m==='past')openPast();
+    else{
+      dismissIntro(false);
+      if(reviewOpen||$('#dashboard').classList.contains('open')||$('#pastPapers').classList.contains('open'))closeReview();
+      setMenuActive('sim');
+      if(!opened)$('#openBtn').click();
+      window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
+    }
+  }));
+  setMenuActive('sim');
+  if(coverBtn)coverBtn.addEventListener('click',()=>openReview(''));
+  document.addEventListener('click',e=>{
+    const rsm=e.target.closest('[data-rself]');
+    if(rsm){
+      rstate.self[rsm.dataset.rself]=rsm.dataset.selfval;rsave();sPop();
+      rsm.closest('.selfBtns').querySelectorAll('button').forEach(b=>b.classList.remove('sel-correct','sel-partial','sel-wrong'));
+      rsm.classList.add('sel-'+rsm.dataset.selfval);
+      const card=rsm.closest('.rcard');if(card)card.classList.add('done');
+      renderProgress();renderPaperHead();return;
+    }
+    const pj=e.target.closest('[data-paper-jump]');
+    if(pj){
+      const id=pj.dataset.paperJump;
+      const it=items.find(x=>x.id===id);if(!it)return;
+      $('#rExam').value=String(it.exam);
+      $('#rBranch').value='';refreshFilterOptions();
+      $('#rType').value='';$('#rTopic').value='';$('#rKind').value='';$('#rSearch').value='';
+      applyFilters();
+      const idx=filtered.findIndex(x=>x.id===id);
+      rpage=Math.max(0,Math.floor(idx/PAGE));renderCards();
+      const card=document.querySelector('[data-rid-card="'+id+'"]');
+      if(card){card.classList.add('highlight');card.scrollIntoView({block:'center',behavior:REDUCED?'auto':'smooth'});}
+      sPop();return;
+    }
+    const nx=e.target.closest('[data-next-exam]');
+    if(nx&&!nx.disabled){$('#rExam').value=nx.dataset.nextExam;$('#rBranch').value='';refreshFilterOptions();$('#rType').value='';$('#rTopic').value='';$('#rKind').value='';$('#rSearch').value='';rpage=0;applyFilters();window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});sPop();return;}
+    if(e.target.closest('[data-open-review]')){openReview('');return;}
+    if(e.target.closest('[data-rback]')){closeReview();return;}
+    const ropt=e.target.closest('.ropt');
+    if(ropt&&!ropt.disabled){
+      const card=ropt.closest('.rcard'),id=card.dataset.ridCard;
+      const it=items.find(x=>x.id===id);if(!it)return;
+      const idx=+ropt.dataset.ridx, sub=ropt.dataset.rsubkey;
+      const fb=card.querySelector('[data-rfb]');
+      if(sub){
+        if(!rstate.choices[id]||typeof rstate.choices[id]!=='object')rstate.choices[id]={};
+        rstate.choices[id][sub]=idx;rsave();
+        const okSub=idx===it.answerIndex[sub];
+        ropt.closest('.ropts').querySelectorAll('.ropt').forEach((o,i)=>{o.disabled=true;
+          if(i===it.answerIndex[sub])o.classList.add('correct');
+          else if(i===idx)o.classList.add('wrong');});
+        if(okSub)sCoin();else sWrong();
+        if(objAnswered(it)){
+          const okAll=objRight(it);
+          fb.textContent=okAll?'✓ أحسنت، كل الفروع صحيحة':'اكتملت الفروع — الصحيحة في كل فرع مظللة بالأخضر';
+          fb.className='rfeedback '+(okAll?'ok':'bad');
+          const btn=card.querySelector('[data-rflip]');btn.disabled=false;btn.textContent='👁 اعرض الإجابة (اختياري)';
+        }else{
+          fb.textContent=okSub?'✓ فرع صحيح — أكمل بقية الفروع':'✗ ليست الصحيحة في هذا الفرع — الصحيحة مظللة بالأخضر، أكمل بقية الفروع';
+          fb.className='rfeedback '+(okSub?'ok':'bad');
+        }
+        renderProgress();return;
+      }
+      rstate.choices[id]=idx;rsave();
+      card.querySelectorAll('.ropt').forEach((o,i)=>{o.disabled=true;
+        if(i===it.answerIndex)o.classList.add('correct');
+        else if(i===idx)o.classList.add('wrong');});
+      const ok=idx===it.answerIndex;
+      fb.textContent=ok?'✓ أحسنت، إجابة صحيحة':'✗ ليست الصحيحة — الصحيحة مظللة بالأخضر';
+      fb.className='rfeedback '+(ok?'ok':'bad');
+      if(ok)sCoin();else sWrong();
+      const btn=card.querySelector('[data-rflip]');btn.disabled=false;btn.textContent='👁 اعرض الإجابة (اختياري)';
+      renderProgress();return;
+    }
+    const flip=e.target.closest('[data-rflip]');
+    if(flip&&!flip.disabled){
+      const card=flip.closest('.rcard'),id=card.dataset.ridCard;
+      whoosh();setTimeout(sPop,340);
+      card.classList.add('flipped','done');
+      card.querySelector('.face.back').setAttribute('aria-hidden','false');
+      card.querySelector('.face.front').setAttribute('aria-hidden','true');
+      rstate.revealed[id]=1;rsave();renderProgress();return;
+    }
+    const un=e.target.closest('[data-runflip]');
+    if(un){
+      const card=un.closest('.rcard');whoosh();
+      card.classList.remove('flipped');
+      card.querySelector('.face.back').setAttribute('aria-hidden','true');
+      card.querySelector('.face.front').setAttribute('aria-hidden','false');
+      return;
+    }
+  });
+  $('#rExam').addEventListener('change',()=>{refreshFilterOptions();applyFilters();});
+  $('#rBranch').addEventListener('change',()=>{refreshFilterOptions();applyFilters();});
+  $('#rType').addEventListener('change',applyFilters);
+  $('#rTopic').addEventListener('change',applyFilters);
+  $('#rKind').addEventListener('change',applyFilters);
+  let searchTimer=null;
+  $('#rSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(applyFilters,180);});
+  $('#rClear').addEventListener('click',()=>{
+    $('#rExam').value='';$('#rBranch').value='';refreshFilterOptions();
+    $('#rType').value='';$('#rTopic').value='';$('#rKind').value='';$('#rSearch').value='';
+    sPop();applyFilters();
+  });
+  $('#rPrev').addEventListener('click',()=>{if(rpage>0){rpage--;whoosh();renderCards();$('#rCards').scrollIntoView({behavior:REDUCED?'auto':'smooth'});}});
+  $('#rNext').addEventListener('click',()=>{rpage++;whoosh();renderCards();$('#rCards').scrollIntoView({behavior:REDUCED?'auto':'smooth'});});
+  $('#rReset').addEventListener('click',()=>{
+    rstate={revealed:{},choices:{},self:{}};rsave();sPop();
+    renderProgress();renderCards();
+  });
+  renderProgress();renderCards();
+})();
+</script>
+
+
+<!-- عدّاد إجمالي بلا أي بيانات شخصية: زيارات وبدء وإنهاء اختبار فقط -->
+<script>
+(function(){
+ var API="https://grade12-exams-counter.remosh137.workers.dev";
+ function show(c){if(!c)return;var v=document.getElementById("vcVisit"),s=document.getElementById("vcStart"),f=document.getElementById("vcFinish");if(v)v.textContent=c.visit;if(s)s.textContent=c.start;if(f)f.textContent=c.finish;}
+ function hit(ev){try{if(sessionStorage.getItem("vc_"+ev))return;sessionStorage.setItem("vc_"+ev,"1");}catch(e){}
+  fetch(API+"/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:ev}),keepalive:true}).then(function(r){return r.json();}).then(show).catch(function(){});}
+ fetch(API+"/counts").then(function(r){return r.json();}).then(show).catch(function(){});
+ hit("visit");
+ document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#simTimerStart"))hit("start");},true);
+ var done=false;
+ var obs=new MutationObserver(function(){if(done)return;var rb=document.getElementById("resultBox");var msg=document.getElementById("simTimerMsg");
+  if((rb&&rb.offsetParent!==null)||(msg&&/انتهى|انتهت/.test(msg.textContent||"")&&msg.classList.contains("show"))){done=true;hit("finish");}});
+ obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+})();
+</script>
+<script>
+/* NumberFlow محلي: أرقام العداد تتدحرج بانسيابية */
+(function(){
+ function flow(el,val){if(!el)return;var s=String(val);if(el.dataset.v===s)return;el.dataset.v=s;
+  el.innerHTML='<span class="nf">'+s.split('').map(function(ch){
+   if(!/\d/.test(ch))return '<span>'+ch+'</span>';
+   var col='';for(var d=0;d<=9;d++)col+='<span>'+d+'</span>';
+   return '<span class="col" data-d="'+ch+'">'+col+'</span>'}).join('')+'</span>';
+  requestAnimationFrame(function(){el.querySelectorAll('.col').forEach(function(c){c.style.transform='translateY(-'+c.dataset.d+'em)'})});}
+ ['vcVisit','vcStart','vcFinish'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+  new MutationObserver(function(){var t=el.textContent.trim();if(/^\d+$/.test(t)&&!el.querySelector('.nf'))flow(el,t)}).observe(el,{childList:true,characterData:true,subtree:true});});
+})();
+</script>
+</body>
+</html>
