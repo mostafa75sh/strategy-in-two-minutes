@@ -288,6 +288,10 @@ css.textContent=
 ".srcLine{color:#43586b!important}"+
 "#jarrabBottomNav button.on{background:linear-gradient(120deg,#1d6fb8,#177a63)!important;color:#fff!important}"+
 "#jarrabBottomNav button.on .ni{color:#fff!important}"+
+".rcount,.rcount small,.rcount b{color:#fff!important}"+
+"#backBtn{background:linear-gradient(135deg,#16324f,#1d6fb8)!important;color:#fff!important}"+
+".bm-beam-btn,.bm-beam-btn small{color:#fff!important}"+
+".gold{color:#9a5b00!important}#cover .gold{color:#ffd166!important}"+
 "button:disabled{color:#526b7d!important;opacity:.75}"+
 ".bigbtn small,.btn small,.cover small,.chip small,.count small{color:#fff!important}"+
 "";
