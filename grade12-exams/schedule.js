@@ -54,7 +54,7 @@ window.addEventListener("beforeunload",collect);
 window.addEventListener("pagehide",collect);
 setInterval(collect,3000);
 
-var restored=false;
+var restored=false,scrollRestored=false,userNavigated=false;
 function restore(){
  if(restored)return;restored=true;
  document.querySelectorAll("textarea,input,select,[contenteditable=true]").forEach(function(el,i){
@@ -67,7 +67,8 @@ function restore(){
   if(state.opts[(q||"").trim().slice(0,120)]===b.textContent.trim().slice(0,200))b.classList.add("jarrab-picked");
  });
  try{if(state.remain!=null&&typeof remain==="number"){remain=state.remain;if(typeof drawTimer==="function")drawTimer()}}catch(e){}
- if(state.scroll>0)setTimeout(function(){window.scrollTo(0,state.scroll)},350);
+ if(state.scroll>0&&!scrollRestored&&!userNavigated){scrollRestored=true;
+  setTimeout(function(){if(!userNavigated)window.scrollTo(0,state.scroll)},350);}
 }
 /* الصفحة تُبنى على مراحل: جرّب الاستعادة كلما ظهر محتوى، أول 15 ثانية */
 var tries=0,iv=setInterval(function(){tries++;restore();restored=false;
@@ -117,6 +118,7 @@ css.textContent=
 ".jarrab-close{position:sticky;top:0;float:left;margin-bottom:4px;background:#0a2a5e;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}"+
 "#jarrabDua{position:fixed;inset-inline:16px;top:18vh;z-index:99993;background:linear-gradient(135deg,#fff8e1,#e3f2fd);border:3px solid #f5b301;border-radius:24px;padding:22px 18px;text-align:center;font:900 21px/1.9 system-ui,Tahoma,sans-serif;color:#0a2a5e;box-shadow:0 20px 50px rgba(10,42,94,.35);display:none;direction:rtl}"+
 ".jarrab-picked{outline:3px solid #f5b301!important;outline-offset:2px}"+
+"section[id^='view-'],#review,#dashboard,#pastPapers{min-height:calc(100dvh - 16px)}"+
 ".jarrab-confetti{position:fixed;z-index:99992;font-size:26px;pointer-events:none;animation:jarrabFall 1.4s ease-in forwards}"+
 "@keyframes jarrabFall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}"+
 "";
@@ -181,4 +183,50 @@ applyHidden();setTimeout(applyHidden,1200);
 if(slug!=="home"){try{if(!sessionStorage.getItem("jarrab-dua-"+slug)){sessionStorage.setItem("jarrab-dua-"+slug,"1");setTimeout(function(){showDua(DUA_OPEN)},900)}}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,a");if(!b)return;var t=(b.textContent||"").trim();
  if(/ابدأ|بدء الاختبار|المحاكاة|ادخل المادة/.test(t)&&!/اعرض/.test(t))showDua(DUA_OPEN);},true);
+
+/* ---------- كل زر/رقم يودّي لموضعه بالضبط لا لأعلى الشاشة ----------
+   صفحات المواد كانت بعد فتح القسم تعمل scrollTo(top:0) فتظهر الغلاف
+   والمواصفات فوق والقسم المطلوب تحت. هنا بعد ما يشتغل معالج الزر
+   الأصلي (يفتح القسم ويفلتره) نمرّر لبداية القسم نفسه. */
+function navTarget(b){
+ var oc=b.getAttribute("onclick")||"",m;
+ if((m=oc.match(/goView\(\s*'([^']+)'/)))return "view-"+m[1];
+ if((m=oc.match(/show\(\s*'([^']+)'/)))return "view-"+m[1];
+ if(/goReview\(/.test(oc))return "view-review";
+ if(/goExam\(/.test(oc))return "view-paper";
+ if(/openReview\(|goArabicBranch\(/.test(oc))return "review";
+ if(/openDashboard\(/.test(oc))return "dashboard";
+ if(/openPast\(/.test(oc))return "pastPapers";
+ if(b.dataset&&b.dataset.view)return "view-"+b.dataset.view;
+ if(b.dataset&&b.dataset.menu){
+  return {review:"review",papers:"review",dashboard:"dashboard",
+          past:"pastPapers",sim:"book"}[b.dataset.menu]||null;}
+ if(b.hasAttribute&&b.hasAttribute("data-open-review"))return "review";
+ if(b.hasAttribute&&b.hasAttribute("data-next-exam"))return "review";
+ if(b.id==="rPrev"||b.id==="rNext")
+  return document.getElementById("view-review")?"view-review":"review";
+ if(b.id==="bookPrev"||b.id==="bookNext")return "view-book";
+ if(b.id==="prevBtn"||b.id==="nextBtn"||b.id==="openBtn")return "book";
+ if(b.id==="openReviewBtn")return "review";
+ return null;
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("button,a");
+ if(!b||b.closest("#jarrabModal")||b.closest("#jarrabBar"))return;
+ var id=navTarget(b);if(!id)return;
+ userNavigated=true;
+ var oc=b.getAttribute("onclick")||"",bm=oc.match(/goArabicBranch\(\s*'([^']+)'/);
+ if(bm)setTimeout(function(){var s=document.getElementById("rBranch");
+  if(s&&s.value!==bm[1]){s.value=bm[1];
+   s.dispatchEvent(new Event("change",{bubbles:true}));}},150);
+ var done=false;
+ [90,550,1200].forEach(function(ms){setTimeout(function(){
+  if(done&&ms>550)return;
+  var el=document.getElementById(id);
+  if(!el||el.hidden||getComputedStyle(el).display==="none")return;
+  done=true;
+  var y=el.getBoundingClientRect().top+(window.scrollY||0)-8;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+ },ms);});
+});
 })();
