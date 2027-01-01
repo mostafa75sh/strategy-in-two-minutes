@@ -88,7 +88,8 @@ function applyHidden(){
 /* ---------- الواجهة ---------- */
 var css=document.createElement("style");
 css.textContent=
-"#jarrabBtn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:99990;background:linear-gradient(135deg,#1456d9,#0e9f6e);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:900 16px system-ui,Tahoma,sans-serif;box-shadow:0 10px 28px rgba(10,42,94,.35);cursor:pointer}"+
+"#jarrabBar{display:flex;justify-content:flex-start;align-items:center;padding:6px 10px;margin:0;background:transparent;direction:rtl}"+
+"#jarrabBtn{position:static;background:linear-gradient(135deg,#1456d9,#0e9f6e);color:#fff;border:0;border-radius:999px;padding:6px 13px;font:900 13px system-ui,Tahoma,sans-serif;box-shadow:0 4px 12px rgba(10,42,94,.25);cursor:pointer}"+
 "#jarrabBtn:active{transform:scale(.96)}"+
 "#jarrabModal{position:fixed;inset:0;z-index:99991;background:rgba(10,42,94,.45);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}"+
 "#jarrabModal.open{display:flex}"+
@@ -117,7 +118,7 @@ css.textContent=
 ".jarrab-picked{outline:3px solid #f5b301!important;outline-offset:2px}"+
 ".jarrab-confetti{position:fixed;z-index:99992;font-size:26px;pointer-events:none;animation:jarrabFall 1.4s ease-in forwards}"+
 "@keyframes jarrabFall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}"+
-"body{padding-bottom:76px}";
+"";
 document.head.appendChild(css);
 
 var btn=document.createElement("button");btn.id="jarrabBtn";btn.textContent="📅 جدول الدبلوم";
@@ -171,6 +172,6 @@ function celebrate(){
 }
 btn.onclick=function(){render();modal.classList.add("open")};
 modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
-document.body.appendChild(btn);document.body.appendChild(modal);
+var bar=document.createElement("div");bar.id="jarrabBar";bar.appendChild(btn);document.body.insertBefore(bar,document.body.firstChild);document.body.appendChild(modal);
 applyHidden();setTimeout(applyHidden,1200);
 })();
