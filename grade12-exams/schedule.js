@@ -1014,8 +1014,8 @@ setInterval(refreshBar,700);
 document.addEventListener("click",function(e){
  if(overlay)return;
  var t=e.target;
- var trigger=t.closest&&t.closest("#jarrabExamStart,#paperList .paperBtn,#openBtn,"+
-  '[data-menu="sim"],[data-menu="papers"],#menu [data-view="paper"]');
+ var trigger=t.closest&&t.closest("#jarrabExamStart,#paperList .paperBtn,#openBtn,.jarrabArExamBtn,"+
+  '[data-menu="sim"],#menu [data-view="paper"]');
  if(trigger){setTimeout(enter,500);setTimeout(enter,1200);return;}
  var interactive=t.closest&&t.closest("button,input,textarea,select,a,label,.opt,.revealBtn");
  if(!interactive&&t.closest&&t.closest(".examHead,.paperhead,#book .page,#paperArea"))enter();
@@ -1145,4 +1145,254 @@ st.textContent=
 "#intro{padding-top:16px!important}"+
 "#jarrabFocus #simTimer{position:sticky!important;top:60px!important}";
 document.head.appendChild(st);
+})();
+
+/* ---------- العربية موحدة مع باقي المواد (مصطفى) ----------
+   كانت العربية مختلفة: «أوراق المحاكاة» تفتح مراجعة مخلوطة مفردة
+   مفردة (PAGE=1) فلا تُجلب الورقة كما في الاختبار ولا يظهر عدد
+   الاختبارات. الآن كباقي المواد بالضبط: قائمة اختبارات واضحة
+   (اختبار 1..40 من بيانات الصفحة نفسها)، وكل اختبار ورقة كاملة
+   واحدة متصلة 36 مفردة/70 درجة بأقسام الفروع وأوزانها
+   (مطالعة 13 · أدب 20 · نحو وصرف 25 · بلاغة 12) وترويسة الورقة
+   ومؤقّتها وتركيزها ملء الشاشة، مع بقاء الكتاب التفاعلي والمراجعة
+   والاختبارات السابقة ولوحة التقدم كما هي. البطاقات نفسها تُجمّع
+   من عرض المفردة الواحدة فتبقى خياراتها وتصحيحها وكتابتها وحفظها. */
+(function(){
+"use strict";
+if(window.__jarrabArabicExams)return;
+var review=document.getElementById("review"),sel=document.getElementById("rExam"),
+    cardsBox=document.getElementById("rCards"),headBox=document.getElementById("rPaperHead");
+if(!review||!sel||!cardsBox||!headBox||!document.querySelector('[data-menu="papers"]'))return;
+window.__jarrabArabicExams=1;
+var nums=[].slice.call(sel.options).map(function(o){return o.value})
+  .filter(function(v){return /^\d+$/.test(v)}).map(Number).sort(function(a,b){return a-b});
+if(!nums.length)return;
+var COUNT=nums.length,builtFor="",building=false;
+var st=document.createElement("style");st.id="jarrabArabicExamsCss";
+st.textContent=
+"#jarrabArExams{order:2;background:#fff;border:2.5px solid #16324f;border-radius:14px;padding:14px;margin:14px 0;box-shadow:0 14px 32px rgba(22,50,79,.14)}"+
+"#jarrabArExams h3{margin:0 0 6px;font-size:21px;color:#16324f}"+
+"#jarrabArExams p{margin:0 0 12px;font-weight:800;color:#33536e;line-height:1.9}"+
+"#jarrabArGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}"+
+"#jarrabArChange{display:none;width:100%;min-height:48px;border:0;border-radius:12px;background:#16324f;color:#fff;font:900 16px system-ui,Tahoma,sans-serif;cursor:pointer;margin-top:8px}"+
+"#review.jarrabArExamMode:not(.jarrabArListMode) #jarrabArExams p{display:none}"+
+"#review.jarrabArExamMode:not(.jarrabArListMode) #jarrabArGrid{display:none}"+
+"#review.jarrabArExamMode:not(.jarrabArListMode) #jarrabArExams.showGrid #jarrabArGrid{display:grid;margin-top:10px}"+
+"#review.jarrabArExamMode:not(.jarrabArListMode) #jarrabArChange{display:block}"+
+".jarrabArExamBtn{border:2px solid #177a63;border-radius:14px;background:linear-gradient(135deg,#ecfdf5,#e0f2fe);color:#0b3b4f;font:900 17px/1.6 system-ui,Tahoma,sans-serif;padding:12px 8px;cursor:pointer;min-height:64px}"+
+".jarrabArExamBtn small{display:block;font-size:12.5px;font-weight:800;color:#33536e}"+
+".jarrabArExamBtn.on{background:linear-gradient(120deg,#1d6fb8,#177a63);color:#fff;border-color:#0b4f6e}"+
+".jarrabArExamBtn.on small{color:#e8f6ff}"+
+"#review.jarrabArExamMode>details{display:none!important}"+
+"#review.jarrabArExamMode #rCards,#review.jarrabArExamMode .rpager{display:none!important}"+
+"#review.jarrabArListMode #rPaperHead{display:none!important}"+
+"#jarrabArSheet{order:4;background:#fff;border:2.5px solid #16324f;border-radius:8px;padding:6px 14px 18px;margin-top:14px;box-shadow:0 18px 40px rgba(22,50,79,.18);color:#10283f}"+
+"#jarrabArSheet .jarrabArSec{background:#16324f;color:#fff;font-weight:900;font-size:18px;border-radius:8px;padding:10px 14px;margin:22px 0 6px;line-height:1.7}"+
+"#jarrabArSheet .jarrabArSec small{display:block;font-size:13.5px;font-weight:800;color:#cfe6ff}"+
+"#jarrabArSheet table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-weight:800}"+
+"#jarrabArSheet th,#jarrabArSheet td{border:1.5px solid #16324f;padding:7px 10px;text-align:right}"+
+"#jarrabArSheet td:last-child,#jarrabArSheet th:last-child{text-align:center;width:90px}"+
+"#jarrabArSheet .jarrabArName{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-weight:800}"+
+"#jarrabArSheet .jarrabArName span{border-bottom:1.5px dotted #16324f;flex:1;min-width:150px;padding-bottom:4px}"+
+"#jarrabArSheet .rcard{margin:0!important;border-bottom:1.5px solid #c9d8e4;padding:14px 2px}"+
+"#jarrabArSheet .examEnd{text-align:center;font-weight:900;font-size:19px;border-top:3px double #16324f;padding:16px 0 6px;margin-top:18px}"+
+"#jarrabArSheet .examNote{text-align:center;color:#43586b;font-size:12.5px;font-weight:700;margin:8px 0}"+
+"#jarrabArSheet .jarrabArNext{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(120deg,#1d6fb8,#177a63);color:#fff;font:900 17px system-ui,Tahoma,sans-serif;cursor:pointer;margin-top:12px}"+
+"#jarrabArSheet .jarrabArNext:disabled{background:#94a3b8;cursor:default}";
+document.head.appendChild(st);
+
+var papersBtn=document.querySelector('[data-menu="papers"]');
+papersBtn.textContent="📝 محاكاة ورقة الاختبار ("+COUNT+" اختباراً)";
+var simBtn=document.querySelector('[data-menu="sim"]');
+if(simBtn)simBtn.textContent="📖 الكتاب التفاعلي — محاكاة 1";
+var startBtn=document.getElementById("jarrabExamStart");
+if(startBtn)startBtn.innerHTML="📝 محاكاة ورقة الاختبار الحقيقية — ابدأ الآن"+
+ "<small>اللغة العربية · "+COUNT+" اختباراً كاملاً · كل اختبار 36 مفردة · 70 درجة · مؤقّت 3 ساعات</small>";
+
+var panel=document.createElement("div");panel.id="jarrabArExams";panel.style.display="none";
+panel.innerHTML="<h3>📝 اختر اختبارك — "+COUNT+" اختباراً كاملاً</h3>"+
+ '<button type="button" id="jarrabArChange">🔄 تغيير الاختبار — عرض القائمة كلها</button>'+
+ "<p>كل اختبار ورقة واحدة كاملة كما في الاختبار الحقيقي: 36 مفردة · 70 درجة · ثلاث ساعات بالمؤقّت · "+
+ "مطالعة 13 + أدب ونصوص 20 + نحو وصرف 25 + بلاغة 12. اضغط رقم الاختبار فتفتح ورقته كاملة.</p>"+
+ '<div id="jarrabArGrid">'+nums.map(function(n){
+  return '<button type="button" class="jarrabArExamBtn" data-ar-exam="'+n+'">📝 اختبار '+n+
+   "<small>36 مفردة · 70 درجة · 3 ساعات</small></button>"}).join("")+"</div>";
+headBox.parentNode.insertBefore(panel,headBox);
+var sheet=document.createElement("div");sheet.id="jarrabArSheet";sheet.style.display="none";
+headBox.parentNode.insertBefore(sheet,headBox.nextSibling);
+
+var h2=review.querySelector("h2"),sub=review.querySelector(".rsub");
+var origH2=h2?h2.textContent:"",origSub=sub?sub.innerHTML:"";
+function mode(){
+ if(!review.classList.contains("open"))return "";
+ if(sel.value==="papers")return "list";
+ if(/^\d+$/.test(sel.value))return "exam";
+ return "";
+}
+function clearFilters(){
+ ["rBranch","rType","rTopic","rKind"].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.value="";});
+ var q=document.getElementById("rSearch");if(q)q.value="";
+}
+function examItems(n){
+ try{return (BANK.items||[]).filter(function(i){return String(i.exam)===String(n)})}
+ catch(e){return []}
+}
+function buildSheet(n){
+ if(building||builtFor===String(n))return;
+ var items=examItems(n);
+ if(items.length!==36)return;
+ /* تأكد أن عرض المفردة الواحدة على هذا الاختبار وحده بلا فلاتر */
+ var rc=document.getElementById("rResultCount");
+ if(!rc||rc.textContent.indexOf("36")<0){
+  clearFilters();sel.value=String(n);
+  sel.dispatchEvent(new Event("change",{bubbles:true}));
+ }
+ building=true;
+ var frag=document.createDocumentFragment();
+ var marks={"المطالعة":0,"الأدب والنصوص":0,"النحو والصرف":0,"البلاغة":0};
+ items.forEach(function(it){
+  var k=it.branch.indexOf("الأدب")===0?"الأدب والنصوص":it.branch;
+  if(k in marks)marks[k]+=it.marks;
+ });
+ var top=document.createElement("div");
+ top.innerHTML='<div class="jarrabArName"><span>اسم الطالب: </span><span>الشعبة: </span></div>'+
+  '<table><tr><th>توزيع الدرجات حسب الفروع</th><th>الدرجة</th></tr>'+
+  Object.keys(marks).map(function(k){
+   return "<tr><td>"+k+"</td><td>"+marks[k]+"</td></tr>"}).join("")+
+  "<tr><td><b>المجموع</b></td><td><b>70</b></td></tr></table>";
+ frag.appendChild(top);
+ var ORD=["أولاً","ثانياً","ثالثاً","رابعاً","خامساً"],secIdx=-1,lastBranch=null,seenText={};
+ var prevBtn=document.getElementById("rPrev"),nextBtn=document.getElementById("rNext");
+ var oldScroll=cardsBox.scrollIntoView;
+ cardsBox.scrollIntoView=function(){};
+ var oldSound=null;
+ try{oldSound=soundOn;soundOn=false;}catch(e){}
+ try{
+  for(var i=0;i<items.length;i++){
+   var card=cardsBox.querySelector(".rcard");
+   if(!card)break;
+   var it=items[i];
+   if(it.branch!==lastBranch){
+    lastBranch=it.branch;secIdx++;
+    var sec=document.createElement("div");sec.className="jarrabArSec";
+    var branchMarks=items.filter(function(x){return x.branch===it.branch})
+      .reduce(function(a,x){return a+x.marks},0);
+    sec.innerHTML=(ORD[secIdx]||"")+" : "+it.branch+" ("+branchMarks+" درجة)"+
+     "<small>"+(it.textId?"اقرأ النص الآتي ثم أجب عن المفردات التي تليه. ":"")+
+     "أجب عن جميع مفردات هذا الفرع، ودرجة كل مفردة بجانبها.</small>";
+    frag.appendChild(sec);
+   }
+   var clone=card.cloneNode(true);
+   clone.classList.remove("highlight");
+   var badge=clone.querySelector(".examBadge");if(badge)badge.remove();
+   var qnum=clone.querySelector(".qnum");
+   if(qnum)qnum.textContent="المفردة "+(i+1)+" من 36";
+   var textKey=it.textId||it.context||"";
+   if(textKey&&seenText[textKey]){
+    var dup=clone.querySelector(".rtext,.rcontext");if(dup)dup.remove();
+   }else if(textKey)seenText[textKey]=1;
+   frag.appendChild(clone);
+   if(i<items.length-1&&nextBtn&&!nextBtn.disabled)nextBtn.click();
+  }
+  for(var j=0;j<items.length-1;j++){
+   if(prevBtn&&!prevBtn.disabled)prevBtn.click();else break;
+  }
+ }finally{
+  cardsBox.scrollIntoView=oldScroll;
+  try{if(oldSound!==null)soundOn=oldSound;}catch(e){}
+ }
+ var end=document.createElement("div");end.className="examEnd";
+ end.innerHTML="انتهت الأسئلة — مجموع الدرجات: 70 درجة"+
+  '<div class="examNote">محاكاة تدريبية بمواصفات الورقة وأوزانها وعدد مفرداتها — ليست ورقة رسمية صادرة عن الوزارة.</div>';
+ frag.appendChild(end);
+ if(n<COUNT){
+  var nb=document.createElement("button");nb.type="button";nb.className="jarrabArNext";
+  nb.textContent="الاختبار التالي: اختبار "+(n+1);
+  nb.onclick=function(){
+   var seq=headBox.querySelector("[data-next-exam]");
+   if(seq&&!seq.disabled){seq.click();setTimeout(sync,80);}
+  };
+  frag.appendChild(nb);
+ }
+ sheet.innerHTML="";sheet.appendChild(frag);
+ builtFor=String(n);building=false;
+ assignWriteIds(n);
+}
+function assignWriteIds(n){
+ var fields={};
+ try{fields=(JSON.parse(localStorage.getItem("jarrab-state-arabic")||"{}").fields)||{}}catch(e){}
+ sheet.querySelectorAll(".rcard").forEach(function(card){
+  var rid=card.getAttribute("data-rid-card")||"";
+  card.querySelectorAll("textarea").forEach(function(ta){
+   if(!ta.id)ta.id="jarrabArWrite-"+n+"-"+rid;
+   if(!ta.value&&fields[ta.id])ta.value=fields[ta.id];
+  });
+ });
+ var seq=headBox.querySelector("[data-next-exam]");
+ var nb=sheet.querySelector(".jarrabArNext");
+ if(nb&&seq){
+  nb.disabled=!!seq.disabled;
+  nb.textContent=seq.disabled?
+   "أكمل مفردات هذا الاختبار كلها ليُفتح الاختبار التالي":
+   "✅ أنهيت هذا الاختبار — انتقل للاختبار التالي";
+ }
+}
+function sync(){
+ var m=mode();
+ panel.style.display=m?"block":"none";
+ review.classList.toggle("jarrabArExamMode",!!m);
+ review.classList.toggle("jarrabArListMode",m==="list");
+ if(!m){
+  sheet.style.display="none";
+  if(h2)h2.textContent=origH2;
+  if(sub)sub.innerHTML=origSub;
+  return;
+ }
+ if(h2)h2.textContent="📝 محاكاة ورقة الاختبار — اللغة العربية ("+COUNT+" اختباراً)";
+ if(sub)sub.textContent=m==="list"?
+  "اختر اختباراً من القائمة فتفتح ورقته كاملة كما في الاختبار الحقيقي: 36 مفردة · 70 درجة · ثلاث ساعات بالمؤقّت.":
+  "أنت في اختبار "+sel.value+" من "+COUNT+" — ورقة كاملة واحدة: 36 مفردة · 70 درجة · ثلاث ساعات بالمؤقّت. اختر اختباراً آخر من القائمة في أي وقت.";
+ panel.querySelectorAll(".jarrabArExamBtn").forEach(function(b){
+  b.classList.toggle("on",m==="exam"&&b.getAttribute("data-ar-exam")===sel.value);
+ });
+ if(m==="list"){sheet.style.display="none";return;}
+ buildSheet(+sel.value);
+ sheet.style.display="block";
+ assignWriteIds(+sel.value);
+}
+function openExam(n){
+ clearFilters();sel.value=String(n);
+ sel.dispatchEvent(new Event("change",{bubbles:true}));
+ builtFor="";sync();
+ setTimeout(function(){
+  var target=headBox.getBoundingClientRect().top+(window.scrollY||0)-8;
+  window.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+ },60);
+}
+panel.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest("#jarrabArChange")){
+  panel.classList.toggle("showGrid");return;}
+ var b=e.target.closest&&e.target.closest(".jarrabArExamBtn");
+ if(b){panel.classList.remove("showGrid");openExam(+b.getAttribute("data-ar-exam"));}
+});
+if(startBtn)startBtn.onclick=function(){
+ papersBtn.click();
+ setTimeout(function(){openExam(nums[0])},80);
+};
+/* أرقام المفردات في ترويسة الورقة تودي لمفردتها داخل الورقة الكاملة */
+document.addEventListener("click",function(e){
+ if(mode()!=="exam")return;
+ var pj=e.target.closest&&e.target.closest("[data-paper-jump]");
+ if(!pj)return;
+ e.preventDefault();e.stopPropagation();
+ var card=sheet.querySelector('[data-rid-card="'+pj.getAttribute("data-paper-jump")+'"]');
+ if(card)card.scrollIntoView({block:"center",behavior:"smooth"});
+},true);
+sel.addEventListener("change",function(){builtFor="";setTimeout(sync,60)});
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest('[data-menu="papers"],[data-menu="review"],[data-next-exam]'))
+  setTimeout(sync,120);
+});
+sync();setInterval(sync,700);
 })();
