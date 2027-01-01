@@ -164,6 +164,59 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
   <nav class="grid" id="grid" aria-label="مواد الصف الثاني عشر"></nav>
 
   <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 زيارات المنصة: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · 🏁 أنهوا اختباراً: <span id="hcFinish">…</span><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
+<div id="reportBox" dir="rtl" style="margin:14px auto 4px;max-width:560px;text-align:center">
+ <div style="font-weight:900;color:#0a2a5e;font-size:17px;margin-bottom:8px">📊 تقرير المنصة الشامل</div>
+ <button id="btnReportPdf" style="background:#0e9f6e;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;font-size:15px;margin:4px;cursor:pointer">⬇ تنزيل التقرير PDF</button>
+ <button id="btnReportImg" style="background:#1456d9;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;font-size:15px;margin:4px;cursor:pointer">🖼 تنزيل صورة للحالات</button>
+ <div id="reportMsg" style="font-size:13px;color:#33415c;margin-top:6px"></div>
+</div>
+<script>
+(function(){
+ var API="https://grade12-exams-counter.remosh137.workers.dev";
+ var NAMES={"math-basic":"الرياضيات الأساسية","math-advanced":"الرياضيات المتقدمة","arabic":"اللغة العربية","english":"اللغة الإنجليزية","history":"التاريخ — العالم من حولي","biology":"الأحياء","social-studies":"الدراسات الاجتماعية — هذا وطني","physics":"الفيزياء","environmental-science":"العلوم البيئية","chemistry":"الكيمياء","islamic":"التربية الإسلامية","geography":"الجغرافيا والتقنيات الحديثة"};
+ var ORDER=Object.keys(NAMES);
+ function msg(t){document.getElementById("reportMsg").textContent=t;}
+ function getCounts(){return fetch(API+"/counts").then(function(r){return r.json();});}
+ function rows(c){return ORDER.map(function(s){var x=(c.subjects&&c.subjects[s])||{};return [NAMES[s],x.visit||0,x.start||0,x.finish||0,x.correct||0,x.review||0];});}
+ function today(){return new Date().toLocaleDateString("ar-EG");}
+ document.getElementById("btnReportPdf").addEventListener("click",function(){
+  msg("جارٍ تجهيز التقرير…");
+  getCounts().then(function(c){
+   var tr=rows(c).map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>"+r[4]+"</td><td>"+r[5]+"</td></tr>";}).join("");
+   var w=window.open("","_blank");
+   w.document.write("<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8><title>تقرير منصة اختبارات الصف الثاني عشر</title><style>body{font-family:Tahoma,Arial;text-align:center;color:#0a2a5e}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cfe2fb;padding:8px}th{background:#1456d9;color:#fff}.big{font-size:20px;font-weight:900}</style></head><body>"
+   +"<div class=big>محاكاة اختبارات الصف الثاني عشر — تقرير المنصة الشامل</div>"
+   +"<div>مدرسة حمزة بن عبد المطلب للبنين (5 - 12) · إعداد وتصميم: الأستاذ مصطفى شعبان · "+today()+"</div>"
+   +"<p>إجمالي زيارات المنصة: <b>"+(c.visit||0)+"</b> · بدأوا اختباراً: <b>"+(c.start||0)+"</b> · أنهوا اختباراً: <b>"+(c.finish||0)+"</b> · سجّلوا إجابة صحيحة: <b>"+(c.correct||0)+"</b> · راجعوا الإجابة: <b>"+(c.review||0)+"</b></p>"
+   +"<table><tr><th>المادة</th><th>زيارات</th><th>بدأوا</th><th>أنهوا</th><th>حلّوا صح</th><th>راجعوا</th></tr>"+tr+"</table>"
+   +"<p>أعداد إجمالية فقط — بلا أي بيانات شخصية. عدّ كل مادة يبدأ من تفعيله، فما قبل التفعيل غير محسوب.</p>"
+   +"<script>window.onload=function(){window.print();}<\/script></body></html>");
+   w.document.close(); msg("افتح نافذة الطباعة واختر حفظ PDF.");
+  }).catch(function(){msg("تعذر جلب الأعداد الآن، حاول مرة أخرى.");});
+ });
+ document.getElementById("btnReportImg").addEventListener("click",function(){
+  msg("جارٍ تجهيز الصورة…");
+  getCounts().then(function(c){
+   var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var x=cv.getContext("2d");
+   var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#e8f1fe");g.addColorStop(1,"#ffffff");x.fillStyle=g;x.fillRect(0,0,1080,1920);
+   x.textAlign="center";x.fillStyle="#0a2a5e";
+   x.font="900 54px Tahoma,Arial";x.fillText("محاكاة اختبارات الصف الثاني عشر",540,300);
+   x.font="700 36px Tahoma,Arial";x.fillText("مدرسة حمزة بن عبد المطلب للبنين (5 - 12)",540,365);
+   x.font="700 32px Tahoma,Arial";x.fillText("إعداد وتصميم: الأستاذ مصطفى شعبان · "+today(),540,425);
+   var cards=[["زيارات المنصة",c.visit||0],["بدأوا اختباراً",c.start||0],["أنهوا اختباراً",c.finish||0],["حلّوا صح",c.correct||0],["راجعوا الإجابة",c.review||0]];
+   cards.forEach(function(k,i){var y=500+i*190;x.fillStyle="#1456d9";x.beginPath();x.roundRect(140,y,800,150,36);x.fill();
+    x.fillStyle="#fff";x.font="900 64px Tahoma,Arial";x.fillText(k[1],540,y+72);x.font="700 34px Tahoma,Arial";x.fillText(k[0],540,y+122);});
+   x.fillStyle="#33415c";x.font="600 28px Tahoma,Arial";x.fillText("أعداد إجمالية فقط — بلا أي بيانات شخصية",540,1550);
+   var imgs=document.querySelectorAll("header img, .logos img, img");
+   var drawn=0;
+   function finish(){var a=document.createElement("a");a.download="تقرير-منصة-اختبارات-ثاني-عشر.png";a.href=cv.toDataURL("image/png");a.click();msg("نزلت الصورة، ارفعها على الحالات.");}
+   var list=[];imgs.forEach(function(im){if(im.src&&list.length<2)list.push(im);});
+   if(!list.length){finish();return;}
+   list.forEach(function(im,i){var im2=new Image();im2.onload=function(){try{x.drawImage(im2,i===0?640:60,40,380,180);}catch(e){} if(++drawn===list.length)finish();};im2.onerror=function(){if(++drawn===list.length)finish();};im2.src=im.src;});
+  }).catch(function(){msg("تعذر جلب الأعداد الآن، حاول مرة أخرى.");});
+ });
+})();
+</script>
 <footer>
     <div class="big">راجِع… وحاكِ وصحّح نفسك</div>
     مدرسة حمزة بن عبد المطلب للبنين (5 - 12)<br>
