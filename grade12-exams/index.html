@@ -107,6 +107,37 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
 .card .tag{font-size:13px;line-height:1.65;padding:6px 9px}
 .card{min-height:0}
 .chips{gap:7px}.chip{font-size:13px;padding:7px 10px}
+
+/* المظهر الهادئ المعتمد من صورة المثال */
+body{background:linear-gradient(180deg,#edf5f7,#f4f9f5 55%,#f7faf7);color:#24425e}
+.wrap{padding-inline:18px}
+.logos{border-bottom:0;padding-top:8px}
+.schoolname{color:#24425e}.byline{color:#6b7f92;font-weight:600}
+.initiative{background:#fff!important;border:1px solid rgba(178,204,220,.45)!important;border-radius:34px!important;box-shadow:0 20px 44px rgba(70,110,140,.11)!important;padding:26px 20px 22px!important;max-width:680px!important}
+.hero{background:#fff;border:1px solid rgba(178,204,220,.45);border-radius:34px;box-shadow:0 20px 44px rgba(70,110,140,.11);padding:26px 22px}
+.hero::before{background:#e3f0f4;opacity:.8}.hero::after{background:#e7f2ea;opacity:.9}
+h1{color:#24425e}h1 .b{color:#2c5f7c}h1 .u{border-bottom-color:#cfe4d8}
+.term{background:#eef6f1;color:#2c5f7c}
+.sub,.pick,.hint{color:#6b7f92}
+.chip{border:1px solid rgba(178,204,220,.5);box-shadow:0 8px 20px rgba(70,110,140,.07)}
+.chip i{background:#8fc7b0}
+.cover{background:linear-gradient(155deg,#3d6a8a,#7fb3d9);box-shadow:18px 22px 40px rgba(70,110,140,.28);border-inline-start-color:#2c5f7c}
+.bookbtns button{border:1.5px solid #bcd4e2;color:#2c5f7c;box-shadow:0 8px 20px rgba(70,110,140,.08)}
+h2{color:#24425e}h2 .b{color:#2c5f7c}
+.termtabs{background:#fff;border:1px solid rgba(178,204,220,.5);box-shadow:0 14px 32px rgba(70,110,140,.10)}
+.termtabs button.on{background:linear-gradient(120deg,#7fb3d9,#8fc7b0);box-shadow:0 12px 26px rgba(110,160,180,.30)}
+.grid{gap:16px}
+.card{background:linear-gradient(165deg,var(--tint,#e8f1fe),#fff 145%);border:1px solid rgba(178,204,220,.4);border-radius:30px;padding:22px 18px 18px;box-shadow:0 16px 36px rgba(70,110,140,.09)}
+.card::before{display:none}
+.card:hover,.card:focus-visible{border-color:#bcd4e2;box-shadow:0 20px 42px rgba(70,110,140,.14);transform:translateY(-3px)}
+.card .ico{width:auto;height:auto;background:transparent;border:0;box-shadow:none;filter:none;animation:none;transform:none;backdrop-filter:none;font-size:44px;justify-content:start}
+.card .ico::after{display:none}
+.card:hover .ico{transform:translateY(-3px) scale(1.05)}
+.card .name{color:#24425e}.card .desc{color:#6b7f92}
+.card .go{background:transparent;color:#5b7a90;padding:6px 0;box-shadow:none}
+.card.soon .go{background:transparent;color:#94a3b8}
+#homeCounter{background:#fff!important;color:#24425e!important;border:1px solid rgba(178,204,220,.5);box-shadow:0 16px 36px rgba(70,110,140,.10)!important}
+footer{border-top:0;color:#6b7f92}
 </style>
 </head>
 <body>
@@ -271,5 +302,5 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(fu
  fetch(API+(first?"/hit":"/counts"),opts).then(function(r){return r.json();}).then(function(c){if(timer)clearTimeout(timer);show(c);}).catch(function(){if(timer)clearTimeout(timer);});
 })();
 </script>
-<script src="schedule.js?v=20270101p"></script></body>
+<script src="schedule.js?v=20270101q"></script></body>
 </html>
