@@ -732,3 +732,54 @@ function watchEnglish(){
 }
 watchEnglish();setTimeout(watchEnglish,800);setTimeout(watchEnglish,2000);
 })();
+
+/* ---------- تباين نهائي: لا كتابة غامقة على خلفية غامقة (مصطفى) ----------
+   السبب كان قاعدة عامة small{color:#3f5a70!important} وbutton:disabled
+   الغامقة تكسر النص الصغير والمعطّل فوق الأزرار الملونة الغامقة
+   (زر المحاكاة وعناوين أقسام الورقة وListening وغيرها). هذا البلوك
+   آخر ما يُحقن فيكسب، واختُبر بفحص تباين آلي على الصفحات الـ13. */
+(function(){
+"use strict";
+var st=document.createElement("style");
+st.textContent=
+"#jarrabExamStart,#jarrabExamStart small,#jarrabExamStart *{color:#eef8ff!important}"+
+".examSec,.examSec small,.examSec *,.jarrabExactSec,.jarrabExactSec small,.jarrabExactSec *{color:#eef8ff!important}"+
+"button small,a small,button .hint,a .hint,button .sub,a .sub{color:inherit!important}"+
+"button:disabled{color:inherit!important}"+
+".coverCard .bigbtn *,.coverCard .btn *,.hero .bigbtn *,.hero .btn *{color:#fff!important}"+
+".coverCard .bigbtn.alt *,.hero .bigbtn.alt *{color:#5b4310!important}"+
+".revealBtn{background:#b45309!important;color:#fff!important}"+
+".audioBtn{background:#047857!important;color:#fff!important}"+
+".audioStopBtn{background:#b91c1c!important;color:#fff!important}"+
+"#bookPrev,#bookNext,.pager button{background:#0369a1!important;color:#fff!important}"+
+"a.official{background:#0369a1!important;color:#fff!important}"+
+".scriptBtn{color:#0369a1!important}"+
+".meta .qnum,.qnum{background:#8a4a0e!important;color:#fff!important}"+
+".qbranch{color:#8a4a0e!important}"+
+".deg{background:#8a6414!important;color:#fff!important}"+
+".hero .degchip,.degchip{color:#fff!important}"+
+".rcount.total,.rcount.total *{color:#16324f!important}"+
+"section.face.front .flipBtn{background:#0f766e!important;color:#fff!important}"+
+"section.face.back .flipBtn{background:#15803d!important;color:#fff!important}"+
+".flipBtn:disabled{background:#64748b!important;color:#fff!important}"+
+"#skipBtn{color:#4a3600!important}"+
+"#openReviewBtn{background:linear-gradient(120deg,#14666e,#177a63)!important;color:#fff!important}"+
+"#resetAllBtn{background:#c2410c!important;color:#fff!important}"+
+".jarrab-done-b{color:#431407!important}"+
+"#jarrabBottomNav button.on,#jarrabBottomNav button.on *{color:#fff!important}";
+document.head.appendChild(st);
+})();
+/* تكملة التباين: أزرار معطّلة ملونة ومؤقّت وعدّادات المراجعة */
+(function(){
+"use strict";
+var st=document.createElement("style");
+st.textContent=
+".revealBtn:disabled,.audioStopBtn:disabled,.audioBtn:disabled,#bookPrev:disabled,#bookNext:disabled,.pager button:disabled,#rPrev:disabled,#rNext:disabled{color:#fff!important}"+
+"#simTimer button,#timerBar button{background:#fff!important;color:#16324f!important}"+
+".rcount,.rcount *{color:#16324f!important}"+
+"#openBtn,#skipBtn{color:#4a3600!important}";
+document.head.appendChild(st);
+})();
+(function(){"use strict";var st=document.createElement("style");
+st.textContent=".rcount b,.rcount small,.rcount span,.rcount.total b,.rcount.total small{color:#16324f!important}";
+document.head.appendChild(st);})();
