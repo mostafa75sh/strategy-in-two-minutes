@@ -91,10 +91,10 @@ css.textContent=
 "#jarrabBar{display:flex;justify-content:flex-start;align-items:center;padding:6px 10px;margin:0;background:transparent;direction:rtl}"+
 "#jarrabBtn{position:static;background:linear-gradient(135deg,#1456d9,#0e9f6e);color:#fff;border:0;border-radius:999px;padding:6px 13px;font:900 13px system-ui,Tahoma,sans-serif;box-shadow:0 4px 12px rgba(10,42,94,.25);cursor:pointer}"+
 "#jarrabBtn:active{transform:scale(.96)}"+
-"#jarrabModal{position:fixed;inset:0;z-index:99991;background:rgba(10,42,94,.45);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}"+
+"#jarrabModal{position:fixed;inset:0;z-index:99991;background:rgba(10,42,94,.45);backdrop-filter:blur(4px);display:none;align-items:center;padding:14px 0;justify-content:center}"+
 "#jarrabModal.open{display:flex}"+
-".jarrab-sheet{background:linear-gradient(180deg,#eaf6ff,#fff 30%);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 16px 28px;font-family:system-ui,Tahoma,sans-serif;color:#0a2a5e;direction:rtl}"+
-".jarrab-sheet h2{margin:0 0 4px;font-size:26px;font-weight:900;text-align:center}"+
+".jarrab-sheet{background:linear-gradient(180deg,#fff3d6,#eaf6ff 34%,#fff 60%);width:min(640px,100%);max-height:94vh;overflow:auto;border-radius:28px;padding:30px 16px 28px;box-shadow:0 24px 60px rgba(10,42,94,.35);font-family:system-ui,Tahoma,sans-serif;color:#0a2a5e;direction:rtl}"+
+".jarrab-sheet h2{margin:6px 0 6px;font-size:27px;line-height:1.5;font-weight:900;text-align:center;color:#0a2a5e}"+
 ".jarrab-sub{text-align:center;color:#33415c;font-weight:700;margin:0 0 14px}"+
 ".jarrab-prog{height:16px;background:#dbeafe;border-radius:999px;overflow:hidden;margin:0 0 6px}"+
 ".jarrab-prog i{display:block;height:100%;background:linear-gradient(90deg,#0e9f6e,#f5b301);border-radius:999px;transition:width .6s}"+
@@ -114,7 +114,8 @@ css.textContent=
 ".jarrab-chip{display:inline-flex;gap:8px;align-items:center;background:#eef2f7;border-radius:999px;padding:7px 14px;margin:0 0 8px 6px;font-weight:800}"+
 ".jarrab-chip button{border:0;background:#1456d9;color:#fff;border-radius:999px;padding:4px 12px;font-weight:900;cursor:pointer}"+
 ".jarrab-clear{display:block;margin:20px auto 0;background:#fff;border:2px solid #e11d48;color:#e11d48;border-radius:999px;padding:11px 22px;font:900 15px system-ui,Tahoma,sans-serif;cursor:pointer}"+
-".jarrab-close{position:sticky;top:0;float:left;background:#0a2a5e;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}"+
+".jarrab-close{position:sticky;top:0;float:left;margin-bottom:4px;background:#0a2a5e;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}"+
+"#jarrabDua{position:fixed;inset-inline:16px;top:18vh;z-index:99993;background:linear-gradient(135deg,#fff8e1,#e3f2fd);border:3px solid #f5b301;border-radius:24px;padding:22px 18px;text-align:center;font:900 21px/1.9 system-ui,Tahoma,sans-serif;color:#0a2a5e;box-shadow:0 20px 50px rgba(10,42,94,.35);display:none;direction:rtl}"+
 ".jarrab-picked{outline:3px solid #f5b301!important;outline-offset:2px}"+
 ".jarrab-confetti{position:fixed;z-index:99992;font-size:26px;pointer-events:none;animation:jarrabFall 1.4s ease-in forwards}"+
 "@keyframes jarrabFall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}"+
@@ -129,7 +130,7 @@ function render(){
  var doneN=visible.filter(function(s){return sched.done[s.slug]}).length;
  var pct=visible.length?Math.round(doneN/visible.length*100):0;
  var html='<div class="jarrab-sheet"><button class="jarrab-close" id="jarrabClose" aria-label="إغلاق">✕</button>'+
- '<h2>📅 جدول الدبلوم العام</h2><p class="jarrab-sub">الفصل الدراسي الأول — كل امتحان 8 إلى 11 صباحاً (3 ساعات)</p>'+
+ '<h2>📅 جدول الدبلوم العام</h2><p class="jarrab-sub">🌅 كل مادة تنجزها خطوة نحو القمة — الفصل الأول، كل امتحان 8 إلى 11 صباحاً</p>'+
  '<div class="jarrab-prog"><i style="width:'+pct+'%"></i></div>'+
  '<p class="jarrab-prog-t">أنجزت '+doneN+' من '+visible.length+' مادة ('+pct+'٪)</p>';
  visible.forEach(function(s){
@@ -152,7 +153,7 @@ function render(){
  modal.querySelector("#jarrabClose").onclick=function(){modal.classList.remove("open")};
  modal.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){
   var s=b.dataset.done;sched.done[s]=!sched.done[s];save(SKEY,sched);render();
-  if(sched.done[s])celebrate();}});
+  if(sched.done[s]){celebrate();showDua(DUA_DONE)}}});
  modal.querySelectorAll("[data-hide]").forEach(function(b){b.onclick=function(){
   sched.hidden[b.dataset.hide]=1;save(SKEY,sched);render();applyHidden();}});
  modal.querySelectorAll("[data-show]").forEach(function(b){b.onclick=function(){
@@ -170,8 +171,14 @@ function celebrate(){
   e.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(e);
   setTimeout(function(x){x.remove()},2200,e);}
 }
+function showDua(t){var d=document.getElementById("jarrabDua");if(!d){d=document.createElement("div");d.id="jarrabDua";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none"},4200);d.onclick=function(){d.style.display="none"}}
+var DUA_OPEN="🤲 اللهم افتح عليه فتوح العارفين، ويسّر له كل عسير";
+var DUA_DONE="🤲 بارك الله فيك، وجعل تعبك نجاحاً وتوفيقاً";
 btn.onclick=function(){render();modal.classList.add("open")};
 modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
 var bar=document.createElement("div");bar.id="jarrabBar";bar.appendChild(btn);document.body.insertBefore(bar,document.body.firstChild);document.body.appendChild(modal);
 applyHidden();setTimeout(applyHidden,1200);
+if(slug!=="home"){try{if(!sessionStorage.getItem("jarrab-dua-"+slug)){sessionStorage.setItem("jarrab-dua-"+slug,"1");setTimeout(function(){showDua(DUA_OPEN)},900)}}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,a");if(!b)return;var t=(b.textContent||"").trim();
+ if(/ابدأ|بدء الاختبار|المحاكاة|ادخل المادة/.test(t)&&!/اعرض/.test(t))showDua(DUA_OPEN);},true);
 })();
