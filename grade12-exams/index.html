@@ -103,6 +103,10 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
 .card.soon{cursor:default;opacity:.92}
 .card.soon .go{background:#94a3b8}
 @media(prefers-reduced-motion:reduce){.card .ico{animation:none}.card::after{display:none}}
+
+.card .tag{font-size:13px;line-height:1.65;padding:6px 9px}
+.card{min-height:0}
+.chips{gap:7px}.chip{font-size:13px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -167,18 +171,18 @@ footer .big{color:var(--navy);font-weight:900;font-size:19px}
 </div>
 <script>
 var SUBJECTS=[
- {slug:"math-basic",tag:"تدريب فقط — 1040 مفردة على نحو 191 قالباً، ليست محاكاة رسمية مجتازة",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
- {slug:"math-advanced",tag:"تدريب فقط — 908 مفردات على نحو 246 قالباً، شبكة أوزان 2026 غير مقروءة نصاً",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
+ {slug:"math-basic",tag:"تدريب فقط — 1040 مفردة / 191 قالباً",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
+ {slug:"math-advanced",tag:"تدريب فقط — 908 / 246 قالباً",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
  {slug:"arabic",tag:"✓ مجتازة بوابة التدقيق",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
- {slug:"history",tag:"تدريب فقط — 521 من 80 مفهوماً، ليست محاكاة رسمية وجدول المواصفات غير مقروء رسمياً",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
- {slug:"biology",tag:"تدريب فقط — 939 من 133 مصطلحاً، ليست محاكاة رسمية وجدول الأوزان غير مقروء رسمياً",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
- {slug:"social-studies",tag:"تدريب فقط — 136 من 66 حقيقة وورقة واحدة، ليست محاكاة رسمية",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
- {slug:"physics",tag:"تدريب حسابي مكثف — 3033 على 84 هيكلاً، بانتظار مراجعة معلم فيزياء بشري",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
- {slug:"environmental-science",tag:"محاكاة تدريبية — 1810 مفردات فعلية لا 3000، تُستكمل دفعات",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
+ {slug:"history",tag:"تدريب فقط — 521 / 80 مفهوماً",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
+ {slug:"biology",tag:"تدريب فقط — 939 / 133 مصطلحاً",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
+ {slug:"social-studies",tag:"تدريب فقط — 136 / 66 حقيقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
+ {slug:"physics",tag:"تدريب حسابي — 3033 / 84 هيكلاً",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
+ {slug:"environmental-science",tag:"محاكاة تدريبية — 1810 لا 3000",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
  {slug:"english",tag:"✓ مجتازة بوابة التدقيق",tagcls:"ok",ico:"🔤",name:"اللغة الإنجليزية",desc:"محاكاة ومراجعة واستماع وتصحيح ذاتي",tint:"#e1f5fe",en:true},
- {slug:"chemistry",tag:"تدريب — 3000 على 666 هيكلاً، عدد الموضوعي غير مثبت رسمياً",tagcls:"",ico:"🧪",name:"الكيمياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#fff8e1"},
- {slug:"islamic",tag:"تدريب فقط — 605 مفردات، مواصفات 2026/2027 ومقرر الحفظ غير مثبتين",tagcls:"",ico:"🕌",name:"التربية الإسلامية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f7fa"},
- {slug:"geography",tag:"تدريب فقط — 3000 على 93 مفهوماً، أوزان 39/31 غير مثبتة من الجدول الرسمي",tagcls:"",ico:"🌍",name:"الجغرافيا والتقنيات الحديثة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"}
+ {slug:"chemistry",tag:"تدريب — 3000 / 666 هيكلاً",tagcls:"",ico:"🧪",name:"الكيمياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#fff8e1"},
+ {slug:"islamic",tag:"تدريب فقط — 605 مفردات",tagcls:"",ico:"🕌",name:"التربية الإسلامية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f7fa"},
+ {slug:"geography",tag:"تدريب فقط — 3000 / 93 مفهوماً",tagcls:"",ico:"🌍",name:"الجغرافيا والتقنيات الحديثة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"}
 ];
 /* بنية تستقبل كل جديد: لإضافة مادة أضف عنصراً واحداً في SUBJECTS أعلاه
    (slug/ico/name/desc/tag/tint) فتظهر في تبويب الفصل الأول، ويظهر اسمها
@@ -192,7 +196,7 @@ function renderTerm(term){
   var open=(term===1)||!!s.term2;
   var a=document.createElement(open?'a':'div');
   a.className='card'+(s.en?' en':'')+(open?'':' soon');
-  if(open)a.href=(term===1?s.slug:s.term2)+'/?v=20270101f';
+  if(open)a.href=(term===1?s.slug:s.term2)+'/?v=20270101g';
   else{a.setAttribute('aria-disabled','true')}
   a.style.setProperty('--tint',s.tint);
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
