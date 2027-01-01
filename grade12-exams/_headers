@@ -1,0 +1,24 @@
+/arabic/part*
+  Cache-Control: public, max-age=31536000, immutable
+/biology/part*
+  Cache-Control: public, max-age=31536000, immutable
+/chemistry/part*
+  Cache-Control: public, max-age=31536000, immutable
+/english/part*
+  Cache-Control: public, max-age=31536000, immutable
+/environmental-science/part*
+  Cache-Control: public, max-age=31536000, immutable
+/geography/part*
+  Cache-Control: public, max-age=31536000, immutable
+/history/part*
+  Cache-Control: public, max-age=31536000, immutable
+/islamic/part*
+  Cache-Control: public, max-age=31536000, immutable
+/math-advanced/part*
+  Cache-Control: public, max-age=31536000, immutable
+/math-basic/part*
+  Cache-Control: public, max-age=31536000, immutable
+/physics/part*
+  Cache-Control: public, max-age=31536000, immutable
+/social-studies/part*
+  Cache-Control: public, max-age=31536000, immutable
