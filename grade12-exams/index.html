@@ -284,8 +284,25 @@ book.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changed
 /* فتح تلقائي لطيف بعد لحظة ليظهر الكتاب حياً */
 if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(function(){if(!opened)flip(1)},900)}
 </script>
+<script>/* عدّ الزيارة مرة واحدة لكل جهاز: علم محلي دائم على الجهاز، بلا أي بيانات شخصية */
+(function(){if(window.__jarrabVisitGuard)return;window.__jarrabVisitGuard=1;var of=window.fetch.bind(window);var G='jarrab-visit-device-v1';
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k){try{localStorage.setItem(k,'1')}catch(e){}}
+window.fetch=function(u,o){try{
+ var url=typeof u==='string'?u:(u&&u.url)||'';
+ if(url.indexOf('grade12-exams-counter')>-1&&/\/hit(\?|$)/.test(url)&&o&&o.body){
+  var b=JSON.parse(o.body);
+  if(b.event==='visit'){
+   var subj=b.subject||'';var sk=subj?G+':'+subj:null;
+   if((subj&&get(sk))||(!subj&&get(G)))return of(url.replace(/\/hit(\?.*)?$/,'/counts'),{cache:'no-store'});
+   b.global=!get(G);set(G);if(sk)set(sk);
+   o=Object.assign({},o,{body:JSON.stringify(b)});
+  }
+ }}catch(e){}
+ return of(u,o);};})();
+</script>
 <script>
-/* عداد ظاهر خفيف: الرئيسية فقط، مرة لكل جلسة، يتجاهل الفشل، بلا بيانات شخصية */
+/* عداد ظاهر خفيف: الرئيسية فقط، الزيارة مرة واحدة لكل جهاز، يتجاهل الفشل، بلا بيانات شخصية */
 (function(){
  var API="https://grade12-exams-counter.remosh137.workers.dev";
  function show(c){if(!c||typeof c.visit!=="number")return;
