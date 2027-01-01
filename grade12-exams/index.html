@@ -193,7 +193,7 @@ footer{border-top:0;color:#6b7f92}
   <h2>اختر <span class="b">مادتك</span> وابدأ</h2>
   <p class="pick">اضغط بطاقة المادة لتدخل صفحتها مباشرة</p>
   <div class="termtabs" role="tablist" aria-label="الفصل الدراسي">
-    <button type="button" id="tab1" class="on" role="tab" aria-selected="true">الفصل الدراسي الأول<small>كل المواد مفتوحة</small></button>
+    <button type="button" id="tab1" class="on" role="tab" aria-selected="true">الفصل الدراسي الأول<small>مفتوح الآن</small></button>
     <button type="button" id="tab2" role="tab" aria-selected="false">الفصل الدراسي الثاني<small>قيد الإعداد</small></button>
   </div>
   <nav class="grid" id="grid" aria-label="مواد الصف الثاني عشر"></nav>
@@ -302,5 +302,5 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(fu
  fetch(API+(first?"/hit":"/counts"),opts).then(function(r){return r.json();}).then(function(c){if(timer)clearTimeout(timer);show(c);}).catch(function(){if(timer)clearTimeout(timer);});
 })();
 </script>
-<script src="schedule.js?v=20270101q"></script></body>
+<script src="schedule.js?v=20270101r"></script></body>
 </html>

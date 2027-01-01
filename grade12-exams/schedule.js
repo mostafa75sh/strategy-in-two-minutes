@@ -235,6 +235,26 @@ css.textContent=
 "#simTimer{background:linear-gradient(120deg,#7fb3d9,#8fc7b0)!important;border-radius:22px!important;box-shadow:0 14px 32px rgba(110,160,180,.25)!important}"+
 "#nav button{background:linear-gradient(120deg,#7fb3d9,#8fc7b0)!important;box-shadow:0 10px 24px rgba(110,160,180,.25)!important}"+
 ".count{box-shadow:0 14px 30px rgba(70,110,140,.10)!important;border-radius:22px!important}"+
+"/* ---------- عناوين كبيرة وزر رجوع واضح ولون كل فصل + رموز 3D متحركة (معتمد مصطفى) ---------- */"+
+".schoolname{font-size:clamp(24px,6.4vw,40px)!important;line-height:1.45!important}"+
+".initiative>div:first-child{font-size:clamp(40px,10.5vw,60px)!important;line-height:1.3!important}"+
+"h1{font-size:clamp(40px,10.5vw,72px)!important;line-height:1.25!important}"+
+"h2{font-size:clamp(32px,8.6vw,50px)!important;line-height:1.4!important}"+
+".card .name{font-size:clamp(21px,5.6vw,27px)!important}"+
+"#tab1{color:#0f766e!important}#tab2{color:#c2410c!important}"+
+"#tab1.on{background:linear-gradient(120deg,#0d9488,#34d399)!important;color:#fff!important;box-shadow:0 14px 28px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.5)!important}"+
+"#tab2.on{background:linear-gradient(120deg,#ea580c,#fbbf24)!important;color:#fff!important;box-shadow:0 14px 28px rgba(234,88,12,.35),inset 0 2px 3px rgba(255,255,255,.5)!important}"+
+".termtabs button{font-size:clamp(18px,5vw,22px)!important;min-height:62px!important}"+
+"#jarrabBack{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,#0a2a5e,#1456d9);color:#fff!important;text-decoration:none;border-radius:999px;padding:12px 26px;font:900 18px system-ui,Tahoma,sans-serif;box-shadow:0 14px 28px -8px rgba(20,86,217,.6),inset 0 2px 3px rgba(255,255,255,.45);min-height:52px}"+
+"#jarrabBack:active{transform:scale(.96)}"+
+".subjectsTop{font-size:clamp(18px,5vw,22px)!important;min-height:60px!important;border-radius:999px!important;box-shadow:0 14px 28px -8px rgba(249,115,22,.55),inset 0 2px 3px rgba(255,255,255,.5)!important}"+
+"@keyframes jarrabFloat3d{0%,100%{transform:rotateX(10deg) rotateY(-12deg) translateY(0)}50%{transform:rotateX(6deg) rotateY(-6deg) translateY(-8px)}}"+
+".card .ico{width:86px!important;height:86px!important;display:grid!important;place-items:center!important;font-size:46px!important;border-radius:26px!important;position:relative;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.30) 55%,var(--tint,#e8f1fe))!important;border:1.5px solid rgba(255,255,255,.92)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 18px 30px -10px var(--glow,rgba(20,86,217,.45)),0 6px 14px rgba(10,42,94,.16),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -10px 18px rgba(10,42,94,.10)!important;transform-style:preserve-3d;filter:drop-shadow(0 6px 8px rgba(10,42,94,.22))!important;animation:jarrabFloat3d 3.6s ease-in-out infinite!important;animation-delay:var(--d,0s)!important;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}"+
+".card .ico::after{content:'';position:absolute;inset:6px 6px auto 6px;height:38%;border-radius:20px 20px 50% 50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none;display:block!important}"+
+".card:hover .ico,.card:focus-visible .ico{animation-play-state:paused;transform:rotateX(2deg) rotateY(-3deg) translateY(-6px) scale(1.07)!important}"+
+".jarrab-subject-badge .ji{animation:jarrabFloat3d 3.6s ease-in-out infinite;transform-style:preserve-3d;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -6px 10px rgba(10,42,94,.14),0 8px 16px rgba(10,42,94,.22)!important}"+
+".cover .cico,.page .pico{display:inline-block;animation:jarrabFloat3d 3.6s ease-in-out infinite;transform-style:preserve-3d;filter:drop-shadow(0 8px 10px rgba(10,42,94,.30))}"+
+"@media(prefers-reduced-motion:reduce){.card .ico,.jarrab-subject-badge .ji,.cover .cico,.page .pico{animation:none!important}}"+
 "";
 document.head.appendChild(css);
 
@@ -292,7 +312,7 @@ var DUA_OPEN="🤲 اللهم افتح عليّ فتوح العارفين، وي
 var DUA_DONE="🤲 بارك الله فيّ، وجعل تعبي نجاحاً وتوفيقاً";
 btn.onclick=function(){render();modal.classList.add("open")};
 modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
-var bar=document.createElement("div");bar.id="jarrabBar";bar.appendChild(btn);document.body.insertBefore(bar,document.body.firstChild);document.body.appendChild(modal);
+var bar=document.createElement("div");bar.id="jarrabBar";bar.appendChild(btn);if(slug!=="home"){var back=document.createElement("a");back.id="jarrabBack";back.href="../";back.textContent="› رجوع للمواد";bar.appendChild(back);}document.body.insertBefore(bar,document.body.firstChild);document.body.appendChild(modal);
 applyHidden();injectProgress();injectResumeAndBadge();
 setTimeout(function(){applyHidden();injectProgress();injectResumeAndBadge()},1200);
 setInterval(injectProgress,4000);
