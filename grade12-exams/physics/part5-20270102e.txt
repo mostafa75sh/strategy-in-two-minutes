@@ -1,0 +1,19 @@
+map(p=>`<a class="past" href="${esc(p.url)}" target="_blank" rel="noopener">🗂️ ${esc(p.year)} — ${esc(p.term)} ${esc(p.rounds||p.session||p.round||'')}<br><small>${esc(p.status||p.badge||'')}</small></a>`).join('')||'<div class="card">روابط رسمية قيد الإثبات</div>';
+function renderProg(){const d=Object.keys(prog.done).length,a=Object.keys(prog.answered).length;
+ document.getElementById('progCard').innerHTML=`<h2>📊 لوحة التقدم</h2><p>اختبارات منجزة: ${d} من ${SIMS.length}</p><p>مفردات موضوعية أجبتها: ${a}</p>`}
+document.getElementById('resetBtn').onclick=()=>{if(confirm('تصفير التقدم والبدء من جديد؟')){prog={done:{},answered:{}};save();renderPapers();renderProg();resetTimer()}};
+document.querySelectorAll('.nav [data-view]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.nav [data-view]').forEach(x=>x.classList.toggle('on',x===b));
+ ['papers','review','past','progress'].forEach(v=>document.getElementById('view-'+v).hidden=v!==b.dataset.view);
+ if(b.dataset.view==='progress')renderProg()});
+renderPapers();renderReview();drawTimer();
+</script>
+
+<script>
+window.goView=function(v,branch){
+ var b=document.querySelector('.nav [data-view="'+v+'"]'); if(b)b.click();
+ if(v==='review'){var s=document.getElementById('branchSel'); if(s){s.value=branch||''; if(s.onchange)s.onchange();}}
+ window.scrollTo({top:0,behavior:'smooth'});
+};
+</script>
+</body></html>
