@@ -6,9 +6,9 @@ var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:1137,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1544,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:766,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1179,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1586,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:808,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
@@ -18,7 +18,7 @@ var SUBJECTS=[
 ];
 /* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
    (نفس ما في روابط بطاقات الرئيسية) */
-function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";if(slug==="environmental-science")return "20270102r";return "20270102t"}
+function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";if(slug==="environmental-science")return "20270102r";if(slug==="islamic")return "20270102t";if(slug==="physics"||slug==="chemistry"||slug==="math-basic"||slug==="math-advanced"||slug==="social-studies")return "20270102v";return "20270102u"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -1001,7 +1001,7 @@ function paperReady(){
  var a=document.getElementById("paperArea");
  return !!(a&&a.querySelector("article.card"));
 }
-var overlay=null,moved=[],savedScroll=0,pendingScroll=null,pendingAt=0;
+var overlay=null,moved=[],savedScroll=0,pendingScroll=null,pendingAt=0,savedFocusScroll=0;
 function enter(){
  if(overlay||!paperReady())return false;
  var ns=nodes();if(!ns.length)return false;
@@ -1026,11 +1026,13 @@ function enter(){
  document.body.appendChild(overlay);
  document.body.classList.add("jarrabFocusing");
  if(typeof refreshBar==="function")refreshBar();
- overlay.scrollTop=0;
+ overlay.scrollTop=savedFocusScroll||0;
  return true;
 }
 function exit(){
  if(!overlay)return;
+ savedFocusScroll=overlay.scrollTop||0;
+ var firstNode=moved.length?moved[0].node:null;
  moved.forEach(function(m){
   if(m.ph.parentNode)m.ph.parentNode.insertBefore(m.node,m.ph);
   if(m.ph.parentNode)m.ph.parentNode.removeChild(m.ph);
@@ -1040,11 +1042,13 @@ function exit(){
  overlay=null;
  document.body.classList.remove("jarrabFocusing");
  if(typeof refreshBar==="function")refreshBar();
- window.scrollTo(0,savedScroll);
+ var targetY=savedScroll;
+ if(savedFocusScroll>50&&firstNode){targetY=Math.max(0,firstNode.getBoundingClientRect().top+(window.scrollY||0)+savedFocusScroll-64);}
+ window.scrollTo(0,targetY);
  /* ثبّت موضع ما قبل الدخول لحظة قصيرة: إعادة إدراج الورقة وشريط
     التركيز وإزاحات المادة نفسها كانت تنقل الطالب مئات البكسلات عن
     مكانه (فحص لمس 2027-01-02). يتوقف فوراً لو لمس الطالب الشاشة. */
- var pinY=savedScroll,pinN=0,pinIv=setInterval(function(){
+ var pinY=targetY,pinN=0,pinIv=setInterval(function(){
   if(Math.abs((window.scrollY||0)-pinY)>2)window.scrollTo(0,pinY);
   if(++pinN>10)clearInterval(pinIv);
  },60);
