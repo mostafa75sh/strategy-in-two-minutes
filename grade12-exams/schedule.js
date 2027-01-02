@@ -3,17 +3,17 @@
 "use strict";
 if(window.__jarrabSchedule)return;window.__jarrabSchedule=1;
 var SUBJECTS=[
- {slug:"math-basic",ico:"➗",total:1040,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
- {slug:"math-advanced",ico:"📐",total:908,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
+ {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
+ {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2783,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:521,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:939,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:136,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
- {slug:"physics",ico:"⚛️",total:3033,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
- {slug:"environmental-science",ico:"🌿",total:1810,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:929,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1350,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:556,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
+ {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
  {slug:"chemistry",ico:"🧪",total:3000,color:"#ca8a04",name:"الكيمياء",day:"الأحد",date:"17 يناير 2027"},
- {slug:"islamic",ico:"🕌",total:605,color:"#0891b2",name:"التربية الإسلامية",day:"الاثنين",date:"18 يناير 2027"},
+ {slug:"islamic",ico:"🕌",total:1673,color:"#0891b2",name:"التربية الإسلامية",day:"الاثنين",date:"18 يناير 2027"},
  {slug:"geography",ico:"🌍",total:3000,color:"#2563eb",name:"الجغرافيا والتقنيات الحديثة",day:"الثلاثاء",date:"19 يناير 2027"}
 ];
 var SKEY="jarrab-schedule-v1";
@@ -625,11 +625,12 @@ function transform(){
  var cards=[].slice.call(area.querySelectorAll(":scope > article.card"));
  if(!cards.length||area.dataset.examDone===String(cards.length)+":"+ (cards[0].querySelector(".meta")||{}).textContent) {
    if(cards.length)area.classList.add("examSheet");return;}
- var items=cards.map(function(card){
+ var items=cards.map(function(card,idx){
   var meta=(card.querySelector(".meta")||{}).textContent||"";
-  var m=meta.match(/السؤال\s*(\d+)\s*·\s*(.+?)\s*·\s*([\d.]+)\s*درجة/);
-  return {card:card,n:m?+m[1]:0,branch:m?m[2].trim():"",marks:m?parseFloat(m[3]):0,
-          obj:!!card.querySelector(".opt")};
+  var mm=meta.match(/·\s*([\d.]+)\s*درجة\s*$/);
+  var parts=meta.split("·").map(function(x){return x.trim()});
+  return {card:card,n:idx+1,branch:parts.length>1?parts[parts.length-2]:"",
+          marks:mm?parseFloat(mm[1]):0,obj:!!card.querySelector(".opt")};
  });
  var total=items.reduce(function(a,i){return a+i.marks},0);
  var obj=items.filter(function(i){return i.obj}),ess=items.filter(function(i){return !i.obj});
@@ -647,7 +648,7 @@ function transform(){
   '<div class="logos">'+imgs.map(function(im){return '<img src="'+im.src+'" alt="'+esc(im.alt||"")+'">'}).join("")+"</div>"+
   '<div class="examGov">وزارة التعليم – سلطنة عُمان</div>'+
   '<div class="examTitle">امتحان نهاية الفصل الدراسي الأول'+(examNo?" — ورقة المحاكاة "+examNo:"")+"<br>"+esc(NAMES[slug])+"</div>"+
-  '<div class="examMeta"><span>الصف الثاني عشر</span><span>العام الدراسي: <bdi>2026/2027</bdi>م</span>'+
+  '<div class="examMeta"><span>الصف الثاني عشر</span><span>العام الدراسي: <bdi>2027/2026</bdi>م</span>'+
   "<span>الزمن: ثلاث ساعات</span><span>الدرجة الكلية: "+fmt(total)+" درجة</span>"+
   "<span>عدد المفردات: "+items.length+" (موضوعي "+obj.length+" + مقالي "+ess.length+")</span></div>"+
   '<div class="examName"><span>اسم الطالب: </span><span>الشعبة: </span></div>'+

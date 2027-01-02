@@ -207,17 +207,17 @@ footer{border-top:0;color:#6b7f92}
 </div>
 <script>
 var SUBJECTS=[
- {slug:"math-basic",tag:"تدريب فقط — 1170 مفردة / 191 قالباً · 10 أوراق",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
- {slug:"math-advanced",tag:"تدريب فقط — 1024 مفردة / 246 قالباً · 10 أوراق",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
+ {slug:"math-basic",tag:"تدريب فقط — 3000 مفردة · 20 ورقة",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
+ {slug:"math-advanced",tag:"تدريب فقط — 3000 مفردة · 20 ورقة",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
  {slug:"arabic",tag:"✓ مجتازة التدقيق",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
- {slug:"history",tag:"تدريب فقط — 852 تدريباً / 80 مفهوماً · 11 ورقة",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
- {slug:"biology",tag:"تدريب فقط — 1252 تدريباً / 133 مصطلحاً · 12 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
- {slug:"social-studies",tag:"تدريب فقط — 478 تدريباً / 66 حقيقة · 10 أوراق",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
+ {slug:"history",tag:"تدريب فقط — 929 تدريباً / 80 مفهوماً · 12 ورقة",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
+ {slug:"biology",tag:"تدريب فقط — 1350 تدريباً / 133 مصطلحاً · 13 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
+ {slug:"social-studies",tag:"تدريب فقط — 556 تدريباً / 66 حقيقة · 11 ورقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
  {slug:"physics",tag:"محاكاة تدريبية — 3369 مفردة · 30 اختباراً",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
- {slug:"environmental-science",tag:"محاكاة تدريبية — 1837 مفردة · 10 اختبارات",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
+ {slug:"environmental-science",tag:"محاكاة تدريبية — 3000 مفردة · 10 اختبارات",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
  {slug:"english",tag:"✓ مجتازة التدقيق",tagcls:"ok",ico:"🔤",name:"اللغة الإنجليزية",desc:"محاكاة ومراجعة واستماع وتصحيح ذاتي",tint:"#e1f5fe",en:true},
  {slug:"chemistry",tag:"تدريب — 3000 مفردة · 20 اختباراً",tagcls:"",ico:"🧪",name:"الكيمياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#fff8e1"},
- {slug:"islamic",tag:"تدريب فقط — 947 مفردة · 10 أوراق",tagcls:"",ico:"🕌",name:"التربية الإسلامية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f7fa"},
+ {slug:"islamic",tag:"تدريب فقط — 1673 مفردة · 10 أوراق",tagcls:"",ico:"🕌",name:"التربية الإسلامية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f7fa"},
  {slug:"geography",tag:"تدريب فقط — 3000 مفردة / 93 مفهوماً · 10 أوراق",tagcls:"",ico:"🌍",name:"الجغرافيا والتقنيات الحديثة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"}
 ];
 /* بنية تستقبل كل جديد: لإضافة مادة أضف عنصراً واحداً في SUBJECTS أعلاه
@@ -232,7 +232,7 @@ function renderTerm(term){
   var open=(term===1)||!!s.term2;
   var a=document.createElement(open?'a':'div');
   a.className='card'+(s.en?' en':'')+(open?'':' soon');
-  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+(s.slug.startsWith('math-')?'20270101i':'20270101h');
+  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+('20270102e');
   else{a.setAttribute('aria-disabled','true')}
   a.style.setProperty('--tint',s.tint);
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
@@ -319,5 +319,5 @@ window.fetch=function(u,o){try{
  fetch(API+(first?"/hit":"/counts"),opts).then(function(r){return r.json();}).then(function(c){if(timer)clearTimeout(timer);show(c);}).catch(function(){if(timer)clearTimeout(timer);});
 })();
 </script>
-<script src="schedule.js?v=20270102d"></script></body>
+<script src="schedule.js?v=20270102e"></script></body>
 </html>
