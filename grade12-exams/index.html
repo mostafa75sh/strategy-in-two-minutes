@@ -138,6 +138,52 @@ h2{color:#24425e}h2 .b{color:#2c5f7c}
 .card.soon .go{background:transparent;color:#94a3b8}
 #homeCounter{background:#fff!important;color:#24425e!important;border:1px solid rgba(178,204,220,.5);box-shadow:0 16px 36px rgba(70,110,140,.10)!important}
 footer{border-top:0;color:#6b7f92}
+
+/* بطاقات مواد مدمجة: نفس الجمال والتدرجات والظلال والطفو، بحجم أصغر بكثير
+   لتقليل التمرير على الهاتف. تخصيص عالٍ بـ#grid ليتغلب على CSS المحقون من schedule.js */
+#grid .card{margin:0!important}
+#grid .card .go{align-self:center;white-space:nowrap}
+@media(max-width:640px){
+ .wrap{padding-inline:12px}
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ #grid .card{padding:11px 8px 10px!important;margin:0!important;border-radius:20px!important;gap:5px!important;min-height:0!important}
+ #grid .card .ico{width:52px!important;height:52px!important;font-size:28px!important;border-radius:16px!important}
+ #grid .card .ico::after{inset:4px 4px auto 4px!important;border-radius:12px 12px 50% 50%!important}
+ #grid .card .name{font-size:14.5px!important;line-height:1.35!important;font-weight:900!important;color:#1e3a52!important;overflow-wrap:break-word}
+ /* الأسماء الطويلة (التاريخ/الدراسات الاجتماعية/الجغرافيا) أصغر قليلاً لتظهر كاملة بلا قص */
+ #grid .card:nth-child(4) .name,#grid .card:nth-child(6) .name,#grid .card:nth-child(12) .name{font-size:13.5px!important}
+ #grid .card .desc{font-size:11px!important;line-height:1.55!important;font-weight:700!important;color:#42586c!important}
+ #grid .card .tag{font-size:10.5px!important;line-height:1.5!important;padding:5px 6px!important;border-radius:11px!important}
+ #grid .card .go{font-size:12px!important;line-height:1.4!important;padding:4px 11px!important;border-radius:999px!important;background:#eef6f1!important;color:#2c5f7c!important;align-self:center;white-space:nowrap}
+ #grid .card.soon .go{background:#eef2f7!important;color:#64748b!important}
+ #grid .card .jarrab-cardprog{margin-top:1px!important;width:100%}
+ #grid .card .jarrab-cardprog .jt{font-size:10px!important;margin-bottom:3px!important;flex-wrap:nowrap;gap:2px}
+ #grid .card .jarrab-cardprog .jt>*{white-space:nowrap}
+ #grid .card .jarrab-track{height:6px!important}
+}
+@media(min-width:641px) and (max-width:759px){
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+ #grid .card{padding:14px 12px 12px!important;border-radius:22px!important;gap:6px!important}
+ #grid .card .ico{width:64px!important;height:64px!important;font-size:34px!important;border-radius:19px!important}
+ #grid .card .name{font-size:18px!important;line-height:1.4!important}
+ #grid .card .desc{font-size:12.5px!important;line-height:1.65!important}
+ #grid .card .tag{font-size:11.5px!important;padding:5px 8px!important}
+ #grid .card .go{font-size:13px!important;padding:5px 14px!important;border-radius:999px!important;background:#eef6f1!important;color:#2c5f7c!important}
+ #grid .card .jarrab-track{height:7px!important}
+}
+@media(min-width:760px){
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+ #grid .card{padding:16px 14px 14px!important;border-radius:24px!important;gap:7px!important}
+ #grid .card .ico{width:68px!important;height:68px!important;font-size:36px!important;border-radius:20px!important}
+ #grid .card .name{font-size:20px!important;line-height:1.4!important}
+ #grid .card .desc{font-size:13px!important;line-height:1.7!important}
+ #grid .card .tag{font-size:12px!important;padding:6px 9px!important}
+ #grid .card .go{font-size:13.5px!important;padding:6px 16px!important;border-radius:999px!important;background:#eef6f1!important;color:#2c5f7c!important}
+ #grid .card .jarrab-track{height:8px!important}
+}
+@media(min-width:1020px){
+ #grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+}
 </style>
 </head>
 <body>
