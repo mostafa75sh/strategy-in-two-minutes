@@ -66,6 +66,15 @@ window.addEventListener("pagehide",collect);
 setInterval(collect,3000);
 
 var restored=false,scrollRestored=false,userNavigated=false;
+/* إصلاح اهتزاز السكرول: موضع الاستعادة يُلتقط مرة واحدة عند الفتح قبل
+   أن يحدّثه الحفظ الدوري بموضع التمرير الحالي، وإلا رجّعت الاستعادة
+   المجدولة الصفحة لفوق أثناء تمرير الطالب بيده ثم يكمل نزوله.
+   أي تمرير يدوي (لمس/عجلة/مفاتيح) يلغي الاستعادة نهائياً. */
+var savedY=state.scroll||0,userMoved=false;
+function markUserMoved(){userMoved=true;userNavigated=true}
+window.addEventListener("touchmove",markUserMoved,{passive:true});
+window.addEventListener("wheel",markUserMoved,{passive:true});
+window.addEventListener("keydown",function(e){if(["ArrowDown","ArrowUp","PageDown","PageUp"," ","End","Home"].indexOf(e.key)>=0)markUserMoved()});
 function restore(){
  if(restored)return;restored=true;
  document.querySelectorAll("textarea,input,select,[contenteditable=true]").forEach(function(el,i){
@@ -78,8 +87,15 @@ function restore(){
   if(state.opts[(q||"").trim().slice(0,120)]===b.textContent.trim().slice(0,200))b.classList.add("jarrab-picked");
  });
  try{if(state.remain!=null&&typeof remain==="number"){remain=state.remain;if(typeof drawTimer==="function")drawTimer()}}catch(e){}
- if(state.scroll>0&&!scrollRestored&&!userNavigated){scrollRestored=true;
-  setTimeout(function(){if(!userNavigated)window.scrollTo(0,state.scroll)},350);}
+ if(savedY>0&&!scrollRestored&&!userMoved){
+  var yAtSchedule=window.scrollY||0;
+  setTimeout(function(){
+   if(userMoved||scrollRestored)return;
+   if(Math.abs((window.scrollY||0)-yAtSchedule)>4)return;
+   var maxY=document.documentElement.scrollHeight-window.innerHeight;
+   if(maxY<savedY-4&&tries<15)return;
+   scrollRestored=true;window.scrollTo(0,savedY);
+  },350);}
 }
 /* الصفحة تُبنى على مراحل: جرّب الاستعادة كلما ظهر محتوى، أول 15 ثانية */
 var tries=0,iv=setInterval(function(){tries++;restore();restored=false;
@@ -120,7 +136,9 @@ function injectProgress(){
    var s=SUBJECTS.filter(function(x){return href.indexOf(x.slug+"/")===0})[0];
    if(!s)return;
    var old=card.querySelector(".jarrab-cardprog");
-   var tmp=document.createElement("div");tmp.innerHTML=progHTML(s,"jarrab-cardprog");
+   var ph=progHTML(s,"jarrab-cardprog");
+   if(old&&old.dataset.h===ph)return;
+   var tmp=document.createElement("div");tmp.innerHTML=ph;tmp.firstChild.dataset.h=ph;
    if(old)old.replaceWith(tmp.firstChild);
    else{var go=card.querySelector(".go");if(go)card.insertBefore(tmp.firstChild,go);else card.appendChild(tmp.firstChild);}
   });
@@ -129,7 +147,8 @@ function injectProgress(){
   var host=document.getElementById("jarrabTopProg");
   if(!host){host=document.createElement("div");host.id="jarrabTopProg";
    bar.parentNode.insertBefore(host,bar.nextSibling);}
-  host.innerHTML=progHTML(s,"jarrab-topprog");
+  var ph2=progHTML(s,"jarrab-topprog");
+  if(host.dataset.h!==ph2){host.dataset.h=ph2;host.innerHTML=ph2;}
  }
 }
 function injectResumeAndBadge(){
@@ -197,7 +216,7 @@ css.textContent=
 ".jarrab-close{position:sticky;top:0;float:left;margin-bottom:4px;background:#0a2a5e;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}"+
 "#jarrabDua{position:fixed;inset-inline:16px;top:18vh;z-index:99993;background:linear-gradient(135deg,#fff8e1,#e3f2fd);border:3px solid #f5b301;border-radius:24px;padding:22px 18px;text-align:center;font:900 21px/1.9 system-ui,Tahoma,sans-serif;color:#0a2a5e;box-shadow:0 20px 50px rgba(10,42,94,.35);display:none;direction:rtl}"+
 ".jarrab-picked{outline:3px solid #f5b301!important;outline-offset:2px}"+
-"section[id^='view-'],#review,#dashboard,#pastPapers{min-height:calc(100dvh - 16px)}"+
+"section[id^='view-'],#review,#dashboard,#pastPapers{min-height:calc(100svh - 16px)}"+
 ".jarrab-confetti{position:fixed;z-index:99992;font-size:26px;pointer-events:none;animation:jarrabFall 1.4s ease-in forwards}"+
 "@keyframes jarrabFall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}"+
 "#jarrabBar{flex-wrap:wrap;gap:8px}"+
@@ -899,7 +918,7 @@ st.textContent=
 "#jarrabFocus #stage{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}"+
 "#jarrabFocus #coverWrap,#jarrabFocus #dashboard,#jarrabFocus #pastPapers{display:none!important}"+
 "#jarrabFocus #book{width:100%!important;max-width:none!important}"+
-"#jarrabFocus #book .page{min-height:calc(100dvh - 210px)!important}"+
+"#jarrabFocus #book .page{min-height:calc(100svh - 210px)!important}"+
 "#jarrabFocus #nav{position:sticky;bottom:0;z-index:90;background:#e9f3fa;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}"+
 "#jarrabFocus #view-paper{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}"+
 "#jarrabFocus #view-paper .paper{width:100%!important;max-width:none!important;box-sizing:border-box}"+
