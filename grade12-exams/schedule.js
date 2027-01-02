@@ -6,9 +6,9 @@ var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:1347,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1754,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:976,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1389,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1796,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:1018,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
@@ -18,7 +18,7 @@ var SUBJECTS=[
 ];
 /* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
    (نفس ما في روابط بطاقات الرئيسية) */
-function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";return "20270102merge2"}
+function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";if(slug==="environmental-science"||slug==="islamic")return "20270102merge1";return "20270102ae"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
