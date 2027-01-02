@@ -184,6 +184,42 @@ footer{border-top:0;color:#6b7f92}
 @media(min-width:1020px){
  #grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
 }
+
+/* تقييم وتوصيات: زران مدمجان ولوحتان مطويتان، بنفس زجاج البطاقات */
+.feedback-zone{max-width:680px;margin:20px auto 2px}
+.feedback-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feedback-btns button{font:inherit;font-weight:900;font-size:16px;line-height:1.55;color:#1e3a52;min-height:58px;padding:10px 8px;cursor:pointer;border-radius:20px;border:1px solid rgba(178,204,220,.65);background:linear-gradient(165deg,#fff,rgba(232,241,254,.75));box-shadow:0 14px 30px rgba(70,110,140,.10),inset 0 2px 3px rgba(255,255,255,.95);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.feedback-btns button:active{transform:scale(.97)}
+.feedback-btns button[aria-expanded="true"]{border-color:#8fc7b0;background:linear-gradient(165deg,#eef6f1,#fff);box-shadow:0 16px 34px rgba(110,160,140,.18)}
+.feedback-panel{margin-top:10px;padding:16px 14px 14px;border-radius:24px;border:1px solid rgba(178,204,220,.55);background:linear-gradient(165deg,rgba(255,255,255,.96),rgba(238,246,241,.8));box-shadow:0 16px 36px rgba(70,110,140,.10);color:#1e3a52}
+.feedback-panel[hidden]{display:none}
+.feedback-panel h3{margin:0 0 4px;font-size:18px;font-weight:900;text-align:center}
+.feedback-panel .fp-sub{margin:0 0 12px;text-align:center;color:#42586c;font-weight:700;font-size:13.5px;line-height:1.8}
+.rate-opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rate-opts button{font:inherit;font-weight:900;font-size:15.5px;color:#1e3a52;flex:1 1 30%;min-height:52px;padding:8px 4px;cursor:pointer;border-radius:16px;border:1.5px solid rgba(178,204,220,.8);background:#fff;box-shadow:0 8px 18px rgba(70,110,140,.08);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.rate-opts button:active{transform:scale(.96)}
+.rate-opts button.sel{border-color:#5aa583;background:linear-gradient(150deg,#dff2e6,#eef6f1);box-shadow:0 10px 22px rgba(90,165,131,.25)}
+.rate-opts button.sel::after{content:" ✓";color:#2e7d5b}
+.rate-opts button:disabled{opacity:.65;cursor:wait}
+.fp-msg{margin:12px 0 0;text-align:center;font-weight:900;font-size:15px;line-height:1.8;color:#2e7d5b}
+.fp-msg.err{color:#b3261e}
+.fp-msg[hidden]{display:none}
+.rate-dist{margin-top:14px;border-top:1px dashed rgba(178,204,220,.9);padding-top:12px}
+.rate-dist[hidden]{display:none}
+.rate-dist .rd-title{font-weight:900;font-size:14px;margin:0 0 8px;text-align:center;color:#2c5f7c}
+.rd-row{display:grid;grid-template-columns:74px 1fr 40px;align-items:center;gap:8px;margin:5px 0;font-size:13px;font-weight:800;color:#24425e}
+.rd-track{height:10px;border-radius:999px;background:#e3edf2;overflow:hidden}
+.rd-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7fb3d9,#8fc7b0);min-width:0;transition:width .5s ease}
+.rd-num{text-align:left;font-variant-numeric:tabular-nums}
+.fb-warn{margin:0 0 10px;text-align:center;font-weight:900;font-size:14px;line-height:1.8;color:#8a5a00;background:#fff7e0;border:1.5px dashed #e3b341;border-radius:14px;padding:7px 10px}
+.feedback-panel textarea{width:100%;font:inherit;font-size:16px;line-height:1.8;color:#1e3a52;background:#fff;border:1.5px solid rgba(178,204,220,.9);border-radius:16px;padding:10px 12px;resize:vertical;min-height:96px}
+.feedback-panel textarea:focus{outline:2px solid #8fc7b0;border-color:#8fc7b0}
+.fb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.fb-count{font-size:13px;font-weight:800;color:#42586c;font-variant-numeric:tabular-nums}
+.fb-send{font:inherit;font-weight:900;font-size:15.5px;color:#1e3a52;min-height:50px;padding:9px 26px;cursor:pointer;border-radius:999px;border:1px solid rgba(143,199,176,.9);background:linear-gradient(150deg,#dff2e6,#eef6f1);box-shadow:0 10px 22px rgba(90,165,131,.22)}
+.fb-send:active{transform:scale(.97)}
+.fb-send:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+@media(max-width:640px){.feedback-btns button{font-size:15px}.rate-opts button{font-size:15px}}
 </style>
 </head>
 <body>
@@ -244,6 +280,40 @@ footer{border-top:0;color:#6b7f92}
   </div>
   <nav class="grid" id="grid" aria-label="مواد الصف الثاني عشر"></nav>
 
+  <section class="feedback-zone" aria-label="تقييم وتوصيات">
+    <div class="feedback-btns">
+      <button type="button" id="rateToggle" aria-expanded="false" aria-controls="ratePanel">⭐ تقييم المنصة</button>
+      <button type="button" id="fbToggle" aria-expanded="false" aria-controls="fbPanel">💬 توصياتك لتحسين المنصة</button>
+    </div>
+    <div class="feedback-panel" id="ratePanel" hidden>
+      <h3>ما رأيك في «جرّب ورقتك»؟</h3>
+      <p class="fp-sub">اختر تقييماً واحداً — ويمكنك تغييره في أي وقت</p>
+      <div class="rate-opts" id="rateOpts" role="group" aria-label="اختيارات التقييم">
+        <button type="button" data-rating="excellent" aria-pressed="false">ممتازة</button>
+        <button type="button" data-rating="verygood" aria-pressed="false">جيد جداً</button>
+        <button type="button" data-rating="good" aria-pressed="false">جيد</button>
+        <button type="button" data-rating="acceptable" aria-pressed="false">مقبول</button>
+        <button type="button" data-rating="bad" aria-pressed="false">سيئة</button>
+      </div>
+      <p class="fp-msg" id="rateMsg" role="status" hidden></p>
+      <div class="rate-dist" id="rateDist" hidden>
+        <p class="rd-title">توزيع التقييمات حتى الآن</p>
+        <div id="rateDistRows"></div>
+      </div>
+    </div>
+    <div class="feedback-panel" id="fbPanel" hidden>
+      <h3>توصيتك تصلنا وتفيد زملاءك</h3>
+      <p class="fp-sub">اكتب ما تريد تحسينه أو إضافته باختصار</p>
+      <p class="fb-warn">⚠️ لا تكتب اسمك أو بياناتك الشخصية</p>
+      <textarea id="fbText" maxlength="500" rows="4" placeholder="اكتب توصيتك هنا…" aria-label="نص التوصية"></textarea>
+      <div class="fb-foot">
+        <span class="fb-count" id="fbCount">0 / 500</span>
+        <button type="button" class="fb-send" id="fbSend" disabled>إرسال التوصية</button>
+      </div>
+      <p class="fp-msg" id="fbMsg" role="status" hidden></p>
+    </div>
+  </section>
+
   <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 الزيارات: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · 🏁 أنهوا اختباراً: <span id="hcFinish">…</span><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
 <footer>
     <div class="big">راجِع… وحاكِ وصحّح نفسك</div>
@@ -257,7 +327,7 @@ var SUBJECTS=[
  {slug:"math-advanced",tag:"تدريب فقط — 3000 مفردة · 20 ورقة",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
  {slug:"arabic",tag:"✓ مجتازة التدقيق",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
  {slug:"history",tag:"تدريب فقط — 929 تدريباً / 80 مفهوماً · 12 ورقة",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
- {slug:"biology",tag:"تدريب فقط — 1350 تدريباً / 133 مصطلحاً · 13 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
+ {slug:"biology",tag:"تدريب فقط — 1376 تدريباً / 133 مصطلحاً · 13 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
  {slug:"social-studies",tag:"تدريب فقط — 556 تدريباً / 66 حقيقة · 11 ورقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
  {slug:"physics",tag:"محاكاة تدريبية — 3369 مفردة · 30 اختباراً",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
  {slug:"environmental-science",tag:"محاكاة تدريبية — 3000 مفردة · 10 اختبارات",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
@@ -278,7 +348,7 @@ function renderTerm(term){
   var open=(term===1)||!!s.term2;
   var a=document.createElement(open?'a':'div');
   a.className='card'+(s.en?' en':'')+(open?'':' soon');
-  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+('20270102e');
+  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+('20270102f');
   else{a.setAttribute('aria-disabled','true')}
   a.style.setProperty('--tint',s.tint);
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
@@ -365,5 +435,139 @@ window.fetch=function(u,o){try{
  fetch(API+(first?"/hit":"/counts"),opts).then(function(r){return r.json();}).then(function(c){if(timer)clearTimeout(timer);show(c);}).catch(function(){if(timer)clearTimeout(timer);});
 })();
 </script>
-<script src="schedule.js?v=20270102e"></script></body>
+<script>
+/* تقييم وتوصيات: بلا أي بيانات شخصية، والجلب كسول عند فتح اللوحة فقط */
+(function(){
+ var API="https://grade12-exams-counter.remosh137.workers.dev";
+ var LABELS=[["excellent","ممتازة"],["verygood","جيد جداً"],["good","جيد"],["acceptable","مقبول"],["bad","سيئة"]];
+ var rateToggle=document.getElementById("rateToggle"),fbToggle=document.getElementById("fbToggle");
+ var ratePanel=document.getElementById("ratePanel"),fbPanel=document.getElementById("fbPanel");
+ var rateMsg=document.getElementById("rateMsg"),fbMsg=document.getElementById("fbMsg");
+ var opts=Array.prototype.slice.call(document.querySelectorAll("#rateOpts button"));
+ var fbText=document.getElementById("fbText"),fbSend=document.getElementById("fbSend"),fbCount=document.getElementById("fbCount");
+ var sendingRate=false,sendingFb=false,distLoaded=false;
+ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function showMsg(el,text,isErr){el.textContent=text;el.className="fp-msg"+(isErr?" err":"");el.hidden=false;}
+ function fetchJSON(url,opts2){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
+  var o=Object.assign({},opts2||{});
+  if(ctrl)o.signal=ctrl.signal;
+  return fetch(url,o).then(function(r){
+   if(timer)clearTimeout(timer);
+   if(!r.ok)throw new Error("http "+r.status);
+   return r.json().catch(function(){return {};});
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+ }
+ function postJSON(path,body){
+  return fetchJSON(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ }
+ /* اللوحتان: واحدة مفتوحة في كل مرة حتى لا يطول التمرير */
+ function setPanel(which){
+  var openRate=which==="rate"&&ratePanel.hidden;
+  var openFb=which==="fb"&&fbPanel.hidden;
+  ratePanel.hidden=!openRate;fbPanel.hidden=!openFb;
+  rateToggle.setAttribute("aria-expanded",openRate?"true":"false");
+  fbToggle.setAttribute("aria-expanded",openFb?"true":"false");
+  if(openRate)loadDist();
+  if(openFb)refreshFb();
+ }
+ rateToggle.addEventListener("click",function(){setPanel("rate");});
+ fbToggle.addEventListener("click",function(){setPanel("fb");});
+ /* التقييم */
+ function myRating(){var v=lsGet("jarrab-rating-v1");return LABELS.some(function(l){return l[0]===v})?v:null;}
+ function markRating(){
+  var mine=myRating();
+  opts.forEach(function(b){
+   var sel=b.getAttribute("data-rating")===mine;
+   b.classList.toggle("sel",sel);b.setAttribute("aria-pressed",sel?"true":"false");
+  });
+ }
+ function renderDist(ratings){
+  if(!ratings||typeof ratings!=="object")return false;
+  var vals=LABELS.map(function(l){var n=Number(ratings[l[0]]);return isFinite(n)&&n>=0?n:null;});
+  if(vals.some(function(v){return v===null;}))return false;
+  var total=vals.reduce(function(a,b){return a+b;},0);
+  var rows=document.getElementById("rateDistRows");
+  while(rows.firstChild)rows.removeChild(rows.firstChild);
+  LABELS.forEach(function(l,i){
+   var row=document.createElement("div");row.className="rd-row";
+   var lab=document.createElement("span");lab.textContent=l[1];
+   var track=document.createElement("span");track.className="rd-track";
+   var fill=document.createElement("span");fill.className="rd-fill";fill.style.display="block";
+   fill.style.width=(total>0?Math.round(vals[i]*100/total):0)+"%";
+   track.appendChild(fill);
+   var num=document.createElement("span");num.className="rd-num";num.textContent=String(vals[i]);
+   row.appendChild(lab);row.appendChild(track);row.appendChild(num);
+   rows.appendChild(row);
+  });
+  document.getElementById("rateDist").hidden=false;
+  distLoaded=true;
+  return true;
+ }
+ function ratingsOf(data){
+  if(!data||typeof data!=="object")return null;
+  if(data.ratings)return data.ratings;
+  if(data.counts&&data.counts.ratings)return data.counts.ratings;
+  return null;
+ }
+ function loadDist(){
+  if(distLoaded)return;
+  fetchJSON(API+"/counts",{cache:"no-store"}).then(function(d){renderDist(ratingsOf(d));}).catch(function(){});
+ }
+ opts.forEach(function(b){
+  b.addEventListener("click",function(){
+   var rating=b.getAttribute("data-rating"),previous=myRating();
+   if(sendingRate||rating===previous)return;
+   sendingRate=true;
+   opts.forEach(function(x){x.disabled=true;});
+   postJSON("/rate",{rating:rating,previous:previous}).then(function(d){
+    lsSet("jarrab-rating-v1",rating);markRating();
+    showMsg(rateMsg,"شكراً لتقييمك 🌟 يمكنك تغييره في أي وقت",false);
+    if(!renderDist(ratingsOf(d)))loadDist();
+   }).catch(function(){
+    showMsg(rateMsg,"تعذّر إرسال تقييمك الآن، حاول مرة أخرى بعد قليل",true);
+   }).then(function(){
+    sendingRate=false;
+    opts.forEach(function(x){x.disabled=false;});
+   });
+  });
+ });
+ markRating();
+ /* التوصيات: حد 3 في اليوم من الجهاز نفسه */
+ function fbLog(){
+  try{var a=JSON.parse(lsGet("jarrab-feedback-log-v1")||"[]");return Array.isArray(a)?a.filter(function(t){return typeof t==="number";}):[];}
+  catch(e){return [];}
+ }
+ function fbToday(){
+  var now=new Date();
+  return fbLog().filter(function(t){var d=new Date(t);
+   return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();});
+ }
+ function refreshFb(){
+  var len=fbText.value.length;
+  fbCount.textContent=len+" / 500";
+  var full=fbToday().length>=3;
+  fbSend.disabled=sendingFb||full||fbText.value.trim().length===0;
+  if(full)showMsg(fbMsg,"وصلت توصياتك الثلاث اليوم، شكراً لك 🌟 جرّب غداً إن خطرت لك فكرة جديدة",false);
+ }
+ fbText.addEventListener("input",refreshFb);
+ fbSend.addEventListener("click",function(){
+  var text=fbText.value.trim();
+  if(sendingFb||!text)return;
+  if(fbToday().length>=3){refreshFb();return;}
+  sendingFb=true;refreshFb();
+  postJSON("/feedback",{text:text.slice(0,500)}).then(function(){
+   var log=fbLog();log.push(Date.now());lsSet("jarrab-feedback-log-v1",JSON.stringify(log.slice(-30)));
+   fbText.value="";
+   showMsg(fbMsg,"شكراً لتوصيتك 💬 وصلتنا وسنقرؤها بعناية",false);
+  }).catch(function(){
+   showMsg(fbMsg,"تعذّر إرسال توصيتك الآن، نصّك محفوظ هنا — حاول مرة أخرى بعد قليل",true);
+  }).then(function(){sendingFb=false;refreshFb();});
+ });
+ refreshFb();
+})();
+</script>
+<script src="schedule.js?v=20270102g"></script></body>
 </html>
