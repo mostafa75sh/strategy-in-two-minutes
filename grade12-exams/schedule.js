@@ -5,17 +5,20 @@ if(window.__jarrabSchedule)return;window.__jarrabSchedule=1;
 var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
- {slug:"arabic",ico:"📖",total:2783,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:929,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1350,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:556,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1011,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1418,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:640,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
  {slug:"chemistry",ico:"🧪",total:3000,color:"#ca8a04",name:"الكيمياء",day:"الأحد",date:"17 يناير 2027"},
- {slug:"islamic",ico:"🕌",total:1673,color:"#0891b2",name:"التربية الإسلامية",day:"الاثنين",date:"18 يناير 2027"},
+ {slug:"islamic",ico:"🕌",total:2033,color:"#0891b2",name:"التربية الإسلامية",day:"الاثنين",date:"18 يناير 2027"},
  {slug:"geography",ico:"🌍",total:3000,color:"#2563eb",name:"الجغرافيا والتقنيات الحديثة",day:"الثلاثاء",date:"19 يناير 2027"}
 ];
+/* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
+   (نفس ما في روابط بطاقات الرئيسية) */
+function subjV(slug){return slug.indexOf("math-")===0?"20270102m":"20270102k"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -29,7 +32,13 @@ var state=load(PKEY,{fields:{},opts:{},scroll:0,remain:null,ts:0});
 var resumeY=state.scroll||0;
 function goResumePlace(){
  userNavigated=true;
- if(resumeY<=80){showDua("ابدأ الحل أولاً، وبعدها أكمل من حيث وقفت 🌅");return}
+ if(resumeY<=80){
+  var hasWork=Object.keys(state.opts||{}).length||Object.keys(state.fields||{}).some(function(k){return state.fields[k]});
+  if(hasWork){var st=document.getElementById("jarrabExamStart");if(st){st.click();
+    var fs=state.focusScroll||0,tries=0,iv=setInterval(function(){var f=document.getElementById("jarrabFocus");
+     if(f){if(fs>0)f.scrollTop=fs;clearInterval(iv)}else if(++tries>20)clearInterval(iv)},150);
+    return}}
+  showDua("ابدأ الحل أولاً، وبعدها أكمل من حيث وقفت 🌅");return}
  if(Math.abs((window.scrollY||0)-resumeY)<40){showDua("أنت عند آخر مكان وقفت عنده ✓ أكمل من هنا");return}
  window.scrollTo({top:resumeY,behavior:"smooth"});
 }
@@ -43,7 +52,8 @@ function collect(){
   var k=fieldKey(el,i);
   f[k]=(el.type==="checkbox"||el.type==="radio")?el.checked:(el.isContentEditable?el.innerHTML:el.value);
  });
- state.fields=f;state.scroll=window.scrollY||0;state.ts=Date.now();
+ var prevF=state.fields||{};Object.keys(prevF).forEach(function(k){if(!(k in f))f[k]=prevF[k]});
+ state.fields=f;state.scroll=window.scrollY||0;var fo=document.getElementById("jarrabFocus");if(fo&&fo.scrollTop>0)state.focusScroll=fo.scrollTop;state.ts=Date.now();
  if(slug!=="home")save("jarrab-last",{slug:slug,ts:state.ts,scroll:state.scroll});
  try{if(typeof remain==="number"&&isFinite(remain))state.remain=remain}catch(e){}
  save(PKEY,state);
@@ -53,10 +63,17 @@ function collectSoon(){clearTimeout(collectT);collectT=setTimeout(collect,250)}
 document.addEventListener("input",function(){resumeY=Math.max(resumeY,window.scrollY||0);collectSoon()},true);
 document.addEventListener("change",collectSoon,true);
 document.addEventListener("click",function(e){
- var b=e.target.closest&&e.target.closest(".opt,[role=radio]");
+ var b=e.target.closest&&e.target.closest(".opt,.ropt,[role=radio]");
  if(b){var card=b.closest("section,article,div");var q=card?(card.querySelector("h1,h2,h3,h4,p")||{}).textContent||"":"";
   resumeY=Math.max(resumeY,window.scrollY||0);
-  state.opts[(q||"").trim().slice(0,120)]=b.textContent.trim().slice(0,200);collectSoon()}
+  var ok=(q||"").trim().slice(0,120);
+  state.opts[ok]=b.textContent.trim().slice(0,200);
+  setTimeout(function(){state.optCls=state.optCls||{};
+   var sibs=b.parentElement?[].slice.call(b.parentElement.querySelectorAll(".opt,.ropt")):[b];
+   state.optCls[ok]=sibs.map(function(x){return{x:x.textContent.trim().slice(0,200),
+    c:["right","correct","wrong","sel"].filter(function(c){return x.classList.contains(c)}).join(" ")}});
+   collect()},80);
+  collectSoon()}
  else collectSoon();
 },true);
 window.addEventListener("scroll",collectSoon,{passive:true});
@@ -75,19 +92,23 @@ function markUserMoved(){userMoved=true;userNavigated=true}
 window.addEventListener("touchmove",markUserMoved,{passive:true});
 window.addEventListener("wheel",markUserMoved,{passive:true});
 window.addEventListener("keydown",function(e){if(["ArrowDown","ArrowUp","PageDown","PageUp"," ","End","Home"].indexOf(e.key)>=0)markUserMoved()});
-function restore(){
+function restore(noScroll){
  if(restored)return;restored=true;
  document.querySelectorAll("textarea,input,select,[contenteditable=true]").forEach(function(el,i){
   var v=state.fields[fieldKey(el,i)];if(v===undefined)return;
   if(el.type==="checkbox"||el.type==="radio")el.checked=!!v;
   else if(el.isContentEditable)el.innerHTML=v;else if(!el.value)el.value=v;
  });
- document.querySelectorAll(".opt").forEach(function(b){
+ document.querySelectorAll(".opt,.ropt").forEach(function(b){
   var card=b.closest("section,article,div");var q=card?(card.querySelector("h1,h2,h3,h4,p")||{}).textContent||"":"";
-  if(state.opts[(q||"").trim().slice(0,120)]===b.textContent.trim().slice(0,200))b.classList.add("jarrab-picked");
+  var ok=(q||"").trim().slice(0,120);
+  if(state.opts[ok]===b.textContent.trim().slice(0,200))b.classList.add("jarrab-picked");
+  var saved=(state.optCls||{})[ok];
+  if(saved)saved.forEach(function(sv){if(sv.x===b.textContent.trim().slice(0,200)&&sv.c)
+   sv.c.split(" ").forEach(function(c){b.classList.add(c)})});
  });
  try{if(state.remain!=null&&typeof remain==="number"){remain=state.remain;if(typeof drawTimer==="function")drawTimer()}}catch(e){}
- if(savedY>0&&!scrollRestored&&!userMoved){
+ if(!noScroll&&savedY>0&&!scrollRestored&&!userMoved){
   var yAtSchedule=window.scrollY||0;
   setTimeout(function(){
    if(userMoved||scrollRestored)return;
@@ -101,6 +122,9 @@ function restore(){
 var tries=0,iv=setInterval(function(){tries++;restore();restored=false;
  if(tries>15)clearInterval(iv)},1000);
 setTimeout(restore,600);
+/* إعادة ملء الحقول عند فتح الورقة لاحقاً (العربية تبني صفحاتها عند الفتح
+   فلا تصلها استعادة التحميل الأولى): بلا تمرير وبلا مسح ما كتبه الطالب. */
+window.__jarrabRestore=function(){restored=false;restore(true)};
 
 
 /* ---------- تقدم كل مادة + أكمل من حيث وقفت + أيقونة مميزة ---------- */
@@ -168,7 +192,7 @@ function injectResumeAndBadge(){
   var last=lastSubject();
   if(last&&!sched.hidden[last.slug]){
    var a=document.createElement("a");a.id="jarrabResume";
-   a.href=last.slug+"/";a.textContent="▶ أكمل من حيث وقفت: "+last.ico+" "+last.name;
+   a.href=last.slug+"/?v="+subjV(last.slug);a.textContent="▶ أكمل من حيث وقفت: "+last.ico+" "+last.name;
    bar.appendChild(a);}
  }
 }
@@ -214,7 +238,7 @@ css.textContent=
 ".jarrab-chip button{border:0;background:#1456d9;color:#fff;border-radius:999px;padding:4px 12px;font-weight:900;cursor:pointer}"+
 ".jarrab-clear{display:block;margin:20px auto 0;background:#fff;border:2px solid #e11d48;color:#e11d48;border-radius:999px;padding:11px 22px;font:900 15px system-ui,Tahoma,sans-serif;cursor:pointer}"+
 ".jarrab-close{position:sticky;top:0;float:left;margin-bottom:4px;background:#0a2a5e;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}"+
-"#jarrabDua{position:fixed;inset-inline:16px;top:18vh;z-index:99993;background:linear-gradient(135deg,#fff8e1,#e3f2fd);border:3px solid #f5b301;border-radius:24px;padding:22px 18px;text-align:center;font:900 21px/1.9 system-ui,Tahoma,sans-serif;color:#0a2a5e;box-shadow:0 20px 50px rgba(10,42,94,.35);display:none;direction:rtl}"+
+"#jarrabDua{position:fixed;inset-inline:16px;top:18vh;z-index:99993;pointer-events:none;background:linear-gradient(135deg,#fff8e1,#e3f2fd);border:3px solid #f5b301;border-radius:24px;padding:22px 18px;text-align:center;font:900 21px/1.9 system-ui,Tahoma,sans-serif;color:#0a2a5e;box-shadow:0 20px 50px rgba(10,42,94,.35);display:none;direction:rtl}"+
 ".jarrab-picked{outline:3px solid #f5b301!important;outline-offset:2px}"+
 "section[id^='view-'],#review,#dashboard,#pastPapers{min-height:calc(100svh - 16px)}"+
 ".jarrab-confetti{position:fixed;z-index:99992;font-size:26px;pointer-events:none;animation:jarrabFall 1.4s ease-in forwards}"+
@@ -341,7 +365,7 @@ function render(){
   var d=!!sched.done[s.slug];
   html+='<div class="jarrab-card'+(d?" done":"")+'">'+(d?'<span class="jarrab-stamp">أنجزتها ✓</span>':"")+
   '<h3>'+s.name+'</h3><p class="jarrab-when">'+s.day+' — '+s.date+' · 8–11 صباحاً</p>'+
-  '<div class="jarrab-row"><a class="jarrab-act jarrab-open-b" href="'+base()+s.slug+'/">ادخل المادة</a>'+
+  '<div class="jarrab-row"><a class="jarrab-act jarrab-open-b" href="'+base()+s.slug+'/?v='+subjV(s.slug)+'">ادخل المادة</a>'+
   '<button class="jarrab-act jarrab-done-b" data-done="'+s.slug+'">'+(d?"↩ لم أنجزها بعد":"✓ أنجزتها")+'</button>'+
   '<button class="jarrab-act jarrab-hide-b" data-hide="'+s.slug+'">ليست عندي / لن أختبرها</button></div></div>';
  });
@@ -483,14 +507,27 @@ document.addEventListener("click",function(e){
   userNavigated=true;
   /* أعد العرض السابق بزر قائمته إن وُجد، وإلا أعد حالات العرض كما كانت */
   var clicked=false;
-  if(r.btnSel){var b=document.querySelector(r.btnSel);if(b){b.click();clicked=true}}
+  /* الإنجليزية: زر قائمتها يمرّر ناعماً لأعلى فيغلب تثبيت الرجوع؛ بدّل العرض يدوياً */
+  if((slug==="english"||slug==="arabic")&&r.vis&&Object.keys(r.vis).length){
+   viewEls().forEach(function(el){if(el.id in r.vis){el.classList.toggle("on",!!r.vis[el.id]);el.classList.toggle("open",!!r.vis[el.id]&&slug==="arabic");el.style.display="";}});
+   var tb=document.getElementById("simTimer");if(tb)tb.classList.toggle("show",!!(r.vis["view-paper"]||r.vis["view-book"]));
+   if(slug==="arabic"){var cw=document.getElementById("coverWrap");
+    if(cw&&"coverWrap" in r.vis)cw.style.display=r.vis.coverWrap?"":"none";
+    document.body.classList.toggle("simTimerOn",!!r.coverTimer);}
+   var ak=r.btnSel?r.btnSel.match(/"([^"]+)"/):null;
+   document.querySelectorAll('[data-view],[data-menu]').forEach(function(b){
+    var on=!!ak&&(b.getAttribute("data-view")===ak[1]||b.getAttribute("data-menu")===ak[1]);
+    b.classList.toggle("on",on);if(b.hasAttribute("data-menu"))b.classList.toggle("active",on);});
+   clicked=true;
+  }
+  if(!clicked&&r.btnSel){var b=document.querySelector(r.btnSel);if(b){b.click();clicked=true}}
   if(!clicked)viewEls().forEach(function(el){
    if(el.id in r.vis)el.style.display=r.vis[el.id]?"":"none";});
   /* زر قائمة المادة نفسه يمرّر بعد ضغطه، فثبّت الموضع حتى يستقر،
      وتوقف فوراً لو لمس الطالب الشاشة أو مرّر بنفسه */
   var n=0,iv=setInterval(function(){
    window.scrollTo(0,r.y);
-   if(++n>16)clearInterval(iv);
+   if(++n>45)clearInterval(iv); /* الإنجليزية تمرّر ناعماً لأعلى عند تبديل العرض، والتثبيت القصير كان يخسر بعد ~700ms */
   },60);
   var cancel=function(){clearInterval(iv)};
   window.addEventListener("touchstart",cancel,{once:true,passive:true});
@@ -534,7 +571,8 @@ document.addEventListener("click",function(e){
     var cand=document.querySelector('[data-view="'+key+'"],[data-menu="'+key+'"]');
     if(cand)btnSel='[data-view="'+key+'"],[data-menu="'+key+'"]';
    });
-   if(!alreadyOpen)progReturn={y:window.scrollY||0,vis:vis,btnSel:btnSel};
+   var cw=document.getElementById("coverWrap");if(cw)vis.coverWrap=getComputedStyle(cw).display!=="none";
+   if(!alreadyOpen)progReturn={y:window.scrollY||0,vis:vis,btnSel:btnSel,coverTimer:document.body.classList.contains("simTimerOn")};
   }
   if(view&&getComputedStyle(view).display==="none"){
    var btn=document.querySelector('[data-menu="dashboard"],[data-view="progress"],[data-view="dash"]');
@@ -545,11 +583,28 @@ document.addEventListener("click",function(e){
    if(!scrollToEl(view))scrollToEl(document.getElementById("jarrabTopProg"));
   },80);
  }
+ /* فتح لوحة التقدم من بطاقة إحصائية/زر قائمة المادة: نفس نقطة الرجوع وزر ✕
+   كما من الشريط السفلي، وإلا وصل الطالب اللوحة بلا طريق لموضعه. */
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest('[data-view="progress"],[data-menu="dashboard"],[data-view="dash"],.statbtn');
+  if(!b||b.dataset.nav)return;
+  if(b.classList.contains("statbtn")&&!/لوحة التقدم|تقدمي/.test(b.textContent||""))return;
+  var view=progView();if(!view)return;
+  if(getComputedStyle(view).display==="none"&&!progReturn){
+   var vis={};viewEls().forEach(function(el){vis[el.id]=getComputedStyle(el).display!=="none"});
+   var btnSel=null;
+   var act=document.querySelector('[data-menu].active,[data-view].active');
+   if(act){var ak=act.getAttribute("data-menu")||act.getAttribute("data-view");
+    if(ak&&["dashboard","progress","dash"].indexOf(ak)<0)btnSel='[data-menu="'+ak+'"],[data-view="'+ak+'"]';}
+   progReturn={y:window.scrollY||0,vis:vis,btnSel:btnSel};
+  }
+  setTimeout(function(){ensureProgX(progView())},350);
+ },true);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&progReturn)closeProgress()});
  function goResume(){
   if(slug!=="home"){goResumePlace();return}
   var last=lastSubject();
-  if(last&&!sched.hidden[last.slug])location.href=last.slug+"/";
+  if(last&&!sched.hidden[last.slug])location.href=last.slug+"/?v="+subjV(last.slug);
   else toast("ابدأ مادة أولاً، وبعدها أكمل من حيث وقفت 🌅");
  }
  var search=document.createElement("div");search.id="jarrabSearch";
@@ -563,7 +618,7 @@ document.addEventListener("click",function(e){
   var q=norm(input.value),hits=SUBJECTS.filter(function(s){
    return !sched.hidden[s.slug]&&(!q||norm(s.name).indexOf(q)>-1||s.slug.indexOf(q)>-1)});
   list.innerHTML=hits.length?hits.map(function(s){
-   return '<a class="jarrab-search-item" href="'+base()+s.slug+'/">'+s.ico+" "+s.name+"</a>"}).join("")
+   return '<a class="jarrab-search-item" href="'+base()+s.slug+'/?v='+subjV(s.slug)+'">'+s.ico+" "+s.name+"</a>"}).join("")
    :'<p class="jarrab-search-none">لا توجد مادة بهذا الاسم</p>';
  }
  input.addEventListener("input",renderSearch);
@@ -946,11 +1001,13 @@ function paperReady(){
  var a=document.getElementById("paperArea");
  return !!(a&&a.querySelector("article.card"));
 }
-var overlay=null,moved=[],savedScroll=0;
+var overlay=null,moved=[],savedScroll=0,pendingScroll=null,pendingAt=0;
 function enter(){
  if(overlay||!paperReady())return false;
  var ns=nodes();if(!ns.length)return false;
- savedScroll=window.scrollY||0;
+ savedScroll=(pendingScroll!==null&&Date.now()-pendingAt<3000)?pendingScroll:(window.scrollY||0);
+ pendingScroll=null;
+ if(window.__jarrabRestore){window.__jarrabRestore();setTimeout(window.__jarrabRestore,700);}
  overlay=document.createElement("div");overlay.id="jarrabFocus";
  overlay.setAttribute("role","dialog");overlay.setAttribute("aria-label","ورقة الاختبار ملء الشاشة");
  var head=document.createElement("div");head.id="jarrabFocusHead";
@@ -984,18 +1041,24 @@ function exit(){
  document.body.classList.remove("jarrabFocusing");
  if(typeof refreshBar==="function")refreshBar();
  window.scrollTo(0,savedScroll);
- /* إن عاد الشريط داخل الشاشة لكن خلف قائمة/مؤقّت ثابتين (العربية
-    والإنجليزية) حرّك التمرير قليلاً ليظهر كاملاً تحتها؛ وإن كان خارج
-    الشاشة أصلاً (المستخدم عميق في الورقة) لا تلمس موضعه. */
- if(typeof fbar!=="undefined"&&fbar&&fbar.style.display!=="none"){
-  var r=fbar.getBoundingClientRect();
-  var targetTop=(slug==="arabic")?445:(slug==="english")?350:12;
-  if(r.bottom>0&&r.top<window.innerHeight&&
-     (r.top<targetTop-4||r.bottom>window.innerHeight-160))
-   window.scrollBy(0,r.top-targetTop);
- }
+ /* ثبّت موضع ما قبل الدخول لحظة قصيرة: إعادة إدراج الورقة وشريط
+    التركيز وإزاحات المادة نفسها كانت تنقل الطالب مئات البكسلات عن
+    مكانه (فحص لمس 2027-01-02). يتوقف فوراً لو لمس الطالب الشاشة. */
+ var pinY=savedScroll,pinN=0,pinIv=setInterval(function(){
+  if(Math.abs((window.scrollY||0)-pinY)>2)window.scrollTo(0,pinY);
+  if(++pinN>10)clearInterval(pinIv);
+ },60);
+ var pinCancel=function(){clearInterval(pinIv)};
+ window.addEventListener("touchstart",pinCancel,{once:true,passive:true});
+ window.addEventListener("wheel",pinCancel,{once:true,passive:true});
 }
 window.__jarrabFocusEnter=enter;window.__jarrabFocusExit=exit;
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest(".flipBtn");if(!b)return;
+ var card=b.closest(".rcard");if(!card)return;
+ setTimeout(function(){if(card.classList.contains("flipped"))
+  card.scrollIntoView({block:"start",behavior:"smooth"})},820);
+},true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")exit();});
 
 /* شريط تركيز داخل تدفق الصفحة للرجوع بعد الخروج: يُدرج قبل الورقة
@@ -1036,7 +1099,7 @@ document.addEventListener("click",function(e){
  var t=e.target;
  var trigger=t.closest&&t.closest("#jarrabExamStart,#paperList .paperBtn,#openBtn,.jarrabArExamBtn,"+
   '[data-menu="sim"],#menu [data-view="paper"]');
- if(trigger){setTimeout(enter,500);setTimeout(enter,1200);return;}
+ if(trigger){pendingScroll=window.scrollY||0;pendingAt=Date.now();setTimeout(enter,500);setTimeout(enter,1200);return;}
  var interactive=t.closest&&t.closest("button,input,textarea,select,a,label,.opt,.revealBtn");
  if(!interactive&&t.closest&&t.closest(".examHead,.paperhead,#book .page,#paperArea"))enter();
 },true);
