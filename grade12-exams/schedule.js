@@ -6,9 +6,9 @@ var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:1305,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1712,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:934,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1347,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1754,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:976,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
@@ -18,7 +18,7 @@ var SUBJECTS=[
 ];
 /* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
    (نفس ما في روابط بطاقات الرئيسية) */
-function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";if(slug==="environmental-science")return "20270102r";if(slug==="islamic")return "20270102t";if(slug==="physics"||slug==="geography")return "20270102ab";return "20270102ac"}
+function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";return "20270102merge2"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -1482,4 +1482,110 @@ document.addEventListener("click",function(e){
   setTimeout(sync,120);
 });
 sync();setInterval(sync,700);
+})();
+
+/* عدّ الأسئلة المحلولة — إجمالي فقط بلا أي بيانات شخصية.
+   موضوعي: عند أول اختيار. كتابي: عند الكتابة في مساحة الإجابة أو كشف الإجابة
+   (لا يمكن قياس الكتابة في ورقة خارجية). «حلّوا صح»: اختيار موضوعي صحيح من
+   أول مرة أو تقييم ذاتي «إجابتي صحيحة». «راجعوا الإجابة»: كشف الإجابة النموذجية.
+   كل سؤال يُحسب مرة واحدة لكل جهاز (مفتاحه محفوظ على الجهاز وحده، لا يُرسل)،
+   والإرسال دفعات مجمعة بأعداد فقط. العدّ يبدأ من لحظة نشر هذا الملف مع
+   عدّاد الخلفية الجديد، ولا أرقام رجعية. أحداث الإنهاء والصح/المراجعة القديمة
+   (مرة بالجلسة) تُلغى هنا قبل خروجها فلا تُحسب ولا تظهر. */
+(function(){
+"use strict";
+if(window.__jarrabAnswered)return;window.__jarrabAnswered=1;
+var API="https://grade12-exams-counter.remosh137.workers.dev";
+var SUBJECTS=["arabic","english","math-basic","math-advanced","history","biology","social-studies","physics","environmental-science","chemistry","islamic","geography"];
+var slug=(location.pathname.match(/grade12-exams\/([^\/]+)\//)||location.pathname.match(/\/([^\/]+)\/?$/)||[])[1]||"";
+if(SUBJECTS.indexOf(slug)<0)slug="";
+var of=window.fetch?window.fetch.bind(window):null;
+if(of){window.fetch=function(u,o){try{
+ var url=typeof u==="string"?u:(u&&u.url)||"";
+ if(url.indexOf("grade12-exams-counter")>-1&&/\/hit(\?|$)/.test(url)&&o&&o.body){
+  var b=JSON.parse(o.body);
+  if(b.event==="finish"||b.event==="correct"||b.event==="review")
+   return of(url.replace(/\/hit(\?.*)?$/,"/counts"),{cache:"no-store"});
+ }}catch(e){}return of(u,o);};}
+if(!slug||!of)return;
+var SKEY="jarrab-answered-v1",PKEY="jarrab-answered-pending-v1";
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var seen=load(SKEY,{});if(!seen[slug])seen[slug]={a:{},c:{},r:{}};
+["a","c","r"].forEach(function(k){if(!seen[slug][k])seen[slug][k]={}});
+var pending=load(PKEY,{});if(!pending[slug])pending[slug]={answered:0,correctq:0,reviewq:0};
+var EVENT={a:"answered",c:"correctq",r:"reviewq"},timer=null,flushing=false;
+function flush(){
+ if(flushing)return;
+ var jobs=[];
+ Object.keys(EVENT).forEach(function(k){var ev=EVENT[k],n=pending[slug][ev]|0;
+  if(n>0)jobs.push([ev,Math.min(n,200)]);});
+ if(!jobs.length)return;
+ flushing=true;
+ var left=jobs.length;
+ jobs.forEach(function(job){
+  of(API+"/hit",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+   body:JSON.stringify({event:job[0],subject:slug,n:job[1]})})
+  .then(function(r){if(r.ok){pending[slug][job[0]]=Math.max(0,(pending[slug][job[0]]|0)-job[1]);save(PKEY,pending);}})
+  .catch(function(){})
+  .then(function(){if(--left===0){flushing=false;
+   if(Object.keys(EVENT).some(function(k){return (pending[slug][EVENT[k]]|0)>0}))schedule(15000);}});
+ });
+}
+function schedule(ms){if(timer)clearTimeout(timer);timer=setTimeout(flush,ms||4000);}
+function mark(kind,key){
+ if(!key||seen[slug][kind][key])return false;
+ seen[slug][kind][key]=1;save(SKEY,seen);
+ pending[slug][EVENT[kind]]=(pending[slug][EVENT[kind]]|0)+1;save(PKEY,pending);
+ schedule(4000);return true;
+}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
+function qkey(el){
+ var card=el.closest?el.closest("article,.card,.item,[data-rid-card]"):null,id="";
+ if(el.getAttribute)id=el.getAttribute("data-opt")||"";
+ if(!id&&el.closest){var ro=el.closest("[data-rid]");
+  if(ro)id=ro.getAttribute("data-rid")+(el.getAttribute("data-rsubkey")?":"+el.getAttribute("data-rsubkey"):"");}
+ if(!id&&card&&card.getAttribute)id=card.getAttribute("data-rid-card")||"";
+ if(!id&&card&&card.id&&/^item-/.test(card.id))id=card.id;
+ if(!id&&el.getAttribute){var m=(el.getAttribute("onclick")||"").match(/pick\(this,\d+,\d+,'([^']+)'\)/);if(m)id=m[1];}
+ if(id)return slug+":"+id;
+ var scope=card||el.parentElement||el;
+ var q=scope.querySelector?scope.querySelector(".q,.question,.rtext,h3,h4"):null;
+ var txt=((q?q.textContent:scope.textContent)||"").replace(/\s+/g," ").trim().slice(0,400);
+ var opts=scope.querySelectorAll?scope.querySelectorAll(".opt,.ropt"):[],ot="";
+ for(var i=0;i<Math.min(opts.length,4);i++)ot+="|"+opts[i].textContent.replace(/\s+/g," ").trim().slice(0,80);
+ return slug+":h"+hash(txt+ot);
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var opt=t.closest(".opt,.ropt");
+ if(opt&&!opt.disabled){
+  var key=qkey(opt);if(!mark("a",key))return; /* الصح من أول اختيار فقط */
+  setTimeout(function(){
+   var b=opt;
+   if(!b.isConnected){var id=opt.getAttribute("data-opt");
+    if(id)b=document.querySelector('[data-opt="'+id+'"][data-idx="'+opt.getAttribute("data-idx")+'"]')||opt;}
+   if(b.classList&&(b.classList.contains("right")||b.classList.contains("correct")))mark("c",key);
+  },90);
+  return;
+ }
+ var btn=t.closest("button,a");if(!btn)return;
+ var x=(btn.textContent||"").trim();
+ if(/اعرض الإجابة|عرض الإجابة/.test(x)){
+  var k2=qkey(btn);mark("r",k2);
+  var card=btn.closest("article,.card,.item");
+  if(card&&!card.querySelector(".opt,.ropt"))mark("a",k2);
+  return;
+ }
+ if(/إجابتي صحيحة|أجبت.*صح|^(✓\s*)?صحيحة$/.test(x)){var k3=qkey(btn);mark("a",k3);mark("c",k3);return;}
+ if(/أخطأت|إجابتي خاطئة/.test(x)){mark("a",qkey(btn));}
+},true);
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(!t||t.tagName!=="TEXTAREA")return;
+ if((t.value||"").trim().length>=2)mark("a",qkey(t));
+},true);
+document.addEventListener("visibilitychange",function(){if(document.hidden)flush();});
+window.addEventListener("pagehide",flush);
+schedule(2500); /* إعادة محاولة دفعات متبقية من زيارة سابقة */
 })();

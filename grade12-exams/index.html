@@ -314,7 +314,7 @@ footer{border-top:0;color:#6b7f92}
     </div>
   </section>
 
-  <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 الزيارات: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · 🏁 أنهوا اختباراً: <span id="hcFinish">…</span><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
+  <div id="homeCounter" dir="rtl" style="display:none;margin:18px auto 4px;max-width:560px;text-align:center;background:linear-gradient(135deg,#0a2a5e,#1456d9);color:#fff;font-weight:800;font-size:15px;line-height:1.9;border-radius:999px;padding:8px 16px;box-shadow:0 10px 22px -10px rgba(20,86,217,.65)">👥 الزيارات: <span id="hcVisit">…</span> · ▶ بدأوا اختباراً: <span id="hcStart">…</span> · ✏️ أسئلة حُلّت: <span id="hcAnswered">…</span><div style="font-size:13px">✅ حلّوا صح: <span id="hcCorrect">…</span> · 👁️ راجعوا الإجابة: <span id="hcReview">…</span></div><div style="font-size:12px;font-weight:600;opacity:.85">أعداد إجمالية فقط — بلا أي بيانات شخصية</div></div>
 <footer>
     <div class="big">راجِع… وحاكِ وصحّح نفسك</div>
     مدرسة حمزة بن عبد المطلب للبنين (5 - 12)<br>
@@ -326,9 +326,9 @@ var SUBJECTS=[
  {slug:"math-basic",tag:"تدريب فقط — 3000 مفردة · 20 ورقة",tagcls:"",ico:"➗",name:"الرياضيات الأساسية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e3f2fd"},
  {slug:"math-advanced",tag:"تدريب فقط — 3000 مفردة · 20 ورقة",tagcls:"",ico:"📐",name:"الرياضيات المتقدمة",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e8eaf6"},
  {slug:"arabic",tag:"✓ مجتازة التدقيق — 2727 مفردة فريدة · 40 ورقة",tagcls:"ok",ico:"📖",name:"اللغة العربية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#e0f2f1"},
- {slug:"history",tag:"تدريب فقط — 1305 تدريباً / 80 مفهوماً · 21 ورقة",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
- {slug:"biology",tag:"تدريب فقط — 1712 تدريباً / 133 مصطلحاً · 21 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
- {slug:"social-studies",tag:"تدريب فقط — 934 تدريباً / 66 حقيقة · 20 ورقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
+ {slug:"history",tag:"تدريب فقط — 1347 تدريباً / 80 مفهوماً · 22 ورقة",tagcls:"",ico:"🏛️",name:"التاريخ — العالم من حولي",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fff3e0"},
+ {slug:"biology",tag:"تدريب فقط — 1754 تدريباً / 133 مصطلحاً · 22 ورقة",tagcls:"",ico:"🧬",name:"الأحياء",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#e8f5e9"},
+ {slug:"social-studies",tag:"تدريب فقط — 976 تدريباً / 66 حقيقة · 21 ورقة",tagcls:"",ico:"🧭",name:"الدراسات الاجتماعية — هذا وطني",desc:"تدريب ومراجعة وتصحيح ذاتي",tint:"#fce4ec"},
  {slug:"physics",tag:"محاكاة تدريبية — 3369 مفردة · 30 اختباراً",tagcls:"",ico:"⚛️",name:"الفيزياء",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#ede7f6"},
  {slug:"environmental-science",tag:"محاكاة تدريبية — 3000 مفردة · 10 اختبارات",tagcls:"",ico:"🌿",name:"العلوم البيئية",desc:"محاكاة ومراجعة وتصحيح ذاتي",tint:"#f1f8e9"},
  {slug:"english",tag:"✓ مجتازة التدقيق — 3000 مفردة · 17 ورقة",tagcls:"ok",ico:"🔤",name:"اللغة الإنجليزية",desc:"محاكاة ومراجعة واستماع وتصحيح ذاتي",tint:"#e1f5fe",en:true},
@@ -348,7 +348,7 @@ function renderTerm(term){
   var open=(term===1)||!!s.term2;
   var a=document.createElement(open?'a':'div');
   a.className='card'+(s.en?' en':'')+(open?'':' soon');
-  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+((s.slug==='arabic'||s.slug==='english')?'20270102k':'20270102r');
+  if(open)a.href=(term===1?s.slug:s.term2)+'/?v='+((s.slug==='arabic'||s.slug==='english')?'20270102k':'20270102merge2');
   else{a.setAttribute('aria-disabled','true')}
   a.style.setProperty('--tint',s.tint);
   a.style.setProperty('--glow',GLOWS[i%GLOWS.length]);
@@ -424,7 +424,9 @@ window.fetch=function(u,o){try{
  function show(c){if(!c||typeof c.visit!=="number")return;
   document.getElementById("hcVisit").textContent=c.visit;
   document.getElementById("hcStart").textContent=c.start;
-  document.getElementById("hcFinish").textContent=c.finish;
+  document.getElementById("hcAnswered").textContent=(c.answered||0).toLocaleString("en-US");
+  document.getElementById("hcCorrect").textContent=(c.correctq||0).toLocaleString("en-US");
+  document.getElementById("hcReview").textContent=(c.reviewq||0).toLocaleString("en-US");
   document.getElementById("homeCounter").style.display="block";}
  var first=false;
  try{if(!sessionStorage.getItem("vc_visit")){sessionStorage.setItem("vc_visit","1");first=true;}}catch(e){}
@@ -569,5 +571,5 @@ window.fetch=function(u,o){try{
  refreshFb();
 })();
 </script>
-<script src="schedule.js?v=20270102ac"></script></body>
+<script src="schedule.js?v=20270102merge2"></script></body>
 </html>
