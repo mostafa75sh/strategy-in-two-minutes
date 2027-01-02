@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>تقييمات وتوصيات جرّب ورقتك — خاص</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#17233b; --muted:#5b6b85;
+    --line:#e2e9f4; --accent:#1668c4; --accent-soft:#e8f1fc;
+    --excellent:#1a9e54; --verygood:#57b368; --good:#e3a008;
+    --acceptable:#e07b24; --bad:#d64545;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    font-size:17px; line-height:1.7;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+  header.top{text-align:center;padding:14px 4px 4px}
+  header.top .badge{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-size:14px;font-weight:700;border-radius:999px;padding:2px 14px;
+  }
+  h1{font-size:27px;line-height:1.45;margin:12px 0 4px}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 18px;margin-top:18px;
+    box-shadow:0 2px 10px rgba(23,35,59,.05);
+  }
+  .card h2{font-size:21px;margin:0 0 4px}
+  .card .hint{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+  .totals{display:flex;gap:12px;margin-top:18px}
+  .total{
+    flex:1;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 10px;text-align:center;
+    box-shadow:0 2px 10px rgba(23,35,59,.05);
+  }
+  .total .num{font-size:34px;font-weight:800;line-height:1.25;color:var(--accent)}
+  .total .lbl{color:var(--muted);font-size:15px}
+  .row{margin:14px 0}
+  .row-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .row-head .name{font-weight:700;font-size:17px}
+  .row-head .val{color:var(--muted);font-size:15px;white-space:nowrap}
+  .row-head .val b{color:var(--ink);font-size:17px}
+  .bar{height:16px;background:#edf1f8;border-radius:999px;overflow:hidden;margin-top:5px}
+  .bar > i{display:block;height:100%;border-radius:999px;width:0;transition:width .5s ease}
+  .fill-excellent{background:var(--excellent)}
+  .fill-verygood{background:var(--verygood)}
+  .fill-good{background:var(--good)}
+  .fill-acceptable{background:var(--acceptable)}
+  .fill-bad{background:var(--bad)}
+  .empty{
+    text-align:center;color:var(--muted);padding:22px 10px;font-size:16.5px;
+  }
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  button.refresh{
+    background:var(--accent);color:#fff;border:0;border-radius:14px;
+    font:inherit;font-weight:700;font-size:16.5px;padding:11px 26px;cursor:pointer;
+    min-height:50px;
+  }
+  button.refresh:active{transform:scale(.98)}
+  button.refresh:disabled{opacity:.55;cursor:wait}
+  .search{flex:1;min-width:180px}
+  .search input{
+    width:100%;font:inherit;font-size:16.5px;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;
+    background:var(--card);min-height:50px;outline:none;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .count-line{color:var(--muted);font-size:14.5px;margin:12px 2px 0}
+  .fb{border-top:1px solid var(--line);padding:14px 2px}
+  .fb:first-of-type{border-top:0}
+  .fb p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:16.5px}
+  .fb time{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+  .state{text-align:center;padding:44px 18px}
+  .state .lock{font-size:46px;line-height:1.2}
+  .state h2{font-size:24px;margin:10px 0 6px}
+  .state p{color:var(--muted);margin:0;font-size:16px}
+  .hidden{display:none !important}
+  .updated{color:var(--muted);font-size:14px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">صفحة خاصة</span>
+    <h1>تقييمات وتوصيات جرّب ورقتك — خاص</h1>
+    <p class="sub">ما يصل من الطلاب: توزيع التقييمات وكل التوصيات، الأحدث أولاً.</p>
+  </header>
+
+  <!-- حالة الرابط الخاص: بلا مفتاح أو بمفتاح غير صحيح -->
+  <section id="privateState" class="card state hidden">
+    <div class="lock" aria-hidden="true">🔒</div>
+    <h2>هذا الرابط خاص</h2>
+    <p>لا تظهر أي بيانات هنا إلا من الرابط الخاص الكامل.</p>
+  </section>
+
+  <!-- حالة التحميل -->
+  <section id="loadingState" class="card state hidden">
+    <h2>جارٍ جلب البيانات…</h2>
+    <p>لحظات ويظهر التقييم والتوصيات.</p>
+  </section>
+
+  <!-- حالة خطأ الاتصال -->
+  <section id="errorState" class="card state hidden">
+    <h2>تعذّر جلب البيانات</h2>
+    <p id="errorText">حدثت مشكلة في الاتصال. جرّب زر التحديث بعد قليل.</p>
+  </section>
+
+  <!-- المحتوى بعد نجاح الجلب -->
+  <main id="content" class="hidden">
+    <div class="totals">
+      <div class="total">
+        <div class="num" id="totalRatings">0</div>
+        <div class="lbl">إجمالي التقييمات</div>
+      </div>
+      <div class="total">
+        <div class="num" id="totalFeedback">0</div>
+        <div class="lbl">إجمالي التوصيات</div>
+      </div>
+    </div>
+
+    <section class="card" aria-label="توزيع التقييمات">
+      <h2>توزيع التقييمات</h2>
+      <p class="hint">عدد كل تقييم ونسبته من الإجمالي.</p>
+      <div id="ratingRows"></div>
+      <div id="ratingsEmpty" class="empty hidden">لا توجد تقييمات بعد.</div>
+    </section>
+
+    <section class="card" aria-label="التوصيات">
+      <h2>التوصيات</h2>
+      <p class="hint">كل ما كتبه الطلاب، الأحدث أولاً، بالتاريخ بتوقيت مسقط.</p>
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="ابحث في التوصيات…" aria-label="ابحث في التوصيات">
+      </div>
+      <p class="count-line" id="feedbackCountLine"></p>
+      <div id="feedbackList"></div>
+      <div id="feedbackEmpty" class="empty hidden">لا توجد توصيات بعد.</div>
+      <div id="feedbackNoMatch" class="empty hidden">لا توصية تطابق بحثك.</div>
+    </section>
+  </main>
+
+  <div class="tools">
+    <button id="refreshBtn" class="refresh hidden" type="button">تحديث</button>
+  </div>
+  <p class="updated hidden" id="updatedLine"></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ENDPOINT = "https://grade12-exams-counter.remosh137.workers.dev/admin/feedback";
+  var LEVELS = [
+    { key:"excellent",  label:"ممتازة" },
+    { key:"verygood",   label:"جيد جداً" },
+    { key:"good",       label:"جيد" },
+    { key:"acceptable", label:"مقبول" },
+    { key:"bad",        label:"سيئة" }
+  ];
+
+  var key = new URLSearchParams(location.search).get("k") || "";
+
+  var el = {};
+  ["privateState","loadingState","errorState","errorText","content",
+   "totalRatings","totalFeedback","ratingRows","ratingsEmpty",
+   "searchInput","feedbackCountLine","feedbackList","feedbackEmpty",
+   "feedbackNoMatch","refreshBtn","updatedLine"].forEach(function(id){
+    el[id] = document.getElementById(id);
+  });
+
+  var allFeedback = [];
+
+  function show(node){ node.classList.remove("hidden"); }
+  function hide(node){ node.classList.add("hidden"); }
+
+  function showPrivate(){
+    hide(el.loadingState); hide(el.errorState); hide(el.content);
+    hide(el.refreshBtn); hide(el.updatedLine);
+    show(el.privateState);
+  }
+
+  function showError(message){
+    hide(el.loadingState); hide(el.privateState); hide(el.content);
+    el.errorText.textContent = message ||
+      "حدثت مشكلة في الاتصال. جرّب زر التحديث بعد قليل.";
+    show(el.errorState);
+    show(el.refreshBtn);
+  }
+
+  var dateFmt = new Intl.DateTimeFormat("ar-OM-u-nu-latn", {
+    timeZone:"Asia/Muscat",
+    weekday:"long", day:"numeric", month:"long", year:"numeric",
+    hour:"numeric", minute:"2-digit"
+  });
+
+  function formatDate(at){
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return String(at || "");
+    return dateFmt.format(d) + " (بتوقيت مسقط)";
+  }
+
+  function renderRatings(ratings){
+    ratings = ratings || {};
+    var total = 0;
+    LEVELS.forEach(function(l){
+      var n = Number(ratings[l.key]) || 0;
+      if (n < 0) n = 0;
+      l.count = n;
+      total += n;
+    });
+    el.totalRatings.textContent = total.toLocaleString("ar-OM-u-nu-latn");
+    el.ratingRows.textContent = "";
+    LEVELS.forEach(function(l){
+      var pct = total > 0 ? (l.count / total) * 100 : 0;
+      var pctText = (Math.round(pct * 10) / 10).toLocaleString("ar-OM-u-nu-latn");
+
+      var row = document.createElement("div");
+      row.className = "row";
+      row.setAttribute("data-level", l.key);
+
+      var head = document.createElement("div");
+      head.className = "row-head";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = l.label;
+      var val = document.createElement("span");
+      val.className = "val";
+      var b = document.createElement("b");
+      b.textContent = l.count.toLocaleString("ar-OM-u-nu-latn");
+      val.appendChild(b);
+      val.appendChild(document.createTextNode("  (" + pctText + "٪)"));
+      head.appendChild(name);
+      head.appendChild(val);
+
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      var fill = document.createElement("i");
+      fill.className = "fill-" + l.key;
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+
+      row.appendChild(head);
+      row.appendChild(bar);
+      el.ratingRows.appendChild(row);
+    });
+    if (total === 0) show(el.ratingsEmpty); else hide(el.ratingsEmpty);
+  }
+
+  function renderFeedback(){
+    var q = (el.searchInput.value || "").trim();
+    var list = allFeedback.filter(function(item){
+      return !q || String(item.text || "").indexOf(q) !== -1;
+    });
+
+    el.feedbackList.textContent = "";
+    list.forEach(function(item){
+      var box = document.createElement("article");
+      box.className = "fb";
+      var p = document.createElement("p");
+      p.textContent = String(item.text || "");
+      var time = document.createElement("time");
+      time.textContent = formatDate(item.at);
+      if (item.at) time.setAttribute("datetime", String(item.at));
+      box.appendChild(p);
+      box.appendChild(time);
+      el.feedbackList.appendChild(box);
+    });
+
+    el.totalFeedback.textContent =
+      allFeedback.length.toLocaleString("ar-OM-u-nu-latn");
+
+    if (allFeedback.length === 0){
+      el.feedbackCountLine.textContent = "";
+      show(el.feedbackEmpty); hide(el.feedbackNoMatch);
+    } else {
+      hide(el.feedbackEmpty);
+      el.feedbackCountLine.textContent = q
+        ? "عرض " + list.length.toLocaleString("ar-OM-u-nu-latn") +
+          " من " + allFeedback.length.toLocaleString("ar-OM-u-nu-latn") + " توصية"
+        : "كل التوصيات: " +
+          allFeedback.length.toLocaleString("ar-OM-u-nu-latn");
+      if (list.length === 0) show(el.feedbackNoMatch);
+      else hide(el.feedbackNoMatch);
+    }
+  }
+
+  function render(data){
+    renderRatings(data.ratings);
+    var fb = Array.isArray(data.feedback) ? data.feedback.slice() : [];
+    fb.sort(function(a, b){
+      return new Date(b.at).getTime() - new Date(a.at).getTime();
+    });
+    allFeedback = fb;
+    renderFeedback();
+    hide(el.loadingState); hide(el.errorState); hide(el.privateState);
+    show(el.content); show(el.refreshBtn);
+    el.updatedLine.textContent = "آخر تحديث: " + formatDate(new Date().toISOString());
+    show(el.updatedLine);
+  }
+
+  var loading = false;
+  function load(){
+    if (!key){ showPrivate(); return; }
+    if (loading) return;
+    loading = true;
+    el.refreshBtn.disabled = true;
+    hide(el.errorState); hide(el.privateState);
+    if (el.content.classList.contains("hidden")) show(el.loadingState);
+
+    fetch(ENDPOINT, {
+      method:"GET",
+      cache:"no-store",
+      headers:{ "X-Admin-Key": key }
+    }).then(function(res){
+      if (res.status === 401 || res.status === 403){
+        showPrivate();
+        return null;
+      }
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }).then(function(data){
+      if (data) render(data);
+    }).catch(function(){
+      showError("تعذّر الوصول إلى خادم التقييمات الآن. جرّب زر التحديث بعد قليل.");
+    }).finally(function(){
+      loading = false;
+      el.refreshBtn.disabled = false;
+    });
+  }
+
+  el.refreshBtn.addEventListener("click", load);
+  el.searchInput.addEventListener("input", renderFeedback);
+
+  load();
+})();
+</script>
+</body>
+</html>
