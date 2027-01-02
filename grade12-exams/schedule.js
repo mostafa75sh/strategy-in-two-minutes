@@ -6,9 +6,9 @@ var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:1473,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1880,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:1102,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1515,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1922,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:1144,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
@@ -18,7 +18,7 @@ var SUBJECTS=[
 ];
 /* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
    (نفس ما في روابط بطاقات الرئيسية) */
-function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";return "20270102ai"}
+function subjV(slug){if(slug==="arabic"||slug==="english")return "20270102k";return "20270102aj"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -1537,7 +1537,7 @@ function mark(kind,key){
  if(!key||seen[slug][kind][key])return false;
  seen[slug][kind][key]=1;save(SKEY,seen);
  pending[slug][EVENT[kind]]=(pending[slug][EVENT[kind]]|0)+1;save(PKEY,pending);
- schedule(4000);return true;
+ schedule(1500);return true;
 }
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
 function qkey(el){
@@ -1549,11 +1549,19 @@ function qkey(el){
  if(!id&&card&&card.id&&/^item-/.test(card.id))id=card.id;
  if(!id&&el.getAttribute){var m=(el.getAttribute("onclick")||"").match(/pick\(this,\d+,\d+,'([^']+)'\)/);if(m)id=m[1];}
  if(id)return slug+":"+id;
+ /* العربية: مفردة واحدة فيها جزئيات اختيارية متعددة داخل بطاقة واحدة
+    (مثل مفردة الاستخراج 30-أ..30-هـ)، ولكل جزئية مجموعة .opts[data-group]
+    مستقلة. المفتاح القديم كان بصمة نص البطاقة كلها فانهارت الجزئيات كلها
+    في مفتاح واحد ولم تُحسب إلا مرة. المفتاح الجديد: المجموعة + بصمة
+    بدائلها ونص سؤالها، فتتميز الجزئية ولا تتكرر بين الاختبارات. */
+ var grp=el.closest?el.closest(".opts[data-group]"):null;
  var scope=card||el.parentElement||el;
- var q=scope.querySelector?scope.querySelector(".q,.question,.rtext,h3,h4"):null;
+ var q=scope.querySelector?scope.querySelector(".qtext,.q,.question,.rtext,h3,h4"):null;
  var txt=((q?q.textContent:scope.textContent)||"").replace(/\s+/g," ").trim().slice(0,400);
- var opts=scope.querySelectorAll?scope.querySelectorAll(".opt,.ropt"):[],ot="";
- for(var i=0;i<Math.min(opts.length,4);i++)ot+="|"+opts[i].textContent.replace(/\s+/g," ").trim().slice(0,80);
+ var oscope=grp||scope;
+ var opts=oscope.querySelectorAll?oscope.querySelectorAll(".opt,.ropt"):[],ot="";
+ for(var i=0;i<Math.min(opts.length,6);i++)ot+="|"+opts[i].textContent.replace(/\s+/g," ").trim().slice(0,80);
+ if(grp)return slug+":g"+grp.getAttribute("data-group")+":h"+hash(txt+ot);
  return slug+":h"+hash(txt+ot);
 }
 document.addEventListener("click",function(e){
@@ -1572,9 +1580,7 @@ document.addEventListener("click",function(e){
  var btn=t.closest("button,a");if(!btn)return;
  var x=(btn.textContent||"").trim();
  if(/اعرض الإجابة|عرض الإجابة/.test(x)){
-  var k2=qkey(btn);mark("r",k2);
-  var card=btn.closest("article,.card,.item");
-  if(card&&!card.querySelector(".opt,.ropt"))mark("a",k2);
+  var k2=qkey(btn);mark("r",k2);mark("a",k2);
   return;
  }
  if(/إجابتي صحيحة|أجبت.*صح|^(✓\s*)?صحيحة$/.test(x)){var k3=qkey(btn);mark("a",k3);mark("c",k3);return;}
