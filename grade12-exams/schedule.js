@@ -6,9 +6,9 @@ var SUBJECTS=[
  {slug:"math-basic",ico:"➗",total:3000,color:"#0284c7",name:"الرياضيات الأساسية",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"math-advanced",ico:"📐",total:3000,color:"#6366f1",name:"الرياضيات المتقدمة",day:"الخميس",date:"31 ديسمبر 2026"},
  {slug:"arabic",ico:"📖",total:2727,color:"#0d9488",name:"اللغة العربية",day:"الأحد",date:"3 يناير 2027"},
- {slug:"history",ico:"🏛️",total:1011,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
- {slug:"biology",ico:"🧬",total:1418,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
- {slug:"social-studies",ico:"🧭",total:640,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
+ {slug:"history",ico:"🏛️",total:1053,color:"#d97706",name:"التاريخ (العالم من حولي)",day:"الاثنين",date:"4 يناير 2027"},
+ {slug:"biology",ico:"🧬",total:1460,color:"#16a34a",name:"الأحياء",day:"الأربعاء",date:"6 يناير 2027"},
+ {slug:"social-studies",ico:"🧭",total:682,color:"#db2777",name:"الدراسات الاجتماعية (هذا وطني)",day:"الخميس",date:"7 يناير 2027"},
  {slug:"physics",ico:"⚛️",total:3369,color:"#7c3aed",name:"الفيزياء",day:"الأحد",date:"10 يناير 2027"},
  {slug:"environmental-science",ico:"🌿",total:3000,color:"#65a30d",name:"العلوم البيئية",day:"الاثنين",date:"11 يناير 2027"},
  {slug:"english",ico:"🔤",total:3000,color:"#0ea5e9",name:"اللغة الإنجليزية",day:"الثلاثاء",date:"12 يناير 2027"},
@@ -18,7 +18,7 @@ var SUBJECTS=[
 ];
 /* إصدار صفحة كل مادة لكسر الكاش صراحة: الرياضياتان m وباقي المواد العشر k
    (نفس ما في روابط بطاقات الرئيسية) */
-function subjV(slug){return slug.indexOf("math-")===0?"20270102m":"20270102k"}
+function subjV(slug){return (slug==="arabic"||slug==="english")?"20270102k":"20270102r"}
 var SKEY="jarrab-schedule-v1";
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -602,7 +602,7 @@ document.addEventListener("click",function(e){
  },true);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&progReturn)closeProgress()});
  function goResume(){
-  if(slug!=="home"){goResumePlace();return}
+  if(slug!=="home"){if(progReturn){closeProgress();return}goResumePlace();return}
   var last=lastSubject();
   if(last&&!sched.hidden[last.slug])location.href=last.slug+"/?v="+subjV(last.slug);
   else toast("ابدأ مادة أولاً، وبعدها أكمل من حيث وقفت 🌅");
