@@ -16,21 +16,21 @@
   Cache-Control: public, max-age=31536000, immutable
 /arabic/part8-20270102k.txt
   Cache-Control: public, max-age=31536000, immutable
-/biology/part0-20270102r.txt
+/biology/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/biology/part1-20270102r.txt
+/biology/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/biology/part2-20270102r.txt
+/biology/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/biology/part3-20270102r.txt
+/biology/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/chemistry/part0-20270102r.txt
+/chemistry/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/chemistry/part1-20270102r.txt
+/chemistry/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/chemistry/part2-20270102r.txt
+/chemistry/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/chemistry/part3-20270102r.txt
+/chemistry/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
 /english/part0-20270102k.txt
   Cache-Control: public, max-age=31536000, immutable
@@ -52,77 +52,77 @@
   Cache-Control: public, max-age=31536000, immutable
 /environmental-science/part3-20270102r.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part0-20270102r.txt
+/geography/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part1-20270102r.txt
+/geography/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part2-20270102r.txt
+/geography/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part3-20270102r.txt
+/geography/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part4-20270102r.txt
+/geography/part4-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part5-20270102r.txt
+/geography/part5-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part6-20270102r.txt
+/geography/part6-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/geography/part7-20270102r.txt
+/geography/part7-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/history/part0-20270102r.txt
+/history/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/history/part1-20270102r.txt
+/history/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/history/part2-20270102r.txt
+/history/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/islamic/part0-20270102r.txt
+/islamic/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/islamic/part1-20270102r.txt
+/islamic/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/islamic/part2-20270102r.txt
+/islamic/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/islamic/part3-20270102r.txt
+/islamic/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part0-20270102r.txt
+/math-advanced/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part1-20270102r.txt
+/math-advanced/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part2-20270102r.txt
+/math-advanced/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part3-20270102r.txt
+/math-advanced/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part4-20270102r.txt
+/math-advanced/part4-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part5-20270102r.txt
+/math-advanced/part5-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-advanced/part6-20270102r.txt
+/math-advanced/part6-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part0-20270102r.txt
+/math-basic/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part1-20270102r.txt
+/math-basic/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part2-20270102r.txt
+/math-basic/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part3-20270102r.txt
+/math-basic/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part4-20270102r.txt
+/math-basic/part4-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part5-20270102r.txt
+/math-basic/part5-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/math-basic/part6-20270102r.txt
+/math-basic/part6-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part0-20270102r.txt
+/physics/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part1-20270102r.txt
+/physics/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part2-20270102r.txt
+/physics/part2-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part3-20270102r.txt
+/physics/part3-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part4-20270102r.txt
+/physics/part4-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/physics/part5-20270102r.txt
+/physics/part5-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/social-studies/part0-20270102r.txt
+/social-studies/part0-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
-/social-studies/part1-20270102r.txt
+/social-studies/part1-20270102t.txt
   Cache-Control: public, max-age=31536000, immutable
